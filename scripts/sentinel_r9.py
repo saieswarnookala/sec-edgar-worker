@@ -441,5 +441,24 @@ if G == "quality":   # job 6: dip quality score, walk-forward (each year scored 
         RES[f"{m}: size by score 1.5x top third / 0.5x bottom third"] = with_placebo(f"quality {m}: size by score", wmul=wq, k=0)
     RES["base (v3.0 rules)"] = with_placebo("base", k=0)
 
+if G == "v34":   # v3.4 test on the 1999-2026 daily engine: v3.3-lite (skip earnings + sector-wide 1.5x) + dip quality score (walk-forward ridge)
+    import quality_model as QM
+    mr, earn, sector = strength_parts(); bad = item_mask(["5.02", "2.05", "2.06", "4.01", "4.02", "3.01", "2.04", "1.03", "1.02"], 5)
+    A = QM.base_arrays(S); models, _ = QM.walk_forward(S, A, mr, earn, bad, sector)
+    Ta, Ja = np.nonzero(S.SIG); Xa = QM.feat_rows(A, mr, earn, bad, sector, Ta, Ja); Q = {q: QM.skip_mask(models, S, Xa, Ta, Ja, q, S.SIG.shape) for q in (0.25, 0.35)}
+    WF, WL = combo_b(mr, sector), np.where(sector, 1.5, 1.0); lite = S.SIG & ~earn
+    C3 = {**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}
+    VV = [("base (v3.0 daily engine)", None, None), ("v3.3", lite, WF), ("v3.3-lite: skip earnings + sector-wide 1.5x", lite, WL), ("base + quality skip worst 25%", S.SIG & ~Q[0.25], None),
+          ("v3.4: v3.3-lite + quality skip worst 25%", lite & ~Q[0.25], WL), ("v3.4: v3.3-lite + quality skip worst 35%", lite & ~Q[0.35], WL), ("v3.3 + quality skip worst 35%", lite & ~Q[0.35], WF)]
+    for nm, sg, w_ in VV:
+        r, c = run(LIVE, sig=sg, wmul=w_); rr, cr = run(REAL, sig=sg, wmul=w_); r2_, _ = run(C3, sig=sg, wmul=w_)
+        RES[nm] = {"live": r, "realistic": rr, "realistic x2 costs": r2_, "years_live": {int(k): round(float(v) * 100, 1) for k, v in yearly(c).items()}, "signals_kept_pct": round(float((sg if sg is not None else S.SIG)[t0:].sum() / S.SIG[t0:].sum()) * 100, 1)}
+        log(nm, r); log("   realistic", rr)
+    q = 1 - (lite & ~Q[0.35])[t0:].sum() / lite[t0:].sum(); pl, plr = [], []
+    for sd in range(6):
+        rs = lite & (np.random.default_rng(sd + 1).random(S.SIG.shape) >= q); pl.append(cagr(run(LIVE, sig=rs, wmul=WL)[0])); plr.append(cagr(run(REAL, sig=rs, wmul=WL)[0]))
+    RES["placebo: v3.3-lite + random skip at the 35% rate"] = {"live": sorted(pl), "realistic": sorted(plr), "skip_rate": round(float(q), 3)}
+    print("placebo live", sorted(pl), "realistic", sorted(plr), flush=True)
+
 os.makedirs("data", exist_ok=True); json.dump(RES, open(OUT, "w"), indent=1, default=str)
 print("DONE", G, int(time.time() - T_START), "s")

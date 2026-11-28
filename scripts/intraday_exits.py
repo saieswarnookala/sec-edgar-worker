@@ -232,7 +232,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -304,6 +304,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     if now is None: continue
                     g5 = now / S.S_C[t - 5, j] - 1 - spy5
                     if skip is not None and skip[t, j]: continue
+                    if qskip is not None and (final or qskip_lag is not None) and (qskip if final else qskip_lag)[t, j]: continue   # Nov 28: dip quality score (lagged facts during the day)
                     if g5 <= -dip and now > np.mean(np.r_[S.S_C[t - 199:t, j], now]): cand.append((g5, "S", j))
                 cand.sort(key=lambda z: z[0])
                 ce_ = []
@@ -398,7 +399,7 @@ if os.environ.get("TRAIL") == "1":                      # Nov 24: trailing stop 
         for xn in (15, 5):
             V.append((f"v3.2 trailing: arm +{int(arm*100)}%, sell {int(y*100)}% below high, every {xn} min", dict(exit_mode="trail", x=arm, y=y, xn=xn, **i15)))
     V.append(("v3.2 trailing +5% / 1%, every 5 min, buys every 5 min too", dict(exit_mode="trail", x=0.05, y=0.01, xn=5, **i5)))
-if os.environ.get("V33") in ("1", "B", "T", "F"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -451,6 +452,33 @@ if os.environ.get("V33") in ("1", "B", "T", "F"):     # Nov 28: v3.3 = v3.2 + st
               ("v3.3 sizing 1.25x / 0.75x, strength only at the 3:45 step", {**V32, **E_, "wmul": wm_of(1.25, 0.75), "wfin_only": True}),
               ("v3.2 + skip earnings dips + sector-wide 1.5x (no strength)", {**V32, **E_, "wmul": np.ones_like(WM)}),
               ("v3.3 sizing 1.25x / 0.75x | 2x costs", {**V32, **E_, "wmul": wm_of(1.25, 0.75), **C2}), ("v3.3 (1.5x / 0.5x) | 2x costs", {**V32, **B33, **C2})]
+    if MODE33 == "Q":   # v3.4 test: v3.3-lite (skip earnings + sector-wide 1.5x) + dip quality score, vs v3.2 / v3.3
+        import quality_model as QM
+        mom12 = S.Cs.shift(5) / S.Cs.shift(257) - 1; MR = np.nan_to_num(mom12.where(S.M).rank(axis=1, pct=True).values, nan=0.5)
+        ITq = json.load(open("data/sec_8k_items.json"))["tickers"] if os.path.exists("data/sec_8k_items.json") else {}
+        dstr_ = np.array(ds); BADN = np.zeros(S.S_C.shape, bool); BADI = {"5.02", "2.05", "2.06", "4.01", "4.02", "3.01", "2.04", "1.03", "1.02"}
+        for j, tk in enumerate(S.tick):
+            for d, mi, it in ITq.get(tk) or []:
+                if not (BADI & set((it or "").split(","))): continue
+                i = int(np.searchsorted(dstr_, d))
+                if i >= len(dstr_): continue
+                if dstr_[i] == d and mi is not None and mi > 15 * 60 + 45: i += 1
+                BADN[i:i + 5, j] = True
+        QA = QM.base_arrays(S); QMOD, _ = QM.walk_forward(S, QA, MR, EARN, BADN, SECT)
+        Tn, Jn = np.nonzero(NEAR); kk = Tn >= tr0; Tn, Jn = Tn[kk], Jn[kk]
+        Xc = QM.feat_rows(QA, MR, EARN, BADN, SECT, Tn, Jn, lag=0); Xl = QM.feat_rows(QA, MR, EARN, BADN, SECTL, Tn, Jn, lag=1)
+        QS = {q: (QM.skip_mask(QMOD, S, Xc, Tn, Jn, q, S.S_C.shape), QM.skip_mask(QMOD, S, Xl, Tn, Jn, q, S.S_C.shape)) for q in (0.25, 0.35)}
+        for q, (a1, a2) in QS.items(): print(f"quality skip {q:.0%}: candidate stock-days flagged {int(a1[NEAR].sum())} (3:45 facts) / {int(a2[NEAR].sum())} (yesterday's facts) of {int(NEAR[tr0:].sum())}", flush=True)
+        LITE = dict(skip=EARN, sect=SECT, sect_lag=SECTL, wmul=np.ones_like(WM))
+        def QK(q): return dict(qskip=QS[q][0], qskip_lag=None)            # score at the 3:45 step only (the dip is known then); buys during the day unscored
+        def QKL(q): return dict(qskip=QS[q][0], qskip_lag=QS[q][1])       # also score buys during the day with yesterday's facts
+        SGm = S.SIG.copy(); SGm[:tr0] = False; rate = float(QS[0.35][0][SGm].mean()); print(f"quality 35%: share of real dip signals skipped at 3:45 = {rate:.1%} (placebo uses this rate)", flush=True)
+        def qplacebo(seed): r_ = np.random.default_rng(seed); m_ = r_.random(S.S_C.shape) < rate; return dict(qskip=m_, qskip_lag=None)
+        V = [("v3.2", V32), ("v3.3", {**V32, **B33}), ("v3.3-lite: v3.2 + skip earnings dips + sector-wide 1.5x", {**V32, **LITE}),
+             ("v3.2 + quality: skip worst 25%", {**V32, **QK(0.25)}), ("v3.4: v3.3-lite + quality skip worst 25%", {**V32, **LITE, **QK(0.25)}),
+             ("v3.4: v3.3-lite + quality skip worst 35%", {**V32, **LITE, **QK(0.35)}), ("v3.3 + quality skip worst 35%", {**V32, **B33, **QK(0.35)}), ("v3.4 25%, also scoring buys during the day (yesterday's facts)", {**V32, **LITE, **QKL(0.25)}),
+             ("v3.2 | 2x costs", {**V32, **C2}), ("v3.3-lite | 2x costs", {**V32, **LITE, **C2}), ("v3.4 25% | 2x costs", {**V32, **LITE, **QK(0.25), **C2}), ("v3.4 35% | 2x costs", {**V32, **LITE, **QK(0.35), **C2}),
+             ("PLACEBO v3.3-lite + random skip like 35% (seed 1)", {**V32, **LITE, **qplacebo(1)}), ("PLACEBO v3.3-lite + random skip like 35% (seed 2)", {**V32, **LITE, **qplacebo(2)})]
     if MODE33 in ("T", "F"):   # job 3 (is 2026 a fluke?) and job 5 (3:45 fills vs close vs next open), from per-trade logs
         SICm = {t_: (v.get("sic") or "")[:2] for t_, v in json.load(open("data/sec_events_sic.json"))["tickers"].items()} if os.path.exists("data/sec_events_sic.json") else {}
         def tl_df(tl):
@@ -517,6 +545,7 @@ print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily clo
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
 PAIRS = (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
+        (("v3.2", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3-lite: v3.2 + skip earnings dips + sector-wide 1.5x", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3", "v3.4: v3.3-lite + quality skip worst 35%")) if os.environ.get("V33") == "Q" else \
         (("v3.2 live-exact | daily step at 3:45 (today)", "v3.2 live-exact | daily step at 3:30"),) if os.environ.get("TIMING") == "1" else \
         (("v3.2 | dip 10% | target +5%", "v3.2 | dip 10% | target +3%"),) if os.environ.get("WF") == "1" else \
         (("v3.2 live: target +5%, checks every 15 min from 10:00", "v3.2 trailing: arm +5%, sell 1% below high, every 15 min"), ("v3.2 live: target +5%, checks every 15 min from 10:00", "v3.2 trailing: arm +5%, sell 1% below high, every 5 min")) if os.environ.get("TRAIL") == "1" else \
