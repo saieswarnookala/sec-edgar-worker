@@ -243,6 +243,7 @@ console.log('ok   fractional sizing for small live account');
   const cl = { S: ser(100, 200), M: ser(100, 110), W: ser(100, 50), X: ser(100, 40), E: ser(100, 120), P1: ser(100, 100), P2: ser(100, 130), P3: ser(100, 90) };
   const px = Object.fromEntries(mem.map((s) => [s, 100])); px.P1 = px.P2 = px.P3 = 90;
   const cb = comboB({ scores: { S: -0.12, M: -0.11, W: -0.13, X: -0.15, E: -0.2 }, members: mem, closes: cl, prices: px, sic2: { X: '36', P1: '36', P2: '36', P3: '36' }, filings: { E: [['2026-11-04', 600, '2.02']] }, today: '2026-11-05', days });
+  ok(cb.multLite.S === 1 && cb.multLite.W === 1 && cb.multLite.X === 1.5 && cb.multLite.M === 1 && !('E' in cb.multLite), 'lite sizes ' + JSON.stringify(cb.multLite));
   ok(cb.mult.S === 1.5 && cb.mult.W === 0.5 && cb.mult.X === 0.75 && cb.mult.M === 1 && cb.skipped.join() === 'E' && !('E' in cb.scores), 'combo sizes ' + JSON.stringify(cb.mult) + ' ' + JSON.stringify(cb.why));
   // 3:45 step: sizes 15% / 10% / 5%, ETF 1x, room cap fills one by one, money adds up
   const tot = (vs, p) => vs.cash + vs.positions.reduce((a, x) => a + x.qty * p[x.symbol], 0) + Object.entries(vs.park).reduce((a, [s, q]) => a + q * p[s], 0);
@@ -273,6 +274,7 @@ console.log('ok   fractional sizing for small live account');
   const orig = mod.loadSecMeta;
   const out = await runV33({ st, g, today: D[2], days: D, ph: 'final', park: 'QQQ', ny: { hour: '15', minute: '45' }, dry: true, v32Intraday, virtualStep, ua: 'test test@example.com', fetchFn: fakeFetch });
   ok(out.phase === 'final' && st.history.length === 1 && st.twin.positions.length === 2, 'run: twin holds both dips');
+  ok(st.lite.positions.length === 2 && st.history[0].lite_equity > 0 && Math.round(st.lite.positions.reduce((x, p) => x + p.qty * P[p.symbol], 0)) === 2000, 'run: lite twin buys both at 1x (no sector-wide dip here)');
   const st2 = { history: [], checks: [] };
   const out2 = await runV33({ st: st2, g, today: D[2], days: D, ph: 'intraday', park: 'QQQ', ny: { hour: '11', minute: '00' }, dry: true, v32Intraday, virtualStep, ua: '', fetchFn: async () => { throw new Error('offline'); } });
   ok(out2.skipped_earnings.length === 0 && st2.vs.positions.length === 2 && out2.sec.ua === false, 'no SEC access: nothing skipped, still trades');

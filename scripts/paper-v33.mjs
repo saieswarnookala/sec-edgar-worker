@@ -9,7 +9,8 @@
 //   ETF dips keep 1x. Slots are filled biggest dip first; each buy takes min(size, room left), like the backtest.
 // Backtest 1999-2026 (v3.0 engine): live-like 21.9 -> 24.8%/yr, worst -24.7 -> -20.6%; realistic fills 16.6 -> 18.5%, -27.3 -> -24.1%.
 // 2013-2026 only: realistic 17.8 -> 18.0% (most of the gain came from 2000-2009), so this runs on paper first.
-// A twin (plain v3.2, same start day, same prices) runs in the same state file for a fair comparison.
+// Two twins run in the same state file, same start day and prices: plain v3.2 (twin) and v3.3-lite (lite: skip earnings dips +
+// sector-wide 1.5x, no strength sizing; Nov 28 replay 2016-2026: 31.6%/yr, worst -15.6% vs v3.2 30.5%, -16.8%).
 import { readFileSync, existsSync } from 'node:fs';
 import { decide, roundQty, VBOT_START, WEIGHT, SLOTS, MAX_HOLD, BUFFER } from './paper-dip.mjs';
 import { POOL } from './clear-leader.mjs';
@@ -48,16 +49,16 @@ export function peerMedian(sym, sic2, members, closes, prices) {
 }
 // size multiplier + skip list for today's stock dip candidates
 export function comboB({ scores, members, closes, prices, sic2 = {}, filings = {}, today, days }) {
-  const mr = momRanks(closes, members), mult = {}, skipped = [], why = {};
+  const mr = momRanks(closes, members), mult = {}, multLite = {}, skipped = [], why = {};
   for (const s of Object.keys(scores)) {
     if (earningsInWindow(filings[s], today, days)) { skipped.push(s); why[s] = 'earnings 8-K in the 5-day window'; continue; }
     const rk = mr[s] ?? 0.5, pm = peerMedian(s, sic2, members, closes, prices);
     let m = rk >= 2 / 3 ? V33.hi : rk <= 1 / 3 ? V33.lo : 1;
     const sw = pm != null && pm <= V33.sectorCut; if (sw) m *= V33.sector;
-    mult[s] = m; why[s] = `strength rank ${Math.round(rk * 100)}%${sw ? `, sector-wide dip (peers ${(pm * 100).toFixed(1)}%)` : ''} -> ${m}x`;
+    mult[s] = m; multLite[s] = sw ? V33.sector : 1; why[s] = `strength rank ${Math.round(rk * 100)}%${sw ? `, sector-wide dip (peers ${(pm * 100).toFixed(1)}%)` : ''} -> ${m}x`;
   }
   const kept = Object.fromEntries(Object.entries(scores).filter(([s]) => !skipped.includes(s)));
-  return { scores: kept, mult, skipped, why };
+  return { scores: kept, mult, multLite, skipped, why };   // multLite = v3.3-lite: sector-wide 1.5x only, no strength sizing
 }
 
 // The 3:45 pm step with per-stock sizes: same sells/parking as decide(), buys filled one by one with min(10% x mult, room left).
@@ -166,7 +167,7 @@ export async function filingsFor({ syms, meta, cache, today, refresh, ua, fetchF
 }
 
 // One run of bot 19 (called from scripts/paper-v32.mjs right after bot 12, with the same market data).
-// st is mutated in place: { start_day, vs (v3.3), twin (plain v3.2 from the same day), history, checks, sec_day }.
+// st is mutated in place: { start_day, vs (v3.3), lite (v3.3-lite), twin (plain v3.2 from the same day), history, checks, sec_day }.
 export async function runV33({ st, g, today, days, ph, park, ny, dry, v32Intraday, virtualStep, ua = process.env.SEC_USER_AGENT, fetchFn = fetch }) {
   const { prices, closes, members = [] } = g, scores = Object.fromEntries(Object.entries(g.scores || {}).filter(([s]) => !POOL.includes(s))), etfScores = g.etfScores || {};
   st.start_day ||= today;
@@ -180,16 +181,19 @@ export async function runV33({ st, g, today, days, ph, park, ny, dry, v32Intrada
     sec: { ua: !!ua, filings_fetched: fl.fetched, errors: fl.errors, no_8k_data: Object.keys(scores).filter((s) => fl.cache.f[s] == null), members_without_sic: members.length - Object.keys(sm.sic2).length } };
   if (ph === 'intraday') {
     const r = v32Intraday({ vs: st.vs, today, days, prices, scores: cb.scores, etfScores, park, mult: cb.mult });
+    const lt = v32Intraday({ vs: st.lite, today, days, prices, scores: cb.scores, etfScores, park, mult: cb.multLite });
     const tw = v32Intraday({ vs: st.twin, today, days, prices, scores, etfScores, park });
-    st.vs = r.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, twin_equity: tw.equity, orders: r.done, twin_orders: tw.done });
+    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done });
   } else {
     const r = v33Step({ vs: st.vs, today, days, prices, closes, scores: cb.scores, park, etfScores, mult: cb.mult });
+    const lt = v33Step({ vs: st.lite, today, days, prices, closes, scores: cb.scores, park, etfScores, mult: cb.multLite });
     const tw = virtualStep({ vs: st.twin, today, days, prices, closes, scores, park, scale: 1, etfScores });
-    st.vs = r.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, twin_equity: tw.equity, orders: r.done, twin_orders: tw.done });
+    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done });
     const todays = (st.checks || []).filter((c) => c.at.slice(0, 10) === check.at.slice(0, 10) && c.phase === 'intraday');
-    st.history = [...(st.history || []), { today, equity: r.equity, twin_equity: tw.equity, spy: prices.SPY, park: park || 'CASH', stock_signals: Object.keys(scores).length, skipped_earnings: cb.skipped,
-      intraday_checks: todays.length, intraday_orders: todays.flatMap((c) => (c.orders || []).map((o) => `${c.ny_time} ${o}`)), twin_intraday_orders: todays.flatMap((c) => (c.twin_orders || []).map((o) => `${c.ny_time} ${o}`)),
-      orders: r.done, twin_orders: tw.done }].slice(-400);
+    const tl = (key) => todays.flatMap((c) => (c[key] || []).map((o) => `${c.ny_time} ${o}`));
+    st.history = [...(st.history || []), { today, equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, spy: prices.SPY, park: park || 'CASH', stock_signals: Object.keys(scores).length, skipped_earnings: cb.skipped,
+      intraday_checks: todays.length, intraday_orders: tl('orders'), lite_intraday_orders: tl('lite_orders'), twin_intraday_orders: tl('twin_orders'),
+      orders: r.done, lite_orders: lt.done, twin_orders: tw.done }].slice(-400);
   }
   st.checks = [...(st.checks || []), check].slice(-200); st.updated = check.at;
   return check;
