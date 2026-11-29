@@ -8,6 +8,12 @@ on:
       combo:
         description: '1 = v3.1+v3.2, slots, dip size test -> data/intraday_combo.json'
         default: '0'
+      ex2:
+        description: 'profit-taking combos: 1 = 5-minute grid | M1 = 1/3/5/15-minute checks (needs 1-minute bars: run fetch_m1 first)'
+        default: '0'
+      fetch_m1:
+        description: '1 = download 1-minute bars into R2 (alpaca/m1day) and stop; resumable'
+        default: '0'
       v33:
         description: '1 = v3.3 vs v3.2 | B = gentler sizing | T = trade breakdown (is 2026 a fluke?) | F = 3:45 fills vs close vs next open | Q = v3.4 (v3.3-lite + quality score)'
         default: '0'
@@ -16,7 +22,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: ${{ inputs.fetch_m1 == '1' && 350 || 300 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,10 +38,13 @@ jobs:
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          RATE_PER_MIN: '150'
-          OUT_FILE: ${{ inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
+          OUT_FILE: ${{ inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
           COMBO: ${{ inputs.combo || '0' }}
           V33: ${{ inputs.v33 || '0' }}
+          EX2: ${{ inputs.ex2 || '0' }}
+          BARMIN: ${{ (inputs.fetch_m1 == '1' || inputs.ex2 == 'M1') && '1' || '0' }}
+          FETCH_ONLY: ${{ inputs.fetch_m1 || '0' }}
+          RATE_PER_MIN: ${{ inputs.fetch_m1 == '1' && '180' || '150' }}
           DIP_MIN: ${{ inputs.combo == '1' && '0.09' || '0.10' }}
           SAME_DAY: ${{ inputs.same_day || '0' }}
           FAIR_VOL: '1'

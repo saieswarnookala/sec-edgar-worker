@@ -54,7 +54,9 @@ for t, j in zip(*np.nonzero(NEARE[tr0:])):
 for t in range(tr0, D): need[t] |= {"ETF:" + (S.CL_POS[t] if S.park_on[t] else "IEF")} - {"ETF:SPY"}     # the parked ETF, for time-of-day value
 print("days", D - tr0, "| symbol-days", sum(len(v) for v in need.values()), flush=True)
 H = {"APCA-API-KEY-ID": os.environ.get("APCA_API_KEY_ID", ""), "APCA-API-SECRET-KEY": os.environ.get("APCA_API_SECRET_KEY", "")}
+T0 = time.time()
 RATE = float(os.environ.get("RATE_PER_MIN", "150")); _last = [0.0]; CALLS = [0]
+BS = 1 if os.environ.get("BARMIN") == "1" else 5; NB = 390 // BS; BARKEY = "m1day" if BS == 1 else "m5day"   # Nov 29: BARMIN=1 -> 1-minute bars (R2 alpaca/m1day)
 def get(url):
     for i in range(10):
         w = 60.0 / RATE - (time.time() - _last[0])
@@ -72,7 +74,7 @@ def fetch_day(day, syms):
     a = datetime.fromisoformat(day + "T09:30:00").replace(tzinfo=ET).astimezone(UTC); b = datetime.fromisoformat(day + "T16:00:00").replace(tzinfo=ET).astimezone(UTC)
     out, syms = {}, sorted(syms)
     for i in range(0, len(syms), 100):
-        p = {"symbols": ",".join(syms[i:i + 100]), "timeframe": "5Min", "start": a.strftime("%Y-%m-%dT%H:%M:%SZ"), "end": b.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        p = {"symbols": ",".join(syms[i:i + 100]), "timeframe": f"{BS}Min", "start": a.strftime("%Y-%m-%dT%H:%M:%SZ"), "end": b.strftime("%Y-%m-%dT%H:%M:%SZ"),
              "adjustment": "raw", "feed": "sip", "limit": "10000"}; tok = None
         while True:
             if tok: p["page_token"] = tok
@@ -81,7 +83,9 @@ def fetch_day(day, syms):
             for s, bars in (js.get("bars") or {}).items():
                 for x in bars:
                     m = mins(datetime.fromisoformat(x["t"].replace("Z", "+00:00")).astimezone(ET))
-                    if 570 <= m < 960: out.setdefault(s, [None] * 78)[(m - 570) // 5] = round(x["c"], 4); VOUT.setdefault(s, [0] * 78)[(m - 570) // 5] = int(x.get("v") or 0)
+                    if 570 <= m < 960:
+                        out.setdefault(s, [None] * NB)[(m - 570) // BS] = round(x["c"], 4)
+                        if BS == 5: VOUT.setdefault(s, [0] * 78)[(m - 570) // 5] = int(x.get("v") or 0)
             tok = js.get("next_page_token")
             if not tok: break
     return out
@@ -123,12 +127,12 @@ if DRY:
     for t in range(tr0, D):
         BARS[ds[t]] = {}
         for s in need[t]:
-            w = np.cumsum(rng.normal(0, 0.003, 78)); bridge = w - np.arange(1, 79) / 78 * w[-1]          # pinned to the close at 16:00
+            w = np.cumsum(rng.normal(0, 0.003 * np.sqrt(BS / 5), NB)); bridge = w - np.arange(1, NB + 1) / NB * w[-1]          # pinned to the close at 16:00
             BARS[ds[t]][s.replace("ETF:", "")] = (100 * np.exp(bridge)).astype(np.float32)
 else:
     fetched = 0
     for mo in sorted({d[:7] for d in ds[tr0:]}):
-        cache = r2cache.load(f"alpaca/m5day/{mo}.json.gz") or {}; changed = False; vnew = {}
+        cache = r2cache.load(f"alpaca/{BARKEY}/{mo}.json.gz") or {}; changed = False; vnew = {}
         for t in [t for t in range(tr0, D) if ds[t][:7] == mo]:
             day = ds[t]; have = cache.get(day, {}); none = set(have.get("_none", []))
             want = {asym(s) if not s.startswith("ETF:") else s[4:] for s in need[t]}
@@ -136,13 +140,15 @@ else:
             if miss:
                 VOUT.clear(); got = fetch_day(day, miss); fetched += 1; have.update(got); have["_none"] = sorted(none | {s for s in miss if s not in got}); cache[day] = have; changed = True
                 if VOUT: vnew[day] = dict(VOUT)
-            BARS[day] = {k: np.array([np.nan if v is None else v for v in arr], dtype=np.float32) for k, arr in have.items() if k != "_none" and isinstance(arr, list) and len(arr) == 78}
-        if changed: r2cache.save(f"alpaca/m5day/{mo}.json.gz", cache)
+            BARS[day] = {k: np.array([np.nan if v is None else v for v in arr], dtype=np.float32) for k, arr in have.items() if k != "_none" and isinstance(arr, list) and len(arr) == NB}
+        if changed: r2cache.save(f"alpaca/{BARKEY}/{mo}.json.gz", cache)
         if vnew:
             vc = r2cache.load(f"alpaca/m5vol/{mo}.json.gz") or {}
             for day, h in vnew.items(): vc.setdefault(day, {}).update(h)
             r2cache.save(f"alpaca/m5vol/{mo}.json.gz", vc)
         print(mo, "days fetched", fetched, "calls", CALLS[0], flush=True)
+        if os.environ.get("FETCH_ONLY") == "1" and time.time() - T0 > float(os.environ.get("FETCH_MAX_MIN", "330")) * 60: print("time limit: stopping the download here, re-run to continue", flush=True); raise SystemExit(0)
+    if os.environ.get("FETCH_ONLY") == "1": print(f"{BS}-minute download done", flush=True); raise SystemExit(0)
 # ---------------- prices on the adjusted scale: px(t, key, minute) = price at that clock time; fill = close of the next 5-min bar
 RAWC = S.RAW[S.tick].values; BAD = [0, 0]; SER = {}
 def series(t, key, adj_close, raw_close):
@@ -153,7 +159,7 @@ def series(t, key, adj_close, raw_close):
     if bars is None or not np.isfinite(adj_close): BAD[0] += 1; SER[k] = None; return None
     ok = np.isfinite(bars)
     if ok.sum() < 10: BAD[0] += 1; SER[k] = None; return None
-    m = (575 + 5 * np.flatnonzero(ok)).astype(np.int32); c = bars[ok].astype(np.float64); last = c[-1]   # m = bar END minute
+    m = (570 + BS + BS * np.flatnonzero(ok)).astype(np.int32); c = bars[ok].astype(np.float64); last = c[-1]   # m = bar END minute
     if not DRY and raw_close is not None and np.isfinite(raw_close) and raw_close > 0 and abs(last / raw_close - 1) > 0.03: BAD[0] += 1; SER[k] = None; return None
     c = c * adj_close / last
     SER[k] = (m, c); return SER[k]
@@ -163,7 +169,7 @@ def fin_of(t):
     if t in FINC: return FINC[t]
     b = BARS.get(ds[t], {}).get("SPY"); f = 945
     if b is not None and np.isfinite(b).sum() >= 10:
-        end = 575 + 5 * int(np.flatnonzero(np.isfinite(b))[-1])
+        end = 570 + BS + BS * int(np.flatnonzero(np.isfinite(b))[-1])
         if end <= 900: f = end - 15
     FINC[t] = f; return f
 def ratio_at(t, sym, T):
@@ -172,7 +178,7 @@ def ratio_at(t, sym, T):
     if b is None: return None
     ok = np.flatnonzero(np.isfinite(b))
     if len(ok) < 10: return None
-    m = 575 + 5 * ok; i = np.searchsorted(m, T, side="right") - 1
+    m = 570 + BS + BS * ok; i = np.searchsorted(m, T, side="right") - 1
     if i < 0: return None
     r = float(b[ok[i]] / b[ok[-1]]); return r if 0.85 < r < 1.15 else None
 PSTAT = [0, 0, 0]   # parking value lookups: own ETF bars, SPY bars as stand-in, straight line
@@ -192,7 +198,7 @@ def px_at(t, kind, j, minute, fill=False):
     if s is None: return adj if minute >= fin_of(t) else None
     m, c = s
     if fill:
-        i = np.searchsorted(m, minute + 5)                              # first bar ending at or after minute+5
+        i = np.searchsorted(m, minute + BS)                             # first bar ending at or after minute + bar size (the next bar's close)
         return float(c[min(i, len(c) - 1)])
     i = np.searchsorted(m, minute, side="right") - 1
     return float(c[i]) if i >= 0 else None
@@ -232,7 +238,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -244,8 +250,8 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
         cu = cash; FIN = fin_of(t) - fin_off            # cu = idle money in 'yesterday's close' units; worth cu * park_f(t, held_park, T) at time T
         for p in pos: p["ref"] = (S.S_C if p["k"] != "E" else S.E_C)[t - 1, p["j"]]; p["armed"] = False; p["hi"] = 0.0
         sold_today = set()
-        checks = list(range(600, FIN, xn)) if (xn and exit_mode in ("target", "trail")) else \
-                 list(range(575, FIN, 5)) if exit_mode in ("target", "lock", "placebo", "trail") or (exit_mode == "check" and n == 5) else \
+        checks = list(range(600, FIN, xn)) if (xn and exit_mode in ("target", "trail", "give")) else \
+                 list(range(575, FIN, 5)) if exit_mode in ("target", "lock", "placebo", "trail", "give") or (exit_mode == "check" and n == 5) else \
                  (list(range(570 + n, FIN, n)) if exit_mode == "check" else [])
         buy_checks = list(range(600, FIN, bn)) if intraday_buy else []
         times = sorted(set(checks) | set(buy_checks) | {FIN})
@@ -261,8 +267,8 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     f = S.S_C[t, j]; f = f if np.isfinite(f) else p["ref"]
                     cu += p["v"] * (f / p["ref"]) * (1 - cs) / pf; trades.append(f / p["px"] - 1 - 2 * cs); continue
                 now = px_at(t, p["k"], j, T)
-                sd = age < 1 and same_day and exit_mode == "target" and not final and T in checks and p["d"] == t
-                if sd and sd_cap is not None and sum(1 for d_ in DT if d_ > t - 5) >= sd_cap: sd = False
+                sd = age < 1 and same_day and exit_mode in ("target", "trail", "give") and not final and T in checks and p["d"] == t
+                if sd and sd_cap is not None and sum(1 for d_ in DT if d_ > t - sd_win) >= sd_cap: sd = False
                 if now is None or (age < 1 and not sd): keep.append(p); continue
                 m5 = np.mean(np.r_[Cx[t - 4:t, j], now]); out = False
                 if final: out = now > m5 or age >= mh
@@ -272,6 +278,10 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     elif exit_mode == "trail":           # Nov 24: arm at +x over the buy price, then sell once it is y below the highest check price (kept across days)
                         if p["k"] != "D" and now >= p["px"] * (1 + x): p["t_arm"] = True
                         if p.get("t_arm"): p["t_hi"] = max(p.get("t_hi", 0.0), now); out = now <= p["t_hi"] * (1 - y)
+                    elif exit_mode == "give":            # Nov 29: arm once the gain reaches +x, then sell when the gain falls to (1 - y) x its highest (give back y of the profit)
+                        if p["k"] != "D" and now >= p["px"] * (1 + x): p["t_arm"] = True
+                        if p.get("t_arm"):
+                            p["t_hi"] = max(p.get("t_hi", 0.0), now); pk = p["t_hi"] / p["px"] - 1; out = now / p["px"] - 1 <= pk * (1 - y)
                     elif exit_mode == "placebo": out = prng.random() < 1 / 74 * 1.3     # sells at a random time of day, about as often as 'check'
                     elif exit_mode == "lock":
                         if now > m5: p["armed"] = True
@@ -399,6 +409,25 @@ if os.environ.get("TRAIL") == "1":                      # Nov 24: trailing stop 
         for xn in (15, 5):
             V.append((f"v3.2 trailing: arm +{int(arm*100)}%, sell {int(y*100)}% below high, every {xn} min", dict(exit_mode="trail", x=arm, y=y, xn=xn, **i15)))
     V.append(("v3.2 trailing +5% / 1%, every 5 min, buys every 5 min too", dict(exit_mode="trail", x=0.05, y=0.01, xn=5, **i5)))
+if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking combos (Sai): give back 10-15% of the profit, same-day sells (max 3 per 5 days), rebuy same day
+    b = dict(etf=True, bond=True, intraday_buy=True, bn=15); C2 = dict(cs=0.001, ce=0.0004)
+    EXITS = [("target +5% (live)", dict(exit_mode="target", x=0.05)), ("trail: arm +5%, sell 2% below the high", dict(exit_mode="trail", x=0.05, y=0.02))]
+    for arm in (0.02, 0.03, 0.05):
+        for g in (0.10, 0.15): EXITS.append((f"give back {int(g*100)}% of the profit after +{int(arm*100)}%", dict(exit_mode="give", x=arm, y=g)))
+    SD = [("hold 1+ day", {}), ("same-day sells max 3 per 5 days", dict(same_day=True, sd_cap=3)), ("same-day max 3 per 5 days, no rebuy that day", dict(same_day=True, sd_cap=3, no_rebuy=True))]
+    if os.environ.get("EX2") == "1":                     # 5-minute bars: every exit x same-day mode, checks every 5 min (+ the live 15-min check)
+        V = [("LIVE v3.2: target +5%, checks every 15 min", dict(exit_mode="target", x=0.05, xn=15, **b))]
+        for en, ek in EXITS:
+            for sn, sk in SD: V.append((f"{en} | {sn} | every 5 min", dict(xn=5, **ek, **sk, **b)))
+        for en, ek in EXITS: V.append((f"{en} | same-day max 3 per 5 days | every 5 min | 2x costs", dict(xn=5, **ek, **SD[1][1], **b, **C2)))
+        for en, ek in EXITS: V.append((f"{en} | same-day max 3 per MONTH (21 days) | every 5 min", dict(xn=5, **ek, same_day=True, sd_cap=3, sd_win=21, **b)))
+        V += [("target +5% | same-day sells UNLIMITED | every 5 min", dict(xn=5, **EXITS[0][1], same_day=True, **b)), ("give back 15% after +3% | same-day UNLIMITED | every 5 min", dict(xn=5, **EXITS[4][1], same_day=True, **b))]
+    else:                                                # 1-minute bars (BARMIN=1): the same rules checked every 1, 3, 5 and 15 minutes
+        V = []
+        for en, ek in EXITS:
+            for xn in (1, 3, 5, 15): V.append((f"{en} | same-day max 3 per 5 days | every {xn} min", dict(xn=xn, **ek, **SD[1][1], **b)))
+        for en, ek in EXITS: V.append((f"{en} | hold 1+ day | every 1 min", dict(xn=1, **ek, **b)))
+        for en, ek in EXITS[:1] + EXITS[4:5]: V.append((f"{en} | same-day max 3 per 5 days | every 1 min | 2x costs", dict(xn=1, **ek, **SD[1][1], **b, **C2)))
 if os.environ.get("V33") in ("1", "B", "T", "F", "Q"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
@@ -545,6 +574,8 @@ print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily clo
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
 PAIRS = (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
+        (("LIVE v3.2: target +5%, checks every 15 min", "give back 15% of the profit after +3% | same-day sells max 3 per 5 days | every 5 min"), ("LIVE v3.2: target +5%, checks every 15 min", "target +5% (live) | same-day sells max 3 per 5 days | every 5 min")) if os.environ.get("EX2") == "1" else \
+        (("target +5% (live) | same-day max 3 per 5 days | every 15 min", "target +5% (live) | same-day max 3 per 5 days | every 1 min"), ("target +5% (live) | same-day max 3 per 5 days | every 15 min", "give back 15% of the profit after +3% | same-day max 3 per 5 days | every 1 min")) if os.environ.get("EX2") == "M1" else \
         (("v3.2", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3-lite: v3.2 + skip earnings dips + sector-wide 1.5x", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3", "v3.4: v3.3-lite + quality skip worst 35%")) if os.environ.get("V33") == "Q" else \
         (("v3.2 live-exact | daily step at 3:45 (today)", "v3.2 live-exact | daily step at 3:30"),) if os.environ.get("TIMING") == "1" else \
         (("v3.2 | dip 10% | target +5%", "v3.2 | dip 10% | target +3%"),) if os.environ.get("WF") == "1" else \
