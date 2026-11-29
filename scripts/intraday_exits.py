@@ -428,6 +428,8 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
             for xn in (1, 3, 5, 15): V.append((f"{en} | same-day max 3 per 5 days | every {xn} min", dict(xn=xn, **ek, **SD[1][1], **b)))
         for en, ek in EXITS: V.append((f"{en} | hold 1+ day | every 1 min", dict(xn=1, **ek, **b)))
         for en, ek in EXITS[:1] + EXITS[4:5]: V.append((f"{en} | same-day max 3 per 5 days | every 1 min | 2x costs", dict(xn=1, **ek, **SD[1][1], **b, **C2)))
+        for en, ek in EXITS[:1] + EXITS[4:5]:
+            for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 if os.environ.get("V33") in ("1", "B", "T", "F", "Q"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
