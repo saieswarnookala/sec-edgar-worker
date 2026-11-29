@@ -460,5 +460,77 @@ if G == "v34":   # v3.4 test on the 1999-2026 daily engine: v3.3-lite (skip earn
     RES["placebo: v3.3-lite + random skip at the 35% rate"] = {"live": sorted(pl), "realistic": sorted(plr), "skip_rate": round(float(q), 3)}
     print("placebo live", sorted(pl), "realistic", sorted(plr), flush=True)
 
+# ---------------- Nov 29 ideas: washout buys (2), more slots on washout days (3), 3x ETF dips (4), tax-loss harvesting report (5) ----------------
+def washout_days(q):
+    nd = pd.Series(S.SIG.sum(axis=1).astype(float)); th = nd.where(nd > 0).expanding(min_periods=500).quantile(q).shift(1)   # threshold from earlier days only
+    return (nd >= th.fillna(np.inf)).values & (nd.values >= 8)
+if G == "washout":
+    RES["base (v3.0 rules)"] = {"live": run(LIVE)[0], "realistic": run(REAL)[0]}; log("base", RES["base (v3.0 rules)"]["live"])
+    spy_up = np.r_[False, (pd.Series(np.asarray(S.SP, float)) > pd.Series(np.asarray(S.SP, float)).rolling(200).mean()).values[:-1]]
+    for q in (0.90, 0.95, 0.98):
+        W = washout_days(q); RES[f"washout days, top {int(round((1 - q) * 100))}% of dip counts"] = {"days": int(W[t0:].sum()), "per_year": round(float(W[t0:].sum()) / ((S.S_C.shape[0] - t0) / 252), 1)}
+        for nm, syms, extra in (("buy SPY", ["SPY"], None), ("buy QQQ", ["QQQ"], None), ("buy SPY + QQQ", ["SPY", "QQQ"], None), ("buy SPY + QQQ + IWM", ["SPY", "QQQ", "IWM"], None),
+                                ("buy SPY + QQQ, only if SPY above its 200-day", ["SPY", "QQQ"], spy_up)):
+            fe = np.zeros((S.S_C.shape[0], len(S.EN)), bool); m = W if extra is None else (W & extra)
+            for sy in syms:
+                if sy in S.EI: fe[m, S.EI[sy]] = True
+            name = f"washout top {int(round((1 - q) * 100))}%: {nm}"; r_ = {"live": run(LIVE, force_e=fe)[0], "realistic": run(REAL, force_e=fe)[0]}; RES[name] = r_; log(name, r_["live"]); log("   realistic", r_["realistic"])
+        for sl in (13, 15):
+            sd_ = np.where(W, sl, 10); name = f"washout top {int(round((1 - q) * 100))}%: {sl} slots that day (smaller buys)"
+            r_ = {"live": run(LIVE, slots_day=sd_)[0], "realistic": run(REAL, slots_day=sd_)[0]}; RES[name] = r_; log(name, r_["live"]); log("   realistic", r_["realistic"])
+    for sl in (12, 15):
+        sd_ = np.full(S.S_C.shape[0], sl); name = f"control: {sl} slots EVERY day"; r_ = {"live": run(LIVE, slots_day=sd_)[0], "realistic": run(REAL, slots_day=sd_)[0]}; RES[name] = r_; log(name, r_["live"])
+
+if G == "lev3":
+    RES["base (v3.0 rules: ETF dips at 1x)"] = {"live": run(LIVE)[0], "realistic": run(REAL)[0]}; log("base", RES["base (v3.0 rules: ETF dips at 1x)"]["live"])
+    for nm, ev in (("QQQ + SPY dips at 3x", {"QQQ": 3, "SPY": 3}), ("QQQ dips at 3x only", {"QQQ": 3}), ("QQQ + SPY dips at 2x", {"QQQ": 2, "SPY": 2}), ("all index ETFs (SPY QQQ IWM DIA MDY) at 3x", {"SPY": 3, "QQQ": 3, "IWM": 3, "DIA": 3, "MDY": 3})):
+        el = {S.EI[k]: v for k, v in ev.items() if k in S.EI}
+        r_ = {"live": run(LIVE, elev=el, lev_cost=0.0095)[0], "realistic": run(REAL, elev=el, lev_cost=0.0095)[0], "x2 costs": run({**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}, elev=el, lev_cost=0.0095)[0]}
+        RES[nm] = r_; log(nm, r_["live"]); log("   realistic", r_["realistic"])
+
+if G == "taxloss":   # how much tax-loss harvesting / wash-sale care would save in a regular (taxable) account
+    yrs_ = pd.DatetimeIndex(S.dates).year.values
+    def analyse(label, kw, cool=None):
+        L = []; c, tr = S.sim(**kw, log=L, cool=cool); sm = S.summ(c, tr); out = {"per_year_pct": sm["1999-2026"]["per_year_pct"], "worst_drop_pct": sm["1999-2026"]["worst_drop_pct"], "trades": len(tr)}
+        X = pd.DataFrame(L, columns=["k", "j", "d0", "d1", "dol", "ret"]); X["pnl"] = X.dol * X.ret; X["y"] = yrs_[X.d1.values]
+        eqy = pd.Series(c, index=S.dates).groupby(yrs_).first()        # account value at the start of each year
+        # wash sales: a losing sale followed by a re-buy of the same ticker within 30 calendar days
+        X = X.sort_values("d0").reset_index(drop=True); wash_shift = {}; wash_n = 0; wash_total = 0.0
+        byk = {}
+        for i, r in X.iterrows(): byk.setdefault((r.k, r.j), []).append(i)
+        for key, idx in byk.items():
+            for a_, b_ in zip(idx, idx[1:]):
+                A, B = X.loc[a_], X.loc[b_]
+                if A.pnl < 0 and (S.dates[int(B.d0)] - S.dates[int(A.d1)]).days <= 30:
+                    wash_n += 1; wash_total += -A.pnl
+                    if yrs_[int(B.d1)] != yrs_[int(A.d1)]: wash_shift[yrs_[int(A.d1)]] = wash_shift.get(yrs_[int(A.d1)], 0) + (-A.pnl)   # loss pushed into next year
+        # positions open at year-end with a paper loss (what a December harvest could realise)
+        harv = {}
+        for y in range(int(yrs_[t0]), int(yrs_[-1])):
+            ye = int(np.flatnonzero(yrs_ == y)[-1])
+            op = X[(X.d0 <= ye) & (X.d1 > ye)]
+            for _, r in op.iterrows():
+                Cx = S.E_C if r.k == "E" else S.S_C; ur = r.dol * (Cx[ye, int(r.j)] / Cx[int(r.d0), int(r.j)] - 1)
+                if ur < 0: harv[y] = harv.get(y, 0) + (-ur)
+        Y = sorted(set(int(y) for y in X.y))
+        rows = {}
+        for y in Y:
+            g = X[X.y == y]; e0 = float(eqy.get(y, np.nan))
+            rows[y] = {"gains_pct": round(float(g.pnl[g.pnl > 0].sum()) / e0 * 100, 1), "losses_pct": round(float(-g.pnl[g.pnl < 0].sum()) / e0 * 100, 1), "net_pct": round(float(g.pnl.sum()) / e0 * 100, 1),
+                       "wash_loss_pushed_to_next_year_pct": round(wash_shift.get(y, 0) / e0 * 100, 2), "year_end_paper_losses_pct": round(harv.get(y, 0) / e0 * 100, 2)}
+        R_ = pd.DataFrame(rows).T
+        out.update({"wash_sales": wash_n, "wash_sales_per_year": round(wash_n / len(Y), 1), "avg per year (percent of account)": {k: round(float(R_[k].mean()), 2) for k in R_.columns},
+                    "years": {int(k): v for k, v in rows.items()}})
+        RES[label] = out; print(label, json.dumps({k: v for k, v in out.items() if k != "years"}), flush=True); return out
+    a = analyse("live-like, today's rules", LIVE); analyse("realistic, today's rules", REAL)
+    analyse("live-like, no re-buy within 31 days after a December loss", LIVE, cool="dec"); analyse("live-like, no re-buy within 31 days after ANY loss", LIVE, cool="31d")
+    analyse("realistic, no re-buy within 31 days after ANY loss", REAL, cool="31d")
+    avg = a["avg per year (percent of account)"]
+    for acct in (3000, 10000):
+        moved = (avg["wash_loss_pushed_to_next_year_pct"] + avg["year_end_paper_losses_pct"]) / 100 * acct
+        RES[f"${acct:,} account: tax moved into the current year by a December harvest + wash-sale care (24% bracket)"] = {
+            "losses_moved_per_year": round(moved, 2), "tax_moved_per_year": round(moved * 0.24, 2), "value_of_paying_that_tax_a_year_later_at_4pct": round(moved * 0.24 * 0.04, 2),
+            "note": "Moving a loss into this year lowers this year's tax but raises next year's by the same amount (a timing shift), unless your tax rate changes or you stop trading."}
+
 os.makedirs("data", exist_ok=True); json.dump(RES, open(OUT, "w"), indent=1, default=str)
 print("DONE", G, int(time.time() - T_START), "s")

@@ -238,7 +238,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -254,7 +254,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                  list(range(575, FIN, 5)) if exit_mode in ("target", "lock", "placebo", "trail", "give") or (exit_mode == "check" and n == 5) else \
                  (list(range(570 + n, FIN, n)) if exit_mode == "check" else [])
         buy_checks = list(range(600, FIN, bn)) if intraday_buy else []
-        times = sorted(set(checks) | set(buy_checks) | {FIN})
+        times = sorted(set(checks) | set(buy_checks) | {FIN} | ({oe_T} if open_exit else set()))
         spy5_ref = S.SP[t - 5]
         for T in times:
             final = T == FIN; pf = park_f(t, held_park, T)
@@ -272,6 +272,9 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                 if now is None or (age < 1 and not sd): keep.append(p); continue
                 m5 = np.mean(np.r_[Cx[t - 4:t, j], now]); out = False
                 if final: out = now > m5 or age >= mh
+                elif open_exit is not None and T == oe_T:      # Nov 29 idea 1: sell at the morning check (held 1+ day) if the bounce already came overnight
+                    om, th = open_exit
+                    out = (now > m5) if om == "bounce" else (now >= p["px"] * (1 + th)) if om == "up" else (np.isfinite(Cx[t - 1, j]) and now >= Cx[t - 1, j] * (1 + th))
                 elif T in checks:
                     if exit_mode == "check": out = now > m5
                     elif exit_mode == "target": out = p["k"] != "D" and now >= p["px"] * (1 + (sd_x if age < 1 and sd_x is not None else x))
@@ -409,6 +412,15 @@ if os.environ.get("TRAIL") == "1":                      # Nov 24: trailing stop 
         for xn in (15, 5):
             V.append((f"v3.2 trailing: arm +{int(arm*100)}%, sell {int(y*100)}% below high, every {xn} min", dict(exit_mode="trail", x=arm, y=y, xn=xn, **i15)))
     V.append(("v3.2 trailing +5% / 1%, every 5 min, buys every 5 min too", dict(exit_mode="trail", x=0.05, y=0.01, xn=5, **i5)))
+if os.environ.get("EX3") == "1":                         # Nov 29 idea 1: overnight bounce exit (sell at the morning check instead of waiting)
+    b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
+    V = [("LIVE v3.2 (+5% target, checks every 15 min)", b)]
+    for oT, lab in ((575, "9:35"), (585, "9:45"), (600, "10:00")):
+        V.append((f"+ sell at {lab} if above its 5-day average", dict(open_exit=("bounce", 0), oe_T=oT, **b)))
+    for th in (0.0, 0.02, 0.03): V.append((f"+ sell at 9:35 if up {int(th*100)}%+ from the buy price", dict(open_exit=("up", th), **b)))
+    for th in (0.01, 0.02): V.append((f"+ sell at 9:35 if it opened {int(th*100)}%+ above yesterday's close", dict(open_exit=("gap", th), **b)))
+    V += [("LIVE v3.2 | 2x costs", dict(**b, **C2)), ("+ sell at 9:35 if above its 5-day average | 2x costs", dict(open_exit=("bounce", 0), **b, **C2)), ("+ sell at 9:35 if up 2%+ | 2x costs", dict(open_exit=("up", 0.02), **b, **C2)),
+          ("v3.0 (3:45 only)", dict(etf=True, bond=True)), ("v3.0 + sell at 9:35 if above its 5-day average", dict(etf=True, bond=True, exit_mode="target", x=9.0, xn=15, open_exit=("bounce", 0)))]
 if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking combos (Sai): give back 10-15% of the profit, same-day sells (max 3 per 5 days), rebuy same day
     b = dict(etf=True, bond=True, intraday_buy=True, bn=15); C2 = dict(cs=0.001, ce=0.0004)
     EXITS = [("target +5% (live)", dict(exit_mode="target", x=0.05)), ("trail: arm +5%, sell 2% below the high", dict(exit_mode="trail", x=0.05, y=0.02))]
@@ -576,6 +588,7 @@ print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily clo
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
 PAIRS = (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
+        (("LIVE v3.2 (+5% target, checks every 15 min)", "+ sell at 9:35 if above its 5-day average"), ("v3.0 (3:45 only)", "v3.0 + sell at 9:35 if above its 5-day average")) if os.environ.get("EX3") == "1" else \
         (("LIVE v3.2: target +5%, checks every 15 min", "give back 15% of the profit after +3% | same-day sells max 3 per 5 days | every 5 min"), ("LIVE v3.2: target +5%, checks every 15 min", "target +5% (live) | same-day sells max 3 per 5 days | every 5 min")) if os.environ.get("EX2") == "1" else \
         (("target +5% (live) | same-day max 3 per 5 days | every 15 min", "target +5% (live) | same-day max 3 per 5 days | every 1 min"), ("target +5% (live) | same-day max 3 per 5 days | every 15 min", "give back 15% of the profit after +3% | same-day max 3 per 5 days | every 1 min")) if os.environ.get("EX2") == "M1" else \
         (("v3.2", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3-lite: v3.2 + skip earnings dips + sector-wide 1.5x", "v3.4: v3.3-lite + quality skip worst 25%"), ("v3.3", "v3.4: v3.3-lite + quality skip worst 35%")) if os.environ.get("V33") == "Q" else \

@@ -159,7 +159,7 @@ try:
             c0, c1 = S_C[k, j], S_C[k - 1, j]
             if c0 > 0 and c1 > 0: RXC[k, j] = c0 / c1 - 1 - (SP[k] / SP[k - 1] - 1)
 except Exception as e: print("no earnings events:", e, flush=True)
-def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None):
+def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None, force_e=None, slots_day=None, elev=None):
     """log: list to receive (kind, j, entry_t, exit_t, dollars_in, net_return) per closed trade. cool: None | "31d" (no re-buy within 31 days of a
     losing sale of the same ticker) | "dec" (same, only for losing sales made from Dec 1 on)"""
     LOSS = {}
@@ -174,7 +174,9 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
     pos, eq, curve, trades, held_park = [], 1.0, np.ones(D), [], "CASH"
     if park_vt:                                                  # Nov 24: volatility-target the equity parking (rest in T-bills), vol from the last park_vw days
         _pv = pd.Series(PR).rolling(park_vw).std().shift(1).values * np.sqrt(252); PSC = np.clip(park_vt / np.where(_pv > 0, _pv, np.nan), 0, 1); PSC = np.nan_to_num(PSC, nan=1.0); _psc = [1.0]
-    LIM = 10 - (drift if drift_mode == "reserve" else 0)
+    LIM0 = 10 - (drift if drift_mode == "reserve" else 0); LIM = LIM0
+    # Nov 29: force_e[t, e] = also buy ETF e that day (market washout buy); slots_day[t] = position count that day (each buy = 1/slots of the account);
+    # elev = {etf index: leverage} -> daily L x return - (L-1) x T-bill - lev_cost/yr (a 3x ETF stand-in)
     def buy(t, cand_s, cand_e, at_open, w, cand_d=()):
         nonlocal eq
         held = {(p["k"], p["j"]) for p in pos}
@@ -200,7 +202,7 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
                     if not (np.isfinite(bp) and bp > 0 and np.isfinite(Ca[t, j])): continue
                     room = 1 - sum(p["w"] for p in pos)
                     if room < 0.02: return
-                    L_ = lev if (k == "S" and (not lev_trend or park_on[t])) else 1.0      # Nov 22: optional leverage on dip stocks (2x ETF or margin)
+                    L_ = lev if (k == "S" and (not lev_trend or park_on[t])) else (elev.get(int(j), 1.0) if (elev and k == "E") else 1.0)      # Nov 22: optional leverage on dip stocks (2x ETF or margin); Nov 29: elev for ETFs
                     ww = min(w * (wmul[t - (1 if at_open else 0), j] if (wmul is not None and k == "S") else 1.0), room); pos.append({"k": k, "j": j, "d": t, "px": bp, "w": ww, "open": at_open, "eq0": eq, "L": L_}); eq *= 1 - ww * cost; held.add((k, j))
         if not dlast: buy_d()
         buy_se()
@@ -209,13 +211,16 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
         c = [j for j in np.flatnonzero(SIGX[t]) if not (short and np.isfinite(DTC[t, j]) and DTC[t, j] >= 5)]; c.sort(key=lambda j: S_RK[t, j])
         e = sorted([j for j in np.flatnonzero(E_SIG[t]) if np.isfinite(E_C[t, j])], key=lambda j: E_RK[t, j]) if etf else []
         d = (sorted(np.flatnonzero(pre[t]), key=lambda j: pre_rank[t, j]) if pre is not None else sorted(np.flatnonzero(np.nan_to_num(RXC[t], nan=-1) >= dth), key=lambda j: -RXC[t, j])) if drift else []
+        if force_e is not None:
+            fe = [int(x) for x in np.flatnonzero(force_e[t]) if np.isfinite(E_C[t, int(x)])]; e = list(dict.fromkeys(fe + list(e)))
         if swap is not None:                                      # Nov 28: swap[t, j] = ETF index -> buy that sector ETF instead of the stock (first in line)
             sw = [int(swap[t, j]) for j in c if swap[t, j] >= 0 and np.isfinite(E_C[t, int(swap[t, j])])]
             c = [j for j in c if not (swap[t, j] >= 0 and np.isfinite(E_C[t, int(swap[t, j])]))]; e = list(dict.fromkeys(sw + list(e)))
         return c, e, d
     for t in range(t0, D):
         if fill == "open":                                        # yesterday's signals, bought at today's open
-            cs_, ce_, cd_ = cands(t - 1); buy(t, cs_, ce_, True, 0.10 * (VSCALE[t - 1] if vol else 1.0), cd_)
+            if slots_day is not None: LIM = int(slots_day[t - 1])
+            cs_, ce_, cd_ = cands(t - 1); buy(t, cs_, ce_, True, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t - 1] if vol else 1.0), cd_)
         used = sum(p["w"] for p in pos); idle = max(0.0, 1 - used)
         if trace is not None: trace.append((t, idle))                       # Nov 27: idle share each day (downstream test)
         pon = park_on[t] and (parkx is None or parkx[t])                      # Nov 24: parkx = extra on/off filter for the stock parking (e.g. FOMC even weeks)
@@ -247,7 +252,8 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
             else: keep.append(p)
         pos = keep
         if fill == "close":
-            cs_, ce_, cd_ = cands(t); buy(t, cs_, ce_, False, 0.10 * (VSCALE[t] if vol else 1.0), cd_)
+            if slots_day is not None: LIM = int(slots_day[t])
+            cs_, ce_, cd_ = cands(t); buy(t, cs_, ce_, False, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t] if vol else 1.0), cd_)
         curve[t] = eq
     return curve, trades
 PER = [("1999-2026", "1999-01-01", "2100"), ("1999-2012", "1999-01-01", "2013-01-01"), ("2013-2026", "2013-01-01", "2100"), ("2018-2026 (short data)", "2018-01-02", "2100"),
