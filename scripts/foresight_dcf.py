@@ -100,7 +100,9 @@ def annual(f, tags):
 
 def ttm(f, tags):
     """Trailing 12 months: last fiscal year + current year-to-date - same period a year earlier."""
-    its = items(f, tags)
+    return _ttm_items(items(f, tags))
+
+def _ttm_items(its):
     ann = sorted([x for x in its if 350 <= _days(x) <= 380], key=lambda x: x["end"])
     if not ann: return None, None
     fy = ann[-1]
@@ -145,7 +147,15 @@ def fundamentals(f):
         for t in ctags:
             v, e = ttm(f, [t])
             if v is not None and e and rev_end and e[:7] >= rev_end[:7]: capex, cap_end = v, e; break
-    if capex is None: print("WARN no capex tag; candidates:", [t for t in f.get("facts", {}).get("us-gaap", {}) if "PaymentsTo" in t][:40], flush=True)
+    if capex is None:     # company-specific (non us-gaap) capex tags, e.g. lly:PurchaseOfPropertyAndEquipment
+        for ns, g in f.get("facts", {}).items():
+            if ns in ("us-gaap", "dei"): continue
+            for t in g:
+                if any(k in t for k in ("PropertyPlantAndEquipment", "PropertyAndEquipment", "CapitalExpenditure")) and ("Payment" in t or "Purchase" in t or "Expenditure" in t):
+                    its = [x for x in items(f, [t], "USD", ns) if x.get("start")]
+                    if its: print("capex from", ns, t, flush=True); capex, cap_end = _ttm_items(its); break
+            if capex is not None: break
+    if capex is None: print("WARN no capex tag; candidates:", sorted(t for g in f.get("facts", {}).values() for t in g if "Propert" in t or "Capital" in t), flush=True)
     cash, cend = instant(f, T["cash"])
     sti = instant_at(f, T["sti"], cend) if cend else 0.0
     debt_tot = instant_at(f, T["debt"], cend) if cend else 0.0
