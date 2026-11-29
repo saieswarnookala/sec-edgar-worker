@@ -1,0 +1,79 @@
+name: "Deploy Asphalt Brawl (Cloudflare Pages)"
+# Public browser game: asphalt-brawl/index.html -> https://<project>.pages.dev (no login needed).
+# Uses the repo's CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets; nothing secret is printed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['asphalt-brawl/**']
+permissions:
+  contents: read
+concurrency:
+  group: asphalt-brawl
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick or create the Pages project
+        id: proj
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repo secrets are missing"; exit 1; fi
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          cf() { curl -sS -o /tmp/cf.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          errs() { jq -c '[.errors[]? | {code, message}]' /tmp/cf.json 2>/dev/null || true; }
+          pick=""; sub=""
+          for name in asphalt-brawl asphalt-brawl-sai; do
+            code=$(cf "$API/$name")
+            if [ "$code" = "200" ]; then
+              s=$(jq -r '.result.subdomain' /tmp/cf.json)
+              # already in this account: reuse it only if it is this game (a re-deploy); otherwise the name is taken
+              if curl -sfL "https://$s/" | grep -q "<title>Asphalt Brawl</title>"; then pick=$name; sub=$s; echo "reusing project $name ($s)"; break; fi
+              echo "project $name exists in this account with other content: name taken"; continue
+            fi
+            if [ "$code" != "404" ]; then echo "::error::Pages API lookup failed (HTTP $code): $(errs)"; exit 1; fi
+            code=$(cf -X POST "$API" --data "{\"name\":\"$name\",\"production_branch\":\"main\"}")
+            if [ "$code" != "200" ]; then echo "create $name failed (HTTP $code): $(errs)"; continue; fi
+            s=$(jq -r '.result.subdomain' /tmp/cf.json)
+            if [ "$s" != "$name.pages.dev" ]; then
+              # the pages.dev name is taken by someone else (Cloudflare gave a random suffix): remove the empty project, try the next name
+              echo "$name.pages.dev is taken (got $s)"; cf -X DELETE "$API/$name" >/dev/null || true; continue
+            fi
+            pick=$name; sub=$s; echo "created project $name ($s)"; break
+          done
+          if [ -z "$pick" ]; then echo "::error::could not get asphalt-brawl or asphalt-brawl-sai"; exit 1; fi
+          echo "name=$pick" >> "$GITHUB_OUTPUT"; echo "sub=$sub" >> "$GITHUB_OUTPUT"
+      - name: Deploy (wrangler pages deploy)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # deploy from a clean folder so the repo's Worker wrangler.toml is not picked up
+          D="$RUNNER_TEMP/deploy"; mkdir -p "$D"; cp -r asphalt-brawl "$D/"; cd "$D"
+          npx -y wrangler@4.149.0 pages deploy asphalt-brawl --project-name "${{ steps.proj.outputs.name }}" --branch main --commit-dirty=true
+      - name: Check the live site
+        shell: bash
+        run: |
+          URL="https://${{ steps.proj.outputs.sub }}/"
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$URL")
+            title=$(grep -o '<title>[^<]*</title>' /tmp/page.html | head -1 | sed 's/<[^>]*>//g')
+            if [ "$code" = "200" ] && [ "$title" = "Asphalt Brawl" ]; then break; fi
+            sleep 10
+          done
+          echo "HTTP $code | title: $title | $URL"
+          cmp -s /tmp/page.html asphalt-brawl/index.html && echo "served page is byte-identical to asphalt-brawl/index.html" || echo "note: served page differs from the source file"
+          echo "### Asphalt Brawl: $URL (HTTP $code, title \"$title\")" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = "200" ] && [ "$title" = "Asphalt Brawl" ]
