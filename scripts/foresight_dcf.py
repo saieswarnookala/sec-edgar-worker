@@ -68,7 +68,15 @@ def fetch_live():
         rows = _get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10", {"User-Agent": "Mozilla/5.0"}, tries=2, timeout=20).decode().strip().splitlines()
         rf = next(float(r.split(",")[1]) / 100 for r in reversed(rows[1:]) if r.split(",")[1] not in (".", ""))
     except Exception as e:
-        print("FRED failed, using 4.3%:", e); rf = 0.043
+        print("FRED failed, trying Treasury:", e)
+        try:
+            y = dt.date.today().year
+            u = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv"
+            rows = _get(u, {"User-Agent": "Mozilla/5.0"}, tries=2, timeout=30).decode().strip().splitlines()
+            hdr = [h.strip('"') for h in rows[0].split(",")]; i = hdr.index("10 Yr")
+            rf = float(rows[1].split(",")[i]) / 100; print("Treasury 10 Yr", rows[1].split(",")[0], rf, flush=True)
+        except Exception as e2:
+            print("Treasury failed too, using 4.3%:", e2); rf = 0.043
     return facts, closes, rf
 
 def items(f, tags, unit="USD", ns="us-gaap"):
@@ -122,8 +130,22 @@ def cagr(series, yrs):
     a, b = series[-1 - yrs][1], series[-1][1]
     return (b / a) ** (1 / yrs) - 1 if a > 0 and b > 0 else None
 
+def capex_tags(f):
+    """Listed capex tags first, then any other PaymentsToAcquire(Property|Productive)... tag, freshest annual data first."""
+    import re
+    g = f.get("facts", {}).get("us-gaap", {})
+    extra = [t for t in g if re.match(r"^PaymentsToAcquire(Property|Productive)", t) and t not in T["capex"] and "Held" not in t and "Sale" not in t]
+    fresh = lambda t: max([x["end"] for x in g[t].get("units", {}).get("USD", []) if 350 <= _days(x) <= 380] or ["0"])
+    return T["capex"] + sorted(extra, key=fresh, reverse=True)
+
 def fundamentals(f):
-    rev, rev_end = ttm(f, T["rev"]); ocf, _ = ttm(f, T["ocf"]); capex, _ = ttm(f, T["capex"]); sbc, _ = ttm(f, T["sbc"])
+    rev, rev_end = ttm(f, T["rev"]); ocf, _ = ttm(f, T["ocf"]); sbc, _ = ttm(f, T["sbc"])
+    ctags = capex_tags(f); capex, cap_end = ttm(f, ctags)
+    if capex is None or (rev_end and cap_end and cap_end[:7] < rev_end[:7]):   # missing or stale (tag changed)
+        for t in ctags:
+            v, e = ttm(f, [t])
+            if v is not None and e and rev_end and e[:7] >= rev_end[:7]: capex, cap_end = v, e; break
+    if capex is None: print("WARN no capex tag; candidates:", [t for t in f.get("facts", {}).get("us-gaap", {}) if "PaymentsTo" in t][:40], flush=True)
     cash, cend = instant(f, T["cash"])
     sti = instant_at(f, T["sti"], cend) if cend else 0.0
     debt_tot = instant_at(f, T["debt"], cend) if cend else 0.0
@@ -133,9 +155,9 @@ def fundamentals(f):
     dq = sorted([x for x in items(f, T["dil"], "shares") if 80 <= _days(x) <= 100], key=lambda x: x["end"])
     dil = dq[-1]["val"] if dq else None
     shares = max([v for v in (so, dil) if v] or [0])
-    ra, oa, ca = annual(f, T["rev"]), annual(f, T["ocf"]), annual(f, T["capex"])
+    ra, oa, ca = annual(f, T["rev"]), annual(f, T["ocf"]), annual(f, ctags)
     fcf_hist = [(e, o - dict(ca).get(e, 0)) for e, o in oa if e in dict(ca)]
-    return {"revenue": rev, "as_of": rev_end, "ocf": ocf, "capex": capex, "sbc": sbc or 0.0, "fcf": (ocf or 0) - (capex or 0),
+    return {"revenue": rev, "as_of": rev_end, "ocf": ocf, "capex": capex, "capex_missing": capex is None, "sbc": sbc or 0.0, "fcf": (ocf or 0) - (capex or 0),
             "cash": (cash or 0) + sti, "debt": debt, "balance_as_of": cend, "shares": shares,
             "rev_cagr3": cagr(ra, 3), "rev_cagr5": cagr(ra, 5), "fcf_cagr5": cagr(fcf_hist, 5),
             "rev_hist": [[e, v] for e, v in ra[-6:]], "fcf_hist": [[e, v] for e, v in fcf_hist[-6:]]}
@@ -226,6 +248,9 @@ def value_company(sym, fu, price, r):
     elif past is not None and gi <= 0.7 * max(past, 0): out["reading"] = f"Price needs {gi:.0%}/yr cash-flow growth, below its {past:.0%}/yr 5-year sales growth: priced for less than its track record."
     elif past is not None and gi <= 1.2 * max(past, 0.01): out["reading"] = f"Price needs {gi:.0%}/yr, about its {past:.0%}/yr 5-year sales growth: priced for the track record to continue."
     else: out["reading"] = f"Price needs {gi:.0%}/yr for 10 years, well above its {(past or 0):.0%}/yr 5-year sales growth: priced for a big change (new products must deliver)."
+    if fu.get("ocf") and fu.get("capex") and fu["capex"] / fu["ocf"] > 0.5:
+        out["reading"] += f" Note: capex is {fu['capex'] / fu['ocf']:.0%} of operating cash flow (heavy build-out), so today's free cash flow is unusually low and the DCF may understate it."
+    if fu.get("capex_missing"): out["reading"] += " Warning: capex not found in the filings, so free cash flow is overstated."
     return out
 
 def main():
@@ -242,7 +267,7 @@ def main():
         r = min(R_MAX, max(R_MIN, rf + b * ERP))
         v = value_company(s, fu, price, r)
         res[s] = {"name": CO[s]["name"], "why": CO[s]["why"], "price_day": px_day, "beta_raw": braw, "beta": b,
-                  "fundamentals": {k: fu[k] for k in ("revenue", "as_of", "ocf", "capex", "sbc", "fcf", "cash", "debt", "balance_as_of", "shares", "rev_cagr3", "rev_cagr5", "fcf_cagr5", "rev_hist", "fcf_hist")},
+                  "fundamentals": {k: fu[k] for k in ("revenue", "as_of", "ocf", "capex", "capex_missing", "sbc", "fcf", "cash", "debt", "balance_as_of", "shares", "rev_cagr3", "rev_cagr5", "fcf_cagr5", "rev_hist", "fcf_hist")},
                   "sbc_pct_fcf": fu["sbc"] / fu["fcf"] if fu["fcf"] > 0 else None, **v}
         print(f"{s:5s} px {price:8.2f} | r {r:.1%} b {b:.2f} | FCF ${fu['fcf']/1e9:6.1f}B m {v['fcf_margin']:.0%} g0 {v['base_growth_y1']:.0%} | base ${v['base_value']:8.2f} "
               f"weighted ${v['weighted_value']:8.2f} ({v['upside_now']:+.0%}) | implied {('%.0f%%' % (100*v['implied_growth'])) if v['implied_growth'] is not None else 'n/a'}", flush=True)
