@@ -1,0 +1,2080 @@
+{
+ "note": "Sentinel research round 9 (Nov 28 2026): five ways to improve the dip bot. Research only, not financial advice.\nEngine: scripts/stack_and_rebound.py = dip bot v3.0 (point-in-time S&P 500, 1999-2026), live-like (buy at the close, low costs) and\nrealistic (yesterday's signal bought at today's open, 0.15%/0.05% costs). GROUP (env) picks the test:\n  park   - \"rally mode\": when spare cash sits in stocks (Clear Leader/SPY) vs bonds: SPY trend filter 20/50/100/200 days, faster re-entry, always/never\n  picks  - better dip picks: prior strength filters (12-month momentum, near 52-week high, low volatility), strength-based sizing\n  brake  - market brake: skip or half-size new stock dips when SPY < 200-day, SPY volatility high, few stocks above 200-day, SPY deep below its high\n  earn   - earnings/news filter: skip dips with an SEC 8-K earnings release (item 2.02, item 12 before Aug 2004) in the 5-day dip window,\n           stock-alone vs sector-wide dips (SEC industry peers), 1999-2026\n  engine - second engine: trend-following ETF engines (time-series momentum, dual momentum, Clear Leader) and mixes with the dip bot\nLuck check: every filter is compared with 6 random filters that skip the same share of signals (placebo).\nOutput: data/r9_<group>.json (+ data/r9_series.csv.gz for engine). DRY=1: fake data.",
+ "group": "washout",
+ "base (v3.0 rules)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout days, top 10% of dip counts": {
+  "days": 96,
+  "per_year": 3.5
+ },
+ "washout top 10%: buy SPY": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.3,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.3,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.2,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3897,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.0,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3897,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 10%: buy QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 46.5,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 21.4,
+    "worst_drop_pct": -17.2
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.1,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.0,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3895,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 22.8,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 14.1,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.4,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3895,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 10%: buy SPY + QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.3,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.0,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3899,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.0,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3899,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.46
+  }
+ },
+ "washout top 10%: buy SPY + QQQ + IWM": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.3,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.0,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3899,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.0,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3899,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.46
+  }
+ },
+ "washout top 10%: buy SPY + QQQ, only if SPY above its 200-day": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.8,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3893,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3893,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 10%: 13 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.8,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.1,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 47.5,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.3,
+    "worst_drop_pct": -16.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.2,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 23.9,
+    "worst_drop_pct": -13.9
+   },
+   "2020 rebound": {
+    "return_pct": 73.6,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.24,
+   "trades": 3966,
+   "win_pct": 66.1,
+   "avg_trade_pct": 0.82
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.5,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.6,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.5,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 23.8,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.6,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.4,
+    "worst_drop_pct": -11.0
+   },
+   "2009 rebound": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.3
+   },
+   "2020 rebound": {
+    "return_pct": 47.8,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3966,
+   "win_pct": 63.6,
+   "avg_trade_pct": 0.49
+  }
+ },
+ "washout top 10%: 15 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.6,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.3,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 47.6,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 17.7,
+    "worst_drop_pct": -17.0
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 7.8,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 23.7,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 71.8,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 4001,
+   "win_pct": 66.1,
+   "avg_trade_pct": 0.82
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.5,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.5,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.4,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 23.9,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.2,
+    "worst_drop_pct": -10.9
+   },
+   "2009 rebound": {
+    "return_pct": 12.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 rebound": {
+    "return_pct": 46.1,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 4001,
+   "win_pct": 63.6,
+   "avg_trade_pct": 0.49
+  }
+ },
+ "washout days, top 5% of dip counts": {
+  "days": 95,
+  "per_year": 3.4
+ },
+ "washout top 5%: buy SPY": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.3,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.2,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3896,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3896,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 5%: buy QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 22.0,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.5,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 21.4,
+    "worst_drop_pct": -17.2
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.1,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.0,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.24,
+   "trades": 3894,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.7,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.5,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 14.1,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.4,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3894,
+   "win_pct": 63.6,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 5%: buy SPY + QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.0,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3898,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3898,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 5%: buy SPY + QQQ + IWM": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.0,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3898,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.9,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3898,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 5%: buy SPY + QQQ, only if SPY above its 200-day": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 74.8,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3893,
+   "win_pct": 65.9,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.2,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3893,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 5%: 13 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.8,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.1,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 46.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 19.3,
+    "worst_drop_pct": -16.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.2,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 23.9,
+    "worst_drop_pct": -13.9
+   },
+   "2020 rebound": {
+    "return_pct": 73.6,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.24,
+   "trades": 3966,
+   "win_pct": 66.1,
+   "avg_trade_pct": 0.82
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.5,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.5,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.5,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 23.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 12.6,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.4,
+    "worst_drop_pct": -11.0
+   },
+   "2009 rebound": {
+    "return_pct": 12.3,
+    "worst_drop_pct": -18.3
+   },
+   "2020 rebound": {
+    "return_pct": 47.8,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3966,
+   "win_pct": 63.6,
+   "avg_trade_pct": 0.49
+  }
+ },
+ "washout top 5%: 15 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.6,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.3,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 46.5,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 17.7,
+    "worst_drop_pct": -17.0
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 7.8,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 23.7,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 71.8,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 4001,
+   "win_pct": 66.1,
+   "avg_trade_pct": 0.82
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.4,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.4,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 23.1,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.2,
+    "worst_drop_pct": -10.9
+   },
+   "2009 rebound": {
+    "return_pct": 12.6,
+    "worst_drop_pct": -18.6
+   },
+   "2020 rebound": {
+    "return_pct": 46.1,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 4001,
+   "win_pct": 63.6,
+   "avg_trade_pct": 0.49
+  }
+ },
+ "washout days, top 2% of dip counts": {
+  "days": 51,
+  "per_year": 1.8
+ },
+ "washout top 2%: buy SPY": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 2%: buy QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 2%: buy SPY + QQQ": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 2%: buy SPY + QQQ + IWM": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 2%: buy SPY + QQQ, only if SPY above its 200-day": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.9,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.4,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.4,
+    "worst_drop_pct": -15.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.7
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 22.6,
+    "worst_drop_pct": -14.6
+   },
+   "2020 rebound": {
+    "return_pct": 75.7,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3887,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.79
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.6,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.4,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.8,
+    "worst_drop_pct": -14.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 10.2,
+    "worst_drop_pct": -18.9
+   },
+   "2020 rebound": {
+    "return_pct": 49.0,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 3887,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.47
+  }
+ },
+ "washout top 2%: 13 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.7,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.3,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 22.0,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.8
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 21.6,
+    "worst_drop_pct": -14.7
+   },
+   "2020 rebound": {
+    "return_pct": 73.1,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3931,
+   "win_pct": 66.0,
+   "avg_trade_pct": 0.81
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.4,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.3,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.5,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 9.2,
+    "worst_drop_pct": -19.4
+   },
+   "2020 rebound": {
+    "return_pct": 48.3,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.02,
+   "trades": 3931,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.48
+  }
+ },
+ "washout top 2%: 15 slots that day (smaller buys)": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 21.5,
+    "worst_drop_pct": -24.7
+   },
+   "1999-2012": {
+    "per_year_pct": 21.3,
+    "worst_drop_pct": -24.7
+   },
+   "2013-2026": {
+    "per_year_pct": 21.8,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 48.7,
+    "worst_drop_pct": -24.7
+   },
+   "2008 crash": {
+    "return_pct": 18.9,
+    "worst_drop_pct": -18.8
+   },
+   "2020 covid": {
+    "return_pct": -4.0,
+    "worst_drop_pct": -10.3
+   },
+   "2022 bear": {
+    "return_pct": 8.3,
+    "worst_drop_pct": -9.8
+   },
+   "2009 rebound": {
+    "return_pct": 21.0,
+    "worst_drop_pct": -15.2
+   },
+   "2020 rebound": {
+    "return_pct": 71.0,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.23,
+   "trades": 3945,
+   "win_pct": 66.1,
+   "avg_trade_pct": 0.81
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.3,
+    "worst_drop_pct": -27.3
+   },
+   "1999-2012": {
+    "per_year_pct": 15.3,
+    "worst_drop_pct": -27.3
+   },
+   "2013-2026": {
+    "per_year_pct": 17.3,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 24.2,
+    "worst_drop_pct": -27.3
+   },
+   "2008 crash": {
+    "return_pct": 11.8,
+    "worst_drop_pct": -18.9
+   },
+   "2020 covid": {
+    "return_pct": -4.3,
+    "worst_drop_pct": -10.5
+   },
+   "2022 bear": {
+    "return_pct": 3.7,
+    "worst_drop_pct": -11.1
+   },
+   "2009 rebound": {
+    "return_pct": 8.5,
+    "worst_drop_pct": -19.9
+   },
+   "2020 rebound": {
+    "return_pct": 46.7,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.01,
+   "trades": 3945,
+   "win_pct": 63.5,
+   "avg_trade_pct": 0.48
+  }
+ },
+ "control: 12 slots EVERY day": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 20.8,
+    "worst_drop_pct": -26.2
+   },
+   "1999-2012": {
+    "per_year_pct": 19.9,
+    "worst_drop_pct": -26.2
+   },
+   "2013-2026": {
+    "per_year_pct": 21.7,
+    "worst_drop_pct": -15.5
+   },
+   "dot-com 2000-02": {
+    "return_pct": 34.1,
+    "worst_drop_pct": -26.2
+   },
+   "2008 crash": {
+    "return_pct": 20.0,
+    "worst_drop_pct": -15.8
+   },
+   "2020 covid": {
+    "return_pct": -4.5,
+    "worst_drop_pct": -10.8
+   },
+   "2022 bear": {
+    "return_pct": 6.3,
+    "worst_drop_pct": -9.2
+   },
+   "2009 rebound": {
+    "return_pct": 24.5,
+    "worst_drop_pct": -13.9
+   },
+   "2020 rebound": {
+    "return_pct": 70.4,
+    "worst_drop_pct": -12.4
+   },
+   "sharpe": 1.22,
+   "trades": 4058,
+   "win_pct": 66.2,
+   "avg_trade_pct": 0.82
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.3,
+    "worst_drop_pct": -27.7
+   },
+   "1999-2012": {
+    "per_year_pct": 14.9,
+    "worst_drop_pct": -27.7
+   },
+   "2013-2026": {
+    "per_year_pct": 17.6,
+    "worst_drop_pct": -14.7
+   },
+   "dot-com 2000-02": {
+    "return_pct": 17.7,
+    "worst_drop_pct": -27.7
+   },
+   "2008 crash": {
+    "return_pct": 14.0,
+    "worst_drop_pct": -17.8
+   },
+   "2020 covid": {
+    "return_pct": -4.9,
+    "worst_drop_pct": -11.1
+   },
+   "2022 bear": {
+    "return_pct": 1.8,
+    "worst_drop_pct": -10.5
+   },
+   "2009 rebound": {
+    "return_pct": 13.5,
+    "worst_drop_pct": -17.4
+   },
+   "2020 rebound": {
+    "return_pct": 46.1,
+    "worst_drop_pct": -13.4
+   },
+   "sharpe": 1.03,
+   "trades": 4058,
+   "win_pct": 63.8,
+   "avg_trade_pct": 0.5
+  }
+ },
+ "control: 15 slots EVERY day": {
+  "live": {
+   "1999-2026": {
+    "per_year_pct": 19.7,
+    "worst_drop_pct": -25.5
+   },
+   "1999-2012": {
+    "per_year_pct": 18.8,
+    "worst_drop_pct": -25.5
+   },
+   "2013-2026": {
+    "per_year_pct": 20.6,
+    "worst_drop_pct": -15.9
+   },
+   "dot-com 2000-02": {
+    "return_pct": 25.7,
+    "worst_drop_pct": -25.5
+   },
+   "2008 crash": {
+    "return_pct": 21.2,
+    "worst_drop_pct": -14.5
+   },
+   "2020 covid": {
+    "return_pct": -4.6,
+    "worst_drop_pct": -11.0
+   },
+   "2022 bear": {
+    "return_pct": 4.0,
+    "worst_drop_pct": -8.6
+   },
+   "2009 rebound": {
+    "return_pct": 26.4,
+    "worst_drop_pct": -14.3
+   },
+   "2020 rebound": {
+    "return_pct": 63.3,
+    "worst_drop_pct": -12.5
+   },
+   "sharpe": 1.2,
+   "trades": 4235,
+   "win_pct": 66.7,
+   "avg_trade_pct": 0.86
+  },
+  "realistic": {
+   "1999-2026": {
+    "per_year_pct": 16.0,
+    "worst_drop_pct": -26.6
+   },
+   "1999-2012": {
+    "per_year_pct": 14.6,
+    "worst_drop_pct": -26.6
+   },
+   "2013-2026": {
+    "per_year_pct": 17.4,
+    "worst_drop_pct": -14.8
+   },
+   "dot-com 2000-02": {
+    "return_pct": 12.8,
+    "worst_drop_pct": -26.6
+   },
+   "2008 crash": {
+    "return_pct": 15.5,
+    "worst_drop_pct": -16.6
+   },
+   "2020 covid": {
+    "return_pct": -4.7,
+    "worst_drop_pct": -11.0
+   },
+   "2022 bear": {
+    "return_pct": 0.3,
+    "worst_drop_pct": -10.3
+   },
+   "2009 rebound": {
+    "return_pct": 16.9,
+    "worst_drop_pct": -15.6
+   },
+   "2020 rebound": {
+    "return_pct": 42.4,
+    "worst_drop_pct": -13.2
+   },
+   "sharpe": 1.04,
+   "trades": 4235,
+   "win_pct": 64.2,
+   "avg_trade_pct": 0.55
+  }
+ }
+}
