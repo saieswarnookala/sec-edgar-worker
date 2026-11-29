@@ -29,7 +29,7 @@ DEFAULT_SCEN = {"bear": (0.5, 0.8, 0.25), "base": (1.0, 1.0, 0.50), "bull": (1.5
 T = {
     "rev": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax"],
     "ocf": ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"],
-    "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets"],
+    "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment"],
     "sbc": ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"],
     "cash": ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
     "sti": ["MarketableSecuritiesCurrent", "ShortTermInvestments", "AvailableForSaleSecuritiesDebtSecuritiesCurrent"],
@@ -136,7 +136,7 @@ def capex_tags(f):
     """Listed capex tags first, then any other PaymentsToAcquire(Property|Productive)... tag, freshest annual data first."""
     import re
     g = f.get("facts", {}).get("us-gaap", {})
-    extra = [t for t in g if re.match(r"^PaymentsToAcquire(Property|Productive)", t) and t not in T["capex"] and "Held" not in t and "Sale" not in t]
+    extra = [t for t in g if re.match(r"^PaymentsToAcquire(Other)?(Property|Productive)", t) and t not in T["capex"] and "Held" not in t and "Sale" not in t]
     fresh = lambda t: max([x["end"] for x in g[t].get("units", {}).get("USD", []) if 350 <= _days(x) <= 380] or ["0"])
     return T["capex"] + sorted(extra, key=fresh, reverse=True)
 
