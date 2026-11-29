@@ -1,0 +1,1076 @@
+{
+ "note": "Sentinel research round 9 (Nov 28 2026): five ways to improve the dip bot. Research only, not financial advice.\nEngine: scripts/stack_and_rebound.py = dip bot v3.0 (point-in-time S&P 500, 1999-2026), live-like (buy at the close, low costs) and\nrealistic (yesterday's signal bought at today's open, 0.15%/0.05% costs). GROUP (env) picks the test:\n  park   - \"rally mode\": when spare cash sits in stocks (Clear Leader/SPY) vs bonds: SPY trend filter 20/50/100/200 days, faster re-entry, always/never\n  picks  - better dip picks: prior strength filters (12-month momentum, near 52-week high, low volatility), strength-based sizing\n  brake  - market brake: skip or half-size new stock dips when SPY < 200-day, SPY volatility high, few stocks above 200-day, SPY deep below its high\n  earn   - earnings/news filter: skip dips with an SEC 8-K earnings release (item 2.02, item 12 before Aug 2004) in the 5-day dip window,\n           stock-alone vs sector-wide dips (SEC industry peers), 1999-2026\n  engine - second engine: trend-following ETF engines (time-series momentum, dual momentum, Clear Leader) and mixes with the dip bot\nLuck check: every filter is compared with 6 random filters that skip the same share of signals (placebo).\nOutput: data/r9_<group>.json (+ data/r9_series.csv.gz for engine). DRY=1: fake data.",
+ "group": "taxloss",
+ "live-like, today's rules": {
+  "per_year_pct": 21.9,
+  "worst_drop_pct": -24.7,
+  "trades": 3886,
+  "wash_sales": 262,
+  "wash_sales_per_year": 9.4,
+  "avg per year (percent of account)": {
+   "gains_pct": 37.59,
+   "losses_pct": 24.86,
+   "net_pct": 12.72,
+   "wash_loss_pushed_to_next_year_pct": 0.11,
+   "year_end_paper_losses_pct": 0.04
+  },
+  "years": {
+   "1999": {
+    "gains_pct": 109.1,
+    "losses_pct": 52.5,
+    "net_pct": 56.6,
+    "wash_loss_pushed_to_next_year_pct": 0.42,
+    "year_end_paper_losses_pct": 0.32
+   },
+   "2000": {
+    "gains_pct": 191.8,
+    "losses_pct": 110.4,
+    "net_pct": 81.3,
+    "wash_loss_pushed_to_next_year_pct": 0.43,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2001": {
+    "gains_pct": 39.1,
+    "losses_pct": 36.7,
+    "net_pct": 2.4,
+    "wash_loss_pushed_to_next_year_pct": 0.28,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2002": {
+    "gains_pct": 18.5,
+    "losses_pct": 14.8,
+    "net_pct": 3.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2003": {
+    "gains_pct": 30.4,
+    "losses_pct": 16.2,
+    "net_pct": 14.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2004": {
+    "gains_pct": 14.5,
+    "losses_pct": 13.5,
+    "net_pct": 1.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2005": {
+    "gains_pct": 19.1,
+    "losses_pct": 2.8,
+    "net_pct": 16.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2006": {
+    "gains_pct": 18.0,
+    "losses_pct": 14.0,
+    "net_pct": 3.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2007": {
+    "gains_pct": 20.3,
+    "losses_pct": 11.3,
+    "net_pct": 9.0,
+    "wash_loss_pushed_to_next_year_pct": 0.46,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2008": {
+    "gains_pct": 33.4,
+    "losses_pct": 33.4,
+    "net_pct": 0.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2009": {
+    "gains_pct": 56.0,
+    "losses_pct": 54.6,
+    "net_pct": 1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.13
+   },
+   "2010": {
+    "gains_pct": 14.6,
+    "losses_pct": 16.2,
+    "net_pct": -1.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2011": {
+    "gains_pct": 9.1,
+    "losses_pct": 14.9,
+    "net_pct": -5.8,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2012": {
+    "gains_pct": 14.6,
+    "losses_pct": 10.6,
+    "net_pct": 4.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2013": {
+    "gains_pct": 9.2,
+    "losses_pct": 6.5,
+    "net_pct": 2.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2014": {
+    "gains_pct": 4.1,
+    "losses_pct": 4.3,
+    "net_pct": -0.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2015": {
+    "gains_pct": 3.8,
+    "losses_pct": 2.4,
+    "net_pct": 1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2016": {
+    "gains_pct": 12.6,
+    "losses_pct": 11.3,
+    "net_pct": 1.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2017": {
+    "gains_pct": 6.7,
+    "losses_pct": 6.2,
+    "net_pct": 0.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2018": {
+    "gains_pct": 15.5,
+    "losses_pct": 18.1,
+    "net_pct": -2.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2019": {
+    "gains_pct": 7.8,
+    "losses_pct": 9.0,
+    "net_pct": -1.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2020": {
+    "gains_pct": 61.2,
+    "losses_pct": 16.3,
+    "net_pct": 45.0,
+    "wash_loss_pushed_to_next_year_pct": 1.37,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2021": {
+    "gains_pct": 49.0,
+    "losses_pct": 37.9,
+    "net_pct": 11.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2022": {
+    "gains_pct": 31.0,
+    "losses_pct": 14.8,
+    "net_pct": 16.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.37
+   },
+   "2023": {
+    "gains_pct": 17.4,
+    "losses_pct": 10.9,
+    "net_pct": 6.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2024": {
+    "gains_pct": 41.2,
+    "losses_pct": 25.7,
+    "net_pct": 15.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2025": {
+    "gains_pct": 45.6,
+    "losses_pct": 31.3,
+    "net_pct": 14.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.43
+   },
+   "2026": {
+    "gains_pct": 158.9,
+    "losses_pct": 99.5,
+    "net_pct": 59.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   }
+  }
+ },
+ "realistic, today's rules": {
+  "per_year_pct": 16.6,
+  "worst_drop_pct": -27.3,
+  "trades": 3886,
+  "wash_sales": 283,
+  "wash_sales_per_year": 10.1,
+  "avg per year (percent of account)": {
+   "gains_pct": 30.85,
+   "losses_pct": 24.06,
+   "net_pct": 6.8,
+   "wash_loss_pushed_to_next_year_pct": 0.06,
+   "year_end_paper_losses_pct": 0.02
+  },
+  "years": {
+   "1999": {
+    "gains_pct": 85.6,
+    "losses_pct": 50.7,
+    "net_pct": 34.9,
+    "wash_loss_pushed_to_next_year_pct": 0.7,
+    "year_end_paper_losses_pct": 0.44
+   },
+   "2000": {
+    "gains_pct": 146.7,
+    "losses_pct": 99.0,
+    "net_pct": 47.8,
+    "wash_loss_pushed_to_next_year_pct": 0.68,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2001": {
+    "gains_pct": 35.8,
+    "losses_pct": 35.2,
+    "net_pct": 0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.05,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2002": {
+    "gains_pct": 16.1,
+    "losses_pct": 15.4,
+    "net_pct": 0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2003": {
+    "gains_pct": 26.6,
+    "losses_pct": 18.8,
+    "net_pct": 7.8,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2004": {
+    "gains_pct": 12.8,
+    "losses_pct": 13.0,
+    "net_pct": -0.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2005": {
+    "gains_pct": 17.2,
+    "losses_pct": 3.7,
+    "net_pct": 13.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2006": {
+    "gains_pct": 14.8,
+    "losses_pct": 13.7,
+    "net_pct": 1.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2007": {
+    "gains_pct": 17.1,
+    "losses_pct": 12.1,
+    "net_pct": 5.0,
+    "wash_loss_pushed_to_next_year_pct": 0.14,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2008": {
+    "gains_pct": 28.2,
+    "losses_pct": 30.3,
+    "net_pct": -2.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2009": {
+    "gains_pct": 45.8,
+    "losses_pct": 54.9,
+    "net_pct": -9.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.06
+   },
+   "2010": {
+    "gains_pct": 11.2,
+    "losses_pct": 15.2,
+    "net_pct": -3.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2011": {
+    "gains_pct": 9.0,
+    "losses_pct": 14.6,
+    "net_pct": -5.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2012": {
+    "gains_pct": 13.8,
+    "losses_pct": 9.9,
+    "net_pct": 3.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2013": {
+    "gains_pct": 8.1,
+    "losses_pct": 5.9,
+    "net_pct": 2.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2014": {
+    "gains_pct": 4.7,
+    "losses_pct": 4.0,
+    "net_pct": 0.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2015": {
+    "gains_pct": 5.3,
+    "losses_pct": 2.1,
+    "net_pct": 3.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2016": {
+    "gains_pct": 11.5,
+    "losses_pct": 10.9,
+    "net_pct": 0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2017": {
+    "gains_pct": 6.3,
+    "losses_pct": 6.9,
+    "net_pct": -0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2018": {
+    "gains_pct": 11.9,
+    "losses_pct": 18.9,
+    "net_pct": -6.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2019": {
+    "gains_pct": 7.9,
+    "losses_pct": 6.5,
+    "net_pct": 1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2020": {
+    "gains_pct": 47.7,
+    "losses_pct": 18.5,
+    "net_pct": 29.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2021": {
+    "gains_pct": 42.9,
+    "losses_pct": 36.4,
+    "net_pct": 6.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2022": {
+    "gains_pct": 26.4,
+    "losses_pct": 15.4,
+    "net_pct": 10.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.09
+   },
+   "2023": {
+    "gains_pct": 16.0,
+    "losses_pct": 10.5,
+    "net_pct": 5.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2024": {
+    "gains_pct": 30.6,
+    "losses_pct": 26.1,
+    "net_pct": 4.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2025": {
+    "gains_pct": 40.0,
+    "losses_pct": 29.4,
+    "net_pct": 10.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2026": {
+    "gains_pct": 123.9,
+    "losses_pct": 95.6,
+    "net_pct": 28.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   }
+  }
+ },
+ "live-like, no re-buy within 31 days after a December loss": {
+  "per_year_pct": 21.9,
+  "worst_drop_pct": -24.7,
+  "trades": 3873,
+  "wash_sales": 250,
+  "wash_sales_per_year": 8.9,
+  "avg per year (percent of account)": {
+   "gains_pct": 37.5,
+   "losses_pct": 24.73,
+   "net_pct": 12.76,
+   "wash_loss_pushed_to_next_year_pct": 0.0,
+   "year_end_paper_losses_pct": 0.04
+  },
+  "years": {
+   "1999": {
+    "gains_pct": 109.1,
+    "losses_pct": 52.5,
+    "net_pct": 56.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.32
+   },
+   "2000": {
+    "gains_pct": 189.4,
+    "losses_pct": 109.4,
+    "net_pct": 80.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2001": {
+    "gains_pct": 39.0,
+    "losses_pct": 36.7,
+    "net_pct": 2.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2002": {
+    "gains_pct": 18.0,
+    "losses_pct": 14.8,
+    "net_pct": 3.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2003": {
+    "gains_pct": 30.4,
+    "losses_pct": 16.2,
+    "net_pct": 14.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2004": {
+    "gains_pct": 14.5,
+    "losses_pct": 13.5,
+    "net_pct": 1.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2005": {
+    "gains_pct": 19.1,
+    "losses_pct": 2.8,
+    "net_pct": 16.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2006": {
+    "gains_pct": 18.0,
+    "losses_pct": 14.0,
+    "net_pct": 3.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2007": {
+    "gains_pct": 20.2,
+    "losses_pct": 11.3,
+    "net_pct": 8.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2008": {
+    "gains_pct": 33.8,
+    "losses_pct": 32.9,
+    "net_pct": 0.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2009": {
+    "gains_pct": 56.0,
+    "losses_pct": 53.8,
+    "net_pct": 2.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.13
+   },
+   "2010": {
+    "gains_pct": 14.6,
+    "losses_pct": 16.2,
+    "net_pct": -1.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2011": {
+    "gains_pct": 9.1,
+    "losses_pct": 14.9,
+    "net_pct": -5.8,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2012": {
+    "gains_pct": 14.6,
+    "losses_pct": 10.6,
+    "net_pct": 4.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2013": {
+    "gains_pct": 9.2,
+    "losses_pct": 6.5,
+    "net_pct": 2.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2014": {
+    "gains_pct": 4.1,
+    "losses_pct": 4.3,
+    "net_pct": -0.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2015": {
+    "gains_pct": 3.8,
+    "losses_pct": 2.4,
+    "net_pct": 1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2016": {
+    "gains_pct": 12.6,
+    "losses_pct": 11.3,
+    "net_pct": 1.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2017": {
+    "gains_pct": 6.7,
+    "losses_pct": 6.2,
+    "net_pct": 0.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2018": {
+    "gains_pct": 15.5,
+    "losses_pct": 18.1,
+    "net_pct": -2.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2019": {
+    "gains_pct": 7.8,
+    "losses_pct": 9.0,
+    "net_pct": -1.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2020": {
+    "gains_pct": 61.2,
+    "losses_pct": 16.3,
+    "net_pct": 45.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2021": {
+    "gains_pct": 49.1,
+    "losses_pct": 37.7,
+    "net_pct": 11.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2022": {
+    "gains_pct": 31.0,
+    "losses_pct": 14.8,
+    "net_pct": 16.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.37
+   },
+   "2023": {
+    "gains_pct": 17.4,
+    "losses_pct": 10.9,
+    "net_pct": 6.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2024": {
+    "gains_pct": 41.2,
+    "losses_pct": 24.6,
+    "net_pct": 16.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2025": {
+    "gains_pct": 45.6,
+    "losses_pct": 31.3,
+    "net_pct": 14.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.43
+   },
+   "2026": {
+    "gains_pct": 158.9,
+    "losses_pct": 99.5,
+    "net_pct": 59.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   }
+  }
+ },
+ "live-like, no re-buy within 31 days after ANY loss": {
+  "per_year_pct": 21.2,
+  "worst_drop_pct": -20.5,
+  "trades": 3664,
+  "wash_sales": 0,
+  "wash_sales_per_year": 0.0,
+  "avg per year (percent of account)": {
+   "gains_pct": 34.73,
+   "losses_pct": 22.68,
+   "net_pct": 12.04,
+   "wash_loss_pushed_to_next_year_pct": 0.0,
+   "year_end_paper_losses_pct": 0.05
+  },
+  "years": {
+   "1999": {
+    "gains_pct": 102.0,
+    "losses_pct": 43.4,
+    "net_pct": 58.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.33
+   },
+   "2000": {
+    "gains_pct": 172.6,
+    "losses_pct": 90.0,
+    "net_pct": 82.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2001": {
+    "gains_pct": 34.6,
+    "losses_pct": 35.2,
+    "net_pct": -0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2002": {
+    "gains_pct": 17.5,
+    "losses_pct": 14.4,
+    "net_pct": 3.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2003": {
+    "gains_pct": 29.4,
+    "losses_pct": 15.8,
+    "net_pct": 13.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2004": {
+    "gains_pct": 13.2,
+    "losses_pct": 12.7,
+    "net_pct": 0.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2005": {
+    "gains_pct": 18.6,
+    "losses_pct": 2.8,
+    "net_pct": 15.8,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2006": {
+    "gains_pct": 17.7,
+    "losses_pct": 14.0,
+    "net_pct": 3.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2007": {
+    "gains_pct": 20.1,
+    "losses_pct": 8.7,
+    "net_pct": 11.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2008": {
+    "gains_pct": 33.0,
+    "losses_pct": 32.0,
+    "net_pct": 1.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2009": {
+    "gains_pct": 50.8,
+    "losses_pct": 50.8,
+    "net_pct": -0.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.13
+   },
+   "2010": {
+    "gains_pct": 13.4,
+    "losses_pct": 15.7,
+    "net_pct": -2.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2011": {
+    "gains_pct": 8.5,
+    "losses_pct": 14.7,
+    "net_pct": -6.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2012": {
+    "gains_pct": 14.5,
+    "losses_pct": 10.6,
+    "net_pct": 3.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2013": {
+    "gains_pct": 9.2,
+    "losses_pct": 6.5,
+    "net_pct": 2.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2014": {
+    "gains_pct": 4.0,
+    "losses_pct": 4.3,
+    "net_pct": -0.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2015": {
+    "gains_pct": 3.8,
+    "losses_pct": 2.4,
+    "net_pct": 1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2016": {
+    "gains_pct": 10.7,
+    "losses_pct": 10.5,
+    "net_pct": 0.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2017": {
+    "gains_pct": 6.7,
+    "losses_pct": 6.1,
+    "net_pct": 0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2018": {
+    "gains_pct": 13.8,
+    "losses_pct": 15.5,
+    "net_pct": -1.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2019": {
+    "gains_pct": 7.7,
+    "losses_pct": 9.0,
+    "net_pct": -1.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2020": {
+    "gains_pct": 59.2,
+    "losses_pct": 15.3,
+    "net_pct": 43.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2021": {
+    "gains_pct": 48.7,
+    "losses_pct": 33.6,
+    "net_pct": 15.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2022": {
+    "gains_pct": 28.8,
+    "losses_pct": 14.9,
+    "net_pct": 13.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.37
+   },
+   "2023": {
+    "gains_pct": 16.5,
+    "losses_pct": 10.8,
+    "net_pct": 5.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2024": {
+    "gains_pct": 37.5,
+    "losses_pct": 23.3,
+    "net_pct": 14.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2025": {
+    "gains_pct": 44.1,
+    "losses_pct": 27.4,
+    "net_pct": 16.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.45
+   },
+   "2026": {
+    "gains_pct": 135.7,
+    "losses_pct": 94.6,
+    "net_pct": 41.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   }
+  }
+ },
+ "realistic, no re-buy within 31 days after ANY loss": {
+  "per_year_pct": 16.7,
+  "worst_drop_pct": -21.2,
+  "trades": 3656,
+  "wash_sales": 0,
+  "wash_sales_per_year": 0.0,
+  "avg per year (percent of account)": {
+   "gains_pct": 29.39,
+   "losses_pct": 22.14,
+   "net_pct": 7.25,
+   "wash_loss_pushed_to_next_year_pct": 0.0,
+   "year_end_paper_losses_pct": 0.02
+  },
+  "years": {
+   "1999": {
+    "gains_pct": 78.9,
+    "losses_pct": 42.9,
+    "net_pct": 36.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.44
+   },
+   "2000": {
+    "gains_pct": 150.6,
+    "losses_pct": 83.3,
+    "net_pct": 67.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2001": {
+    "gains_pct": 32.4,
+    "losses_pct": 33.5,
+    "net_pct": -1.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2002": {
+    "gains_pct": 13.8,
+    "losses_pct": 14.4,
+    "net_pct": -0.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2003": {
+    "gains_pct": 25.3,
+    "losses_pct": 18.0,
+    "net_pct": 7.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2004": {
+    "gains_pct": 10.1,
+    "losses_pct": 12.1,
+    "net_pct": -2.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2005": {
+    "gains_pct": 16.1,
+    "losses_pct": 3.7,
+    "net_pct": 12.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2006": {
+    "gains_pct": 14.5,
+    "losses_pct": 13.6,
+    "net_pct": 0.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2007": {
+    "gains_pct": 16.2,
+    "losses_pct": 10.1,
+    "net_pct": 6.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2008": {
+    "gains_pct": 28.9,
+    "losses_pct": 28.7,
+    "net_pct": 0.2,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2009": {
+    "gains_pct": 42.8,
+    "losses_pct": 51.2,
+    "net_pct": -8.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.06
+   },
+   "2010": {
+    "gains_pct": 11.1,
+    "losses_pct": 14.5,
+    "net_pct": -3.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2011": {
+    "gains_pct": 8.1,
+    "losses_pct": 14.5,
+    "net_pct": -6.5,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2012": {
+    "gains_pct": 13.6,
+    "losses_pct": 9.9,
+    "net_pct": 3.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2013": {
+    "gains_pct": 8.1,
+    "losses_pct": 5.5,
+    "net_pct": 2.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2014": {
+    "gains_pct": 4.6,
+    "losses_pct": 4.0,
+    "net_pct": 0.6,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2015": {
+    "gains_pct": 5.1,
+    "losses_pct": 2.1,
+    "net_pct": 2.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2016": {
+    "gains_pct": 11.0,
+    "losses_pct": 10.3,
+    "net_pct": 0.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2017": {
+    "gains_pct": 6.0,
+    "losses_pct": 6.7,
+    "net_pct": -0.7,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2018": {
+    "gains_pct": 10.9,
+    "losses_pct": 16.0,
+    "net_pct": -5.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2019": {
+    "gains_pct": 7.7,
+    "losses_pct": 6.5,
+    "net_pct": 1.3,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2020": {
+    "gains_pct": 47.0,
+    "losses_pct": 17.6,
+    "net_pct": 29.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2021": {
+    "gains_pct": 42.5,
+    "losses_pct": 32.6,
+    "net_pct": 9.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2022": {
+    "gains_pct": 24.4,
+    "losses_pct": 15.4,
+    "net_pct": 9.0,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.09
+   },
+   "2023": {
+    "gains_pct": 15.3,
+    "losses_pct": 10.2,
+    "net_pct": 5.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2024": {
+    "gains_pct": 30.0,
+    "losses_pct": 23.9,
+    "net_pct": 6.1,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2025": {
+    "gains_pct": 38.7,
+    "losses_pct": 26.8,
+    "net_pct": 11.9,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   },
+   "2026": {
+    "gains_pct": 109.2,
+    "losses_pct": 91.8,
+    "net_pct": 17.4,
+    "wash_loss_pushed_to_next_year_pct": 0.0,
+    "year_end_paper_losses_pct": 0.0
+   }
+  }
+ },
+ "$3,000 account: tax moved into the current year by a December harvest + wash-sale care (24% bracket)": {
+  "losses_moved_per_year": 4.5,
+  "tax_moved_per_year": 1.08,
+  "value_of_paying_that_tax_a_year_later_at_4pct": 0.04,
+  "note": "Moving a loss into this year lowers this year's tax but raises next year's by the same amount (a timing shift), unless your tax rate changes or you stop trading."
+ },
+ "$10,000 account: tax moved into the current year by a December harvest + wash-sale care (24% bracket)": {
+  "losses_moved_per_year": 15.0,
+  "tax_moved_per_year": 3.6,
+  "value_of_paying_that_tax_a_year_later_at_4pct": 0.14,
+  "note": "Moving a loss into this year lowers this year's tax but raises next year's by the same amount (a timing shift), unless your tax rate changes or you stop trading."
+ }
+}
