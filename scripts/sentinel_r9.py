@@ -532,5 +532,28 @@ if G == "taxloss":   # how much tax-loss harvesting / wash-sale care would save 
             "losses_moved_per_year": round(moved, 2), "tax_moved_per_year": round(moved * 0.24, 2), "value_of_paying_that_tax_a_year_later_at_4pct": round(moved * 0.24 * 0.04, 2),
             "note": "Moving a loss into this year lowers this year's tax but raises next year's by the same amount (a timing shift), unless your tax rate changes or you stop trading."}
 
+if G == "cooldown":   # Nov 29: full check of "don't re-buy a stock for N days after selling it at a loss"
+    C2x = {**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}
+    def row(nm, **kw):
+        r, c = run(LIVE, **kw); rr, _ = run(REAL, **kw); r2_, _ = run(C2x, **kw)
+        out = {"live": r, "realistic": rr, "realistic x2 costs": r2_, "years_live": {int(k): round(float(v) * 100, 1) for k, v in yearly(c).items()}}
+        RES[nm] = out; log(nm, r); log("   realistic", rr); return out
+    base = row("base (v3.0 rules)")
+    for d in (7, 14, 21, 31, 45, 60, 90): row(f"no re-buy {d} days after a losing sale", cool=d)
+    for m in (0.02, 0.05): row(f"no re-buy 31 days, only after losses worse than -{int(m*100)}%", cool=31, cool_min=m)
+    row("control: no re-buy 31 days after ANY sale (win or lose)", cool=31, cool_any=True)
+    # luck check: skip random signals so the trade count drops by the same amount as the 31-day rule
+    n0 = base["live"]["trades"]; n31 = RES["no re-buy 31 days after a losing sale"]["live"]["trades"]; q = 1 - n31 / max(n0, 1)
+    pl, plr, pld = [], [], []
+    for sd in range(8):
+        rs = S.SIG & (np.random.default_rng(sd + 11).random(S.SIG.shape) >= q * 1.15)    # a bit more signal-skipping, since some skipped signals would not have been bought anyway
+        r, _ = run(LIVE, sig=rs); rr, _ = run(REAL, sig=rs); pl.append(cagr(r)); plr.append(cagr(rr)); pld.append(r["1999-2026"]["worst_drop_pct"])
+    RES["placebo: random skips (similar trade count)"] = {"live_cagr": sorted(pl), "realistic_cagr": sorted(plr), "live_worst_drop": sorted(pld), "skip_rate": round(float(q * 1.15), 3)}
+    print("placebo live", sorted(pl), "realistic", sorted(plr), "worst drops", sorted(pld), flush=True)
+    # with the v3.3 changes
+    mr, earn, sector = strength_parts(); WF, WL = combo_b(mr, sector), np.where(sector, 1.5, 1.0); lite = S.SIG & ~earn
+    row("v3.3", sig=lite, wmul=WF); row("v3.3 + no re-buy 31 days after a loss", sig=lite, wmul=WF, cool=31)
+    row("v3.3-lite", sig=lite, wmul=WL); row("v3.3-lite + no re-buy 31 days after a loss", sig=lite, wmul=WL, cool=31)
+
 os.makedirs("data", exist_ok=True); json.dump(RES, open(OUT, "w"), indent=1, default=str)
 print("DONE", G, int(time.time() - T_START), "s")

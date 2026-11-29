@@ -238,12 +238,13 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
     prng = np.random.default_rng(seed)
     early_sells = [0]; early_buys = [0]; DT = []          # DT = days with a same-day sell (day trade)
+    LOSSI = {}                                             # Nov 29: (kind, j) -> day of the last losing sale (no re-buy for cool_days)
     for t in range(tr0, D):
         want = "SPY" if S.park_on[t] else ("IEF" if bond and S.BOND_OK[t] else "CASH")
         if want != held_park: cash *= 1 - cp * ((held_park != "CASH") + (want != "CASH")); held_park = want
@@ -301,6 +302,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     if not final: early_sells[0] += 1
                     if age < 1: DT.append(t)
                     sold_today.add((p["k"], j))
+                    if cool_days and trades[-1] < 0: LOSSI[(p["k"], j)] = t
                 else: keep.append(p)
             pos = keep
             # entries (3:45 always; intraday every 15 minutes if on)
@@ -329,6 +331,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     ce_.sort(key=lambda z: z[0])
                 for _, k, j in cand + ce_:
                     if sum(1 for q in pos if q["k"] != "D") >= slots: break
+                    if cool_days and (k, j) in LOSSI and int((DNX[t] - DNX[LOSSI[(k, j)]]).astype(int)) <= cool_days: continue
                     f = px_at(t, k, j, T, fill=True)
                     if f is None or not np.isfinite(f) or f <= 0: continue
                     hv = vhalf is not None and k == "S" and (lambda r_: r_ is not None and r_ > vhalf)(vol_ratio(t, j, T))   # busy dip: half size
@@ -442,7 +445,8 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]: V.append((f"{en} | same-day max 3 per 5 days | every 1 min | 2x costs", dict(xn=1, **ek, **SD[1][1], **b, **C2)))
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+DNX = np.array(ds, dtype="datetime64[D]")
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -495,6 +499,16 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q"):     # Nov 28: v3.3 = v3.2
               ("v3.3 sizing 1.25x / 0.75x, strength only at the 3:45 step", {**V32, **E_, "wmul": wm_of(1.25, 0.75), "wfin_only": True}),
               ("v3.2 + skip earnings dips + sector-wide 1.5x (no strength)", {**V32, **E_, "wmul": np.ones_like(WM)}),
               ("v3.3 sizing 1.25x / 0.75x | 2x costs", {**V32, **E_, "wmul": wm_of(1.25, 0.75), **C2}), ("v3.3 (1.5x / 0.5x) | 2x costs", {**V32, **B33, **C2})]
+    if MODE33 == "C":   # Nov 29: no re-buy for N days after a losing sale, on the live v3.2 rules (+ v3.3 / v3.3-lite)
+        LITE_ = dict(skip=EARN, sect=SECT, sect_lag=SECTL, wmul=np.ones_like(WM))
+        Rb = run(**V32); Rc = run(**V32, cool_days=31); qq = 1 - Rc["trades_per_month"] / max(Rb["trades_per_month"], 1e-9)
+        print(f"31-day rule cut trades by {qq:.1%}; placebo skips random stock dips at about that rate", flush=True)
+        def cplacebo(seed): r_ = np.random.default_rng(seed); return dict(skip=r_.random(S.S_C.shape) < qq * 1.15)
+        V = [("v3.2", V32)] + [(f"v3.2 + no re-buy {d} days after a losing sale", {**V32, "cool_days": d}) for d in (14, 21, 31, 60)]
+        V += [("v3.2 | 2x costs", {**V32, **C2}), ("v3.2 + no re-buy 31 days | 2x costs", {**V32, **C2, "cool_days": 31}),
+              ("v3.3", {**V32, **B33}), ("v3.3 + no re-buy 31 days", {**V32, **B33, "cool_days": 31}),
+              ("v3.3-lite", {**V32, **LITE_}), ("v3.3-lite + no re-buy 31 days", {**V32, **LITE_, "cool_days": 31})]
+        V += [(f"PLACEBO v3.2 + random skips like the 31-day rule (seed {k_})", {**V32, **cplacebo(k_)}) for k_ in (1, 2, 3)]
     if MODE33 == "Q":   # v3.4 test: v3.3-lite (skip earnings + sector-wide 1.5x) + dip quality score, vs v3.2 / v3.3
         import quality_model as QM
         mom12 = S.Cs.shift(5) / S.Cs.shift(257) - 1; MR = np.nan_to_num(mom12.where(S.M).rank(axis=1, pct=True).values, nan=0.5)
@@ -588,6 +602,7 @@ print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily clo
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
 PAIRS = (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
+        (("v3.2", "v3.2 + no re-buy 31 days after a losing sale"), ("v3.3-lite", "v3.3-lite + no re-buy 31 days")) if os.environ.get("V33") == "C" else \
         (("LIVE v3.2 (+5% target, checks every 15 min)", "+ sell at 9:35 if above its 5-day average"), ("v3.0 (3:45 only)", "v3.0 + sell at 9:35 if above its 5-day average")) if os.environ.get("EX3") == "1" else \
         (("LIVE v3.2: target +5%, checks every 15 min", "give back 15% of the profit after +3% | same-day sells max 3 per 5 days | every 5 min"), ("LIVE v3.2: target +5%, checks every 15 min", "target +5% (live) | same-day sells max 3 per 5 days | every 5 min")) if os.environ.get("EX2") == "1" else \
         (("target +5% (live) | same-day max 3 per 5 days | every 15 min", "target +5% (live) | same-day max 3 per 5 days | every 1 min"), ("target +5% (live) | same-day max 3 per 5 days | every 15 min", "give back 15% of the profit after +3% | same-day max 3 per 5 days | every 1 min")) if os.environ.get("EX2") == "M1" else \
