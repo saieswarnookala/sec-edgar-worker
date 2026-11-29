@@ -25,10 +25,17 @@ jobs:
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACC1: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACC2: ${{ secrets.R2_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repo secrets are missing"; exit 1; fi
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then echo "::error::the CLOUDFLARE_API_TOKEN repo secret is missing"; exit 1; fi
+          CLOUDFLARE_ACCOUNT_ID="${ACC1:-${ACC2:-}}"
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then   # look it up from the token (first account it can see)
+            CLOUDFLARE_ACCOUNT_ID=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | jq -r '.result[0].id // empty')
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::could not work out the Cloudflare account ID"; exit 1; fi
+          echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"; echo "CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID" >> "$GITHUB_ENV"
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
           cf() { curl -sS -o /tmp/cf.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
           errs() { jq -c '[.errors[]? | {code, message}]' /tmp/cf.json 2>/dev/null || true; }
@@ -57,7 +64,6 @@ jobs:
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           # deploy from a clean folder so the repo's Worker wrangler.toml is not picked up
