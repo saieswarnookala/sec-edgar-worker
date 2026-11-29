@@ -844,6 +844,7 @@ dash.calc('vs_industry', {
     <button type="button" class="sx-tab" role="tab" data-tab="paper" aria-selected="false">Paper bots</button>
     <button type="button" class="sx-tab" role="tab" data-tab="trading" aria-selected="false">Day trading</button>
     <button type="button" class="sx-tab" role="tab" data-tab="crypto" aria-selected="false">Crypto</button>
+    <button type="button" class="sx-tab" role="tab" data-tab="foresight" aria-selected="false">Foresight (DCF)</button>
     <button type="button" class="sx-tab" role="tab" data-tab="tested" aria-selected="false">Tested strategies</button>
   </div>
 </div>
@@ -1122,6 +1123,19 @@ dash.calc('vs_industry', {
     <li>To go back: set <code>LIVE_STRATEGY=v1</code> in the VM config.</li></ul></section>
 </div>
 
+<div class="sx sx-page sx-off" id="foresight" aria-hidden="true" inert>
+  <section class="sx-sec"><div class="sx-sech"><div><h2>Foresight: what is each stock worth?</h2><p>First piece of the foresight system: a discounted cash flow (DCF) check on 5 test companies, refreshed every Saturday from SEC filings. Three questions per stock: what it's worth on today's cash flows, <b>what growth the price already assumes</b>, and a chance-weighted value across bear / base / bull stories. Research tool, not financial advice.</p></div></div></section>
+  <section class="sx-card"><h3>Summary</h3><div id="fs-sum"><p class="sx-cap">Loading…</p></div></section>
+  <div id="fs-cards"></div>
+  <section class="sx-card"><h3>How to read this</h3><ul class="sx-notes">
+    <li><b>Base DCF</b>: free cash flow (operating cash flow minus capex, last 12 months) grown at the lower of the company's 3- and 5-year sales growth, fading to 3% by year 10, then discounted back to today.</li>
+    <li><b>Price implies</b> (reverse DCF): the yearly cash-flow growth for 10 years that makes the DCF equal today's price. Compare it with the company's track record: far above it means the price needs something new to work (e.g. robotaxis).</li>
+    <li><b>Weighted value</b>: bear, base and bull values times their chances. <b>The chances are placeholders</b> until the progress tracker sets them from evidence.</li>
+    <li><b>3-year return if the market agrees</b>: yearly return if the price moves to the weighted value in 3 years. It doesn't time anything: a stock can stay "over" or "under" for years.</li>
+    <li><b>Sensitivity grid</b>: the base value under other discount rates and long-run growth rates. Green = above today's price. Small changes swing the value a lot, which is why one DCF number alone isn't trustworthy.</li>
+    <li>Discount rate = 10-year Treasury + 5-year beta (shrunk toward 1) × 5%, kept between 7.5% and 13%. Stock-based pay isn't subtracted; the card warns when it's large. Lease debt isn't included.</li>
+    <li>Every weekly result is logged with its date so we can grade the values later, the same way we grade the bots.</li></ul></section>
+</div>
 <div class="sx sx-page sx-off" id="crypto" aria-hidden="true" inert>
   <section class="sx-sec"><div class="sx-sech"><div><h2>Crypto</h2><p>Only one crypto rule survived testing: hold Bitcoin and Ether only while each is above its 50-day average, otherwise T-bills. Paper bot 15 runs it on virtual money with IBIT and ETHA. Research tool, not financial advice.</p></div></div></section>
   <section class="sx-card"><h3>Paper bot 15 right now</h3><div id="cr-live"><p class="sx-cap">Loading…</p></div></section>
@@ -2424,7 +2438,7 @@ dash.calc('vs_industry', {
 <script>
 (() => {
   const tabs = [...document.querySelectorAll('.sx-tab')];
-  const pages = { stock: document.getElementById('stock'), screener: document.getElementById('screener'), custom: document.getElementById('custom'), trading: document.getElementById('trading'), paper: document.getElementById('paper'), start: document.getElementById('start'), liverules: document.getElementById('liverules'), crypto: document.getElementById('crypto') };
+  const pages = { stock: document.getElementById('stock'), screener: document.getElementById('screener'), custom: document.getElementById('custom'), trading: document.getElementById('trading'), paper: document.getElementById('paper'), start: document.getElementById('start'), liverules: document.getElementById('liverules'), crypto: document.getElementById('crypto'), foresight: document.getElementById('foresight') };
   let built = false, cbuilt = false, tbuilt = false, sub = 'overview';
   const money = (v) => (v == null ? '—' : v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M');
   const pct = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%');
@@ -2591,6 +2605,34 @@ dash.calc('vs_industry', {
     h += tr.length ? `<h4 style="margin-top:10px">Virtual trades</h4><ul class="sx-notes">${tr.map((t) => `<li>${esc(t.day)}: ${t.side === 'buy' ? 'Bought' : 'Sold'} ${esc(t.symbol)} at $${(+t.px).toFixed(2)}${t.ret_pct != null ? ' (' + sg(t.ret_pct) + ' on the hold)' : ''}</li>`).join('')}</ul>` : '<p class="sx-cap">No virtual trades yet: first orders fill at the next US close after the first run.</p>';
     out.innerHTML = h;
   };
+  let fsDone = false;
+  const drawForesight = async () => {
+    if (fsDone) return;
+    const sum = document.getElementById('fs-sum'), cards = document.getElementById('fs-cards'); if (!sum) return;
+    const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const usd = (v) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 }));
+    const big = (v) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '−' : '') + (Math.abs(v) >= 1e12 ? '$' + (Math.abs(v) / 1e12).toFixed(2) + 'T' : Math.abs(v) >= 1e9 ? '$' + (Math.abs(v) / 1e9).toFixed(1) + 'B' : '$' + (Math.abs(v) / 1e6).toFixed(0) + 'M'));
+    const pc = (v, d = 0) => (v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(d) + '%');
+    const pp = (v, d = 0) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(d) + '%');
+    const cls = (v) => (v == null ? '' : v >= 0 ? 'sx-good' : 'sx-bad');
+    let d; try { d = await (await fetch('/data/foresight_dcf.json', { credentials: 'same-origin', cache: 'no-store' })).json(); } catch (e) { d = null; }
+    if (!d || !d.companies) { sum.innerHTML = '<p class="sx-cap">No results yet. The DCF job runs every Saturday morning.</p>'; return; }
+    fsDone = true;
+    const C = Object.entries(d.companies);
+    sum.innerHTML = `<p class="sx-cap">Built ${esc(d.built)} · 10-year Treasury ${pp(d.risk_free, 2)} · long-run growth ${pp(d.terminal_growth)}${d.dry ? ' · <b>DRY RUN (test data)</b>' : ''}</p>
+      <div class="sx-tablewrap"><table class="sx-scr sx-wrap"><thead><tr><th>Company</th><th>Price</th><th>Base DCF</th><th>Weighted value</th><th>vs price</th><th>Price implies (10 yrs)</th><th>5-yr sales growth</th><th>Reading</th></tr></thead><tbody>${C.map(([s, v]) => `<tr><td><b>${esc(s)}</b> ${esc(v.name)}<br><span class="sx-cap">${esc(v.why)}</span></td><td>${usd(v.price)}</td><td>${usd(v.base_value)}</td><td><b>${usd(v.weighted_value)}</b></td><td class="${cls(v.upside_now)}"><b>${pc(v.upside_now)}</b></td><td>${v.implied_growth == null ? 'n/a' : pp(v.implied_growth) + '/yr'}</td><td>${pp(v.fundamentals.rev_cagr5)}/yr</td><td class="sx-cap">${esc(v.reading)}</td></tr>`).join('')}</tbody></table></div>`;
+    cards.innerHTML = C.map(([s, v]) => {
+      const f = v.fundamentals, sc = v.scenarios, sen = v.sensitivity;
+      const grid = `<div class="sx-tablewrap"><table class="sx-scr"><thead><tr><th>Discount rate ↓ / long-run growth →</th>${sen.terminal.map((t) => `<th>${pp(t)}</th>`).join('')}</tr></thead><tbody>${sen.rates.map((r, i) => `<tr><td>${pp(r, 1)}${Math.abs(r - v.discount_rate) < 1e-6 ? ' (used)' : ''}</td>${sen.values[i].map((x) => `<td class="${x >= v.price ? 'sx-good' : 'sx-bad'}">${usd(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const warn = v.sbc_pct_fcf != null && v.sbc_pct_fcf > 0.15 ? `<p class="sx-cap">⚠ Stock-based pay is ${pp(v.sbc_pct_fcf)} of free cash flow and isn't subtracted, so these values are on the generous side.</p>` : '';
+      return `<section class="sx-card" id="fs-${esc(s)}"><h3>${esc(v.name)} (${esc(s)}) · ${usd(v.price)} <span class="sx-cap">on ${esc(v.price_day)}</span></h3>
+        <div class="sx-stats"><div class="sx-stat"><span>Weighted value</span><b>${usd(v.weighted_value)}</b></div><div class="sx-stat"><span>vs price</span><b class="${cls(v.upside_now)}">${pc(v.upside_now)}</b></div><div class="sx-stat"><span>Base DCF</span><b>${usd(v.base_value)}</b></div><div class="sx-stat"><span>Price implies</span><b>${v.implied_growth == null ? 'n/a' : pp(v.implied_growth) + '/yr'}</b></div><div class="sx-stat"><span>3-yr return if market agrees</span><b class="${cls(v.ret_3y_if_market_agrees)}">${v.ret_3y_if_market_agrees == null ? '—' : pc(v.ret_3y_if_market_agrees, 1) + '/yr'}</b></div><div class="sx-stat"><span>Discount rate (beta ${v.beta == null ? '—' : v.beta.toFixed(2)})</span><b>${pp(v.discount_rate, 1)}</b></div></div>
+        <p>${esc(v.reading)}${v.implied_fcf_y10 ? ` That means about <b>${big(v.implied_fcf_y10)}</b> of free cash flow a year by year 10 (today ${big(f.fcf)})${v.implied_rev_y10 ? `, or roughly ${big(v.implied_rev_y10)} of sales at today's margin` : ''}.` : ''}</p>
+        <div class="sx-tablewrap"><table class="sx-scr sx-wrap"><thead><tr><th>Scenario</th><th>Story</th><th>Growth, year 1</th><th>FCF margin</th><th>Chance</th><th>Value today</th><th>Value in 3 yrs</th></tr></thead><tbody>${['bear', 'base', 'bull'].map((k) => `<tr><td><b>${k[0].toUpperCase() + k.slice(1)}</b></td><td>${esc(sc[k].story)}</td><td>${pp(sc[k].growth_y1)}</td><td>${pp(sc[k].margin)}</td><td>${pp(sc[k].prob)}</td><td class="${sc[k].value >= v.price ? 'sx-good' : 'sx-bad'}">${usd(sc[k].value)}</td><td>${usd(sc[k].value_3y)}</td></tr>`).join('')}<tr><td><b>Weighted</b></td><td colspan="4" class="sx-cap">chances are placeholders until the progress tracker sets them</td><td><b>${usd(v.weighted_value)}</b></td><td><b>${usd(v.weighted_value_3y)}</b></td></tr></tbody></table></div>
+        <h4 style="margin-top:10px">Sensitivity of the base DCF</h4>${grid}${warn}
+        <p class="sx-cap">Last 12 months to ${esc(f.as_of)}: sales ${big(f.revenue)}, operating cash flow ${big(f.ocf)}, capex ${big(f.capex)}, free cash flow ${big(f.fcf)} (${pp(v.fcf_margin)} margin). Cash + short-term investments ${big(f.cash)}, debt ${big(f.debt)}, shares ${(f.shares / 1e9).toFixed(2)}B. Sales growth: 3-yr ${pp(f.rev_cagr3)}/yr, 5-yr ${pp(f.rev_cagr5)}/yr. Source: SEC XBRL.</p></section>`;
+    }).join('');
+  };
   const drawStart = async () => {
     if (stDone) return; stDone = true;
     let bots = {}; try { bots = (await (await fetch('/data/paper_status.json', { credentials: 'same-origin', cache: 'no-store' })).json()).bots || {}; } catch (e) { return; }
@@ -2625,6 +2667,7 @@ dash.calc('vs_industry', {
     }
     if (name === 'start') drawStart();
     if (name === 'crypto') drawCrypto();
+    if (name === 'foresight') drawForesight();
     if (name === 'paper' && !pbuilt) {
       pbuilt = true;
       pages.paper.appendChild(document.getElementById('sx-paper-tpl').content.cloneNode(true));
@@ -4095,6 +4138,7 @@ const IN2 = (() => {
   if (h === 'start') show('start', false);
   if (h === 'liverules') show('liverules', false);
   if (h === 'crypto') show('crypto', false);
+  if (h === 'foresight') show('foresight', false);
   if (h === 'trading' || h.startsWith('trading-')) show('trading', false);
   if (h === 'tested' || h.startsWith('tested-')) show('tested', false);
   dash.onData(() => { draw(); drawCustom(); drawTrading(); });

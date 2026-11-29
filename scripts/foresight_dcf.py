@@ -41,9 +41,9 @@ T = {
 }
 
 # ---------------- data ----------------
-def _get(url, headers, tries=5):
+def _get(url, headers, tries=5, timeout=60):
     for i in range(tries):
-        try: return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60).read()
+        try: return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout).read()
         except Exception as e:
             print("retry", i + 1, url[:80], str(e)[:100], flush=True); time.sleep(3 * (i + 1))
     raise RuntimeError("fetch failed: " + url[:120])
@@ -52,7 +52,7 @@ def fetch_live():
     ua = os.environ.get("SEC_USER_AGENT") or "Sentinel research contact@example.com"
     facts = {}
     for s, c in CO.items():
-        facts[s] = json.loads(_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c['cik']:010d}.json", {"User-Agent": ua}))
+        facts[s] = json.loads(_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c['cik']:010d}.json", {"User-Agent": ua}, timeout=90)); print("SEC", s, "ok", flush=True)
         time.sleep(0.25)
     H = {"APCA-API-KEY-ID": os.environ.get("APCA_API_KEY_ID", ""), "APCA-API-SECRET-KEY": os.environ.get("APCA_API_SECRET_KEY", "")}
     start = (dt.date.today() - dt.timedelta(days=5 * 366 + 40)).isoformat()
@@ -63,8 +63,9 @@ def fetch_live():
         for s, bl in (js.get("bars") or {}).items(): closes.setdefault(s, []).extend([[b["t"][:10], b["c"]] for b in bl])
         if not js.get("next_page_token"): break
         p["page_token"] = js["next_page_token"]
+    print("prices", {k: len(v) for k, v in closes.items()}, flush=True)
     try:
-        rows = _get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10", {"User-Agent": "Mozilla/5.0"}).decode().strip().splitlines()
+        rows = _get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10", {"User-Agent": "Mozilla/5.0"}, tries=2, timeout=20).decode().strip().splitlines()
         rf = next(float(r.split(",")[1]) / 100 for r in reversed(rows[1:]) if r.split(",")[1] not in (".", ""))
     except Exception as e:
         print("FRED failed, using 4.3%:", e); rf = 0.043
