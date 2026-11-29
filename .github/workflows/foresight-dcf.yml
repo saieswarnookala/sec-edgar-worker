@@ -1,0 +1,32 @@
+name: "Foresight DCF (5 test companies)"
+on:
+  schedule:
+    - cron: '37 14 * * 6'   # Saturdays ~9:37 am ET: weekly refresh after Friday's close
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: foresight-dcf
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline tests
+        run: python test-foresight-dcf.py
+      - name: Value
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+        run: python -u scripts/foresight_dcf.py
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
+          git add data/foresight_dcf.json data/foresight_dcf_log.json; git commit -qm "foresight DCF $(date -u +%F)" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep $((5 + RANDOM % 15)); done; exit 1
