@@ -413,6 +413,9 @@ if (!mode) {
   if (Math.abs(r.retPct - ((104 / 102) * (4003.12 / 3990) - 1) * 100) > 1e-9) throw new Error('twr math');
   const M2 = P.monthlyData({ ledger: [], verify, today: '2026-11-30', manualFlows: [{ date: '2026-11-25', amount: 3880 }] });
   if (Math.round(M2.rows.at(-1).flows) !== 3880 + 92) throw new Error('manual flow should replace the inferred one that day');
+  const v3 = [['2026-11-17', 102], ['2026-11-24', 104], ['2026-11-27', 102.5], ['2026-11-30', 4003.12]].map(([today, equity]) => ({ today, equity }));
+  const M3 = P.monthlyData({ ledger: [], verify: v3, today: '2026-11-30', manualFlows: [{ date: '2026-11-30', amount: 3893.33 }] });
+  if (Math.abs(M3.rows.at(-1).retPct - ((104 / 102) * (102.5 / 104) * (4003.12 / (102.5 + 3893.33)) - 1) * 100) > 1e-9) throw new Error('same-day deposit should earn that day\'s return');
   const W = P.weeklyData({ ledger: [], verify, today: '2026-11-30' });
   if (!(Math.abs(W.retPct - (4003.12 / 3996 - 1) * 100) < 1e-9) || W.flows) throw new Error('weekly: ' + JSON.stringify(W));
   const { monthlySvg } = await import('./report.mjs'); const svg = monthlySvg(M);

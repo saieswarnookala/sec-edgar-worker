@@ -62,7 +62,7 @@ export function periodReturn(verify, from, to, flows) {
   for (const [i, x] of inP.entries()) {
     if (!before && i === 0) continue;   // bot started mid-period: the first day is the base
     const f = flows[x.today] || 0; net += f;
-    if (prev > 0) g *= (x.equity - f) / prev;
+    if (prev + f > 0) g *= x.equity / (prev + f);   // money arrives at the start of the day (Robinhood instant deposits), so it earns that day's return
     prev = x.equity;
   }
   const start = before ? before.equity : inP[0].equity, end = inP.at(-1).equity;
