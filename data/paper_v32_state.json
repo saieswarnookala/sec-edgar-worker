@@ -1578,6 +1578,21 @@
    "park": "IEF",
    "equity": 10297.14,
    "orders": []
+  },
+  {
+   "at": "2026-11-30T15:50:49.536Z",
+   "ny_time": "10:50",
+   "phase": "intraday",
+   "stock_signals": [
+    "EBAY",
+    "HRL",
+    "MDT",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10296.43,
+   "orders": []
   }
  ],
  "vs": {
@@ -1699,7 +1714,7 @@
    }
   ]
  },
- "updated": "2026-11-30T15:45:37.854Z",
+ "updated": "2026-11-30T15:50:49.536Z",
  "twin": {
   "cash": 202.52317150999886,
   "positions": [
