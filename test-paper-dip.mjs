@@ -278,5 +278,13 @@ console.log('ok   fractional sizing for small live account');
   const st2 = { history: [], checks: [] };
   const out2 = await runV33({ st: st2, g, today: D[2], days: D, ph: 'intraday', park: 'QQQ', ny: { hour: '11', minute: '00' }, dry: true, v32Intraday, virtualStep, ua: '', fetchFn: async () => { throw new Error('offline'); } });
   ok(out2.skipped_earnings.length === 0 && st2.vs.positions.length === 2 && out2.sec.ua === false, 'no SEC access: nothing skipped, still trades');
+  ok(st.cool.positions.length === st.vs.positions.length && st.history[0].cool_equity > 0, 'run: no-rebuy twin matches v3.3 when nothing is blocked');
+  const { coolBlocked } = mod;
+  const tv = { trades: [{ symbol: 'L1', exit_date: '2026-11-02', ret_pct: -6.1 }, { symbol: 'L2', exit_date: '2026-10-29', ret_pct: -7 }, { symbol: 'W1', exit_date: '2026-11-20', ret_pct: -4.9 }, { symbol: 'G1', exit_date: '2026-11-25', ret_pct: 5.0 }] };
+  const blk = coolBlocked(tv, '2026-12-03');
+  ok(blk.has('L1') && !blk.has('L2') && !blk.has('W1') && !blk.has('G1') && coolBlocked(undefined, '2026-12-03').size === 0, 'no-rebuy: -5% loss blocks 31 days; small losses and wins never block ' + [...blk]);
+  const st3 = { history: [], checks: [], cool: { cash: 10000, positions: [], park: {}, trades: [{ symbol: 'AAA', kind: 'stock', exit_date: '2026-11-25', ret_pct: -8 }] } };
+  await runV33({ st: st3, g, today: D[2], days: D, ph: 'final', park: 'QQQ', ny: { hour: '15', minute: '45' }, dry: true, v32Intraday, virtualStep, ua: '', fetchFn: async () => { throw new Error('offline'); } });
+  ok(!st3.cool.positions.some((p) => p.symbol === 'AAA') && st3.vs.positions.some((p) => p.symbol === 'AAA') && st3.history[0].cool_blocked.includes('AAA'), 'run: no-rebuy twin skips AAA (lost 8% 5 days ago), v3.3 still buys it');
   console.log(`ok   bot 19 v3.3: momentum ranks, 8-K earnings window (after-${V33.earnCutMin / 60 | 0}:45 shift), sector-wide peers, 15/10/5% sizes, room cap, all-1x = v3.2, SEC outage safe`);
 }

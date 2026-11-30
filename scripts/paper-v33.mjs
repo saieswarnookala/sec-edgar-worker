@@ -11,10 +11,21 @@
 // 2013-2026 only: realistic 17.8 -> 18.0% (most of the gain came from 2000-2009), so this runs on paper first.
 // Two twins run in the same state file, same start day and prices: plain v3.2 (twin) and v3.3-lite (lite: skip earnings dips +
 // sector-wide 1.5x, no strength sizing; Nov 28 replay 2016-2026: 31.6%/yr, worst -15.6% vs v3.2 30.5%, -16.8%).
+// Third twin (Nov 29 2026): v3.3 + no re-buy for 31 calendar days after a sale that lost more than 5% (stocks and ETFs).
+// 5-minute replay 2016-2026: v3.3 33.9 -> 34.6%/yr, worst -16.9 -> -17.0% (within luck); on the daily 1999-2012 test the same
+// rule cut the worst drop -27 -> -21%. Paper only: it's crash insurance we can't prove from recent data.
 import { readFileSync, existsSync } from 'node:fs';
 import { decide, roundQty, VBOT_START, WEIGHT, SLOTS, MAX_HOLD, BUFFER } from './paper-dip.mjs';
 import { POOL } from './clear-leader.mjs';
 
+export const COOL = { days: 31, minLossPct: 5 };
+/** symbols (stocks or ETFs) sold at a loss worse than -5% within the last 31 calendar days: no re-buy */
+export function coolBlocked(vs, today, { days = COOL.days, minLossPct = COOL.minLossPct } = {}) {
+  const t = Date.parse(today + 'T12:00:00Z'), out = new Set();
+  for (const x of (vs && vs.trades) || []) if (x.ret_pct < -minLossPct && x.exit_date && (t - Date.parse(x.exit_date + 'T12:00:00Z')) / 864e5 <= days) out.add(x.symbol);
+  return out;
+}
+const without = (o, set) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !set.has(k)));
 export const V33 = { hi: 1.5, lo: 0.5, sector: 1.5, sectorCut: -0.05, sectorPeers: 3, earnDays: 5, earnCutMin: 15 * 60 + 45, momFrom: 257, momTo: 5, minRoom: 0.02 };
 const r2 = (x) => +x.toFixed(2);
 
@@ -167,7 +178,7 @@ export async function filingsFor({ syms, meta, cache, today, refresh, ua, fetchF
 }
 
 // One run of bot 19 (called from scripts/paper-v32.mjs right after bot 12, with the same market data).
-// st is mutated in place: { start_day, vs (v3.3), lite (v3.3-lite), twin (plain v3.2 from the same day), history, checks, sec_day }.
+// st is mutated in place: { start_day, vs (v3.3), lite (v3.3-lite), twin (plain v3.2 from the same day), cool (v3.3 + no re-buy), history, checks, sec_day }.
 export async function runV33({ st, g, today, days, ph, park, ny, dry, v32Intraday, virtualStep, ua = process.env.SEC_USER_AGENT, fetchFn = fetch }) {
   const { prices, closes, members = [] } = g, scores = Object.fromEntries(Object.entries(g.scores || {}).filter(([s]) => !POOL.includes(s))), etfScores = g.etfScores || {};
   st.start_day ||= today;
@@ -183,17 +194,21 @@ export async function runV33({ st, g, today, days, ph, park, ny, dry, v32Intrada
     const r = v32Intraday({ vs: st.vs, today, days, prices, scores: cb.scores, etfScores, park, mult: cb.mult });
     const lt = v32Intraday({ vs: st.lite, today, days, prices, scores: cb.scores, etfScores, park, mult: cb.multLite });
     const tw = v32Intraday({ vs: st.twin, today, days, prices, scores, etfScores, park });
-    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done });
+    const bl = coolBlocked(st.cool, today), cl = v32Intraday({ vs: st.cool, today, days, prices, scores: without(cb.scores, bl), etfScores: without(etfScores, bl), park, mult: cb.mult });
+    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; st.cool = cl.vs;
+    Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, cool_equity: cl.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done, cool_orders: cl.done, cool_blocked: [...bl] });
   } else {
     const r = v33Step({ vs: st.vs, today, days, prices, closes, scores: cb.scores, park, etfScores, mult: cb.mult });
     const lt = v33Step({ vs: st.lite, today, days, prices, closes, scores: cb.scores, park, etfScores, mult: cb.multLite });
     const tw = virtualStep({ vs: st.twin, today, days, prices, closes, scores, park, scale: 1, etfScores });
-    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done });
+    const bl = coolBlocked(st.cool, today), cl = v33Step({ vs: st.cool, today, days, prices, closes, scores: without(cb.scores, bl), park, etfScores: without(etfScores, bl), mult: cb.mult });
+    st.vs = r.vs; st.lite = lt.vs; st.twin = tw.vs; st.cool = cl.vs;
+    Object.assign(check, { equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, cool_equity: cl.equity, orders: r.done, lite_orders: lt.done, twin_orders: tw.done, cool_orders: cl.done, cool_blocked: [...bl] });
     const todays = (st.checks || []).filter((c) => c.at.slice(0, 10) === check.at.slice(0, 10) && c.phase === 'intraday');
     const tl = (key) => todays.flatMap((c) => (c[key] || []).map((o) => `${c.ny_time} ${o}`));
-    st.history = [...(st.history || []), { today, equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, spy: prices.SPY, park: park || 'CASH', stock_signals: Object.keys(scores).length, skipped_earnings: cb.skipped,
+    st.history = [...(st.history || []), { today, equity: r.equity, lite_equity: lt.equity, twin_equity: tw.equity, cool_equity: cl.equity, cool_blocked: [...bl], spy: prices.SPY, park: park || 'CASH', stock_signals: Object.keys(scores).length, skipped_earnings: cb.skipped,
       intraday_checks: todays.length, intraday_orders: tl('orders'), lite_intraday_orders: tl('lite_orders'), twin_intraday_orders: tl('twin_orders'),
-      orders: r.done, lite_orders: lt.done, twin_orders: tw.done }].slice(-400);
+      orders: r.done, lite_orders: lt.done, twin_orders: tw.done, cool_orders: cl.done, cool_intraday_orders: tl('cool_orders') }].slice(-400);
   }
   st.checks = [...(st.checks || []), check].slice(-200); st.updated = check.at;
   return check;
