@@ -2015,6 +2015,22 @@
    "orders": [
     "BUY $1029 TSN (dip -10.01%, during the day)"
    ]
+  },
+  {
+   "at": "2026-11-30T20:15:37.195Z",
+   "ny_time": "15:15",
+   "phase": "intraday",
+   "stock_signals": [
+    "BF.B",
+    "EBAY",
+    "HRL",
+    "MDT",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10306.54,
+   "orders": []
   }
  ],
  "vs": {
@@ -2163,7 +2179,7 @@
    }
   ]
  },
- "updated": "2026-11-30T20:00:40.051Z",
+ "updated": "2026-11-30T20:15:37.195Z",
  "twin": {
   "cash": 202.52317150999886,
   "positions": [
