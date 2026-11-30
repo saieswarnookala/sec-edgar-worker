@@ -58,7 +58,7 @@ const arrow = (v) => (v == null ? '' : v >= 0 ? '▲ ' : '▼ ');
 function sheet(W = 960) {
   const P = 32, RH = 46, out = []; let y = P;
   const text = (x, yy, s, { size = 20, weight = 400, fill = C.ink, anchor = 'start', mono = false, ls = 0 } = {}) =>
-    out.push(`<text x="${x}" y="${yy}" font-family="${mono ? 'DejaVu Sans Mono' : 'DejaVu Sans'}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}>${esc(s)}</text>`);
+    out.push(`<text x="${x}" y="${yy}" font-family="${mono ? 'DejaVu Sans Mono' : 'DejaVu Sans'}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}${mono ? ' xml:space="preserve"' : ''}>${esc(s)}</text>`);
   const rect = (x, yy, w, h, fill, r = 10, stroke) => out.push(`<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1"` : ''}/>`);
   const tw = (s, size) => String(s).length * size * 0.68;
   return {
@@ -95,6 +95,25 @@ function sheet(W = 960) {
       y += 24;
     },
     note(s, c = C.muted, size = 15) { text(P, y + 18, s, { size, fill: c }); y += 28; },
+    banner(label, title, color) {   // colored status card: label (e.g. ACTION NEEDED) + wrapped title
+      const tl = wrapText(title, 54), h = 52 + tl.length * 30;
+      rect(P, y, W - 2 * P, h, color, 12); out.push(`<rect x="${P}" y="${y}" width="${W - 2 * P}" height="${h}" rx="12" fill="${C.bg}" fill-opacity="0.82"/>`);
+      rect(P, y, 8, h, color, 4);
+      text(P + 26, y + 30, label, { size: 13, weight: 700, fill: color, ls: 2 });
+      tl.forEach((l, i) => text(P + 26, y + 62 + i * 30, l, { size: 23, weight: 700 }));
+      y += h + 22;
+    },
+    lines(body, max = 44) {   // free text: wraps long lines; table-like lines (2+ spaces or |) use the mono font
+      const src = String(body ?? '').replace(/\r/g, '').split('\n'); let n = 0;
+      for (const raw of src) {
+        const mono = /\S {2,}\S|\|/.test(raw), size = mono ? 15 : 17, wrapped = raw.trim() ? wrapText(raw, Math.floor((W - 2 * P) / (size * (mono ? 0.61 : 0.56)))) : [''];
+        for (const l of wrapped) {
+          if (n >= max) { text(P, y + 18, `… ${src.length} lines in total; the full text is in the bot's log (journalctl)`, { size: 14, fill: C.dim }); y += 28; return; }
+          if (l) text(P, y + 18, l, { size, fill: C.ink, mono }); y += l ? (mono ? 23 : 27) : 12; n++;
+        }
+      }
+      y += 8;
+    },
     svg(foot) {
       y += 6; out.push(`<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="1"/>`);
       text(P, y + 28, foot || 'Sentinel · automated report', { size: 13, fill: C.dim }); text(W - P, y + 28, 'Not financial advice', { size: 13, fill: C.dim, anchor: 'end' });
@@ -146,6 +165,25 @@ export function ordersSvg(D) {
   else S.note('No orders.', C.muted, 17);
   for (const l of D.result || []) S.note(l);
   return S.svg('Sentinel · dip strategy v3.2 · fill report with profits comes after the close');
+}
+function wrapText(s, width) {
+  const out = []; let cur = '';
+  for (const w of String(s).split(/(\s+)/)) {
+    if ((cur + w).length > width && cur.trim()) { out.push(cur.trimEnd()); cur = w.trimStart(); }
+    else cur += w;
+    while (cur.length > width) { out.push(cur.slice(0, width)); cur = cur.slice(width); }
+  }
+  if (cur.trim()) out.push(cur.trimEnd());
+  return out.length ? out : [''];
+}
+const ALERT_LEVEL = (p) => (p >= 5 ? ['ACTION NEEDED', C.red] : p === 4 ? ['NEEDS ATTENTION', C.amber] : p === 3 ? ['UPDATE', C.blue] : ['FYI', C.dim]);
+/** any plain alert as a Sentinel card. A = { title, body, priority, when } */
+export function alertSvg(A) {
+  const S = sheet(), [label, color] = ALERT_LEVEL(A.priority ?? 3);
+  S.brand('Dip bot · Alert', A.when || '');
+  S.banner(label, String(A.title || '').replace(/^Dip bot( v3\.2)?:\s*/i, ''), color);
+  S.lines(A.body);
+  return S.svg('Sentinel · dip strategy v3.2 · alert');
 }
 /** PNG bytes, or null when the optional renderer / fonts are not installed */
 export async function reportPng(svg) {

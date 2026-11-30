@@ -379,3 +379,27 @@ if (!mode) {
   if (!/Dip buys vs close: \+0.20% \(1 fills\)/.test(fillsText(S))) throw new Error('fills text');
   console.log('ok   fills: real fill cost vs close / next open, parking split');
 }
+
+{ // every alert is an image card (like the reports); NTFY_IMAGES=0 keeps plain text
+  const { notify, alertLine } = await import('./live-dip.mjs');
+  const { alertSvg } = await import('./report.mjs');
+  const svg = alertSvg({ title: 'Dip bot: Robinhood login expired', body: 'Run login.\nAccount  $102.40   Cash  $0.80', priority: 5, when: 'Mon' });
+  if (!/ACTION NEEDED/.test(svg) || !/Robinhood login expired/.test(svg) || /Dip bot: Robinhood/.test(svg) || !/xml:space="preserve"/.test(svg)) throw new Error('alert card');
+  if (alertLine('\n  first line\nsecond') !== 'first line' || alertLine('') !== 'see image') throw new Error('alertLine');
+  const saved = { fetch: globalThis.fetch, topic: process.env.NTFY_TOPIC, url: process.env.NTFY_URL, img: process.env.NTFY_IMAGES }, calls = [];
+  globalThis.fetch = async (u, o) => { calls.push({ u, method: o.method, h: o.headers, png: Buffer.isBuffer(o.body) }); return { ok: true, status: 200, text: async () => '' }; };
+  process.env.NTFY_TOPIC = 'test-topic'; process.env.NTFY_URL = 'http://ntfy.invalid'; delete process.env.NTFY_IMAGES;
+  try {
+    await notify('Dip bot: test alert', 'If you see this, alerts work.', { priority: 2 });
+    const c = calls.at(-1);
+    if (c.method !== 'PUT' || !c.png || c.h.Filename !== 'trades.png' || c.h.Message !== 'If you see this, alerts work.') throw new Error('notify should send an image: ' + JSON.stringify(c));
+    process.env.NTFY_IMAGES = '0';
+    await notify('Dip bot: test alert', 'plain please', { priority: 2 });
+    if (calls.at(-1).method !== 'POST' || calls.at(-1).png) throw new Error('NTFY_IMAGES=0 should send text');
+    await notify('x', 'y', { plain: true }); if (calls.at(-1).method !== 'POST') throw new Error('plain flag');
+  } finally {
+    globalThis.fetch = saved.fetch;
+    for (const [k, v] of [['NTFY_TOPIC', saved.topic], ['NTFY_URL', saved.url], ['NTFY_IMAGES', saved.img]]) if (v == null) delete process.env[k]; else process.env[k] = v;
+  }
+  console.log('ok   alerts: every alert is an image card; NTFY_IMAGES=0 or image failure falls back to text');
+}

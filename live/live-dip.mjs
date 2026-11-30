@@ -22,7 +22,7 @@ import { POOL } from '../scripts/clear-leader.mjs';
 import { HOME, connect, call, login, ensureFresh, tokenSecondsLeft, AuthRequired } from './rh-client.mjs';
 import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert } from './orders.mjs';
 import { claudeClient, UnexpectedAction } from './claude-exec.mjs';
-import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg } from './report.mjs';
+import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg } from './report.mjs';
 import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey } from './periodic.mjs';
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
@@ -51,7 +51,13 @@ const saveState = (s) => writeFileSync(STATE, JSON.stringify(s, null, 1));
 const ny = (d = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute + +p.second / 60, hm: `${p.hour}:${p.minute}` }; };
 
 // ---- alerts ----
-export async function notify(title, body, { priority = 3, tags = '' } = {}) {
+// Every alert goes out as a Sentinel image card (like the weekly/daily reports) with a one-line text; plain text only if the image
+// can't be made or sent (plain: true), or when NTFY_IMAGES=0 in config.env.
+export async function notify(title, body, { priority = 3, tags = '', plain = false } = {}) {
+  if (!plain && E.NTFY_TOPIC && E.NTFY_IMAGES !== '0') {
+    const n = ny(), png = await reportPng(alertSvg({ title, body, priority, when: `${dateLabel(n.date)} · ${n.hm} ET` })).catch(() => null);
+    if (png) return notifyImage(title, png, alertLine(body), body, { priority, tags });
+  }
   console.log(`[alert p${priority}] ${title}\n${body}`);
   if (!E.NTFY_TOPIC) { console.error('ntfy skipped: NTFY_TOPIC is empty in config.env'); return; }
   // headers must be plain ASCII (a stray symbol in the title makes fetch throw); a non-200 reply used to be ignored silently
@@ -77,7 +83,7 @@ export const sampleOrders = () => formatTradeAlert({ mode: 'live', today: '2026-
   keep: [{ symbol: 'CRWD' }, { symbol: 'ANET' }], orders: [{ symbol: 'AMD', side: 'sell', shares: 0.025, why: 'bounced above 5-day average' }, { symbol: 'IEF', side: 'sell', shares: 0.11, why: 'parking: fund dip buys' }, { symbol: 'WST', side: 'buy', dollars: 10.2, why: 'dip -10.5%' }],
   placed: [{ symbol: 'AMD', side: 'sell', shares: 0.025, state: 'queued' }, { symbol: 'IEF', side: 'sell', shares: 0.11, state: 'queued' }, { symbol: 'WST', side: 'buy', dollars: 10.2, state: 'queued' }], failed: [], skipped: [], park: 'IEF', account: 102.4, buyingPower: 0.8, slots: 10, heavyVolume: [], etfs: ['XLE'] });
 export async function notifyImage(title, png, line, fallbackBody, { priority = 3, tags = '' } = {}) {
-  if (!png || !E.NTFY_TOPIC) return notify(title, fallbackBody, { priority, tags });
+  if (!png || !E.NTFY_TOPIC) return notify(title, fallbackBody, { priority, tags, plain: true });
   const headers = { Title: String(title).replace(/[^\x20-\x7E]/g, '-'), Message: String(line).replace(/[^\x20-\x7E]/g, '-').slice(0, 900), Filename: 'trades.png', Priority: String(priority), Tags: tags };
   for (let i = 1; i <= 3; i++) {
     try {
@@ -87,8 +93,11 @@ export async function notifyImage(title, png, line, fallbackBody, { priority = 3
     } catch (e) { console.error(`ntfy image failed (try ${i}):`, e.message); }
     if (i < 3) await new Promise((res) => setTimeout(res, 5000 * i));
   }
-  return notify(title, fallbackBody, { priority, tags });
+  return notify(title, fallbackBody, { priority, tags, plain: true });
 }
+/** first meaningful line of an alert body, for the phone's text preview */
+export const alertLine = (body) => (String(body ?? '').split('\n').map((l) => l.trim()).find(Boolean) || 'see image').slice(0, 300);
+const dateLabel = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 // wash-sale guard (see wash.mjs): Roth bot drops buys of stocks the regular account sold at a loss in the last 31 days
 export function dropWashBuys(orders, blocked, log) {
   if (!blocked?.size) return orders;
