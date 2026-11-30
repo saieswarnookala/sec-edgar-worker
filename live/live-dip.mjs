@@ -419,7 +419,9 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
       const iTitle = `${preview ? 'PREVIEW (nothing placed) ' : ''}${mode === 'live' ? 'LIVE' : 'DRY'} dip bot v3.2 ${today} ${now.hm} ET: ${placed.length} order(s)${failed.length ? `, ${failed.length} failed` : ''}`;
       const iBody = [...placed.map((o) => `${o.side.toUpperCase()} ${o.symbol} ${o.dollars != null ? '$' + o.dollars : o.shares + ' sh'} - ${o.why}`), ...failed.map((o) => `FAILED ${o.side} ${o.symbol}: ${o.error}`), `park: ${park || 'CASH'} | dips seen: ${Object.keys(g.scores).length} stocks, ${Object.keys(g.etfScores || {}).length} ETFs`].join('\n') || 'no orders';
       const amt = (o) => (o.dollars != null ? '$' + (+o.dollars).toFixed(2) : `${+(+o.shares).toFixed(4)} sh`);
-      const D = { title: `${preview ? 'PREVIEW · ' : mode === 'live' ? '' : 'DRY · '}Dip bot · ${now.hm} ET check`, when: today, account: accountValue,
+      const isDip = (o) => !/^parking/.test(String(o.why || ''));   // dip slots after this check: held dip positions - dip sells + dip buys
+      const slotsUsed = positions.length - placed.filter((o) => o.side === 'sell' && isDip(o) && positions.some((p) => p.symbol === o.symbol)).length + placed.filter((o) => o.side === 'buy' && isDip(o)).length;
+      const D = { title: `${preview ? 'PREVIEW · ' : mode === 'live' ? '' : 'DRY · '}Dip bot · ${now.hm} ET check`, when: today, account: accountValue, free: cash, slotsUsed, slots: SLOTS,
         orders: [...placed.map((o) => ({ side: o.side, symbol: o.symbol, amount: amt(o), reason: category(o.why, o.side, o.symbol, ETF_DIP_LIST), status: o.dry ? 'Dry run' : 'Placed', ok: o.dry ? null : true })),
           ...failed.map((o) => ({ side: o.side, symbol: o.symbol, amount: amt(o), reason: category(o.why, o.side, o.symbol, ETF_DIP_LIST), status: 'FAILED', ok: false }))],
         result: [`Dips seen now: ${Object.keys(g.scores).length} stocks, ${Object.keys(g.etfScores || {}).length} ETFs · spare cash in ${park || 'cash'}`, ...failed.map((o) => `FAILED ${o.symbol}: ${String(o.error).slice(0, 80)}`)] };
