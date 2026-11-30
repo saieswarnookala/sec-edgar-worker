@@ -1,5 +1,64 @@
 {
- "history": [],
+ "history": [
+  {
+   "today": "2026-11-30",
+   "equity": 10000.59,
+   "lite_equity": 10001.1,
+   "twin_equity": 10028.64,
+   "cool_equity": 10000.59,
+   "cool_blocked": [],
+   "spy": 734.69,
+   "park": "IEF",
+   "stock_signals": 5,
+   "skipped_earnings": [
+    "MDT"
+   ],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "10:00 BUY $1500 WST (dip -12.08%, during the day, 1.5x)",
+    "10:00 BUY $1000 HRL (dip -11.15%, during the day, 1x)",
+    "10:00 BUY $1500 EBAY (dip -10.35%, during the day, 1.5x)",
+    "10:55 BUY $999 BF.B (dip -10.17%, during the day, 1x)",
+    "15:00 BUY $1495 TSN (dip -10.01%, during the day, 1.5x)"
+   ],
+   "lite_intraday_orders": [
+    "10:00 BUY $1000 WST (dip -12.08%, during the day, 1x)",
+    "10:00 BUY $1000 HRL (dip -11.15%, during the day, 1x)",
+    "10:00 BUY $1000 EBAY (dip -10.35%, during the day, 1x)",
+    "10:55 BUY $999 BF.B (dip -10.17%, during the day, 1x)",
+    "15:00 BUY $998 TSN (dip -10.01%, during the day, 1x)"
+   ],
+   "twin_intraday_orders": [
+    "10:00 BUY $1000 WST (dip -12.08%, during the day)",
+    "10:00 BUY $1000 MDT (dip -11.41%, during the day)",
+    "10:00 BUY $1000 HRL (dip -11.15%, during the day)",
+    "10:00 BUY $1000 SJM (dip -10.65%, during the day)",
+    "10:00 BUY $1000 EBAY (dip -10.35%, during the day)",
+    "10:55 BUY $1001 BF.B (dip -10.17%, during the day)",
+    "14:50 BUY $999 J (dip -10.01%, during the day)",
+    "15:00 BUY $999 TSN (dip -10.01%, during the day)"
+   ],
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_intraday_orders": [
+    "10:00 BUY $1500 WST (dip -12.08%, during the day, 1.5x)",
+    "10:00 BUY $1000 HRL (dip -11.15%, during the day, 1x)",
+    "10:00 BUY $1500 EBAY (dip -10.35%, during the day, 1.5x)",
+    "10:55 BUY $999 BF.B (dip -10.17%, during the day, 1x)",
+    "15:00 BUY $1495 TSN (dip -10.01%, during the day, 1.5x)"
+   ]
+  }
+ ],
  "checks": [
   {
    "at": "2026-11-30T15:00:37.772Z",
@@ -1132,6 +1191,47 @@
    "lite_orders": [],
    "twin_orders": [],
    "cool_orders": [],
+   "cool_blocked": []
+  },
+  {
+   "at": "2026-11-30T20:45:41.505Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 5,
+   "skipped_earnings": [
+    "MDT"
+   ],
+   "sizes": {
+    "BF.B": "strength rank 53% -> 1x",
+    "EBAY": "strength rank 90% -> 1.5x",
+    "HRL": "strength rank 49% -> 1x",
+    "MDT": "earnings 8-K in the 5-day window",
+    "WST": "strength rank 94% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 5,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10000.59,
+   "lite_equity": 10001.1,
+   "twin_equity": 10028.64,
+   "cool_equity": 10000.59,
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_orders": [
+    "SELL IEF (resize parking)"
+   ],
    "cool_blocked": []
   }
  ],
@@ -2358,7 +2458,7 @@
   }
  },
  "vs": {
-  "cash": 0.00000453335042038816,
+  "cash": 200.0117345233504,
   "positions": [
    {
     "symbol": "WST",
@@ -2412,12 +2512,12 @@
    }
   ],
   "park": {
-   "IEF": 38.404102
+   "IEF": 36.22164
   },
   "trades": []
  },
  "lite": {
-  "cash": 0.00003170410013808578,
+  "cash": 200.02184264410013,
   "positions": [
    {
     "symbol": "WST",
@@ -2471,12 +2571,12 @@
    }
   ],
   "park": {
-   "IEF": 54.764837
+   "IEF": 52.582265
   },
   "trades": []
  },
  "twin": {
-  "cash": 0.000031722969765723974,
+  "cash": 200.57281240296976,
   "positions": [
    {
     "symbol": "WST",
@@ -2552,12 +2652,12 @@
    }
   ],
   "park": {
-   "IEF": 21.955888
+   "IEF": 19.767304
   },
   "trades": []
  },
  "cool": {
-  "cash": 0.00000453335042038816,
+  "cash": 200.0117345233504,
   "positions": [
    {
     "symbol": "WST",
@@ -2611,9 +2711,9 @@
    }
   ],
   "park": {
-   "IEF": 38.404102
+   "IEF": 36.22164
   },
   "trades": []
  },
- "updated": "2026-11-30T20:30:34.832Z"
+ "updated": "2026-11-30T20:45:41.505Z"
 }

@@ -96,6 +96,40 @@
     "SELL IEF (resize parking)",
     "BUY $1013 CRWD (dip -13%)"
    ]
+  },
+  {
+   "today": "2026-11-30",
+   "equity": 10328.54,
+   "twin_equity": 10214.93,
+   "spy": 734.69,
+   "park": "IEF",
+   "stock_signals": 5,
+   "etf_signals": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "10:00 SELL ANET (+6.66%, target)",
+    "10:00 BUY $1028 WST (dip -12.08%, during the day)",
+    "10:00 BUY $1028 MDT (dip -11.41%, during the day)",
+    "10:00 BUY $1028 HRL (dip -11.15%, during the day)",
+    "10:00 BUY $1028 SJM (dip -10.65%, during the day)",
+    "10:00 BUY $1028 EBAY (dip -10.35%, during the day)",
+    "10:30 SELL CRWD (+6.89%, target)",
+    "10:55 BUY $1030 BF.B (dip -10.17%, during the day)",
+    "14:50 BUY $1029 J (dip -10.01%, during the day)",
+    "15:00 BUY $1029 TSN (dip -10.01%, during the day)"
+   ],
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)",
+    "SELL CRWD (bounced above 5-day average)",
+    "BUY $1021 HRL (dip -12%)",
+    "BUY $1021 WST (dip -12%)",
+    "BUY $1021 BF.B (dip -11.9%)",
+    "BUY $1021 EBAY (dip -11.4%)",
+    "BUY $1021 MDT (dip -11.1%)"
+   ]
   }
  ],
  "checks": [
@@ -2047,10 +2081,29 @@
    "park": "IEF",
    "equity": 10312.43,
    "orders": []
+  },
+  {
+   "at": "2026-11-30T20:45:40.262Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [
+    "BF.B",
+    "EBAY",
+    "HRL",
+    "MDT",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10328.54,
+   "twin_equity": 10214.93,
+   "orders": [
+    "SELL IEF (resize parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 0.00004353658755462675,
+  "cash": 206.57080617658755,
   "positions": [
    {
     "symbol": "WST",
@@ -2126,7 +2179,7 @@
    }
   ],
   "park": {
-   "IEF": 22.739495
+   "IEF": 20.485463
   },
   "trades": [
    {
@@ -2195,21 +2248,53 @@
    }
   ]
  },
- "updated": "2026-11-30T20:30:34.816Z",
+ "updated": "2026-11-30T20:45:40.262Z",
  "twin": {
-  "cash": 202.52317150999886,
+  "cash": 204.29856254499805,
   "positions": [
    {
-    "symbol": "CRWD",
-    "entry_date": "2026-11-27",
-    "qty": 4.705682,
-    "entry_px": 215.19,
-    "dip_pct": -13,
+    "symbol": "HRL",
+    "entry_date": "2026-11-30",
+    "qty": 45.940757,
+    "entry_px": 22.235,
+    "dip_pct": -12,
+    "size_pct": 10
+   },
+   {
+    "symbol": "WST",
+    "entry_date": "2026-11-30",
+    "qty": 2.769774,
+    "entry_px": 368.8,
+    "dip_pct": -12,
+    "size_pct": 10
+   },
+   {
+    "symbol": "BF.B",
+    "entry_date": "2026-11-30",
+    "qty": 36.09515,
+    "entry_px": 28.3,
+    "dip_pct": -11.9,
+    "size_pct": 10
+   },
+   {
+    "symbol": "EBAY",
+    "entry_date": "2026-11-30",
+    "qty": 9.291365,
+    "entry_px": 109.94,
+    "dip_pct": -11.4,
+    "size_pct": 10
+   },
+   {
+    "symbol": "MDT",
+    "entry_date": "2026-11-30",
+    "qty": 10.717019,
+    "entry_px": 95.315,
+    "dip_pct": -11.1,
     "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 97.175787
+   "IEF": 53.501724
   },
   "trades": [
    {
@@ -2242,6 +2327,14 @@
     "entry_date": "2026-11-23",
     "exit_date": "2026-11-25",
     "ret_pct": 1.97,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "CRWD",
+    "kind": "stock",
+    "entry_date": "2026-11-27",
+    "exit_date": "2026-11-30",
+    "ret_pct": 9.29,
     "reason": "bounced above 5-day average"
    }
   ]
