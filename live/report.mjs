@@ -245,7 +245,7 @@ export function watchSvg(D) {
   S.kpis([{ label: 'SPY 5 days', value: pct(D.spy5 * 100), color: tone(D.spy5) },
     { label: 'Buy signals', value: String(D.signals.length), color: D.signals.length ? C.green : C.ink, sub: D.signals.slice(0, 3).join(', ') },
     { label: 'Closest', value: close[0] ? close[0].s : '–', sub: close[0] ? `needs ${pct((close[0].buyAt / close[0].px - 1) * 100)}` : '' },
-    { label: 'Dip slots', value: `${D.slotsUsed ?? 0} / 10`, sub: 'in use' }]);
+    { label: 'Dip slots', value: D.slotsUsed == null ? '—' : `${D.slotsUsed} / 10`, sub: D.slotsUsed == null ? 'see the live bot' : 'in use' }]);
   S.section('Closest to a buy', { v: 'buys at 10%+ below SPY over 5 days', c: C.dim });
   S.table([{ h: 'Stock', w: 12, a: 'start' }, { h: 'Price', w: 14 }, { h: '5-day', w: 12 }, { h: 'vs SPY', w: 12 }, { h: 'Needs to fall', w: 16 }, { h: 'Buys below', w: 15 }, { h: 'Status', w: 15, a: 'start' }],
     D.rows.map((x) => { const q = x.ex <= -0.10; return [{ v: x.s }, { v: money(x.px) }, { v: pct(x.r5 * 100), c: tone(x.r5) }, { v: pct(x.ex * 100), c: C.red }, { v: q ? '—' : pct((x.buyAt / x.px - 1) * 100), c: C.muted }, { v: money(x.buyAt) }, x.own ? { v: 'Own it', pill: C.blue } : q ? { v: 'Buy signal', pill: C.green } : { v: 'Watching', pill: C.dim }]; }));

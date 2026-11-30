@@ -1,7 +1,7 @@
 // Dip watch list (read-only, no orders, saves nothing): S&P 500 stocks and ETFs closest to the dip bot's buy rules right now.
 // Stock rule: above its 200-day average AND 5-day return at least 10 pts worse than SPY's. ETF rule: above 200-day average AND 5-day return <= -5%.
 // Output: job log + GitHub step summary. Usage: APCA_API_KEY_ID=.. APCA_API_SECRET_KEY=.. node scripts/dip-watch.mjs
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { gatherSignals, PAPER, DIP, LOOKBACK, TREND, ETF_DIP_LIST, ETF_DIP, ETF_LOOKBACK } from './paper-dip.mjs';
 
 const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
@@ -45,5 +45,11 @@ async function main() {
     '', '"Qualifies below" assumes SPY stays where it is. Read-only: no orders, nothing saved.'];
   console.log(L.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, L.join('\n') + '\n');
+  // same Sentinel image card the live bot sends at 10:15 (needs live/ deps: cd live && npm ci); holdings unknown here, so slots show '—'
+  try {
+    const { watchSvg, reportPng } = await import('../live/report.mjs');
+    const png = await reportPng(watchSvg({ today, time: `${ny.hour}:${ny.minute}`, spy5: spyR, signals: Object.keys(g.scores), rows: st, etfs: et.slice(0, 3), slotsUsed: null }));
+    if (png) { writeFileSync('dip-watch.png', png); console.log('wrote dip-watch.png'); }
+  } catch (e) { console.log('watch image skipped:', e.message); }
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1); });
