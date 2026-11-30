@@ -81,6 +81,21 @@
     "BOUGHT 356 NIFTYBEES @ 292.30"
    ],
    "orders": 2
+  },
+  {
+   "day": "2026-11-30",
+   "equity": 1022844.15,
+   "nifty": 25947.6,
+   "cash": 20091.57,
+   "liquid": 0.0,
+   "stocks": 0,
+   "park": {
+    "NIFTYBEES": 3391
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 0,
+   "filled": [],
+   "orders": 0
   }
  ],
  "started": "2026-11-23",
@@ -94,7 +109,6 @@
   "GROWW",
   "HEGRAPHITE",
   "ICICIAMC",
-  "LENSKART",
   "MEESHO",
   "PINELABS",
   "PWL",
