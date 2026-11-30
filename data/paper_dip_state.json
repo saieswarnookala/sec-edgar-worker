@@ -1,10 +1,34 @@
 {
  "positions": [
   {
-   "symbol": "CRWD",
-   "entry_date": "2026-11-27",
-   "qty": 4,
-   "dip_pct": -12.7
+   "symbol": "WST",
+   "entry_date": "2026-11-30",
+   "qty": 2,
+   "dip_pct": -12.4
+  },
+  {
+   "symbol": "EBAY",
+   "entry_date": "2026-11-30",
+   "qty": 9,
+   "dip_pct": -12.2
+  },
+  {
+   "symbol": "BF.B",
+   "entry_date": "2026-11-30",
+   "qty": 34,
+   "dip_pct": -11.6
+  },
+  {
+   "symbol": "MDT",
+   "entry_date": "2026-11-30",
+   "qty": 10,
+   "dip_pct": -11.1
+  },
+  {
+   "symbol": "TSN",
+   "entry_date": "2026-11-30",
+   "qty": 15,
+   "dip_pct": -10
   }
  ],
  "history": [
@@ -1144,7 +1168,155 @@
     "SELL 1 AMD (held 5 days (max 5))",
     "BUY 4 CRWD (dip -12.7%)"
    ]
+  },
+  {
+   "run": "2026-11-30T20:25:32.637Z",
+   "today": "2026-11-30",
+   "ny_time": "15:25",
+   "equity": 9899.56,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "BF.B": {
+     "ratio": 0.83,
+     "today_est": 2048179
+    },
+    "EBAY": {
+     "ratio": 1.1,
+     "today_est": 7010803
+    },
+    "MDT": {
+     "ratio": 0.59,
+     "today_est": 9259142
+    },
+    "TSN": {
+     "ratio": 0.9,
+     "today_est": 2030045
+    },
+    "WST": {
+     "ratio": 1.16,
+     "today_est": 772510
+    },
+    "STZ": {
+     "ratio": 0.81,
+     "today_est": 1368252
+    },
+    "J": {
+     "ratio": 1.38,
+     "today_est": 631518
+    },
+    "KDP": {
+     "ratio": 0.84,
+     "today_est": 19192022
+    },
+    "KR": {
+     "ratio": 0.79,
+     "today_est": 5360081
+    },
+    "SJM": {
+     "ratio": 1.61,
+     "today_est": 1642113
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 37 pts (needs 7.5+ to stay)",
+   "spy": 733.95,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {
+    "BF.B": -0.11562633508630271,
+    "EBAY": -0.1216925881807499,
+    "MDT": -0.11051655130159321,
+    "TSN": -0.10030620211911079,
+    "WST": -0.12368630301170214
+   },
+   "sells": [
+    {
+     "symbol": "CRWD",
+     "qty": 4,
+     "reason": "bounced above 5-day average"
+    }
+   ],
+   "buys": [
+    {
+     "symbol": "WST",
+     "qty": 2,
+     "dip_pct": -12.4
+    },
+    {
+     "symbol": "EBAY",
+     "qty": 9,
+     "dip_pct": -12.2
+    },
+    {
+     "symbol": "BF.B",
+     "qty": 34,
+     "dip_pct": -11.6
+    },
+    {
+     "symbol": "MDT",
+     "qty": 10,
+     "dip_pct": -11.1
+    },
+    {
+     "symbol": "TSN",
+     "qty": 15,
+     "dip_pct": -10
+    }
+   ],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.496,
+    "equity": 10157.38,
+    "orders": 6
+   },
+   "etf_bot": {
+    "equity": 10148.1,
+    "twin_equity": 10104.46,
+    "etf_signals": 0,
+    "orders": 6
+   },
+   "mix_bot": {
+    "equity": 10103.79,
+    "drift_signals": 0,
+    "orders": 6
+   },
+   "short_bot": {
+    "equity": 10104.46,
+    "twin_equity": 10104.46,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 6
+   },
+   "bond_bot": {
+    "equity": 10067.04,
+    "twin_equity": 10067.88,
+    "park": "IEF",
+    "orders": 7
+   },
+   "v3_bot": {
+    "equity": 10104.4,
+    "park": "IEF",
+    "orders": 7
+   },
+   "v31_bot": {
+    "equity": 10067.04,
+    "drift": 2,
+    "orders": 7
+   },
+   "tuned_bot": {
+    "equity": 10309.04,
+    "signals": 9,
+    "orders": 9
+   },
+   "orders": [
+    "SELL 4 CRWD (bounced above 5-day average)",
+    "BUY 2 WST (dip -12.4%)",
+    "BUY 9 EBAY (dip -12.2%)",
+    "BUY 34 BF.B (dip -11.6%)",
+    "BUY 10 MDT (dip -11.1%)",
+    "BUY 15 TSN (dip -10%)"
+   ]
   }
  ],
- "updated": "2026-11-27T17:25:31.722Z"
+ "updated": "2026-11-30T20:25:32.637Z"
 }

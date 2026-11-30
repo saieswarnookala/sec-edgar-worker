@@ -98,17 +98,66 @@
     "SELL AMD (held 5 days (max 5))",
     "BUY $1504 CRWD (dip -12.7%)"
    ]
+  },
+  {
+   "today": "2026-11-30",
+   "equity": 10157.38,
+   "spy": 733.95,
+   "scale": 1.496,
+   "vol_rank": 0.996,
+   "spy_vol_pct": 32.1,
+   "park": "CASH",
+   "orders": [
+    "SELL CRWD (bounced above 5-day average)",
+    "BUY $1520 WST (dip -12.4%)",
+    "BUY $1520 EBAY (dip -12.2%)",
+    "BUY $1520 BF.B (dip -11.6%)",
+    "BUY $1520 MDT (dip -11.1%)",
+    "BUY $1520 TSN (dip -10%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 8525.380447685,
+  "cash": 2559.6609628299993,
   "positions": [
    {
-    "symbol": "CRWD",
-    "entry_date": "2026-11-27",
-    "qty": 6.957127,
-    "entry_px": 216.25,
-    "dip_pct": -12.7,
+    "symbol": "WST",
+    "entry_date": "2026-11-30",
+    "qty": 4.140448,
+    "entry_px": 367,
+    "dip_pct": -12.4,
+    "size_pct": 15
+   },
+   {
+    "symbol": "EBAY",
+    "entry_date": "2026-11-30",
+    "qty": 13.951014,
+    "entry_px": 108.92,
+    "dip_pct": -12.2,
+    "size_pct": 15
+   },
+   {
+    "symbol": "BF.B",
+    "entry_date": "2026-11-30",
+    "qty": 53.55223,
+    "entry_px": 28.375,
+    "dip_pct": -11.6,
+    "size_pct": 15
+   },
+   {
+    "symbol": "MDT",
+    "entry_date": "2026-11-30",
+    "qty": 15.946526,
+    "entry_px": 95.29,
+    "dip_pct": -11.1,
+    "size_pct": 15
+   },
+   {
+    "symbol": "TSN",
+    "entry_date": "2026-11-30",
+    "qty": 24.213919,
+    "entry_px": 62.755,
+    "dip_pct": -10,
     "size_pct": 15
    }
   ],
@@ -161,8 +210,16 @@
     "exit_date": "2026-11-27",
     "ret_pct": -13.32,
     "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "CRWD",
+    "kind": "stock",
+    "entry_date": "2026-11-27",
+    "exit_date": "2026-11-30",
+    "ret_pct": 8.48,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-11-27T17:25:31.722Z"
+ "updated": "2026-11-30T20:25:32.637Z"
 }
