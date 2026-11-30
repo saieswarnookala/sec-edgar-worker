@@ -776,7 +776,27 @@
     "BUY 315 HPQ",
     "BUY 29 ADI"
    ]
+  },
+  {
+   "run": "2026-11-30T11:05:58.513Z",
+   "today": "2026-11-30",
+   "equity": 99906.24,
+   "dry": false,
+   "tif": "day",
+   "earnings_reactions_checked": 1,
+   "signals": [],
+   "sells": [],
+   "buys": [],
+   "park": {
+    "spy_held": 14,
+    "spy_delta": -1,
+    "spy_price": 728.32,
+    "stock_value": 87850
+   },
+   "orders": [
+    "SELL 1 SPY (park)"
+   ]
   }
  ],
- "updated": "2026-11-27T11:06:09.959Z"
+ "updated": "2026-11-30T11:05:58.513Z"
 }
