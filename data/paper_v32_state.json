@@ -1963,10 +1963,28 @@
    "park": "IEF",
    "equity": 10291.01,
    "orders": []
+  },
+  {
+   "at": "2026-11-30T19:50:34.429Z",
+   "ny_time": "14:50",
+   "phase": "intraday",
+   "stock_signals": [
+    "BF.B",
+    "EBAY",
+    "J",
+    "MDT",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10289.61,
+   "orders": [
+    "BUY $1029 J (dip -10.01%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 0.000005993746526655741,
+  "cash": 0.000039400874584316625,
   "positions": [
    {
     "symbol": "WST",
@@ -2021,10 +2039,19 @@
     "dip_pct": -10.17,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "J",
+    "entry_date": "2026-11-30",
+    "qty": 7.100692,
+    "entry_px": 144.91,
+    "dip_pct": -10.01,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 45.186977
+   "IEF": 33.962353
   },
   "trades": [
    {
@@ -2093,7 +2120,7 @@
    }
   ]
  },
- "updated": "2026-11-30T19:45:37.718Z",
+ "updated": "2026-11-30T19:50:34.429Z",
  "twin": {
   "cash": 202.52317150999886,
   "positions": [
