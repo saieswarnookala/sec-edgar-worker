@@ -206,7 +206,7 @@ export function weeklySvg(W) {
   S.brand('Dip bot · Weekly summary', `${shortDate(W.from)} – ${shortDate(W.to)}`);
   const wk = W.retPct !== undefined ? W.retPct : chg(W.startEq, W.endEq), realized = W.sells.reduce((a, x) => a + (x.pl || 0), 0), wins = W.sells.filter((x) => x.pl > 0).length;
   S.kpis([{ label: 'Account', value: money(W.endEq) },
-    { label: 'This week', value: wk == null ? 'n/a' : arrow(wk) + Math.abs(wk).toFixed(1) + '%', color: tone(wk), sub: W.gain != null ? money(W.gain, true) + (W.flows ? ` · deposits ${money(W.flows, true)}` : '') : W.startEq != null && W.endEq != null ? money(W.endEq - W.startEq, true) : '', subColor: tone(wk) },
+    { label: 'This week', value: wk == null ? 'n/a' : arrow(wk) + Math.abs(wk).toFixed(1) + '%', color: tone(wk), sub: W.gain != null ? money(W.gain, true) + (W.flows ? ' (ex deposits)' : '') : W.startEq != null && W.endEq != null ? money(W.endEq - W.startEq, true) : '', subColor: tone(wk) },
     { label: 'Realized', value: money(realized, true), color: tone(realized), sub: W.sells.length ? `${wins}/${W.sells.length} wins` : 'no sells' },
     { label: W.spyPct == null ? 'vs SPY' : `vs SPY (${pct(W.spyPct)})`, value: wk == null || W.spyPct == null ? 'n/a' : (wk - W.spyPct >= 0 ? '+' : '') + (wk - W.spyPct).toFixed(1), color: wk == null || W.spyPct == null ? C.muted : tone(wk - W.spyPct), sub: wk == null || W.spyPct == null ? '' : 'pts' }]);
   if (W.sells.length) {
@@ -227,7 +227,7 @@ export function monthlySvg(M) {
   const R = (m) => (m.retPct !== undefined ? m.retPct : chg(m.startEq, m.endEq)), cur = M.rows.at(-1) || {}, mc = R(cur);
   S.brand('Dip bot · Monthly report card', monthLabel(M.month));
   S.kpis([{ label: 'Account', value: money(cur.endEq) },
-    { label: 'This month', value: mc == null ? 'n/a' : arrow(mc) + Math.abs(mc).toFixed(1) + '%', color: tone(mc), sub: cur.gain != null ? money(cur.gain, true) + (cur.flows ? ` · deposits ${money(cur.flows, true)}` : '') : cur.startEq != null ? money(cur.endEq - cur.startEq, true) : '', subColor: tone(mc) },
+    { label: 'This month', value: mc == null ? 'n/a' : arrow(mc) + Math.abs(mc).toFixed(1) + '%', color: tone(mc), sub: cur.gain != null ? money(cur.gain, true) + (cur.flows ? ' (ex deposits)' : '') : cur.startEq != null ? money(cur.endEq - cur.startEq, true) : '', subColor: tone(mc) },
     { label: 'Realized', value: money(cur.realized || 0, true), color: tone(cur.realized), sub: cur.trades ? `${cur.trades} trades` : 'no trades' },
     { label: 'Win rate', value: cur.trades ? Math.round((cur.wins / cur.trades) * 100) + '%' : 'n/a', sub: cur.trades ? `${cur.wins} of ${cur.trades}` : '' }]);
   S.section('Month by month');
