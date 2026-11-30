@@ -1506,20 +1506,34 @@
    "orders": [
     "SELL IEF (resize parking)"
    ]
+  },
+  {
+   "at": "2026-11-30T15:00:35.804Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "EBAY",
+    "HRL",
+    "MDT",
+    "SJM",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10275.85,
+   "orders": [
+    "SELL ANET (+6.66%, target)",
+    "BUY $1028 WST (dip -12.08%, during the day)",
+    "BUY $1028 MDT (dip -11.41%, during the day)",
+    "BUY $1028 HRL (dip -11.15%, during the day)",
+    "BUY $1028 SJM (dip -10.65%, during the day)",
+    "BUY $1028 EBAY (dip -10.35%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 204.38991106967816,
+  "cash": 0.00005303246780385962,
   "positions": [
-   {
-    "symbol": "ANET",
-    "entry_date": "2026-11-27",
-    "qty": 5.987778,
-    "entry_px": 170.1,
-    "dip_pct": -11.33,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
    {
     "symbol": "CRWD",
     "entry_date": "2026-11-27",
@@ -1528,10 +1542,55 @@
     "dip_pct": -13.57,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "WST",
+    "entry_date": "2026-11-30",
+    "qty": 2.804773,
+    "entry_px": 366.37,
+    "dip_pct": -12.08,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "MDT",
+    "entry_date": "2026-11-30",
+    "qty": 10.876216,
+    "entry_px": 94.48,
+    "dip_pct": -11.41,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "HRL",
+    "entry_date": "2026-11-30",
+    "qty": 46.049068,
+    "entry_px": 22.315,
+    "dip_pct": -11.15,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "SJM",
+    "entry_date": "2026-11-30",
+    "qty": 8.065816,
+    "entry_px": 127.4,
+    "dip_pct": -10.65,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "EBAY",
+    "entry_date": "2026-11-30",
+    "qty": 9.299411,
+    "entry_px": 110.5,
+    "dip_pct": -10.35,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 86.608691
+   "IEF": 44.519396
   },
   "trades": [
    {
@@ -1581,10 +1640,18 @@
     "exit_date": "2026-11-27",
     "ret_pct": 5.02,
     "reason": "target +5% during the day"
+   },
+   {
+    "symbol": "ANET",
+    "kind": "stock",
+    "entry_date": "2026-11-27",
+    "exit_date": "2026-11-30",
+    "ret_pct": 6.66,
+    "reason": "target +5% during the day"
    }
   ]
  },
- "updated": "2026-11-27T17:45:34.046Z",
+ "updated": "2026-11-30T15:00:35.804Z",
  "twin": {
   "cash": 202.52317150999886,
   "positions": [
