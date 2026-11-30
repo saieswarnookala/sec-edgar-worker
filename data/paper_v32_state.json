@@ -1997,10 +1997,28 @@
    "park": "IEF",
    "equity": 10288.1,
    "orders": []
+  },
+  {
+   "at": "2026-11-30T20:00:40.051Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "BF.B",
+    "EBAY",
+    "MDT",
+    "TSN",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10289.68,
+   "orders": [
+    "BUY $1029 TSN (dip -10.01%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 0.000039400874584316625,
+  "cash": 0.00004353658755462675,
   "positions": [
    {
     "symbol": "WST",
@@ -2064,10 +2082,19 @@
     "dip_pct": -10.01,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "TSN",
+    "entry_date": "2026-11-30",
+    "qty": 16.405735,
+    "entry_px": 62.72,
+    "dip_pct": -10.01,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 33.962353
+   "IEF": 22.739495
   },
   "trades": [
    {
@@ -2136,7 +2163,7 @@
    }
   ]
  },
- "updated": "2026-11-30T19:55:44.176Z",
+ "updated": "2026-11-30T20:00:40.051Z",
  "twin": {
   "cash": 202.52317150999886,
   "positions": [
