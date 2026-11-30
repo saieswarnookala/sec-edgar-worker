@@ -41,19 +41,48 @@ const eqLastUpTo = (verify, d) => [...verify].filter((v) => v.today <= d && v.eq
 const closeUpTo = (spy, d) => { const k = Object.keys(spy).filter((x) => x <= d).sort().at(-1); return k ? spy[k] : null; };
 const closeBefore = (spy, d) => { const k = Object.keys(spy).filter((x) => x < d).sort().at(-1); return k ? spy[k] : null; };
 
-export function weeklyData({ ledger, verify, today, holding = [], spy = {} }) {
+// ---- deposits / withdrawals: returns are time-weighted, so adding money is not counted as profit
+// A day's flow is taken from state.flows (recorded with: node live-dip.mjs deposit <amount> [YYYY-MM-DD]; negative = withdrawal),
+// else inferred when the account jumps more than FLOW_JUMP in one day (a 10-stock dip book + bonds can't move 25% in a day).
+export const FLOW_JUMP = 0.25;
+export function dayFlows(verify, manual = []) {
+  const v = verify.filter((x) => x.equity > 0), out = {};
+  for (const m of manual) out[m.date] = (out[m.date] || 0) + m.amount;
+  for (let i = 1; i < v.length; i++) {
+    const d = v[i].today, prev = v[i - 1].equity, eq = v[i].equity;
+    if (out[d] == null && Math.abs(eq / prev - 1) > FLOW_JUMP) out[d] = eq - prev;   // whole jump = money moved in or out
+  }
+  return out;
+}
+/** time-weighted return % and money flows between the close before `from` (or the first day) and the last close up to `to` */
+export function periodReturn(verify, from, to, flows) {
+  const v = verify.filter((x) => x.equity > 0 && x.today <= to), before = v.filter((x) => x.today < from).at(-1), inP = v.filter((x) => x.today >= from);
+  if (!inP.length) return { retPct: null, flows: 0, gain: null };
+  let prev = before ? before.equity : inP[0].equity, g = 1, net = 0;
+  for (const [i, x] of inP.entries()) {
+    if (!before && i === 0) continue;   // bot started mid-period: the first day is the base
+    const f = flows[x.today] || 0; net += f;
+    if (prev > 0) g *= (x.equity - f) / prev;
+    prev = x.equity;
+  }
+  const start = before ? before.equity : inP[0].equity, end = inP.at(-1).equity;
+  return { retPct: (g - 1) * 100, flows: net, gain: end - start - net };
+}
+
+export function weeklyData({ ledger, verify, today, holding = [], spy = {}, manualFlows = [] }) {
   const from = mondayOf(today), sells = ledger.filter((x) => x.side === 'sell' && x.date >= from && x.date <= today);
   const s0 = spyStart(spy, verify, from), s1 = closeUpTo(spy, today);
   return { from, to: today, startEq: eqBefore(verify, from) ?? eqFirstFrom(verify, from), endEq: eqLastUpTo(verify, today), spyPct: s0 && s1 ? (s1 / s0 - 1) * 100 : null,
-    sells, buys: ledger.filter((x) => x.side === 'buy' && x.date >= from && x.date <= today).length, holding };
+    ...periodReturn(verify, from, today, dayFlows(verify, manualFlows)), sells, buys: ledger.filter((x) => x.side === 'buy' && x.date >= from && x.date <= today).length, holding };
 }
 
-export function monthlyData({ ledger, verify, today, spy = {} }) {
+export function monthlyData({ ledger, verify, today, spy = {}, manualFlows = [] }) {
+  const F = dayFlows(verify, manualFlows);
   const months = [...new Set([...verify.filter((v) => v.equity > 0).map((v) => monthKey(v.today)), ...ledger.map((x) => monthKey(x.date))])].filter((m) => m <= monthKey(today)).sort();
   const rows = months.map((m) => {
     const first = m + '-01', last = m + '-31', sells = ledger.filter((x) => x.side === 'sell' && monthKey(x.date) === m);
     const s0 = spyStart(spy, verify, first), s1 = closeUpTo(spy, last);
-    return { month: m, startEq: eqBefore(verify, first) ?? eqFirstFrom(verify, first), endEq: eqLastUpTo(verify, last), spyPct: s0 && s1 ? (s1 / s0 - 1) * 100 : null,
+    return { month: m, startEq: eqBefore(verify, first) ?? eqFirstFrom(verify, first), endEq: eqLastUpTo(verify, last), spyPct: s0 && s1 ? (s1 / s0 - 1) * 100 : null, ...periodReturn(verify, first, last, F),
       realized: sells.reduce((a, x) => a + (x.pl || 0), 0), trades: sells.length, wins: sells.filter((x) => x.pl > 0).length };
   });
   return { month: monthKey(today), rows };

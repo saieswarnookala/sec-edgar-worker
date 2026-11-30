@@ -204,9 +204,9 @@ const chg = (a, b) => (a > 0 && b != null ? (b / a - 1) * 100 : null);
 export function weeklySvg(W) {
   const S = sheet();
   S.brand('Dip bot · Weekly summary', `${shortDate(W.from)} – ${shortDate(W.to)}`);
-  const wk = chg(W.startEq, W.endEq), realized = W.sells.reduce((a, x) => a + (x.pl || 0), 0), wins = W.sells.filter((x) => x.pl > 0).length;
+  const wk = W.retPct !== undefined ? W.retPct : chg(W.startEq, W.endEq), realized = W.sells.reduce((a, x) => a + (x.pl || 0), 0), wins = W.sells.filter((x) => x.pl > 0).length;
   S.kpis([{ label: 'Account', value: money(W.endEq) },
-    { label: 'This week', value: wk == null ? 'n/a' : arrow(wk) + Math.abs(wk).toFixed(1) + '%', color: tone(wk), sub: W.startEq != null && W.endEq != null ? money(W.endEq - W.startEq, true) : '', subColor: tone(wk) },
+    { label: 'This week', value: wk == null ? 'n/a' : arrow(wk) + Math.abs(wk).toFixed(1) + '%', color: tone(wk), sub: W.gain != null ? money(W.gain, true) + (W.flows ? ` · deposits ${money(W.flows, true)}` : '') : W.startEq != null && W.endEq != null ? money(W.endEq - W.startEq, true) : '', subColor: tone(wk) },
     { label: 'Realized', value: money(realized, true), color: tone(realized), sub: W.sells.length ? `${wins}/${W.sells.length} wins` : 'no sells' },
     { label: W.spyPct == null ? 'vs SPY' : `vs SPY (${pct(W.spyPct)})`, value: wk == null || W.spyPct == null ? 'n/a' : (wk - W.spyPct >= 0 ? '+' : '') + (wk - W.spyPct).toFixed(1), color: wk == null || W.spyPct == null ? C.muted : tone(wk - W.spyPct), sub: wk == null || W.spyPct == null ? '' : 'pts' }]);
   if (W.sells.length) {
@@ -219,23 +219,25 @@ export function weeklySvg(W) {
   if (W.holding?.length) { S.section('Holding into next week');
     S.table([{ h: 'Stock', w: 12, a: 'start' }, { h: 'Bought', w: 15 }, { h: 'Now', w: 15 }, { h: 'Gain', w: 14 }, { h: 'Days held (max 5)', w: 22 }],
       W.holding.map((h) => [{ v: h.symbol }, { v: money(h.buy) }, { v: money(h.now) }, { v: arrow(h.pct) + pct(h.pct).replace(/^[+-]/, ''), c: tone(h.pct) }, { bar: { n: h.day ?? 0, of: 5 } }])); }
-  return S.svg('Sentinel · weekly summary · account change includes any deposits or withdrawals');
+  return S.svg('Sentinel · weekly summary · returns exclude deposits and withdrawals');
 }
 /** M = { month: 'YYYY-MM', rows: [{ month, startEq, endEq, spyPct, realized, trades, wins }] } newest last */
 export function monthlySvg(M) {
   const S = sheet();
-  const cur = M.rows.at(-1) || {}, mc = chg(cur.startEq, cur.endEq);
+  const R = (m) => (m.retPct !== undefined ? m.retPct : chg(m.startEq, m.endEq)), cur = M.rows.at(-1) || {}, mc = R(cur);
   S.brand('Dip bot · Monthly report card', monthLabel(M.month));
   S.kpis([{ label: 'Account', value: money(cur.endEq) },
-    { label: 'This month', value: mc == null ? 'n/a' : arrow(mc) + Math.abs(mc).toFixed(1) + '%', color: tone(mc), sub: cur.startEq != null ? money(cur.endEq - cur.startEq, true) : '', subColor: tone(mc) },
+    { label: 'This month', value: mc == null ? 'n/a' : arrow(mc) + Math.abs(mc).toFixed(1) + '%', color: tone(mc), sub: cur.gain != null ? money(cur.gain, true) + (cur.flows ? ` · deposits ${money(cur.flows, true)}` : '') : cur.startEq != null ? money(cur.endEq - cur.startEq, true) : '', subColor: tone(mc) },
     { label: 'Realized', value: money(cur.realized || 0, true), color: tone(cur.realized), sub: cur.trades ? `${cur.trades} trades` : 'no trades' },
     { label: 'Win rate', value: cur.trades ? Math.round((cur.wins / cur.trades) * 100) + '%' : 'n/a', sub: cur.trades ? `${cur.wins} of ${cur.trades}` : '' }]);
   S.section('Month by month');
   S.table([{ h: 'Month', w: 14, a: 'start', text: true }, { h: 'Start', w: 13 }, { h: 'End', w: 13 }, { h: 'Return', w: 12 }, { h: 'SPY', w: 11 }, { h: 'Realized', w: 13 }, { h: 'Trades', w: 9 }, { h: 'Wins', w: 9 }],
-    M.rows.map((m) => { const c = chg(m.startEq, m.endEq); return [{ v: monthLabel(m.month), b: m.month === M.month }, { v: money(m.startEq) }, { v: money(m.endEq) }, { v: c == null ? 'n/a' : arrow(c) + pct(c).replace(/^[+-]/, ''), c: tone(c) }, { v: pct(m.spyPct), c: C.muted }, { v: money(m.realized || 0, true), c: m.realized ? tone(m.realized) : C.muted }, { v: String(m.trades || 0) }, { v: m.trades ? Math.round((m.wins / m.trades) * 100) + '%' : '–' }]; }));
+    M.rows.map((m) => { const c = R(m); return [{ v: monthLabel(m.month), b: m.month === M.month }, { v: money(m.startEq) }, { v: money(m.endEq) }, { v: c == null ? 'n/a' : arrow(c) + pct(c).replace(/^[+-]/, ''), c: tone(c) }, { v: pct(m.spyPct), c: C.muted }, { v: money(m.realized || 0, true), c: m.realized ? tone(m.realized) : C.muted }, { v: String(m.trades || 0) }, { v: m.trades ? Math.round((m.wins / m.trades) * 100) + '%' : '–' }]; }));
   const all = M.rows.filter((m) => m.startEq != null && m.endEq != null), first = all[0], last = all.at(-1);
-  if (first && last) { const tot = chg(first.startEq, last.endEq), spy = all.reduce((a, m) => a * (1 + (m.spyPct ?? 0) / 100), 1); S.note(`Since ${monthLabel(first.month)}: bot ${pct(tot)} vs SPY ${pct((spy - 1) * 100)} · realized ${money(all.reduce((a, m) => a + (m.realized || 0), 0), true)}`, C.ink, 16); }
-  return S.svg('Sentinel · monthly report card · returns include any deposits or withdrawals');
+  if (first && last) { const tot = (all.reduce((a, m) => a * (1 + (R(m) ?? 0) / 100), 1) - 1) * 100, spy = all.reduce((a, m) => a * (1 + (m.spyPct ?? 0) / 100), 1); S.note(`Since ${monthLabel(first.month)}: bot ${pct(tot)} vs SPY ${pct((spy - 1) * 100)} · realized ${money(all.reduce((a, m) => a + (m.realized || 0), 0), true)}`, C.ink, 16); }
+  const dep = M.rows.reduce((a, m) => a + (m.flows || 0), 0);
+  if (dep) S.note(`Deposits/withdrawals so far: ${money(dep, true)} (not counted as profit)`, C.muted, 14);
+  return S.svg('Sentinel · monthly report card · returns exclude deposits and withdrawals');
 }
 /** D = { today, time, spy5, signals: [symbols], rows: [{ s, px, r5, ex, buyAt, own }], etfs: [{ s, px, r5, buyAt }], free, slotsUsed } */
 export function watchSvg(D) {

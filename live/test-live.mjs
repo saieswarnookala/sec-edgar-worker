@@ -403,3 +403,19 @@ if (!mode) {
   }
   console.log('ok   alerts: every alert is an image card; NTFY_IMAGES=0 or image failure falls back to text');
 }
+
+{ // reports: deposits are not profit (Sai's Nov 2026 case: $10 -> $102 -> ~$4,000 by deposits)
+  const P = await import('./periodic.mjs');
+  const verify = [['2026-11-16', 10], ['2026-11-17', 102], ['2026-11-18', 103], ['2026-11-24', 104], ['2026-11-25', 3990], ['2026-11-27', 3996], ['2026-11-30', 4003.12]].map(([today, equity]) => ({ today, equity }));
+  const M = P.monthlyData({ ledger: [], verify, today: '2026-11-30' }), r = M.rows.at(-1);
+  if (!(Math.abs(r.retPct) < 3) || Math.round(r.flows) !== 3978) throw new Error('monthly return should exclude deposits: ' + JSON.stringify(r));
+  // expected: 103/102 * 104/103 * 3996/3990 * 4003.12/3996 - 1 = (104/102)*(4003.12/3990) - 1
+  if (Math.abs(r.retPct - ((104 / 102) * (4003.12 / 3990) - 1) * 100) > 1e-9) throw new Error('twr math');
+  const M2 = P.monthlyData({ ledger: [], verify, today: '2026-11-30', manualFlows: [{ date: '2026-11-25', amount: 3880 }] });
+  if (Math.round(M2.rows.at(-1).flows) !== 3880 + 92) throw new Error('manual flow should replace the inferred one that day');
+  const W = P.weeklyData({ ledger: [], verify, today: '2026-11-30' });
+  if (!(Math.abs(W.retPct - (4003.12 / 3996 - 1) * 100) < 1e-9) || W.flows) throw new Error('weekly: ' + JSON.stringify(W));
+  const { monthlySvg } = await import('./report.mjs'); const svg = monthlySvg(M);
+  if (/39931/.test(svg) || !/not counted as profit/.test(svg)) throw new Error('monthly card');
+  console.log('ok   reports: deposits/withdrawals are not counted as returns (time-weighted)');
+}

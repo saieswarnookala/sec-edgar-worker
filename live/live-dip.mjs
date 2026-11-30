@@ -4,7 +4,7 @@
 // Alpaca paper bot. This file only checks limits, places that exact list through Robinhood's MCP tools, and verifies it.
 // No AI picks stocks or sizes orders. Not financial advice.
 //
-// Commands:  login | doctor | health | trade | preview (today's plan, nothing placed or saved) | intraday | preview-intraday | verify | status | halt | resume
+// Commands:  login | doctor | health | deposit <amount> [date] | trade | preview (today's plan, nothing placed or saved) | intraday | preview-intraday | verify | status | halt | resume
 // Config (env, from ~/.sentinel-live/config.env):
 //   LIVE_MODE=dry|live (default dry)   RH_ACCOUNT=<agentic account number>   APCA_API_KEY_ID / APCA_API_SECRET_KEY (market data)
 //   NTFY_TOPIC=<topic> [NTFY_URL=https://ntfy.sh]   HC_PING_URL=<healthchecks.io ping url, optional>
@@ -560,15 +560,15 @@ function ensureLedger(state, r, today) {
   return state.ledger;
 }
 async function sendWeekly(state, today, holding = []) {
-  const W = weeklyData({ ledger: state.ledger || [], verify: state.verify || [], today, holding, spy: await spyCloses(new Date(Date.parse(today + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
-  const wk = W.startEq && W.endEq ? (W.endEq / W.startEq - 1) * 100 : null, realized = W.sells.reduce((a, x) => a + (x.pl || 0), 0);
+  const W = weeklyData({ ledger: state.ledger || [], verify: state.verify || [], manualFlows: state.flows || [], today, holding, spy: await spyCloses(new Date(Date.parse(today + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
+  const wk = W.retPct ?? (W.startEq && W.endEq ? (W.endEq / W.startEq - 1) * 100 : null), realized = W.sells.reduce((a, x) => a + (x.pl || 0), 0);
   const line = `Week ${wk == null ? 'n/a' : (wk >= 0 ? '+' : '') + wk.toFixed(1) + '%'} | realized ${realized >= 0 ? '+' : '-'}$${Math.abs(realized).toFixed(2)} | ${W.sells.length} closed, ${W.buys} bought${W.spyPct != null ? ` | SPY ${(W.spyPct >= 0 ? '+' : '') + W.spyPct.toFixed(1)}%` : ''}`;
   await notifyImage(`Dip bot weekly summary (${W.from} to ${W.to})`, await reportPng(weeklySvg(W)), line, line + '\n' + W.sells.map((x) => `${x.date} ${x.symbol} ${x.reason}: $${x.buy?.toFixed(2)} -> $${x.sell?.toFixed(2)} ${(x.pl >= 0 ? '+' : '-')}$${Math.abs(x.pl || 0).toFixed(2)}`).join('\n'), { priority: 3, tags: 'calendar' });
 }
 async function sendMonthly(state, today) {
   const first = (state.verify || []).find((v) => v.equity > 0)?.today || today;
-  const M = monthlyData({ ledger: state.ledger || [], verify: state.verify || [], today, spy: await spyCloses(new Date(Date.parse(first + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
-  const cur = M.rows.at(-1) || {}, mc = cur.startEq && cur.endEq ? (cur.endEq / cur.startEq - 1) * 100 : null;
+  const M = monthlyData({ ledger: state.ledger || [], verify: state.verify || [], manualFlows: state.flows || [], today, spy: await spyCloses(new Date(Date.parse(first + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
+  const cur = M.rows.at(-1) || {}, mc = cur.retPct ?? (cur.startEq && cur.endEq ? (cur.endEq / cur.startEq - 1) * 100 : null);
   const line = `${M.month}: ${mc == null ? 'n/a' : (mc >= 0 ? '+' : '') + mc.toFixed(1) + '%'} | realized ${(cur.realized || 0) >= 0 ? '+' : '-'}$${Math.abs(cur.realized || 0).toFixed(2)} | ${cur.trades || 0} trades, ${cur.wins || 0} wins`;
   await notifyImage(`Dip bot monthly report card (${M.month})`, await reportPng(monthlySvg(M)), line, M.rows.map((m) => `${m.month}: $${(m.startEq || 0).toFixed(2)} -> $${(m.endEq || 0).toFixed(2)}, realized ${(m.realized || 0).toFixed(2)}, ${m.trades} trades`).join('\n'), { priority: 3, tags: 'bar_chart' });
 }
@@ -577,6 +577,14 @@ export async function periodicReports({ state, r, today, R, holding }) {
   let next = null; try { next = await nextTradingDay(today); } catch (e) { console.error('calendar:', e.message); return; }
   if (next && weekKey(next) !== weekKey(today) && state.sent_week !== weekKey(today)) { await sendWeekly(state, today, holding); state.sent_week = weekKey(today); saveState(state); }
   if (next && monthKey(next) !== monthKey(today) && state.sent_month !== monthKey(today)) { await sendMonthly(state, today); state.sent_month = monthKey(today); saveState(state); }
+}
+// 'deposit <amount> [YYYY-MM-DD]': record money added (negative = withdrawn) so reports don't count it as profit.
+// Big one-day jumps (>25%) are detected on their own; use this for exact amounts or small deposits.
+function cmdDeposit() {
+  const amount = +process.argv[3], date = process.argv[4] || ny().date;
+  if (!isFinite(amount) || !amount || !/^\d{4}-\d\d-\d\d$/.test(date)) { console.log('usage: node live-dip.mjs deposit <amount> [YYYY-MM-DD]   (negative = withdrawal)'); process.exitCode = 1; return; }
+  const state = loadState(); state.flows = [...(state.flows || []).filter((f) => !(f.date === date && f.amount === amount)), { date, amount }]; saveState(state);
+  console.log('recorded', JSON.stringify(state.flows));
 }
 async function cmdPeriodic(kind) {
   const today = ny().date, state = loadState(), { client } = await rh(), r = await rhRead(client);
@@ -643,7 +651,7 @@ function cmdStatus() {
 
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, trade: () => cmdTrade(), preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
+  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, trade: () => cmdTrade(), preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
     'ntfy-test': () => notify('Dip bot: test alert', 'If you see this on your phone, alerts from the VM work. ' + new Date().toISOString()),
     'report-test': async () => {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
