@@ -610,8 +610,8 @@ async function cmdRhCall() {
   const name = process.argv[3] || '', args = JSON.parse(process.argv[4] || '{}');
   if (!/^get_/.test(name)) throw new Error('rhcall only runs read-only get_* tools');
   const { client } = await rh();
-  if (!toolMap[name]) throw new Error('no such tool: ' + name);
-  console.log(JSON.stringify(await call(client, name, args), null, 1).slice(0, 4000));
+  if (!toolMap[name]) { console.log('no such tool: ' + name + '\nread-only tools you can call:\n  ' + Object.keys(toolMap).filter((t) => /^get_/.test(t)).sort().join('\n  ')); return; }
+  console.log(JSON.stringify(await call(client, name, { ...acctArgs(name), ...args }), null, 1).slice(0, 4000));   // your account number is filled in automatically
 }
 
 // Compare Alpaca and Robinhood data right now, no orders: node live-dip.mjs shadow
