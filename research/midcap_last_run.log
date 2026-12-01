@@ -1,0 +1,24 @@
+active 14444
+inactive 19136
+common-stock symbols 5940
+bars 0 186160
+fetched rows 788794
+dates 2016-01-04 2026-10-30 2723
+alpaca symbols 418
+mid-cap proxy names per day (median) 0 | distinct names 0
+Traceback (most recent call last):
+  File "/home/runner/work/sec-edgar-worker/sec-edgar-worker/scripts/research_midcap_dip.py", line 209, in <module>
+    log(json.dumps(RES["benchmarks"]))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 231, in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type float32 is not JSON serializable
