@@ -89,7 +89,7 @@ def piv(df, idx, col, val): return df.drop_duplicates([idx, col], keep="last").p
 log("dates", dates[0].date(), dates[-1].date(), D)
 # Alpaca side
 C = piv(A, "d", "s", "c"); O = piv(A, "d", "s", "o"); V = piv(A, "d", "s", "v")
-etf = {s: C[s].ffill() for s in ETFS if s in C.columns}
+etf = {s: C[s].ffill().astype("float64") for s in ETFS if s in C.columns}
 cols = [c for c in C.columns if c not in ETFS]
 C, O, V = C[cols].astype("float64"), O[cols].astype("float64"), V[cols].astype("float64")
 # glitch clean: a one-day spike that reverses (|r| > 50% then opposite > 40%) -> drop that close
@@ -117,7 +117,8 @@ for k, m0 in enumerate(month_first):
     x = dv.iloc[dprev].where(elig.iloc[dprev]).dropna().sort_values(ascending=False)
     rk = pd.Series(np.arange(1, len(x) + 1), index=x.index)
     i1 = int(np.searchsorted(dn, month_first[k + 1])) if k + 1 < len(month_first) else D
-    mids = rk[(rk > 500) & (rk <= 1000)].index; lrg = rk[rk <= 500].index
+    lo, hi = (500, 1000) if not DRY else (40, 80)   # dry run samples ~1/14 of the symbols, so scale the rank band
+    mids = rk[(rk > lo) & (rk <= hi)].index; lrg = rk[rk <= lo].index
     MID.iloc[i0:i1, MID.columns.get_indexer(mids)] = True; LRG.iloc[i0:i1, LRG.columns.get_indexer(lrg)] = True
 MID &= ~in_sp; MID &= valid & valid.shift(-1, fill_value=False); LRG &= valid & valid.shift(-1, fill_value=False)
 log("mid-cap proxy names per day (median)", int(MID.sum(axis=1).median()), "| distinct names", int(MID.any().sum()))
