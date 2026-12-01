@@ -2163,6 +2163,19 @@
    "park": "CASH",
    "equity": 10245.78,
    "orders": []
+  },
+  {
+   "at": "2026-12-01T15:55:41.567Z",
+   "ny_time": "10:55",
+   "phase": "intraday",
+   "stock_signals": [
+    "EBAY",
+    "WST"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10253.61,
+   "orders": []
   }
  ],
  "vs": {
@@ -2311,7 +2324,7 @@
    }
   ]
  },
- "updated": "2026-12-01T15:50:49.058Z",
+ "updated": "2026-12-01T15:55:41.567Z",
  "twin": {
   "cash": 204.29856254499805,
   "positions": [
