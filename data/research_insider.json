@@ -1,0 +1,1313 @@
+{
+ "built": "2026-11-30",
+ "coverage": {
+  "purchase_lines_raw": 852512,
+  "lines_on_sp500_members": 27210,
+  "issuers": 745,
+  "first": "2006-01-03",
+  "last": "2026-03-31"
+ },
+ "note": "Signal on the Form 4 filing date, entry next trading day close. Excess = stock minus SPY. One event per stock per 6 months. t_by_month averages events within each month first (events overlap, so plain t-stats would overstate). Research only.",
+ "event_study": {
+  "any 1 insider, $50k+": {
+   "events": 3489,
+   "1m": {
+    "mean_excess_pct": 0.1,
+    "median_excess_pct": 0.04,
+    "hit_pct": 50.3,
+    "t_by_month": 0.46,
+    "2006-2015": {
+     "n": 1738,
+     "mean_excess_pct": 0.2,
+     "hit_pct": 50.9
+    },
+    "2016-2026": {
+     "n": 1751,
+     "mean_excess_pct": -0.01,
+     "hit_pct": 49.6
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 0.41,
+    "median_excess_pct": 0.09,
+    "hit_pct": 50.2,
+    "t_by_month": 1.03,
+    "2006-2015": {
+     "n": 1738,
+     "mean_excess_pct": 1.11,
+     "hit_pct": 52.3
+    },
+    "2016-2026": {
+     "n": 1751,
+     "mean_excess_pct": -0.28,
+     "hit_pct": 48.2
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.37,
+    "median_excess_pct": -0.64,
+    "hit_pct": 48.4,
+    "t_by_month": 1.12,
+    "2006-2015": {
+     "n": 1738,
+     "mean_excess_pct": 2.45,
+     "hit_pct": 52.5
+    },
+    "2016-2026": {
+     "n": 1751,
+     "mean_excess_pct": -1.68,
+     "hit_pct": 44.3
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 0.53,
+    "median_excess_pct": -1.79,
+    "hit_pct": 46.9,
+    "t_by_month": -0.22,
+    "2006-2015": {
+     "n": 1738,
+     "mean_excess_pct": 3.36,
+     "hit_pct": 50.8
+    },
+    "2016-2026": {
+     "n": 1751,
+     "mean_excess_pct": -2.28,
+     "hit_pct": 43.0
+    }
+   }
+  },
+  "2+ insiders, $50k+": {
+   "events": 1306,
+   "1m": {
+    "mean_excess_pct": 0.39,
+    "median_excess_pct": -0.12,
+    "hit_pct": 48.8,
+    "t_by_month": 1.38,
+    "2006-2015": {
+     "n": 684,
+     "mean_excess_pct": 0.76,
+     "hit_pct": 49.6
+    },
+    "2016-2026": {
+     "n": 622,
+     "mean_excess_pct": -0.02,
+     "hit_pct": 47.9
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 0.78,
+    "median_excess_pct": 0.0,
+    "hit_pct": 50.0,
+    "t_by_month": 0.9,
+    "2006-2015": {
+     "n": 684,
+     "mean_excess_pct": 2.18,
+     "hit_pct": 51.2
+    },
+    "2016-2026": {
+     "n": 622,
+     "mean_excess_pct": -0.77,
+     "hit_pct": 48.7
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.71,
+    "median_excess_pct": -0.74,
+    "hit_pct": 48.4,
+    "t_by_month": 0.3,
+    "2006-2015": {
+     "n": 684,
+     "mean_excess_pct": 3.86,
+     "hit_pct": 52.3
+    },
+    "2016-2026": {
+     "n": 622,
+     "mean_excess_pct": -2.76,
+     "hit_pct": 44.1
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 2.94,
+    "median_excess_pct": -1.21,
+    "hit_pct": 47.9,
+    "t_by_month": 0.39,
+    "2006-2015": {
+     "n": 684,
+     "mean_excess_pct": 5.71,
+     "hit_pct": 49.6
+    },
+    "2016-2026": {
+     "n": 622,
+     "mean_excess_pct": -0.12,
+     "hit_pct": 46.0
+    }
+   }
+  },
+  "2+ insiders, $250k+": {
+   "events": 1030,
+   "1m": {
+    "mean_excess_pct": 0.53,
+    "median_excess_pct": -0.08,
+    "hit_pct": 49.2,
+    "t_by_month": 1.33,
+    "2006-2015": {
+     "n": 485,
+     "mean_excess_pct": 0.99,
+     "hit_pct": 50.1
+    },
+    "2016-2026": {
+     "n": 545,
+     "mean_excess_pct": 0.12,
+     "hit_pct": 48.4
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.1,
+    "median_excess_pct": -0.09,
+    "hit_pct": 49.4,
+    "t_by_month": 1.2,
+    "2006-2015": {
+     "n": 485,
+     "mean_excess_pct": 3.36,
+     "hit_pct": 50.9
+    },
+    "2016-2026": {
+     "n": 545,
+     "mean_excess_pct": -0.91,
+     "hit_pct": 48.1
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 1.41,
+    "median_excess_pct": -0.8,
+    "hit_pct": 48.6,
+    "t_by_month": 1.06,
+    "2006-2015": {
+     "n": 485,
+     "mean_excess_pct": 6.17,
+     "hit_pct": 53.6
+    },
+    "2016-2026": {
+     "n": 545,
+     "mean_excess_pct": -2.83,
+     "hit_pct": 44.2
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 3.7,
+    "median_excess_pct": -2.08,
+    "hit_pct": 47.4,
+    "t_by_month": 0.53,
+    "2006-2015": {
+     "n": 485,
+     "mean_excess_pct": 8.49,
+     "hit_pct": 49.9
+    },
+    "2016-2026": {
+     "n": 545,
+     "mean_excess_pct": -0.56,
+     "hit_pct": 45.1
+    }
+   }
+  },
+  "2+ insiders, $1M+": {
+   "events": 570,
+   "1m": {
+    "mean_excess_pct": 0.71,
+    "median_excess_pct": 0.04,
+    "hit_pct": 50.2,
+    "t_by_month": 1.47,
+    "2006-2015": {
+     "n": 231,
+     "mean_excess_pct": 1.31,
+     "hit_pct": 51.1
+    },
+    "2016-2026": {
+     "n": 339,
+     "mean_excess_pct": 0.31,
+     "hit_pct": 49.6
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.1,
+    "median_excess_pct": 0.34,
+    "hit_pct": 51.4,
+    "t_by_month": 1.56,
+    "2006-2015": {
+     "n": 231,
+     "mean_excess_pct": 3.77,
+     "hit_pct": 52.4
+    },
+    "2016-2026": {
+     "n": 339,
+     "mean_excess_pct": -0.72,
+     "hit_pct": 50.7
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.77,
+    "median_excess_pct": -0.62,
+    "hit_pct": 49.1,
+    "t_by_month": 1.04,
+    "2006-2015": {
+     "n": 231,
+     "mean_excess_pct": 4.7,
+     "hit_pct": 53.7
+    },
+    "2016-2026": {
+     "n": 339,
+     "mean_excess_pct": -1.91,
+     "hit_pct": 46.0
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 1.28,
+    "median_excess_pct": -2.15,
+    "hit_pct": 47.5,
+    "t_by_month": 0.14,
+    "2006-2015": {
+     "n": 231,
+     "mean_excess_pct": 4.3,
+     "hit_pct": 48.5
+    },
+    "2016-2026": {
+     "n": 339,
+     "mean_excess_pct": -0.77,
+     "hit_pct": 46.9
+    }
+   }
+  },
+  "3+ insiders, $50k+": {
+   "events": 574,
+   "1m": {
+    "mean_excess_pct": 0.8,
+    "median_excess_pct": -0.35,
+    "hit_pct": 48.1,
+    "t_by_month": -0.11,
+    "2006-2015": {
+     "n": 319,
+     "mean_excess_pct": 1.45,
+     "hit_pct": 48.9
+    },
+    "2016-2026": {
+     "n": 255,
+     "mean_excess_pct": -0.02,
+     "hit_pct": 47.1
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 0.74,
+    "median_excess_pct": -0.14,
+    "hit_pct": 49.1,
+    "t_by_month": -0.54,
+    "2006-2015": {
+     "n": 319,
+     "mean_excess_pct": 1.33,
+     "hit_pct": 48.3
+    },
+    "2016-2026": {
+     "n": 255,
+     "mean_excess_pct": 0.0,
+     "hit_pct": 50.2
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.47,
+    "median_excess_pct": -1.01,
+    "hit_pct": 48.3,
+    "t_by_month": -0.89,
+    "2006-2015": {
+     "n": 319,
+     "mean_excess_pct": 2.45,
+     "hit_pct": 48.6
+    },
+    "2016-2026": {
+     "n": 255,
+     "mean_excess_pct": -2.0,
+     "hit_pct": 47.8
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 1.44,
+    "median_excess_pct": -2.29,
+    "hit_pct": 46.9,
+    "t_by_month": -1.57,
+    "2006-2015": {
+     "n": 319,
+     "mean_excess_pct": 3.82,
+     "hit_pct": 47.6
+    },
+    "2016-2026": {
+     "n": 255,
+     "mean_excess_pct": -1.54,
+     "hit_pct": 45.9
+    }
+   }
+  },
+  "3+ insiders, $250k+": {
+   "events": 487,
+   "1m": {
+    "mean_excess_pct": 0.68,
+    "median_excess_pct": -0.24,
+    "hit_pct": 48.9,
+    "t_by_month": 0.24,
+    "2006-2015": {
+     "n": 258,
+     "mean_excess_pct": 1.33,
+     "hit_pct": 49.6
+    },
+    "2016-2026": {
+     "n": 229,
+     "mean_excess_pct": -0.05,
+     "hit_pct": 48.0
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.05,
+    "median_excess_pct": -0.17,
+    "hit_pct": 48.9,
+    "t_by_month": 0.13,
+    "2006-2015": {
+     "n": 258,
+     "mean_excess_pct": 2.29,
+     "hit_pct": 48.1
+    },
+    "2016-2026": {
+     "n": 229,
+     "mean_excess_pct": -0.34,
+     "hit_pct": 49.8
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.8,
+    "median_excess_pct": -0.9,
+    "hit_pct": 48.7,
+    "t_by_month": 0.02,
+    "2006-2015": {
+     "n": 258,
+     "mean_excess_pct": 3.6,
+     "hit_pct": 48.8
+    },
+    "2016-2026": {
+     "n": 229,
+     "mean_excess_pct": -2.35,
+     "hit_pct": 48.5
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 2.45,
+    "median_excess_pct": -1.85,
+    "hit_pct": 48.0,
+    "t_by_month": -0.57,
+    "2006-2015": {
+     "n": 258,
+     "mean_excess_pct": 5.85,
+     "hit_pct": 50.0
+    },
+    "2016-2026": {
+     "n": 229,
+     "mean_excess_pct": -1.39,
+     "hit_pct": 45.9
+    }
+   }
+  },
+  "3+ insiders, $1M+": {
+   "events": 287,
+   "1m": {
+    "mean_excess_pct": 0.93,
+    "median_excess_pct": -0.19,
+    "hit_pct": 48.8,
+    "t_by_month": 0.85,
+    "2006-2015": {
+     "n": 138,
+     "mean_excess_pct": 1.79,
+     "hit_pct": 48.6
+    },
+    "2016-2026": {
+     "n": 149,
+     "mean_excess_pct": 0.14,
+     "hit_pct": 49.0
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.63,
+    "median_excess_pct": 0.0,
+    "hit_pct": 50.2,
+    "t_by_month": 1.16,
+    "2006-2015": {
+     "n": 138,
+     "mean_excess_pct": 3.23,
+     "hit_pct": 49.3
+    },
+    "2016-2026": {
+     "n": 149,
+     "mean_excess_pct": 0.14,
+     "hit_pct": 51.0
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.29,
+    "median_excess_pct": -0.98,
+    "hit_pct": 48.8,
+    "t_by_month": 0.4,
+    "2006-2015": {
+     "n": 138,
+     "mean_excess_pct": 2.83,
+     "hit_pct": 49.3
+    },
+    "2016-2026": {
+     "n": 149,
+     "mean_excess_pct": -2.07,
+     "hit_pct": 48.3
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 1.5,
+    "median_excess_pct": -2.77,
+    "hit_pct": 47.0,
+    "t_by_month": -0.13,
+    "2006-2015": {
+     "n": 138,
+     "mean_excess_pct": 4.8,
+     "hit_pct": 49.3
+    },
+    "2016-2026": {
+     "n": 149,
+     "mean_excess_pct": -1.56,
+     "hit_pct": 45.0
+    }
+   }
+  },
+  "2+ insiders, $250k+, no 10%-owner-only buys": {
+   "events": 965,
+   "1m": {
+    "mean_excess_pct": 0.57,
+    "median_excess_pct": -0.05,
+    "hit_pct": 49.7,
+    "t_by_month": 1.5,
+    "2006-2015": {
+     "n": 447,
+     "mean_excess_pct": 1.0,
+     "hit_pct": 50.8
+    },
+    "2016-2026": {
+     "n": 518,
+     "mean_excess_pct": 0.21,
+     "hit_pct": 48.8
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.27,
+    "median_excess_pct": -0.01,
+    "hit_pct": 49.8,
+    "t_by_month": 1.24,
+    "2006-2015": {
+     "n": 447,
+     "mean_excess_pct": 3.62,
+     "hit_pct": 51.7
+    },
+    "2016-2026": {
+     "n": 518,
+     "mean_excess_pct": -0.76,
+     "hit_pct": 48.3
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 1.41,
+    "median_excess_pct": -1.08,
+    "hit_pct": 48.4,
+    "t_by_month": 0.74,
+    "2006-2015": {
+     "n": 447,
+     "mean_excess_pct": 6.43,
+     "hit_pct": 53.5
+    },
+    "2016-2026": {
+     "n": 518,
+     "mean_excess_pct": -2.93,
+     "hit_pct": 44.0
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 3.82,
+    "median_excess_pct": -2.16,
+    "hit_pct": 47.3,
+    "t_by_month": 0.14,
+    "2006-2015": {
+     "n": 447,
+     "mean_excess_pct": 8.79,
+     "hit_pct": 50.1
+    },
+    "2016-2026": {
+     "n": 518,
+     "mean_excess_pct": -0.47,
+     "hit_pct": 44.8
+    }
+   }
+  },
+  "3+ insiders, $250k+, no 10%-owner-only buys": {
+   "events": 452,
+   "1m": {
+    "mean_excess_pct": 0.47,
+    "median_excess_pct": -0.31,
+    "hit_pct": 48.0,
+    "t_by_month": -0.1,
+    "2006-2015": {
+     "n": 235,
+     "mean_excess_pct": 0.97,
+     "hit_pct": 48.5
+    },
+    "2016-2026": {
+     "n": 217,
+     "mean_excess_pct": -0.08,
+     "hit_pct": 47.5
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 0.88,
+    "median_excess_pct": -0.24,
+    "hit_pct": 48.7,
+    "t_by_month": -0.04,
+    "2006-2015": {
+     "n": 235,
+     "mean_excess_pct": 2.33,
+     "hit_pct": 48.5
+    },
+    "2016-2026": {
+     "n": 217,
+     "mean_excess_pct": -0.69,
+     "hit_pct": 48.8
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 0.57,
+    "median_excess_pct": -1.36,
+    "hit_pct": 48.2,
+    "t_by_month": -0.01,
+    "2006-2015": {
+     "n": 235,
+     "mean_excess_pct": 3.86,
+     "hit_pct": 49.4
+    },
+    "2016-2026": {
+     "n": 217,
+     "mean_excess_pct": -3.0,
+     "hit_pct": 47.0
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 2.24,
+    "median_excess_pct": -2.09,
+    "hit_pct": 47.8,
+    "t_by_month": -0.58,
+    "2006-2015": {
+     "n": 235,
+     "mean_excess_pct": 5.78,
+     "hit_pct": 50.2
+    },
+    "2016-2026": {
+     "n": 217,
+     "mean_excess_pct": -1.6,
+     "hit_pct": 45.2
+    }
+   }
+  },
+  "2+ insiders incl. CEO/CFO, $250k+": {
+   "events": 469,
+   "1m": {
+    "mean_excess_pct": 0.41,
+    "median_excess_pct": -0.06,
+    "hit_pct": 49.0,
+    "t_by_month": 0.78,
+    "2006-2015": {
+     "n": 204,
+     "mean_excess_pct": 1.02,
+     "hit_pct": 51.0
+    },
+    "2016-2026": {
+     "n": 265,
+     "mean_excess_pct": -0.07,
+     "hit_pct": 47.5
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 1.25,
+    "median_excess_pct": -0.54,
+    "hit_pct": 48.4,
+    "t_by_month": 0.06,
+    "2006-2015": {
+     "n": 204,
+     "mean_excess_pct": 4.77,
+     "hit_pct": 51.5
+    },
+    "2016-2026": {
+     "n": 265,
+     "mean_excess_pct": -1.46,
+     "hit_pct": 46.0
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 1.7,
+    "median_excess_pct": -1.53,
+    "hit_pct": 48.0,
+    "t_by_month": 0.3,
+    "2006-2015": {
+     "n": 204,
+     "mean_excess_pct": 7.67,
+     "hit_pct": 53.9
+    },
+    "2016-2026": {
+     "n": 265,
+     "mean_excess_pct": -2.89,
+     "hit_pct": 43.4
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 5.02,
+    "median_excess_pct": -1.25,
+    "hit_pct": 48.8,
+    "t_by_month": 0.47,
+    "2006-2015": {
+     "n": 204,
+     "mean_excess_pct": 12.21,
+     "hit_pct": 53.9
+    },
+    "2016-2026": {
+     "n": 265,
+     "mean_excess_pct": -0.51,
+     "hit_pct": 44.9
+    }
+   }
+  },
+  "any CEO/CFO buy, $100k+": {
+   "events": 821,
+   "1m": {
+    "mean_excess_pct": 0.05,
+    "median_excess_pct": 0.09,
+    "hit_pct": 50.3,
+    "t_by_month": 0.24,
+    "2006-2015": {
+     "n": 358,
+     "mean_excess_pct": 0.49,
+     "hit_pct": 50.0
+    },
+    "2016-2026": {
+     "n": 463,
+     "mean_excess_pct": -0.3,
+     "hit_pct": 50.5
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 0.53,
+    "median_excess_pct": -0.78,
+    "hit_pct": 48.5,
+    "t_by_month": 0.02,
+    "2006-2015": {
+     "n": 358,
+     "mean_excess_pct": 2.45,
+     "hit_pct": 50.8
+    },
+    "2016-2026": {
+     "n": 463,
+     "mean_excess_pct": -0.95,
+     "hit_pct": 46.7
+    }
+   },
+   "6m": {
+    "mean_excess_pct": -0.13,
+    "median_excess_pct": -2.04,
+    "hit_pct": 45.9,
+    "t_by_month": -0.29,
+    "2006-2015": {
+     "n": 358,
+     "mean_excess_pct": 3.39,
+     "hit_pct": 49.4
+    },
+    "2016-2026": {
+     "n": 463,
+     "mean_excess_pct": -2.86,
+     "hit_pct": 43.2
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 0.9,
+    "median_excess_pct": -3.1,
+    "hit_pct": 45.3,
+    "t_by_month": -0.75,
+    "2006-2015": {
+     "n": 358,
+     "mean_excess_pct": 7.06,
+     "hit_pct": 51.4
+    },
+    "2016-2026": {
+     "n": 463,
+     "mean_excess_pct": -3.86,
+     "hit_pct": 40.6
+    }
+   }
+  },
+  "2+ insiders, $250k+, after a 10%+ drop": {
+   "events": 376,
+   "1m": {
+    "mean_excess_pct": 1.02,
+    "median_excess_pct": -0.24,
+    "hit_pct": 47.9,
+    "t_by_month": 1.45,
+    "2006-2015": {
+     "n": 178,
+     "mean_excess_pct": 1.88,
+     "hit_pct": 50.0
+    },
+    "2016-2026": {
+     "n": 198,
+     "mean_excess_pct": 0.25,
+     "hit_pct": 46.0
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 3.34,
+    "median_excess_pct": -0.32,
+    "hit_pct": 48.7,
+    "t_by_month": -0.05,
+    "2006-2015": {
+     "n": 178,
+     "mean_excess_pct": 7.39,
+     "hit_pct": 49.4
+    },
+    "2016-2026": {
+     "n": 198,
+     "mean_excess_pct": -0.31,
+     "hit_pct": 48.0
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 4.17,
+    "median_excess_pct": -2.63,
+    "hit_pct": 46.0,
+    "t_by_month": -0.93,
+    "2006-2015": {
+     "n": 178,
+     "mean_excess_pct": 13.73,
+     "hit_pct": 53.4
+    },
+    "2016-2026": {
+     "n": 198,
+     "mean_excess_pct": -4.42,
+     "hit_pct": 39.4
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 11.21,
+    "median_excess_pct": -0.63,
+    "hit_pct": 48.9,
+    "t_by_month": -0.8,
+    "2006-2015": {
+     "n": 178,
+     "mean_excess_pct": 16.77,
+     "hit_pct": 49.4
+    },
+    "2016-2026": {
+     "n": 198,
+     "mean_excess_pct": 6.21,
+     "hit_pct": 48.5
+    }
+   }
+  },
+  "3+ insiders, $250k+, after a 10%+ drop": {
+   "events": 219,
+   "1m": {
+    "mean_excess_pct": 0.7,
+    "median_excess_pct": -0.09,
+    "hit_pct": 49.8,
+    "t_by_month": -0.3,
+    "2006-2015": {
+     "n": 118,
+     "mean_excess_pct": 1.97,
+     "hit_pct": 54.2
+    },
+    "2016-2026": {
+     "n": 101,
+     "mean_excess_pct": -0.8,
+     "hit_pct": 44.6
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 3.35,
+    "median_excess_pct": 0.2,
+    "hit_pct": 51.1,
+    "t_by_month": 0.23,
+    "2006-2015": {
+     "n": 118,
+     "mean_excess_pct": 5.13,
+     "hit_pct": 50.8
+    },
+    "2016-2026": {
+     "n": 101,
+     "mean_excess_pct": 1.27,
+     "hit_pct": 51.5
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 3.53,
+    "median_excess_pct": -2.56,
+    "hit_pct": 47.9,
+    "t_by_month": -0.39,
+    "2006-2015": {
+     "n": 118,
+     "mean_excess_pct": 8.65,
+     "hit_pct": 50.0
+    },
+    "2016-2026": {
+     "n": 101,
+     "mean_excess_pct": -2.45,
+     "hit_pct": 45.5
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 8.53,
+    "median_excess_pct": 0.93,
+    "hit_pct": 50.7,
+    "t_by_month": -0.74,
+    "2006-2015": {
+     "n": 118,
+     "mean_excess_pct": 9.89,
+     "hit_pct": 50.8
+    },
+    "2016-2026": {
+     "n": 101,
+     "mean_excess_pct": 6.95,
+     "hit_pct": 50.5
+    }
+   }
+  },
+  "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop": {
+   "events": 203,
+   "1m": {
+    "mean_excess_pct": 1.46,
+    "median_excess_pct": 0.23,
+    "hit_pct": 50.7,
+    "t_by_month": 0.67,
+    "2006-2015": {
+     "n": 100,
+     "mean_excess_pct": 2.51,
+     "hit_pct": 57.0
+    },
+    "2016-2026": {
+     "n": 103,
+     "mean_excess_pct": 0.45,
+     "hit_pct": 44.7
+    }
+   },
+   "3m": {
+    "mean_excess_pct": 4.97,
+    "median_excess_pct": 1.07,
+    "hit_pct": 51.2,
+    "t_by_month": 0.54,
+    "2006-2015": {
+     "n": 100,
+     "mean_excess_pct": 10.04,
+     "hit_pct": 53.0
+    },
+    "2016-2026": {
+     "n": 103,
+     "mean_excess_pct": 0.05,
+     "hit_pct": 49.5
+    }
+   },
+   "6m": {
+    "mean_excess_pct": 6.29,
+    "median_excess_pct": -0.46,
+    "hit_pct": 49.3,
+    "t_by_month": -0.34,
+    "2006-2015": {
+     "n": 100,
+     "mean_excess_pct": 15.81,
+     "hit_pct": 57.0
+    },
+    "2016-2026": {
+     "n": 103,
+     "mean_excess_pct": -2.96,
+     "hit_pct": 41.7
+    }
+   },
+   "12m": {
+    "mean_excess_pct": 15.43,
+    "median_excess_pct": 2.14,
+    "hit_pct": 52.2,
+    "t_by_month": 0.39,
+    "2006-2015": {
+     "n": 100,
+     "mean_excess_pct": 20.33,
+     "hit_pct": 51.0
+    },
+    "2016-2026": {
+     "n": 103,
+     "mean_excess_pct": 10.68,
+     "hit_pct": 53.4
+    }
+   }
+  }
+ },
+ "chosen_on_2006_2015": "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop",
+ "luck_event_study": {
+  "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop": {
+   "real_mean_excess_pct": 6.29,
+   "random_mean_pct": 1.12,
+   "random_95th_pct": 4.69,
+   "beats_random_pct_of_runs": 99.0
+  },
+  "2+ insiders, $250k+": {
+   "real_mean_excess_pct": 1.41,
+   "random_mean_pct": 0.17,
+   "random_95th_pct": 1.39,
+   "beats_random_pct_of_runs": 95.5
+  },
+  "3+ insiders, $250k+": {
+   "real_mean_excess_pct": 0.8,
+   "random_mean_pct": 0.45,
+   "random_95th_pct": 2.34,
+   "beats_random_pct_of_runs": 62.5
+  },
+  "any 1 insider, $50k+": {
+   "real_mean_excess_pct": 0.37,
+   "random_mean_pct": -0.14,
+   "random_95th_pct": 0.35,
+   "beats_random_pct_of_runs": 95.5
+  }
+ },
+ "portfolio": {
+  "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop, hold 3m, 10 slots": {
+   "result": {
+    "cagr": 6.1,
+    "worst": -47.2,
+    "sharpe": 0.31,
+    "2006-2015": 9.0,
+    "2016-2026": 3.5
+   },
+   "2x costs": {
+    "cagr": 5.9,
+    "worst": -47.3,
+    "sharpe": 0.3,
+    "2006-2015": 8.8,
+    "2016-2026": 3.4
+   },
+   "trades_per_year": 18.2,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop, hold 6m, 10 slots": {
+   "result": {
+    "cagr": 5.2,
+    "worst": -46.1,
+    "sharpe": 0.26,
+    "2006-2015": 8.1,
+    "2016-2026": 2.7
+   },
+   "2x costs": {
+    "cagr": 5.1,
+    "worst": -46.1,
+    "sharpe": 0.26,
+    "2006-2015": 7.9,
+    "2016-2026": 2.6
+   },
+   "trades_per_year": 15.3,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop, hold 12m, 10 slots": {
+   "result": {
+    "cagr": 5.4,
+    "worst": -67.8,
+    "sharpe": 0.27,
+    "2006-2015": 1.0,
+    "2016-2026": 9.4
+   },
+   "2x costs": {
+    "cagr": 5.3,
+    "worst": -67.8,
+    "sharpe": 0.26,
+    "2006-2015": 0.9,
+    "2016-2026": 9.3
+   },
+   "trades_per_year": 11.0,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "2+ insiders, $250k+, hold 3m, 10 slots": {
+   "result": {
+    "cagr": 5.6,
+    "worst": -62.0,
+    "sharpe": 0.28,
+    "2006-2015": 6.8,
+    "2016-2026": 4.6
+   },
+   "2x costs": {
+    "cagr": 5.0,
+    "worst": -62.3,
+    "sharpe": 0.25,
+    "2006-2015": 6.1,
+    "2016-2026": 4.0
+   },
+   "trades_per_year": 62.0,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "2+ insiders, $250k+, hold 6m, 10 slots": {
+   "result": {
+    "cagr": 10.8,
+    "worst": -67.7,
+    "sharpe": 0.46,
+    "2006-2015": 10.4,
+    "2016-2026": 11.2
+   },
+   "2x costs": {
+    "cagr": 10.4,
+    "worst": -67.8,
+    "sharpe": 0.45,
+    "2006-2015": 10.0,
+    "2016-2026": 10.8
+   },
+   "trades_per_year": 36.2,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "2+ insiders, $250k+, hold 12m, 10 slots": {
+   "result": {
+    "cagr": 10.8,
+    "worst": -54.7,
+    "sharpe": 0.48,
+    "2006-2015": 13.7,
+    "2016-2026": 8.3
+   },
+   "2x costs": {
+    "cagr": 10.6,
+    "worst": -54.8,
+    "sharpe": 0.47,
+    "2006-2015": 13.5,
+    "2016-2026": 8.1
+   },
+   "trades_per_year": 18.9,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 6.9,
+    "2016-2026": 14.7
+   }
+  },
+  "3+ insiders, $250k+, hold 3m, 10 slots": {
+   "result": {
+    "cagr": 6.5,
+    "worst": -43.9,
+    "sharpe": 0.32,
+    "2006-2015": 6.7,
+    "2016-2026": 6.2
+   },
+   "2x costs": {
+    "cagr": 6.1,
+    "worst": -45.3,
+    "sharpe": 0.3,
+    "2006-2015": 6.3,
+    "2016-2026": 5.8
+   },
+   "trades_per_year": 37.7,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 7.0,
+    "2016-2026": 14.7
+   }
+  },
+  "3+ insiders, $250k+, hold 6m, 10 slots": {
+   "result": {
+    "cagr": 2.9,
+    "worst": -71.7,
+    "sharpe": 0.17,
+    "2006-2015": -1.4,
+    "2016-2026": 7.1
+   },
+   "2x costs": {
+    "cagr": 2.6,
+    "worst": -71.8,
+    "sharpe": 0.16,
+    "2006-2015": -1.7,
+    "2016-2026": 6.7
+   },
+   "trades_per_year": 28.4,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 7.0,
+    "2016-2026": 14.7
+   }
+  },
+  "3+ insiders, $250k+, hold 12m, 10 slots": {
+   "result": {
+    "cagr": 5.6,
+    "worst": -64.8,
+    "sharpe": 0.28,
+    "2006-2015": 3.0,
+    "2016-2026": 8.2
+   },
+   "2x costs": {
+    "cagr": 5.5,
+    "worst": -64.9,
+    "sharpe": 0.27,
+    "2006-2015": 2.8,
+    "2016-2026": 8.0
+   },
+   "trades_per_year": 17.5,
+   "SPY same period": {
+    "cagr": 10.9,
+    "worst": -55.2,
+    "sharpe": 0.55,
+    "2006-2015": 7.0,
+    "2016-2026": 14.7
+   }
+  }
+ },
+ "luck_portfolio": {
+  "version": "2+ insiders incl. CEO/CFO, $250k+, after a 10%+ drop, hold 6m",
+  "real_cagr": 5.2,
+  "random_mean_cagr": 4.5,
+  "random_95th_cagr": 6.3,
+  "beats_random_pct_of_runs": 80.0
+ },
+ "year_by_year_chosen": {
+  "2006": {
+   "insider": 5.3,
+   "SPY": 15.8
+  },
+  "2007": {
+   "insider": 9.1,
+   "SPY": 5.1
+  },
+  "2008": {
+   "insider": 0.3,
+   "SPY": -36.8
+  },
+  "2009": {
+   "insider": 33.1,
+   "SPY": 26.4
+  },
+  "2010": {
+   "insider": 8.6,
+   "SPY": 15.1
+  },
+  "2011": {
+   "insider": -4.1,
+   "SPY": 1.9
+  },
+  "2012": {
+   "insider": 29.4,
+   "SPY": 16.0
+  },
+  "2013": {
+   "insider": 5.0,
+   "SPY": 32.3
+  },
+  "2014": {
+   "insider": 2.9,
+   "SPY": 13.5
+  },
+  "2015": {
+   "insider": -5.1,
+   "SPY": 1.3
+  },
+  "2016": {
+   "insider": -10.1,
+   "SPY": 12.0
+  },
+  "2017": {
+   "insider": 0.0,
+   "SPY": 21.7
+  },
+  "2018": {
+   "insider": -6.9,
+   "SPY": -4.6
+  },
+  "2019": {
+   "insider": 17.6,
+   "SPY": 31.2
+  },
+  "2020": {
+   "insider": 19.8,
+   "SPY": 18.4
+  },
+  "2021": {
+   "insider": 1.3,
+   "SPY": 28.7
+  },
+  "2022": {
+   "insider": 1.8,
+   "SPY": -18.2
+  },
+  "2023": {
+   "insider": 3.8,
+   "SPY": 26.2
+  },
+  "2024": {
+   "insider": -0.1,
+   "SPY": 24.9
+  },
+  "2025": {
+   "insider": 7.8,
+   "SPY": 17.7
+  },
+  "2026": {
+   "insider": -1.8,
+   "SPY": 11.7
+  }
+ },
+ "vs_dip_bot": {
+  "daily_correlation": 0.17,
+  "dip alone": {
+   "cagr": 18.3,
+   "worst": -18.7,
+   "sharpe": 0.96,
+   "2006-2015": 9.0,
+   "2016-2026": 27.2
+  },
+  "50/50 dip + insider": {
+   "cagr": 12.5,
+   "worst": -23.0,
+   "sharpe": 0.73,
+   "2006-2015": 9.7,
+   "2016-2026": 15.1
+  },
+  "75/25 dip + insider": {
+   "cagr": 15.6,
+   "worst": -16.7,
+   "sharpe": 0.93,
+   "2006-2015": 9.6,
+   "2016-2026": 21.2
+  }
+ }
+}
