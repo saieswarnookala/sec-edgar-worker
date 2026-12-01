@@ -437,3 +437,11 @@ if (!mode) {
   const F2 = P.dayFlows([a, b], [{ date: '2026-12-02', amount: 499 }]); if (F2['2026-12-02'] !== 499) throw new Error('recorded amount wins');
   console.log('ok   deposits: worked out from Robinhood holdings, fills and account value (no typing needed)');
 }
+
+{ // selling a bot stock yourself (e.g. take profit early) is accepted; your buys or sells of other stocks still halt
+  const { splitManual } = await import('./live-dip.mjs');
+  const o = [{ side: 'sell', symbol: 'WST', id: '1' }, { side: 'buy', symbol: 'AAPL', id: '2' }, { side: 'sell', symbol: 'TSLA', id: '3' }];
+  const { manualSells, strangers } = splitManual(o, new Set(['WST', 'IEF']));
+  if (manualSells.length !== 1 || manualSells[0].symbol !== 'WST' || strangers.map((x) => x.symbol).join() !== 'AAPL,TSLA') throw new Error('splitManual');
+  console.log('ok   manual sells: your sells of bot stocks are accepted and reported; other orders still halt');
+}
