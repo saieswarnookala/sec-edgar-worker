@@ -1,0 +1,48 @@
+name: "Research: dip rule on mid-caps (branch only)"
+# Runs only on pushes to the research branch that change research/midcap.run (content "dry" = small test, "full" = everything).
+on:
+  push:
+    branches: [research/midcap-dip]
+    paths: ['research/midcap.run']
+permissions:
+  contents: write
+concurrency:
+  group: research-midcap
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/*.parquet
+          key: sp500data-snapshot-2026-11
+      - run: pip install -q pandas pyarrow numpy boto3
+      - name: S&P 500 data (if not cached)
+        run: |
+          for f in prices.parquet membership_intervals.parquet; do [ -s /tmp/$f ] || curl -sSL -o /tmp/$f "https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-11/$f"; done; ls -la /tmp/*.parquet
+      - name: Run
+        shell: bash
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          grep -qi dry research/midcap.run && export DRY=1
+          set -o pipefail; python -u scripts/research_midcap_dip.py 2>&1 | tee /tmp/run.log
+      - name: Commit results to this branch
+        if: always()
+        shell: bash
+        run: |
+          git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
+          [ -f data/research_midcap_dip.json ] && git add data/research_midcap_dip.json
+          cp /tmp/run.log research/midcap_last_run.log 2>/dev/null && git add research/midcap_last_run.log
+          git commit -qm "midcap research results" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin research/midcap-dip && git push origin HEAD:research/midcap-dip && exit 0; sleep 7; done; exit 1
