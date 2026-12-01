@@ -57,6 +57,36 @@
     "10:55 BUY $999 BF.B (dip -10.17%, during the day, 1x)",
     "15:00 BUY $1495 TSN (dip -10.01%, during the day, 1.5x)"
    ]
+  },
+  {
+   "today": "2026-12-01",
+   "equity": 9926.42,
+   "lite_equity": 9921.62,
+   "twin_equity": 9983.15,
+   "cool_equity": 9926.42,
+   "cool_blocked": [],
+   "spy": 739.85,
+   "park": "CASH",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "intraday_checks": 33,
+   "intraday_orders": [],
+   "lite_intraday_orders": [],
+   "twin_intraday_orders": [],
+   "orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (switch parking)",
+    "SELL J (bounced above 5-day average)"
+   ],
+   "cool_orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "cool_intraday_orders": []
   }
  ],
  "checks": [
@@ -2160,6 +2190,42 @@
    "twin_orders": [],
    "cool_orders": [],
    "cool_blocked": []
+  },
+  {
+   "at": "2026-12-01T20:45:50.649Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "WST": "strength rank 92% -> 1.5x"
+   },
+   "park": "CASH",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 1,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 9926.42,
+   "lite_equity": 9921.62,
+   "twin_equity": 9983.15,
+   "cool_equity": 9926.42,
+   "orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (switch parking)",
+    "SELL J (bounced above 5-day average)"
+   ],
+   "cool_orders": [
+    "SELL IEF (switch parking)"
+   ],
+   "cool_blocked": []
   }
  ],
  "start_day": "2026-11-30",
@@ -2625,7 +2691,7 @@
   }
  },
  "vs": {
-  "cash": 198.17065629835042,
+  "cash": 3479.1494106483506,
   "positions": [
    {
     "symbol": "WST",
@@ -2678,13 +2744,11 @@
     "mult": 1.5
    }
   ],
-  "park": {
-   "IEF": 36.241895
-  },
+  "park": {},
   "trades": []
  },
  "lite": {
-  "cash": 198.24048243410013,
+  "cash": 4960.2871398241,
   "positions": [
    {
     "symbol": "WST",
@@ -2737,13 +2801,11 @@
     "mult": 1
    }
   ],
-  "park": {
-   "IEF": 52.601863
-  },
+  "park": {},
   "trades": []
  },
  "twin": {
-  "cash": 198.88925521296977,
+  "cash": 3022.26939017297,
   "positions": [
    {
     "symbol": "WST",
@@ -2800,15 +2862,6 @@
     "bought_intraday": true
    },
    {
-    "symbol": "J",
-    "entry_date": "2026-11-30",
-    "qty": 6.894458,
-    "entry_px": 144.91,
-    "dip_pct": -10.01,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
     "symbol": "TSN",
     "entry_date": "2026-11-30",
     "qty": 15.929235,
@@ -2818,13 +2871,20 @@
     "bought_intraday": true
    }
   ],
-  "park": {
-   "IEF": 19.785826
-  },
-  "trades": []
+  "park": {},
+  "trades": [
+   {
+    "symbol": "J",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-01",
+    "ret_pct": 3.31,
+    "reason": "bounced above 5-day average"
+   }
+  ]
  },
  "cool": {
-  "cash": 198.17065629835042,
+  "cash": 3479.1494106483506,
   "positions": [
    {
     "symbol": "WST",
@@ -2877,10 +2937,8 @@
     "mult": 1.5
    }
   ],
-  "park": {
-   "IEF": 36.241895
-  },
+  "park": {},
   "trades": []
  },
- "updated": "2026-12-01T20:30:40.148Z"
+ "updated": "2026-12-01T20:45:50.649Z"
 }
