@@ -215,6 +215,11 @@ Ov = O.values
 s5 = signals(SC, SR, SV, SM, spy); SOv = SO.values
 B_MID = (mid_mdy[0], mid_mdy[1], mid_mdy[2], mid_mdy[3], Ov); B_MIDS = (mid_spy[0], mid_spy[1], mid_spy[2], mid_spy[3], Ov)
 B_LRG = (lrg_spy[0], lrg_spy[1], lrg_spy[2], lrg_spy[3], Ov); B_SP = (s5[0], s5[1], s5[2], s5[3], SOv)
+# quality-ish screens (the real S&P 400/500 require profits and liquidity; a $-volume rank pulls in hype names: crypto, quantum, tiny biotech)
+Rr_ = C.pct_change(fill_method=None); vol60 = Rr_.rolling(60, min_periods=40).std(); run1y = C.ffill() / C.ffill().shift(252) - 1
+CALM = (vol60 <= 0.03); NOHYPE = CALM & (run1y <= 1.0) & (run1y >= -0.5)
+def bookq(mask, bench): x = signals(C, C, V, mask, bench); return (x[0], x[1], x[2], x[3], Ov)
+B_MIDC, B_MIDQ, B_LRGQ = bookq(MID & CALM, mdy), bookq(MID & NOHYPE, mdy), bookq(LRG & NOHYPE, spy)
 RES["signals_per_day"] = {"mid (vs MDY)": round(float(B_MID[0][t0:].sum(1).mean()), 2), "S&P 500": round(float(B_SP[0][t0:].sum(1).mean()), 2)}
 if os.environ.get("DIAG"):   # data checks: equal-weight universe returns, extreme moves, worst trades
     Rr = C.pct_change(fill_method=None)
@@ -240,6 +245,11 @@ run("Mid-cap dip vs MDY (LIVE, 0.25%)", [B_MID], cs=0.0025)
 run("Mid-cap dip vs MDY (REAL, next open, 0.15%)", [B_MID], fill="open", cs=0.0015)
 run("Mid-cap dip vs MDY (REAL, next open, 0.25%)", [B_MID], fill="open", cs=0.0025)
 run("Mid-cap dip vs SPY (LIVE, 0.15%)", [B_MIDS], cs=0.0015)
+run("Mid-cap dip, calm names only (60-day vol <= 3%/day) (LIVE, 0.15%)", [B_MIDC], cs=0.0015)
+run("Mid-cap dip, calm + no hype (1-yr move -50%..+100%) (LIVE, 0.15%)", [B_MIDQ], cs=0.0015)
+run("Mid-cap dip, calm + no hype (REAL, next open, 0.25%)", [B_MIDQ], fill="open", cs=0.0025)
+run("Large-cap proxy, calm + no hype (check vs S&P 500)", [B_LRGQ])
+run("Shared 10 slots: S&P 500 + mid-cap calm/no-hype (LIVE, 0.11%)", [B_SP, B_MIDQ], cs=0.0011)
 run("Mid-cap dip vs MDY, no parking (LIVE, 0.15%)", [B_MID], cs=0.0015, park=False)
 run("S&P 500 dip, no parking (LIVE)", [B_SP], park=False)
 # shared slots: S&P 500 + mid-cap candidates in one list (deepest first)
@@ -247,11 +257,11 @@ run("Shared 10 slots: S&P 500 + mid-cap (LIVE, 0.08%/0.15% avg 0.11%)", [B_SP, B
 run("Shared 10 slots: S&P 500 + mid-cap (REAL, 0.15%/0.25% avg 0.2%)", [B_SP, B_MID], fill="open", cs=0.002)
 run("Shared 15 slots: S&P 500 + mid-cap (LIVE, 0.11%)", [B_SP, B_MID], cs=0.0011, slots=15)
 # separate books mixed daily
-a, b = CURVES["S&P 500 dip (LIVE, close)"], CURVES["Mid-cap dip vs MDY (LIVE, 0.15%)"]
+a, b = CURVES["S&P 500 dip (LIVE, close)"], CURVES["Mid-cap dip, calm + no hype (1-yr move -50%..+100%) (LIVE, 0.15%)"]
 ra, rb = np.r_[0, a[1:] / a[:-1] - 1], np.r_[0, b[1:] / b[:-1] - 1]
-RES["correlation S&P dip vs mid dip (daily)"] = round(float(np.corrcoef(ra[t0 + 1:], rb[t0 + 1:])[0, 1]), 2)
+RES["correlation S&P dip vs mid dip calm/no-hype (daily)"] = round(float(np.corrcoef(ra[t0 + 1:], rb[t0 + 1:])[0, 1]), 2)
 for wa in (0.7, 0.5):
-    c = np.r_[1.0, np.cumprod(1 + (wa * ra + (1 - wa) * rb)[1:])]; nm = f"Mix {int(wa*100)}% S&P dip / {int((1-wa)*100)}% mid dip (separate books)"
+    c = np.r_[1.0, np.cumprod(1 + (wa * ra + (1 - wa) * rb)[1:])]; nm = f"Mix {int(wa*100)}% S&P dip / {int((1-wa)*100)}% mid dip calm/no-hype (separate books)"
     RES["runs"][nm] = stats(c) | {"years": years(c)}; log(nm, json.dumps({k: v for k, v in RES["runs"][nm].items() if k != "years"}))
 # luck checks: random mid-cap picks on the same days (same number of picks each day as real signals), 20 runs
 rng = np.random.default_rng(7); L = []
