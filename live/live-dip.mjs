@@ -571,9 +571,9 @@ async function sendWeekly(state, today, holding = []) {
 }
 async function sendMonthly(state, today) {
   const first = (state.verify || []).find((v) => v.equity > 0)?.today || today;
-  const M = monthlyData({ ledger: state.ledger || [], verify: state.verify || [], manualFlows: state.flows || [], today, spy: await spyCloses(new Date(Date.parse(first + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
+  const M = monthlyData({ ledger: state.ledger || [], verify: state.verify || [], manualFlows: state.flows || [], taxRate: E.TAX_RATE ? +E.TAX_RATE : 0.24, roth: ROTH, today, spy: await spyCloses(new Date(Date.parse(first + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
   const cur = M.rows.at(-1) || {}, mc = cur.retPct ?? (cur.startEq && cur.endEq ? (cur.endEq / cur.startEq - 1) * 100 : null);
-  const line = `${M.month}: ${mc == null ? 'n/a' : (mc >= 0 ? '+' : '') + mc.toFixed(1) + '%'} | realized ${(cur.realized || 0) >= 0 ? '+' : '-'}$${Math.abs(cur.realized || 0).toFixed(2)} | ${cur.trades || 0} trades, ${cur.wins || 0} wins`;
+  const line = `${M.month}: ${mc == null ? 'n/a' : (mc >= 0 ? '+' : '') + mc.toFixed(1) + '%'} | realized ${(cur.realized || 0) >= 0 ? '+' : '-'}$${Math.abs(cur.realized || 0).toFixed(2)} | ${cur.trades || 0} trades, ${cur.wins || 0} wins${M.tax && M.tax.set_aside > 0 ? ` | set aside ~$${M.tax.set_aside.toFixed(0)} for tax` : ''}`;
   await notifyImage(`Dip bot monthly report card (${M.month})`, await reportPng(monthlySvg(M)), line, M.rows.map((m) => `${m.month}: $${(m.startEq || 0).toFixed(2)} -> $${(m.endEq || 0).toFixed(2)}, realized ${(m.realized || 0).toFixed(2)}, ${m.trades} trades`).join('\n'), { priority: 3, tags: 'bar_chart' });
 }
 export async function periodicReports({ state, r, today, R, holding }) {

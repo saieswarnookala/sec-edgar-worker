@@ -90,7 +90,7 @@ export function weeklyData({ ledger, verify, today, holding = [], spy = {}, manu
     ...periodReturn(verify, from, today, dayFlows(verify, manualFlows)), sells, buys: ledger.filter((x) => x.side === 'buy' && x.date >= from && x.date <= today).length, holding };
 }
 
-export function monthlyData({ ledger, verify, today, spy = {}, manualFlows = [] }) {
+export function monthlyData({ ledger, verify, today, spy = {}, manualFlows = [], taxRate = 0.24, roth = false }) {
   const F = dayFlows(verify, manualFlows);
   const months = [...new Set([...verify.filter((v) => v.equity > 0).map((v) => monthKey(v.today)), ...ledger.map((x) => monthKey(x.date))])].filter((m) => m <= monthKey(today)).sort();
   const rows = months.map((m) => {
@@ -99,5 +99,26 @@ export function monthlyData({ ledger, verify, today, spy = {}, manualFlows = [] 
     return { month: m, startEq: eqBefore(verify, first) ?? eqFirstFrom(verify, first), endEq: eqLastUpTo(verify, last), spyPct: s0 && s1 ? (s1 / s0 - 1) * 100 : null, ...periodReturn(verify, first, last, F),
       realized: sells.reduce((a, x) => a + (x.pl || 0), 0), trades: sells.length, wins: sells.filter((x) => x.pl > 0).length };
   });
-  return { month: monthKey(today), rows };
+  return { month: monthKey(today), rows, tax: roth ? null : taxYTD({ ledger, today, rate: taxRate }) };
+}
+
+// ---- tax estimate (Dec 2026): year-to-date realized short-term gains from the bot's closed trades, and how much to set aside.
+// Every dip trade is short-term (held days), taxed at the ordinary rate (TAX_RATE in config.env, default 24%; Texas has no state tax).
+// Possible wash sales: a loss whose stock was bought again within 30 days after the sale (or another lot within 30 days before)
+// doesn't offset gains this year, so the estimate leaves it out (conservative). Parking ETF moves are not in the ledger.
+const dnum = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
+export function taxYTD({ ledger, today, rate = 0.24 }) {
+  const y = today.slice(0, 4), sells = ledger.filter((x) => x.side === 'sell' && x.date.slice(0, 4) === y && x.pl != null);
+  const buys = ledger.filter((x) => x.side === 'buy');
+  let gains = 0, losses = 0, washed = 0; const washList = [];
+  for (const s of sells) {
+    if (s.pl >= 0) { gains += s.pl; continue; }
+    const t = dnum(s.date), same = buys.filter((b) => b.symbol === s.symbol);
+    const opening = same.filter((b) => dnum(b.date) <= t).sort((a, b) => (a.date < b.date ? 1 : -1))[0];   // the lot this sale closed
+    const wash = same.some((b) => b !== opening && Math.abs(dnum(b.date) - t) <= 30);
+    if (wash) { washed += -s.pl; washList.push(s.symbol); } else losses += -s.pl;
+  }
+  const net = gains - losses;
+  return { year: y, rate, gains: +gains.toFixed(2), losses: +losses.toFixed(2), washed: +washed.toFixed(2), wash_symbols: [...new Set(washList)],
+           net: +net.toFixed(2), set_aside: +Math.max(0, net * rate).toFixed(2), trades: sells.length };
 }
