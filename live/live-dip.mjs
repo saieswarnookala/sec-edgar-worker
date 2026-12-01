@@ -20,7 +20,7 @@ import { gatherSignals, decide, PAPER, DATA, SLOTS, BOND, bondParkSymbol, ETF_DI
 import { V32 } from '../scripts/paper-v32.mjs';
 import { POOL } from '../scripts/clear-leader.mjs';
 import { HOME, connect, call, login, ensureFresh, tokenSecondsLeft, AuthRequired } from './rh-client.mjs';
-import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert } from './orders.mjs';
+import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert, applySleeve } from './orders.mjs';
 import { claudeClient, UnexpectedAction } from './claude-exec.mjs';
 import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg } from './report.mjs';
 import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow } from './periodic.mjs';
@@ -141,9 +141,11 @@ async function rh() {
   return { client, fresh };
 }
 const acctArgs = (name, extra = {}) => { const p = toolMap[name]?.inputSchema?.properties || {}; const k = Object.keys(p).find((x) => /account/i.test(x)); return { ...(k && E.RH_ACCOUNT ? { [k]: E.RH_ACCOUNT } : {}), ...extra }; };
+const SLEEVE = join(HOME, 'sleeve.json');   // part of the account owned by another strategy (see applySleeve)
+export const loadSleeve = () => { try { return existsSync(SLEEVE) ? JSON.parse(readFileSync(SLEEVE, 'utf8')) : null; } catch (e) { throw new Error('sleeve.json is unreadable: ' + e.message); } };
 const rhRead = async (client) => {
   const [pf, pos, ord] = await Promise.all([call(client, 'get_portfolio', acctArgs('get_portfolio')), call(client, 'get_equity_positions', acctArgs('get_equity_positions')), call(client, 'get_equity_orders', acctArgs('get_equity_orders'))]);
-  return { money: readMoney(pf), held: readPositions(pos), orders: readOrders(ord), raw: { pf, pos, ord } };
+  return applySleeve({ money: readMoney(pf), held: readPositions(pos), orders: readOrders(ord), raw: { pf, pos, ord } }, loadSleeve());
 };
 // Robinhood's own answer on fractional shares: true / false when it says so, undefined when unclear or the check failed
 // (an order Robinhood can't take is simply rejected, so "unknown" is tried as fractional rather than silently dropped).
@@ -212,7 +214,7 @@ async function cmdHealth() {
     const hrs = Math.round((tokenSecondsLeft() || 0) / 3600);
     if (existsSync(HALT)) problems.push('bot is HALTED: ' + readFileSync(HALT, 'utf8').slice(0, 200));
     if (problems.length) { await notify('Dip bot: needs attention', problems.join('\n'), { priority: 4, tags: 'warning' }); await ping('/fail'); }
-    else { await ping(); console.log(JSON.stringify({ ok: true, mode: MODE, equity: r.money.equity, buying_power: r.money.buying_power, token_hours_left: hrs, refreshed: fresh.refreshed })); }
+    else { await ping(); console.log(JSON.stringify({ ok: true, mode: MODE, equity: r.money.equity, buying_power: r.money.buying_power, token_hours_left: hrs, refreshed: fresh.refreshed, ...(r.sleeve ? { reserved_for: r.sleeve.name, reserved_value: r.sleeve.value, reserved_cash: r.sleeve.cash } : {}) })); }
   } catch (e) {
     const auth = e instanceof AuthRequired || /401|unauthor|authenticat|sign.?in again|re-?auth|expired token/i.test(String(e.message));
     await notify(auth ? 'Dip bot: Robinhood login expired' : 'Dip bot: health check failed', auth ? reloginHint() + ' (takes 1 minute). No trades until then.' : String(e.message).slice(0, 500), { priority: 5, tags: 'rotating_light' });
@@ -282,7 +284,7 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     for (const o of orders.filter((x) => x.side === 'sell')) await place(o);
     // sells fill instantly during market hours; with a limited-margin account the proceeds are spendable right away
     let bp = before.money.buying_power;
-    if (MODE === 'live' && placed.some((p) => p.side === 'sell')) { await new Promise((r) => setTimeout(r, 4000)); bp = readMoney(await call(client, 'get_portfolio', acctArgs('get_portfolio'))).buying_power ?? bp; }
+    if (MODE === 'live' && placed.some((p) => p.side === 'sell')) { await new Promise((r) => setTimeout(r, 4000)); bp = applySleeve({ money: readMoney(await call(client, 'get_portfolio', acctArgs('get_portfolio'))), held: {}, orders: [] }, loadSleeve()).money.buying_power ?? bp; }
     else bp = (bp ?? 0) + orders.filter((o) => o.side === 'sell').reduce((a, o) => a + o.shares * (g.prices[o.symbol] || 0), 0);
     for (const o of fitBuys(orders.filter((x) => x.side === 'buy'), bp ?? equity, g.prices)) await place(o);
     if (!preview) noteLossSells(placed, g.prices, readAvgPrices(before.raw.pos), today);

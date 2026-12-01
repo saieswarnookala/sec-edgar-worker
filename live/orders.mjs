@@ -192,3 +192,20 @@ export function formatTradeAlert(o) {
     result: [`Spare cash: ${o.park ? `in ${o.park}${o.park === 'IEF' ? ' (bonds: SPY below its 100-day average)' : ' (market uptrend)'}` : 'cash (SPY below its 100-day average)'}`, ...(o.heavyVolume?.length ? [`Ignored (panic volume): ${o.heavyVolume.join(', ')}`] : [])] };
   return { title, body: L.join('\n'), priority: bad ? 4 : live ? 3 : 2, tags: bad ? 'warning' : !planned.length ? 'zzz' : 'chart_with_upwards_trend', data };
 }
+
+// ---- reserved sleeve (Dec 2026): another strategy can own part of this account (e.g. a $250 monthly sleeve).
+// It writes ~/.sentinel-live/sleeve.json = { name, holdings: { SYM: { qty, px } }, cash, value, order_ids: [...] }.
+// The dip bot then never sees that part: its shares, its cash, its value and its orders are taken out of every Robinhood read.
+export function applySleeve(r, sleeve) {
+  if (!sleeve || (!sleeve.value && !Object.keys(sleeve.holdings || {}).length && !(sleeve.order_ids || []).length)) return r;
+  const held = { ...r.held };
+  for (const [s, h] of Object.entries(sleeve.holdings || {})) {
+    if (held[s] == null) continue;
+    const left = held[s] - (h.qty || 0);
+    if (left > 1e-6) held[s] = +left.toFixed(6); else delete held[s];
+  }
+  const ids = new Set(sleeve.order_ids || []), money = { ...r.money };
+  if (money.equity != null) money.equity = Math.max(0, money.equity - (sleeve.value || 0));
+  if (money.buying_power != null) money.buying_power = Math.max(0, money.buying_power - (sleeve.cash || 0));
+  return { ...r, held, money, orders: (r.orders || []).filter((o) => !ids.has(o.id)), sleeve: { name: sleeve.name || 'sleeve', value: sleeve.value || 0, cash: sleeve.cash || 0 } };
+}
