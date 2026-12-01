@@ -3,34 +3,26 @@ dates 2016-01-04 2026-10-30 2723
 alpaca symbols 5895
 mid-cap proxy names per day (median) 401 | distinct names 1711
 {"SPY buy&hold": {"per_year_pct": 14.9, "worst_drop_pct": -33.8, "sharpe": 0.74, "2017-2021": 18.1, "2022-2026": 11.6}, "MDY buy&hold": {"per_year_pct": 9.8, "worst_drop_pct": -42.2, "sharpe": 0.44, "2017-2021": 12.7, "2022-2026": 6.8}}
-MID equal-weight universe {"per_year_pct": 13.1, "worst_drop_pct": -44.5, "sharpe": 0.51, "2017-2021": 21.4, "2022-2026": 5.0}
-MID daily moves > 40% while in universe: 204
-MID most extreme names: {'INHD': np.int64(4), 'ACB': np.int64(4), 'INO': np.int64(4), 'CODX': np.int64(3), 'NVCR': np.int64(3), 'TRGP': np.int64(3), 'MYGN': np.int64(3), 'PLAY': np.int64(3), 'VKTX': np.int64(3), 'TLRY': np.int64(3), 'AQB': np.int64(2), 'PFGC': np.int64(2), 'PVTL': np.int64(2), 'QMCO': np.int64(2), 'CPRI': np.int64(2)}
-LRG equal-weight universe {"per_year_pct": 13.3, "worst_drop_pct": -39.1, "sharpe": 0.6, "2017-2021": 17.2, "2022-2026": 9.4}
-LRG daily moves > 40% while in universe: 92
-LRG most extreme names: {'RGTI': np.int64(3), 'CVNA': np.int64(3), 'OXY': np.int64(2), 'UWT': np.int64(2), 'SNAP': np.int64(2), 'RH': np.int64(2), 'SRPT': np.int64(2), 'NVAX': np.int64(2), 'MVIS': np.int64(2), 'QBTS': np.int64(2), 'UPST': np.int64(2), 'BTBT': np.int64(2), 'GME': np.int64(1), 'EQT': np.int64(1), 'RVMD': np.int64(1)}
-worst SBET 2025-06-11 2025-06-18 -73.3 entry 37.07 exit 10.0 raw C [33.98, 37.07, 32.53, None, 13.41, 11.95, 10.0, 9.85]
-worst QMCO 2025-01-03 2025-01-13 -61.9 entry 54.43 exit 20.9 raw C [54.42, 54.43, 51.88, 45.11, 31.43, 27.47, 20.9, 22.41]
-worst JMIA 2024-08-02 2024-08-09 -57.1 entry 10.69 exit 4.62 raw C [11.11, 10.69, 10.59, 4.89, 4.91, 4.81, 4.62, 5.06]
-worst LAES 2025-01-06 2025-01-14 -53.0 entry 7.73 exit 3.66 raw C [8.14, 7.73, 7.15, 5.28, 5.73, 3.35, 3.66, 4.56]
-worst MDXG 2018-02-16 2018-02-26 -49.5 entry 14.47 exit 7.35 raw C [15.43, 14.47, 8.74, 9.05, 8.88, 7.83, 7.35, 7.27]
-worst GFAI 2023-05-01 2023-05-08 -47.9 entry 582.0 exit 304.8 raw C [620.0, 582.0, 467.6, 203.6, 268.0, 288.8, 304.8, 322.0]
-worst ASTC 2026-06-08 2026-06-15 -42.2 entry 29.13 exit 16.91 raw C [33.5, 29.13, 25.58, 24.0, 26.5, 19.01, 16.91, 16.08]
-worst BTDR 2025-11-10 2025-11-17 -40.1 entry 17.65 exit 10.63 raw C [21.99, 17.65, 15.02, 13.94, 11.11, 10.52, 10.63, 10.71]
-worst SMTC 2025-02-06 2025-02-13 -39.6 entry 60.5 exit 36.73 raw C [66.46, 60.5, 54.51, 37.6, 38.18, 36.65, 36.73, 37.38]
-worst BTCT 2024-12-06 2024-12-13 -39.5 entry 10.5 exit 6.38 raw C [15.66, 10.5, 10.12, 9.44, 8.28, 6.37, 6.38, 6.01]
-worst IBIO 2020-08-04 2020-08-11 -37.4 entry 2195.0 exit 1380.0 raw C [2260.0, 2195.0, 2195.0, 2030.0, 1900.0, 1845.0, 1380.0, 1225.0]
-worst DFNS 2025-02-14 2025-02-24 -35.2 entry 2155.0 exit 1402.5 raw C [2312.5, 2155.0, 1905.0, 1697.5, 1635.0, 1590.0, 1402.5, 1295.0]
-worst DFNS 2025-01-02 2025-01-10 -34.5 entry 3577.5 exit 2355.0 raw C [4583.75, 3577.5, 2812.5, 3518.75, 3166.25, 2625.0, 2355.0, 1966.25]
-worst TE 2026-03-24 2026-03-31 -33.9 entry 6.61 exit 4.39 raw C [6.84, 6.61, 6.68, 6.28, 5.76, 5.62, 4.39, 4.48]
-worst KULR 2025-01-03 2025-01-13 -33.7 entry 26.56 exit 17.68 raw C [24.32, 26.56, 27.76, 26.08, 22.24, 19.28, 17.68, 18.56]
-worst PDYN 2025-02-18 2025-02-25 -33.7 entry 8.84 exit 5.89 raw C [9.32, 8.84, 8.71, 8.39, 8.0, 6.49, 5.89, 6.47]
-worst TTAN 2026-09-04 2026-09-14 -33.2 entry 87.92 exit 58.99 raw C [93.1, 87.92, 81.58, 57.12, 56.01, 54.68, 58.99, 58.6]
-worst NVAX 2020-03-06 2020-03-13 -32.9 entry 12.48 exit 8.41 raw C [12.87, 12.48, 10.02, 10.65, 10.51, 9.29, 8.41, 6.91]
-worst GOVX 2022-08-15 2022-08-22 -32.8 entry 22950.0 exit 15480.0 raw C [22590.0, 22950.0, 20250.0, 20340.0, 17730.0, 15570.0, 15480.0, 15210.0]
-worst NCTY 2021-03-19 2021-03-26 -32.8 entry 507.9 exit 342.9 raw C [519.9, 507.9, 439.4, 366.5, 351.0, 339.5, 342.9, 363.0]
-worst METC 2025-10-21 2025-10-28 -32.7 entry 41.72 exit 28.22 raw C [47.67, 41.72, 39.82, 36.01, 34.87, 33.97, 28.22, 28.98]
-worst KULR 2025-02-18 2025-02-25 -32.7 entry 16.32 exit 11.04 raw C [17.04, 16.32, 16.0, 16.4, 15.12, 13.12, 11.04, 11.84]
-worst ASST 2025-07-23 2025-07-30 -32.6 entry 99.8 exit 67.6 raw C [86.2, 99.8, 87.2, 82.4, 74.8, 70.6, 67.6, 66.6]
-worst WGO 2020-03-05 2020-03-12 -32.1 entry 39.45 exit 26.92 raw C [46.17, 39.45, 39.72, 30.54, 33.36, 31.44, 26.92, 28.41]
-worst ALTO 2020-10-23 2020-10-30 -31.6 entry 8.87 exit 6.09 raw C [9.11, 8.87, 7.92, 7.28, 6.18, 6.43, 6.09, 6.12]
+S&P 500 dip (LIVE, close) {"per_year_pct": 21.0, "worst_drop_pct": -17.3, "sharpe": 1.05, "2017-2021": 18.3, "2022-2026": 23.6, "trades_per_month": 11.5, "avg_trade_pct": 0.84, "win_pct": 64.8}
+S&P 500 dip (REAL, next open, 0.15%) {"per_year_pct": 16.3, "worst_drop_pct": -16.3, "sharpe": 0.85, "2017-2021": 15.8, "2022-2026": 16.6, "trades_per_month": 11.5, "avg_trade_pct": 0.55, "win_pct": 62.9}
+Large-cap proxy dip (check vs S&P 500) {"per_year_pct": 11.7, "worst_drop_pct": -59.3, "sharpe": 0.43, "2017-2021": 4.1, "2022-2026": 20.1, "trades_per_month": 26.5, "avg_trade_pct": 0.26, "win_pct": 60.0}
+Mid-cap dip vs MDY (LIVE, 0.08%) {"per_year_pct": -10.6, "worst_drop_pct": -87.5, "sharpe": -0.29, "2017-2021": 5.2, "2022-2026": -24.7, "trades_per_month": 30.9, "avg_trade_pct": -0.33, "win_pct": 56.6}
+Mid-cap dip vs MDY (LIVE, 0.15%) {"per_year_pct": -15.2, "worst_drop_pct": -90.9, "sharpe": -0.47, "2017-2021": 0.6, "2022-2026": -29.0, "trades_per_month": 30.9, "avg_trade_pct": -0.47, "win_pct": 55.6}
+Mid-cap dip vs MDY (LIVE, 0.25%) {"per_year_pct": -21.2, "worst_drop_pct": -94.3, "sharpe": -0.71, "2017-2021": -5.7, "2022-2026": -34.8, "trades_per_month": 30.9, "avg_trade_pct": -0.67, "win_pct": 54.2}
+Mid-cap dip vs MDY (REAL, next open, 0.15%) {"per_year_pct": -17.8, "worst_drop_pct": -91.3, "sharpe": -0.62, "2017-2021": -6.0, "2022-2026": -28.5, "trades_per_month": 30.9, "avg_trade_pct": -0.58, "win_pct": 54.9}
+Mid-cap dip vs MDY (REAL, next open, 0.25%) {"per_year_pct": -23.6, "worst_drop_pct": -94.6, "sharpe": -0.88, "2017-2021": -11.8, "2022-2026": -34.3, "trades_per_month": 30.9, "avg_trade_pct": -0.78, "win_pct": 53.5}
+Mid-cap dip vs SPY (LIVE, 0.15%) {"per_year_pct": -15.8, "worst_drop_pct": -89.3, "sharpe": -0.48, "2017-2021": -2.0, "2022-2026": -28.2, "trades_per_month": 31.1, "avg_trade_pct": -0.48, "win_pct": 56.5}
+Mid-cap dip, calm names only (60-day vol <= 3%/day) (LIVE, 0.15%) {"per_year_pct": 6.7, "worst_drop_pct": -29.3, "sharpe": 0.37, "2017-2021": 8.6, "2022-2026": 4.6, "trades_per_month": 8.7, "avg_trade_pct": -0.3, "win_pct": 54.8}
+Mid-cap dip, calm + no hype (1-yr move -50%..+100%) (LIVE, 0.15%) {"per_year_pct": 5.8, "worst_drop_pct": -29.2, "sharpe": 0.31, "2017-2021": 7.3, "2022-2026": 4.2, "trades_per_month": 7.9, "avg_trade_pct": -0.46, "win_pct": 53.5}
+Mid-cap dip, calm + no hype (REAL, next open, 0.25%) {"per_year_pct": 4.1, "worst_drop_pct": -30.0, "sharpe": 0.19, "2017-2021": 5.0, "2022-2026": 3.0, "trades_per_month": 7.9, "avg_trade_pct": -0.63, "win_pct": 52.0}
+Large-cap proxy, calm + no hype (check vs S&P 500) {"per_year_pct": 14.5, "worst_drop_pct": -21.9, "sharpe": 0.88, "2017-2021": 17.7, "2022-2026": 11.2, "trades_per_month": 8.0, "avg_trade_pct": 0.45, "win_pct": 62.2}
+Shared 10 slots: S&P 500 + mid-cap calm/no-hype (LIVE, 0.11%) {"per_year_pct": 12.9, "worst_drop_pct": -22.4, "sharpe": 0.64, "2017-2021": 9.1, "2022-2026": 16.9, "trades_per_month": 17.5, "avg_trade_pct": 0.21, "win_pct": 59.1}
+Mid-cap dip vs MDY, no parking (LIVE, 0.15%) {"per_year_pct": -19.1, "worst_drop_pct": -92.3, "sharpe": -0.66, "2017-2021": -6.2, "2022-2026": -30.6, "trades_per_month": 30.9, "avg_trade_pct": -0.47, "win_pct": 55.6}
+S&P 500 dip, no parking (LIVE) {"per_year_pct": 14.0, "worst_drop_pct": -16.7, "sharpe": 0.89, "2017-2021": 6.6, "2022-2026": 22.2, "trades_per_month": 11.5, "avg_trade_pct": 0.84, "win_pct": 64.8}
+Shared 10 slots: S&P 500 + mid-cap (LIVE, 0.08%/0.15% avg 0.11%) {"per_year_pct": -9.1, "worst_drop_pct": -84.4, "sharpe": -0.23, "2017-2021": 1.6, "2022-2026": -19.2, "trades_per_month": 35.0, "avg_trade_pct": -0.24, "win_pct": 57.0}
+Shared 10 slots: S&P 500 + mid-cap (REAL, 0.15%/0.25% avg 0.2%) {"per_year_pct": -18.4, "worst_drop_pct": -91.0, "sharpe": -0.63, "2017-2021": -9.3, "2022-2026": -27.0, "trades_per_month": 35.0, "avg_trade_pct": -0.51, "win_pct": 55.5}
+Shared 15 slots: S&P 500 + mid-cap (LIVE, 0.11%) {"per_year_pct": -4.5, "worst_drop_pct": -73.3, "sharpe": -0.14, "2017-2021": 4.0, "2022-2026": -12.7, "trades_per_month": 41.9, "avg_trade_pct": -0.22, "win_pct": 57.5}
+Mix 70% S&P dip / 30% mid dip calm/no-hype (separate books) {"per_year_pct": 16.4, "worst_drop_pct": -16.6, "sharpe": 0.9, "2017-2021": 15.0, "2022-2026": 17.7}
+Mix 50% S&P dip / 50% mid dip calm/no-hype (separate books) {"per_year_pct": 13.3, "worst_drop_pct": -20.1, "sharpe": 0.77, "2017-2021": 12.8, "2022-2026": 13.8}
+luck {"runs": [-9.4, -3.7, -11.1, -7.8, -6.5, -8.9, -6.8, -9.8, -3.6, -1.8, -14.2, -11.5, -11.3, -5.0, -6.4, -8.7, -4.9, -7.5, -7.0, -6.3], "median": -7.25, "real": -15.2, "real_beats_pct": 0}
+saved data/research_midcap_dip.json
