@@ -437,3 +437,16 @@ if (!mode) {
   const F2 = P.dayFlows([a, b], [{ date: '2026-12-02', amount: 499 }]); if (F2['2026-12-02'] !== 499) throw new Error('recorded amount wins');
   console.log('ok   deposits: worked out from Robinhood holdings, fills and account value (no typing needed)');
 }
+
+{ // reserved sleeve (another strategy's slice of the account) is invisible to the dip bot
+  const { applySleeve } = await import('./orders.mjs');
+  const r = { money: { equity: 4250, buying_power: 300 }, held: { WST: 1.09, NVDA: 0.6, IEF: 17 }, orders: [{ id: 'a', symbol: 'WST' }, { id: 'fr1', symbol: 'NVDA' }] };
+  const sl = { name: 'frontrunner', holdings: { NVDA: { qty: 0.6, px: 150 }, IEF: { qty: 2, px: 95 } }, cash: 70, value: 350, order_ids: ['fr1'] };
+  const o = applySleeve(r, sl);
+  if (o.money.equity !== 3900 || o.money.buying_power !== 230) throw new Error('sleeve money ' + JSON.stringify(o.money));
+  if (o.held.NVDA != null || o.held.IEF !== 15 || o.held.WST !== 1.09) throw new Error('sleeve holdings ' + JSON.stringify(o.held));
+  if (o.orders.length !== 1 || o.orders[0].id !== 'a') throw new Error('sleeve orders');
+  if (applySleeve(r, null) !== r || applySleeve(r, { holdings: {}, value: 0, order_ids: [] }) !== r) throw new Error('no sleeve -> unchanged');
+  if (r.held.NVDA !== 0.6) throw new Error('must not mutate the input');
+  console.log('ok   sleeve: another strategy\'s shares, cash, value and orders are hidden from the dip bot');
+}
