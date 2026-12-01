@@ -216,6 +216,17 @@ s5 = signals(SC, SR, SV, SM, spy); SOv = SO.values
 B_MID = (mid_mdy[0], mid_mdy[1], mid_mdy[2], mid_mdy[3], Ov); B_MIDS = (mid_spy[0], mid_spy[1], mid_spy[2], mid_spy[3], Ov)
 B_LRG = (lrg_spy[0], lrg_spy[1], lrg_spy[2], lrg_spy[3], Ov); B_SP = (s5[0], s5[1], s5[2], s5[3], SOv)
 RES["signals_per_day"] = {"mid (vs MDY)": round(float(B_MID[0][t0:].sum(1).mean()), 2), "S&P 500": round(float(B_SP[0][t0:].sum(1).mean()), 2)}
+if os.environ.get("DIAG"):   # data checks: equal-weight universe returns, extreme moves, worst trades
+    Rr = C.pct_change(fill_method=None)
+    for nm, mk in (("MID", MID), ("LRG", LRG)):
+        ew = Rr.where(mk.shift(1, fill_value=False)).mean(axis=1).fillna(0).values
+        log(nm, "equal-weight universe", json.dumps(stats(bh(ew))))
+        big = (Rr.abs() > 0.4) & mk.shift(1, fill_value=False); log(nm, "daily moves > 40% while in universe:", int(big.values.sum()))
+        top = big.sum().sort_values(ascending=False).head(15); log(nm, "most extreme names:", dict(top))
+    tl = []; c, tr = sim([B_MID], cs=0.0015, log_tr=tl)
+    worst = sorted(tl, key=lambda x: x[4])[:25]
+    for b, j, d0, d1, ret in worst: log("worst", cols[j], str(dates[d0].date()), str(dates[d1].date()), round(ret * 100, 1), "entry", round(float(B_MID[2][d0, j]), 2), "exit", round(float(B_MID[2][d1, j]), 2), "raw C", [round(float(x), 2) if np.isfinite(x) else None for x in C.values[d0 - 1:d1 + 2, j]])
+    sys.exit(0)
 CURVES = {}
 def run(name, books, **kw):
     c, tr = sim(books, **kw); CURVES[name] = c; RES.setdefault("runs", {})[name] = stats(c, tr) | {"years": years(c)}

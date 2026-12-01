@@ -36,6 +36,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           grep -qi dry research/midcap.run && export DRY=1
+          grep -qi diag research/midcap.run && export DIAG=1
           set -o pipefail; python -u scripts/research_midcap_dip.py 2>&1 | tee /tmp/run.log
       - name: Commit results to this branch
         if: always()
