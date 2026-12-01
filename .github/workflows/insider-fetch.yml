@@ -1,0 +1,41 @@
+name: "Insider purchases fetch (SEC Form 4 data sets)"
+on:
+  workflow_dispatch:
+    inputs:
+      quarters:
+        description: "'all' or comma list like 2024q1"
+        required: false
+        default: '2024q1'
+      commit:
+        description: 'commit the CSV (1) or just log (0)'
+        required: false
+        default: '0'
+permissions:
+  contents: write
+concurrency:
+  group: insider-fetch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pandas
+      - name: Fetch
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          QUARTERS: ${{ inputs.quarters }}
+        run: python -u scripts/fetch_insider.py
+      - name: Commit
+        if: inputs.commit == '1'
+        shell: bash
+        run: |
+          ls -la data/insider_purchases.csv.gz
+          git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
+          git add data/insider_purchases.csv.gz; git commit -qm "insider purchases data ($QUARTERS)" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep $((5 + RANDOM % 15)); done; exit 1
+        env:
+          QUARTERS: ${{ inputs.quarters }}
