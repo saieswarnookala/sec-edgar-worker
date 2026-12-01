@@ -1,9 +1,17 @@
 {
- "cash": 20091.573196502664,
+ "cash": 20926.70944400024,
  "liquid": 0.0,
- "positions": [],
+ "positions": [
+  {
+   "symbol": "CHENNPETRO",
+   "qty": 79,
+   "entry_px": 1289.0,
+   "entry_day": "2026-12-01",
+   "dip_pct": -13.1
+  }
+ ],
  "park": {
-  "NIFTYBEES": 3391
+  "NIFTYBEES": 3043
  },
  "pending": [],
  "trades": [
@@ -96,6 +104,24 @@
    "dips": 0,
    "filled": [],
    "orders": 0
+  },
+  {
+   "day": "2026-12-01",
+   "equity": 1024520.32,
+   "nifty": 25956.3,
+   "cash": 20926.71,
+   "liquid": 0.0,
+   "stocks": 1,
+   "park": {
+    "NIFTYBEES": 3043
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 1,
+   "filled": [
+    "SOLD 348 NIFTYBEES @ 296.34",
+    "BOUGHT 79 CHENNPETRO @ 1289.00"
+   ],
+   "orders": 2
   }
  ],
  "started": "2026-11-23",
