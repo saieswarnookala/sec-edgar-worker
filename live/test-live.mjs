@@ -437,3 +437,19 @@ if (!mode) {
   const F2 = P.dayFlows([a, b], [{ date: '2026-12-02', amount: 499 }]); if (F2['2026-12-02'] !== 499) throw new Error('recorded amount wins');
   console.log('ok   deposits: worked out from Robinhood holdings, fills and account value (no typing needed)');
 }
+
+{ // monthly card: year-to-date tax estimate (24% default; wash-sale losses not counted; none for a Roth)
+  const P = await import('./periodic.mjs');
+  const L = [
+    { date: '2026-11-20', side: 'buy', symbol: 'AAA', price: 10 }, { date: '2026-11-25', side: 'sell', symbol: 'AAA', pl: 100 },
+    { date: '2026-11-21', side: 'buy', symbol: 'BBB', price: 10 }, { date: '2026-11-27', side: 'sell', symbol: 'BBB', pl: -30 },
+    { date: '2026-11-22', side: 'buy', symbol: 'CCC', price: 10 }, { date: '2026-11-26', side: 'sell', symbol: 'CCC', pl: -20 }, { date: '2026-12-10', side: 'buy', symbol: 'CCC', price: 9 },
+    { date: '2025-06-01', side: 'sell', symbol: 'OLD', pl: 500 }];
+  const T = P.taxYTD({ ledger: L, today: '2026-12-15', rate: 0.24 });
+  if (T.gains !== 100 || T.losses !== 30 || T.washed !== 20 || T.net !== 70 || T.set_aside !== 16.8 || T.wash_symbols.join() !== 'CCC') throw new Error('taxYTD ' + JSON.stringify(T));
+  if (P.taxYTD({ ledger: [{ date: '2026-03-01', side: 'sell', symbol: 'X', pl: -50 }], today: '2026-12-01' }).set_aside !== 0) throw new Error('net loss -> nothing to set aside');
+  const M = P.monthlyData({ ledger: L, verify: [{ today: '2026-11-30', equity: 4000 }, { today: '2026-12-15', equity: 4070 }], today: '2026-12-15' });
+  if (!M.tax || M.tax.set_aside !== 16.8 || P.monthlyData({ ledger: L, verify: [], today: '2026-12-15', roth: true }).tax !== null) throw new Error('monthly tax');
+  const { monthlySvg } = await import('./report.mjs'); if (!/taxes 2026 so far/i.test(monthlySvg(M)) || !/Set aside \$16\.80/.test(monthlySvg(M))) throw new Error('card');
+  console.log('ok   taxes: monthly card shows year-to-date short-term gains and how much to set aside (24%)');
+}

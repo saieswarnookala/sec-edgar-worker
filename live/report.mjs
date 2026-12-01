@@ -221,7 +221,7 @@ export function weeklySvg(W) {
       W.holding.map((h) => [{ v: h.symbol }, { v: money(h.buy) }, { v: money(h.now) }, { v: arrow(h.pct) + pct(h.pct).replace(/^[+-]/, ''), c: tone(h.pct) }, { bar: { n: h.day ?? 0, of: 5 } }])); }
   return S.svg('Sentinel · weekly summary · returns exclude deposits and withdrawals');
 }
-/** M = { month: 'YYYY-MM', rows: [{ month, startEq, endEq, spyPct, realized, trades, wins }] } newest last */
+/** M = { month: 'YYYY-MM', rows: [{ month, startEq, endEq, spyPct, realized, trades, wins }], tax: taxYTD() | null } newest last */
 export function monthlySvg(M) {
   const S = sheet();
   const R = (m) => (m.retPct !== undefined ? m.retPct : chg(m.startEq, m.endEq)), cur = M.rows.at(-1) || {}, mc = R(cur);
@@ -235,6 +235,12 @@ export function monthlySvg(M) {
     M.rows.map((m) => { const c = R(m); return [{ v: monthLabel(m.month), b: m.month === M.month }, { v: money(m.startEq) }, { v: money(m.endEq) }, { v: c == null ? 'n/a' : arrow(c) + pct(c).replace(/^[+-]/, ''), c: tone(c) }, { v: pct(m.spyPct), c: C.muted }, { v: money(m.realized || 0, true), c: m.realized ? tone(m.realized) : C.muted }, { v: String(m.trades || 0) }, { v: m.trades ? Math.round((m.wins / m.trades) * 100) + '%' : '–' }]; }));
   const all = M.rows.filter((m) => m.startEq != null && m.endEq != null), first = all[0], last = all.at(-1);
   if (first && last) { const tot = (all.reduce((a, m) => a * (1 + (R(m) ?? 0) / 100), 1) - 1) * 100, spy = all.reduce((a, m) => a * (1 + (m.spyPct ?? 0) / 100), 1); S.note(`Since ${monthLabel(first.month)}: bot ${pct(tot)} vs SPY ${pct((spy - 1) * 100)} · realized ${money(all.reduce((a, m) => a + (m.realized || 0), 0), true)}`, C.ink, 16); }
+  if (M.tax) { const T = M.tax;   // year-to-date tax estimate (short-term gains, ordinary rate)
+    S.section(`Taxes ${T.year} so far (estimate)`, { v: 'Set aside ' + money(T.set_aside), c: T.set_aside > 0 ? C.amber : C.muted });
+    S.table([{ h: 'Gains', w: 20 }, { h: 'Losses', w: 18 }, { h: 'Wash sales', w: 22 }, { h: 'Net taxable', w: 20 }, { h: `Tax at ${Math.round(T.rate * 100)}%`, w: 18 }],
+      [[{ v: money(T.gains, true), c: C.green }, { v: T.losses ? '-' + money(T.losses).replace('-', '') : money(0), c: T.losses ? C.red : C.muted }, { v: T.washed ? money(T.washed) + (T.wash_symbols.length ? ' (' + T.wash_symbols.slice(0, 3).join(', ') + ')' : '') : '—', c: C.muted }, { v: money(T.net, true), c: tone(T.net), b: true }, { v: money(T.set_aside), c: T.set_aside > 0 ? C.amber : C.muted, b: true }]]);
+    S.note(T.net > 0 ? `Keep about ${money(T.set_aside)} aside for taxes. All bot trades are short-term (taxed like salary); Texas has no state tax.` : 'No net gain yet this year, so nothing to set aside. Unused losses can offset gains later.', C.muted, 14);
+    if (T.washed) S.note('Wash sales: losses on stocks bought again within 30 days don\'t lower this year\'s tax (they move into the new shares).', C.muted, 14); }
   const dep = M.rows.reduce((a, m) => a + (m.flows || 0), 0);
   if (dep) S.note(`Deposits/withdrawals so far: ${money(dep, true)} (not counted as profit)`, C.muted, 14);
   return S.svg('Sentinel · monthly report card · returns exclude deposits and withdrawals');
