@@ -481,8 +481,6 @@ export function matchOurOrders(placed, todays) {
   for (const o of todays) { const k = `${o.side}|${o.symbol}`; if (!mine.has(o) && left[k] > 0) { mine.add(o); left[k]--; } }
   return mine;
 }
-/** orders the bot didn't place -> your sells of stocks the bot holds (accepted) vs anything else (halts) */
-export const splitManual = (others, botSyms) => { const manualSells = others.filter((o) => o.side === 'sell' && botSyms.has(o.symbol)); return { manualSells, strangers: others.filter((o) => !manualSells.includes(o)) }; };
 // After the close: confirm fills from Robinhood's own order history, measure fill vs closing price, catch strangers.
 // Runs at 13:35 and 16:35 ET: acts once per day, at least 30 min after that day's real close (13:35 only on 1 pm half days). 'verify force' = run now.
 export const verifyGate = ({ nowMin, closeMin, doneToday, force = false }) => force ? 'run' : closeMin == null ? 'skip: market closed today' : nowMin < closeMin + 30 ? 'skip: too early (close ' + fmtMin(closeMin) + ')' : doneToday ? 'skip: already verified today' : 'run';
@@ -497,14 +495,10 @@ async function cmdVerify() {
   }
   try {
     const { client } = await rh(); const r = await rhRead(client);
-    const botSyms = new Set([...state.positions.map((p) => p.symbol), BOND, 'BIL', ...POOL]);   // what the bot held before today's check
     state.positions = state.positions.filter((p) => r.held[p.symbol] > 0).map((p) => ({ ...p, qty: r.held[p.symbol] }));
     const todays = r.orders.filter((o) => o.created_at && ny(new Date(o.created_at)).date === today);
     const mine = matchOurOrders([...(h?.placed || []), ...(state.intraday || []).filter((x) => x.today === today).flatMap((x) => x.placed || [])], todays);
-    const others = MODE === 'live' ? todays.filter((o) => o.id && !mine.has(o) && !/cancel|reject|fail/.test(o.state)) : [];
-    // your own SELLS of stocks the bot holds are fine (e.g. taking profit early): counted in the report as 'Manual sell', no halt.
-    // Anything else the bot didn't place (a buy, or a sell of something it never held) still halts it until you check.
-    const { manualSells, strangers } = splitManual(others, botSyms);
+    const strangers = MODE === 'live' ? todays.filter((o) => o.id && !mine.has(o) && !/cancel|reject|fail/.test(o.state)) : [];
     const unfilled = todays.filter((o) => mine.has(o) && !/fill/.test(o.state));
     // fill quality vs the official close (the backtest's "ideal" price)
     let closes = {}, log_close_err = null;
@@ -523,7 +517,7 @@ async function cmdVerify() {
       catch (e) { log_close_err = (log_close_err ? log_close_err + ' | ' : '') + 'robinhood: ' + String(e.message || e).slice(0, 160); }
     }
     const fills = todays.filter((o) => o.avg_price).map((o) => ({ symbol: o.symbol, side: o.side, price: o.avg_price, close: closes[o.symbol] ?? null, vs_close_pct: closes[o.symbol] ? +(((o.avg_price / closes[o.symbol]) - 1) * (o.side === 'buy' ? 100 : -100)).toFixed(3) : null }));
-    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), manual_sells: manualSells.map((o) => `${o.symbol} ${o.filled_qty ?? ''} @ ${o.avg_price ?? ''}`), fills, avg_cost_vs_close_pct: fills.filter((f) => f.vs_close_pct != null).length ? +(fills.filter((f) => f.vs_close_pct != null).reduce((a, f) => a + f.vs_close_pct, 0) / fills.filter((f) => f.vs_close_pct != null).length).toFixed(3) : null, equity: r.money.equity, close_lookup_error: log_close_err,
+    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: fills.filter((f) => f.vs_close_pct != null).length ? +(fills.filter((f) => f.vs_close_pct != null).reduce((a, f) => a + f.vs_close_pct, 0) / fills.filter((f) => f.vs_close_pct != null).length).toFixed(3) : null, equity: r.money.equity, close_lookup_error: log_close_err,
       // for automatic deposit/withdrawal detection (periodic.mjs dayFlows): every holding's shares and close, and today's filled $ by side
       snap: Object.fromEntries(Object.entries(r.held).map(([s_, q]) => [s_, [q, closes[s_] ?? null]])),
       traded: todays.filter((o) => /fill/.test(o.state) && o.avg_price > 0 && o.filled_qty > 0).reduce((a, o) => { a[o.side === 'sell' ? 'sell' : 'buy'] += o.avg_price * o.filled_qty; return a; }, { buy: 0, sell: 0 }) };
@@ -533,7 +527,6 @@ async function cmdVerify() {
     const whys = {};
     for (const p of [...(h?.placed || []), ...(state.intraday || []).filter((x) => x.today === today).flatMap((x) => x.placed || [])]) (whys[p.symbol + ':' + p.side] ||= []).push(String(p.why || ''));
     const isParking = (sym, side) => { const w = whys[sym + ':' + side]; return w?.length ? w.every((x) => /parking/i.test(x)) : [BOND, 'BIL', ...POOL].includes(sym); };
-    for (const o of manualSells) if (![BOND, 'BIL', ...POOL].includes(o.symbol)) (whys[o.symbol + ':sell'] ||= []).push('Manual sell (by you)');
     const whyOf = (sym, side) => { const w = whys[sym + ':' + side] || []; return w.find((x) => !/parking/i.test(x)) ?? w[0] ?? ''; };
     let tdays = []; try { tdays = await tradingDays(today); } catch {}
     const lastBuy = (sym) => r.orders.filter((o) => o.symbol === sym && o.side === 'buy' && /fill/.test(o.state) && +o.avg_price > 0).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
@@ -541,11 +534,11 @@ async function cmdVerify() {
       const buy = +(lastBuy(p.symbol)?.avg_price || p.entry_px || 0) || null, now = closes[p.symbol] ?? null, ti = tdays.indexOf(today), ei = tdays.indexOf(p.entry_date);
       return { symbol: p.symbol, buy, now, pct: buy && now ? (now / buy - 1) * 100 : null, day: ti >= 0 && ei >= 0 ? ti - ei : null };
     });
-    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => (mine.has(o) || manualSells.includes(o)) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, whyOf, etfs: ETF_DIP_LIST, holding });
+    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, whyOf, etfs: ETF_DIP_LIST, holding });
     const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`, dep ? `${dep > 0 ? 'deposit +' : 'withdrawal -'}$${Math.abs(dep).toFixed(2)} (not profit)` : ''].filter(Boolean).join(' | ');
     if (strangers.length) { writeFileSync(HALT, `Orders today that the bot did not place: ${v.strangers.join(', ')}. Check Robinhood, then: node live-dip.mjs resume`); await notify('Dip bot HALTED: unknown orders in the account', v.strangers.join('\n'), { priority: 5, tags: 'rotating_light' }); }
     else if (unfilled.length) await notify(`LIVE dip bot ${today}: ${unfilled.length} order(s) NOT filled`, ['Not filled (check Robinhood):', ...v.unfilled, '', reportText(R)].join('\n'), { priority: 4, tags: 'warning' });
-    else if ((h?.placed?.length || fills.length || manualSells.length) && MODE === 'live') await notifyImage(reportTitle(R), await reportPng(reportSvg(R)), line, reportText(R), { priority: 3, tags: 'white_check_mark' });
+    else if ((h?.placed?.length || fills.length) && MODE === 'live') await notifyImage(reportTitle(R), await reportPng(reportSvg(R)), line, reportText(R), { priority: 3, tags: 'white_check_mark' });
     console.log(JSON.stringify(v, null, 1));
     if (MODE === 'live' && !ROTH) { try { recordLosses(R.sells.filter((x) => x.pl != null).map((x) => ({ symbol: x.symbol, date: today, pl: +x.pl.toFixed(2) })), today); } catch (e) { console.error('loss note:', e.message); } }
     if (MODE === 'live' && !strangers.length) { try { await periodicReports({ state, r, today, R, holding }); } catch (e) { console.error('weekly/monthly report failed:', e.message); } }
