@@ -125,10 +125,22 @@
     "BUY $1031 KR (dip -8.2%)",
     "BUY $1031 STZ (dip -8.2%)"
    ]
+  },
+  {
+   "today": "2026-12-01",
+   "equity": 10306.94,
+   "spy": 739.52,
+   "park": "CASH",
+   "stock_signals": 2,
+   "etf_signals": [],
+   "orders": [
+    "SELL J (bounced above 5-day average)",
+    "SELL STZ (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 1040.7849805350008,
+  "cash": 3153.6262078850013,
   "positions": [
    {
     "symbol": "WST",
@@ -163,14 +175,6 @@
     "size_pct": 10
    },
    {
-    "symbol": "J",
-    "entry_date": "2026-11-30",
-    "qty": 7.086225,
-    "entry_px": 145.48,
-    "dip_pct": -9.8,
-    "size_pct": 10
-   },
-   {
     "symbol": "KDP",
     "entry_date": "2026-11-30",
     "qty": 30.631526,
@@ -191,14 +195,6 @@
     "entry_date": "2026-11-30",
     "qty": 15.343116,
     "entry_px": 67.19,
-    "dip_pct": -8.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "STZ",
-    "entry_date": "2026-11-30",
-    "qty": 7.401665,
-    "entry_px": 139.28,
     "dip_pct": -8.2,
     "size_pct": 10
    }
@@ -292,8 +288,24 @@
     "exit_date": "2026-11-30",
     "ret_pct": 8.48,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "J",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-01",
+    "ret_pct": 2.83,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "STZ",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-01",
+    "ret_pct": 2.13,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-11-30T20:25:32.637Z"
+ "updated": "2026-12-01T20:25:45.178Z"
 }

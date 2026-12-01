@@ -155,6 +155,21 @@
     "BUY $1010 MDT (dip -11.1%)",
     "BUY $1010 TSN (dip -10%)"
    ]
+  },
+  {
+   "today": "2026-12-01",
+   "equity": 10056.65,
+   "twin_equity": 10056.65,
+   "spy": 739.52,
+   "park": "CASH",
+   "si_date": "20261113",
+   "dip_signals": 2,
+   "days_to_cover": {
+    "MDT": 2.82,
+    "WST": 2.42
+   },
+   "skipped": {},
+   "orders": []
   }
  ],
  "vs": {
@@ -365,5 +380,5 @@
    }
   ]
  },
- "updated": "2026-11-30T20:25:32.637Z"
+ "updated": "2026-12-01T20:25:45.178Z"
 }

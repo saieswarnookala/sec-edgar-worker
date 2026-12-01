@@ -1316,7 +1316,81 @@
     "BUY 10 MDT (dip -11.1%)",
     "BUY 15 TSN (dip -10%)"
    ]
+  },
+  {
+   "run": "2026-12-01T20:25:45.178Z",
+   "today": "2026-12-01",
+   "ny_time": "15:25",
+   "equity": 9852.64,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "MDT": {
+     "ratio": 0.64,
+     "today_est": 7575801
+    },
+    "WST": {
+     "ratio": 1.43,
+     "today_est": 674034
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 739.52,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {
+    "MDT": -0.10109852872742997,
+    "WST": -0.1041201489695256
+   },
+   "sells": [],
+   "buys": [],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.496,
+    "equity": 10085.48,
+    "orders": 0
+   },
+   "etf_bot": {
+    "equity": 10100.08,
+    "twin_equity": 10056.65,
+    "etf_signals": 0,
+    "orders": 0
+   },
+   "mix_bot": {
+    "equity": 10066.1,
+    "drift_signals": 0,
+    "orders": 0
+   },
+   "short_bot": {
+    "equity": 10056.65,
+    "twin_equity": 10056.65,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 0
+   },
+   "bond_bot": {
+    "equity": 9960.63,
+    "twin_equity": 10020.24,
+    "park": "CASH",
+    "orders": 1
+   },
+   "v3_bot": {
+    "equity": 9997.59,
+    "park": "CASH",
+    "orders": 1
+   },
+   "v31_bot": {
+    "equity": 9928.77,
+    "drift": 2,
+    "orders": 1
+   },
+   "tuned_bot": {
+    "equity": 10306.94,
+    "signals": 2,
+    "orders": 2
+   },
+   "orders": []
   }
  ],
- "updated": "2026-11-30T20:25:32.637Z"
+ "updated": "2026-12-01T20:25:45.178Z"
 }
