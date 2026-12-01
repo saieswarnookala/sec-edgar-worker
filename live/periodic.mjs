@@ -42,15 +42,29 @@ const closeUpTo = (spy, d) => { const k = Object.keys(spy).filter((x) => x <= d)
 const closeBefore = (spy, d) => { const k = Object.keys(spy).filter((x) => x < d).sort().at(-1); return k ? spy[k] : null; };
 
 // ---- deposits / withdrawals: returns are time-weighted, so adding money is not counted as profit
-// A day's flow is taken from state.flows (recorded with: node live-dip.mjs deposit <amount> [YYYY-MM-DD]; negative = withdrawal),
-// else inferred when the account jumps more than FLOW_JUMP in one day (a 10-stock dip book + bonds can't move 25% in a day).
+// A day's flow is worked out from Robinhood data (snapFlow: account change vs holdings change and fills). Older days without
+// snapshots: a >25% one-day jump counts as money moved. 'deposit <amount> [date]' still overrides a day if ever needed.
 export const FLOW_JUMP = 0.25;
+/** money moved in/out between two verify days, from Robinhood data alone:
+ *  account change - change in holdings value (shares x close) + $ bought - $ sold = deposits - withdrawals (+ small dividends/interest).
+ *  null if a snapshot is missing or any holding has no close. Noise (marks vs closes) is ignored below max($10, 0.5% of the account). */
+export function snapFlow(prev, cur) {
+  if (!prev?.snap || !cur?.snap || !cur.traded) return null;
+  const val = (sn) => { let t = 0; for (const [q, c] of Object.values(sn)) { if (!(c > 0)) return null; t += q * c; } return t; };
+  const h0 = val(prev.snap), h1 = val(cur.snap);
+  if (h0 == null || h1 == null) return null;
+  const f = (cur.equity - prev.equity) - (h1 - h0) + cur.traded.buy - cur.traded.sell;
+  return Math.abs(f) >= Math.max(10, 0.005 * cur.equity) ? +f.toFixed(2) : 0;
+}
 export function dayFlows(verify, manual = []) {
   const v = verify.filter((x) => x.equity > 0), out = {};
   for (const m of manual) out[m.date] = (out[m.date] || 0) + m.amount;
   for (let i = 1; i < v.length; i++) {
     const d = v[i].today, prev = v[i - 1].equity, eq = v[i].equity;
-    if (out[d] == null && Math.abs(eq / prev - 1) > FLOW_JUMP) out[d] = eq - prev;   // whole jump = money moved in or out
+    if (out[d] != null) continue;                     // a recorded amount wins
+    const sf = snapFlow(v[i - 1], v[i]);
+    if (sf != null) { if (sf) out[d] = sf; }          // worked out from Robinhood positions + fills
+    else if (Math.abs(eq / prev - 1) > FLOW_JUMP) out[d] = eq - prev;   // older days without snapshots: a >25% jump = money moved
   }
   return out;
 }

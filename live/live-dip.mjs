@@ -23,7 +23,7 @@ import { HOME, connect, call, login, ensureFresh, tokenSecondsLeft, AuthRequired
 import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert } from './orders.mjs';
 import { claudeClient, UnexpectedAction } from './claude-exec.mjs';
 import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg } from './report.mjs';
-import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey } from './periodic.mjs';
+import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow } from './periodic.mjs';
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
 import { gatherSignalsRH, compareSignals, shadowAlert } from './rh-data.mjs';
@@ -502,7 +502,7 @@ async function cmdVerify() {
     const unfilled = todays.filter((o) => mine.has(o) && !/fill/.test(o.state));
     // fill quality vs the official close (the backtest's "ideal" price)
     let closes = {}, log_close_err = null;
-    const syms = [...new Set([...todays.map((o) => o.symbol), ...state.positions.map((p) => p.symbol)])];
+    const syms = [...new Set([...todays.map((o) => o.symbol), ...state.positions.map((p) => p.symbol), ...Object.keys(r.held)])];   // every holding (parking too): needed for the deposit check
     // 1) Alpaca's official SIP close. Free data: SIP only for data older than 15 minutes (an end time in the future is refused) -> end = now - 16 min, IEX as a fallback
     for (const feed of ['sip', 'iex']) {
       if (!syms.length || syms.every((s) => closes[s])) break;
@@ -517,8 +517,12 @@ async function cmdVerify() {
       catch (e) { log_close_err = (log_close_err ? log_close_err + ' | ' : '') + 'robinhood: ' + String(e.message || e).slice(0, 160); }
     }
     const fills = todays.filter((o) => o.avg_price).map((o) => ({ symbol: o.symbol, side: o.side, price: o.avg_price, close: closes[o.symbol] ?? null, vs_close_pct: closes[o.symbol] ? +(((o.avg_price / closes[o.symbol]) - 1) * (o.side === 'buy' ? 100 : -100)).toFixed(3) : null }));
-    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: fills.filter((f) => f.vs_close_pct != null).length ? +(fills.filter((f) => f.vs_close_pct != null).reduce((a, f) => a + f.vs_close_pct, 0) / fills.filter((f) => f.vs_close_pct != null).length).toFixed(3) : null, equity: r.money.equity, close_lookup_error: log_close_err };
-    const prevEq = (state.verify || []).at(-1)?.equity ?? null;
+    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: fills.filter((f) => f.vs_close_pct != null).length ? +(fills.filter((f) => f.vs_close_pct != null).reduce((a, f) => a + f.vs_close_pct, 0) / fills.filter((f) => f.vs_close_pct != null).length).toFixed(3) : null, equity: r.money.equity, close_lookup_error: log_close_err,
+      // for automatic deposit/withdrawal detection (periodic.mjs dayFlows): every holding's shares and close, and today's filled $ by side
+      snap: Object.fromEntries(Object.entries(r.held).map(([s_, q]) => [s_, [q, closes[s_] ?? null]])),
+      traded: todays.filter((o) => /fill/.test(o.state) && o.avg_price > 0 && o.filled_qty > 0).reduce((a, o) => { a[o.side === 'sell' ? 'sell' : 'buy'] += o.avg_price * o.filled_qty; return a; }, { buy: 0, sell: 0 }) };
+    const prevV = (state.verify || []).at(-1), dep = snapFlow(prevV, v) || 0;   // money added/withdrawn today (worked out from Robinhood data)
+    const prevEq = prevV?.equity != null ? prevV.equity + dep : null;   // so today's change shows profit only, not the deposit
     state.verify = [...(state.verify || []), v].slice(-500); saveState(state);
     const whys = {};
     for (const p of [...(h?.placed || []), ...(state.intraday || []).filter((x) => x.today === today).flatMap((x) => x.placed || [])]) (whys[p.symbol + ':' + p.side] ||= []).push(String(p.why || ''));
@@ -531,7 +535,7 @@ async function cmdVerify() {
       return { symbol: p.symbol, buy, now, pct: buy && now ? (now / buy - 1) * 100 : null, day: ti >= 0 && ei >= 0 ? ti - ei : null };
     });
     const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, whyOf, etfs: ETF_DIP_LIST, holding });
-    const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`].filter(Boolean).join(' | ');
+    const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`, dep ? `${dep > 0 ? 'deposit +' : 'withdrawal -'}$${Math.abs(dep).toFixed(2)} (not profit)` : ''].filter(Boolean).join(' | ');
     if (strangers.length) { writeFileSync(HALT, `Orders today that the bot did not place: ${v.strangers.join(', ')}. Check Robinhood, then: node live-dip.mjs resume`); await notify('Dip bot HALTED: unknown orders in the account', v.strangers.join('\n'), { priority: 5, tags: 'rotating_light' }); }
     else if (unfilled.length) await notify(`LIVE dip bot ${today}: ${unfilled.length} order(s) NOT filled`, ['Not filled (check Robinhood):', ...v.unfilled, '', reportText(R)].join('\n'), { priority: 4, tags: 'warning' });
     else if ((h?.placed?.length || fills.length) && MODE === 'live') await notifyImage(reportTitle(R), await reportPng(reportSvg(R)), line, reportText(R), { priority: 3, tags: 'white_check_mark' });

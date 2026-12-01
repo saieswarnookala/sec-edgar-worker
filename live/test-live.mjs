@@ -422,3 +422,18 @@ if (!mode) {
   if (/39931/.test(svg) || !/not counted as profit/.test(svg)) throw new Error('monthly card');
   console.log('ok   reports: deposits/withdrawals are not counted as returns (time-weighted)');
 }
+
+{ // deposits found automatically from Robinhood data (holdings x closes, fills, account value)
+  const P = await import('./periodic.mjs');
+  const a = { today: '2026-12-01', equity: 4003.12, snap: { WST: [1.09, 366], IEF: [17, 95] }, traded: { buy: 0, sell: 0 } };
+  // next day: WST up $5.45, sold all IEF for $1,620 (cash), bought $400 of J at $400, and $500 deposited
+  const h0 = 1.09 * 366 + 17 * 95, b = { today: '2026-12-02', equity: 0, snap: { WST: [1.09, 371], J: [1, 401] }, traded: { buy: 400, sell: 1620 } };
+  const cash0 = 4003.12 - h0, cash1 = cash0 + 1620 - 400 + 500; b.equity = cash1 + 1.09 * 371 + 401;
+  if (Math.abs(P.snapFlow(a, b) - 500) > 0.01) throw new Error('snapFlow should find the $500 deposit: ' + P.snapFlow(a, b));
+  const c = { ...b, equity: b.equity - 500 };
+  if (P.snapFlow(a, c) !== 0) throw new Error('no deposit -> 0');
+  if (P.snapFlow(a, { ...b, snap: { WST: [1.09, null] } }) !== null) throw new Error('missing close -> null');
+  const F = P.dayFlows([a, b]); if (Math.abs(F['2026-12-02'] - 500) > 0.01) throw new Error('dayFlows uses snapFlow');
+  const F2 = P.dayFlows([a, b], [{ date: '2026-12-02', amount: 499 }]); if (F2['2026-12-02'] !== 499) throw new Error('recorded amount wins');
+  console.log('ok   deposits: worked out from Robinhood holdings, fills and account value (no typing needed)');
+}
