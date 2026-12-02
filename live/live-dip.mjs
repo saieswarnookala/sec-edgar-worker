@@ -16,13 +16,13 @@
 import { fillStats, fillsText } from './fills.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, openSync, closeSync, unlinkSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { gatherSignals, decide, PAPER, DATA, SLOTS, BOND, bondParkSymbol, ETF_DIP_LIST, WEIGHT, BUFFER } from '../scripts/paper-dip.mjs';
+import { gatherSignals, decide, PAPER, DATA, SLOTS, BOND, bondParkSymbol, ETF_DIP_LIST, WEIGHT, BUFFER, EXIT_MA, MAX_HOLD, ETF_MAX_HOLD } from '../scripts/paper-dip.mjs';
 import { V32 } from '../scripts/paper-v32.mjs';
 import { POOL } from '../scripts/clear-leader.mjs';
 import { HOME, connect, call, login, ensureFresh, tokenSecondsLeft, AuthRequired } from './rh-client.mjs';
 import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert, applySleeve } from './orders.mjs';
 import { claudeClient, UnexpectedAction } from './claude-exec.mjs';
-import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg } from './report.mjs';
+import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg, targetsSvg } from './report.mjs';
 import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow } from './periodic.mjs';
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
@@ -650,6 +650,33 @@ async function cmdFills() {
   if (!process.argv.includes('quiet')) await notify('Dip bot: real fills vs backtest', fillsText(S), { priority: 2, tags: 'mag' });
 }
 
+// ---- sell targets per holding (read-only): +5% price, 5-day average (4 prior closes + price now, like the 3:47 run), days held ----
+export function targetsRows({ positions, days, today, prices, closes }) {
+  const ti = days.indexOf(today);
+  return positions.map((p) => {
+    const px = prices[p.symbol], cl = closes[p.symbol] || [], ei = days.indexOf(p.entry_date), age = ei >= 0 && ti >= 0 ? ti - ei : 0;
+    const maxHold = p.kind === 'etf' ? ETF_MAX_HOLD : MAX_HOLD, target = p.entry_px * (1 + V32.target);
+    const avg5 = px > 0 && cl.length >= EXIT_MA - 1 ? [...cl.slice(-(EXIT_MA - 1)), px].reduce((a, b) => a + b, 0) / EXIT_MA : null;
+    let status, hot = false;
+    if (!(px > 0)) status = 'no price right now';
+    else if (age < 1) status = 'bought today: holds';
+    else if (px >= target) { status = '+5% hit: sells next check'; hot = true; }
+    else if (age >= maxHold) { status = `time limit: sells 3:47`; hot = true; }
+    else if (avg5 != null && px > avg5) { status = 'above avg: may sell 3:47'; hot = true; }
+    else status = avg5 != null ? `needs +${((avg5 / px - 1) * 100).toFixed(1)}% to avg` : 'not enough history';
+    return { s: p.symbol, entry_px: p.entry_px, px: px ?? null, pl: px > 0 && p.entry_px > 0 ? (px / p.entry_px - 1) * 100 : 0, target, avg5, age, maxHold, status, hot };
+  });
+}
+async function cmdTargets() {
+  const now = ny(), today = now.date, days = await tradingDays(today), state = loadState();
+  const g = state.positions.length ? await gatherSignals({ api, today, days }) : { prices: {}, closes: {} };
+  const rows = targetsRows({ positions: state.positions, days, today, prices: g.prices, closes: g.closes });
+  const line = rows.length ? rows.map((r) => `${r.s} ${r.pl >= 0 ? '+' : ''}${r.pl.toFixed(1)}%${r.hot ? ' (sell)' : ''}`).join(' | ') : 'No dip holdings';
+  console.log(JSON.stringify(rows, null, 1));
+  await notifyImage(`Dip bot sell targets ${now.hm} ET`, await reportPng(targetsSvg({ today, time: now.hm, rows })), line,
+    rows.map((r) => `${r.s} now $${r.px?.toFixed(2)} (${r.pl.toFixed(1)}%), +5% at $${r.target.toFixed(2)}, 5-day avg $${r.avg5?.toFixed(2)}, day ${r.age}/${r.maxHold}: ${r.status}`).join('\n') || line, { priority: 2, tags: 'dart' });
+}
+
 function cmdStatus() {
   const s = loadState();
   console.log(JSON.stringify({ mode: MODE, halted: existsSync(HALT) ? readFileSync(HALT, 'utf8') : false, token_hours_left: Math.round((tokenSecondsLeft() || 0) / 3600), positions: s.positions, peak_equity: s.peak_equity, last_runs: s.history.slice(-3).map((h) => ({ today: h.today, mode: h.mode, placed: h.placed?.length, failed: h.failed?.length, error: h.error })), last_verify: s.verify?.at(-1) }, null, 1));
@@ -657,14 +684,14 @@ function cmdStatus() {
 
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, trade: () => cmdTrade(), preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
+  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
     'ntfy-test': () => notify('Dip bot: test alert', 'If you see this on your phone, alerts from the VM work. ' + new Date().toISOString()),
     'report-test': async () => {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
       const R = sampleReport(); await notifyImage('SAMPLE ' + reportTitle(R), await reportPng(reportSvg(R)), 'Sample of the new end-of-day table (made-up AMD buy price)', reportText(R), { priority: 2, tags: 'white_check_mark' });
     },
     halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });
