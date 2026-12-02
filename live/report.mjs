@@ -18,7 +18,7 @@ export function category(why = '', side = 'buy', symbol = '', etfs = []) {
 }
 
 /** orders: everything Robinhood returned (any day); todayFills: today's filled orders; isParking(symbol, side) -> bool */
-export function fillReport({ today, orders, todayFills, isParking, equity, prevEquity, vsClosePct, target = 0.05, whyOf = () => '', etfs = [], holding = [] }) {
+export function fillReport({ today, orders, todayFills, isParking, equity, prevEquity, vsClosePct, vsSeenPct = null, target = 0.05, whyOf = () => '', etfs = [], holding = [] }) {
   const sells = [], buys = [], park = {};
   for (const o of [...todayFills].sort((a, b) => t(a) - t(b))) {
     const px = num(o.avg_price), qty = num(o.filled_qty) ?? num(o.quantity);
@@ -31,7 +31,7 @@ export function fillReport({ today, orders, todayFills, isParking, equity, prevE
     } else buys.push({ symbol: o.symbol, reason: category(whyOf(o.symbol, 'buy'), 'buy', o.symbol, etfs), price: px, amount: px * qty, target: px * (1 + target) });
   }
   const realized = sells.some((s) => s.pl != null) ? sells.reduce((a, s) => a + (s.pl || 0), 0) : null;
-  return { today, sells, buys, park, realized, holding, equity: num(equity), dayChange: equity != null && prevEquity != null ? equity - prevEquity : null, vsClosePct };
+  return { today, sells, buys, park, realized, holding, equity: num(equity), dayChange: equity != null && prevEquity != null ? equity - prevEquity : null, vsClosePct, vsSeenPct };
 }
 
 const dateLabel = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -42,10 +42,10 @@ export function reportText(R) {
   const L = [];
   if (R.sells.length) { L.push('SOLD (bought -> sold, profit)'); for (const s of R.sells) L.push(`${s.symbol}: ${money(s.buy)} -> ${money(s.sell)}  ${money(s.pl, true)} (${pct(s.plPct)})  [${s.reason}]`); L.push(`Total: ${money(R.realized, true)}`, ''); }
   if (R.buys.length) { L.push('BOUGHT (price, amount, sells at +5%)'); for (const b of R.buys) L.push(`${b.symbol}: ${money(b.price)}  ${money(b.amount)}  target ${money(b.target)}  [${b.reason}]`); L.push(''); }
-  if (R.holding?.length) { L.push('HOLDING NOW (bought, now, day of 5)'); for (const h of R.holding) L.push(`${h.symbol}: ${money(h.buy)} -> ${money(h.now)} ${pct(h.pct)}  day ${h.day ?? '?'} of 5`); L.push(''); }
+  if (R.holding?.length) { L.push('HOLDING NOW (bought, now, day of 5, sells tomorrow above)'); for (const h of R.holding) L.push(`${h.symbol}: ${money(h.buy)} -> ${money(h.now)} ${pct(h.pct)}  day ${h.day ?? '?'} of 5${h.avgSell != null ? `  avg sell > ${money(h.avgSell)}` : ''}`); L.push(''); }
   const pk = Object.entries(R.park);
   if (pk.length) L.push('Parking: ' + pk.map(([s, p]) => `${s} in ${money(p.in)} / out ${money(p.out)}`).join(', '));
-  L.push(`Account ${money(R.equity)}` + (R.dayChange != null ? ` (${money(R.dayChange, true)} since last report)` : ''));
+  L.push(`Account ${money(R.equity)}` + (R.dayChange != null ? ` (${money(R.dayChange, true)} today)` : ''));
   return L.join('\n');
 }
 
@@ -126,7 +126,7 @@ export function reportSvg(R) {
   S.brand('Dip bot · End-of-day report', dateLabel(R.today));
   const wins = R.sells.filter((x) => x.pl > 0).length;
   S.kpis([{ label: 'Account', value: money(R.equity) },
-    { label: 'Since last report', value: (R.dayChange == null ? 'n/a' : arrow(R.dayChange) + money(Math.abs(R.dayChange))), color: tone(R.dayChange), sub: R.dayChange != null && R.equity ? pct((R.dayChange / (R.equity - R.dayChange)) * 100) : '', subColor: tone(R.dayChange) },
+    { label: 'Change today', value: (R.dayChange == null ? 'n/a' : arrow(R.dayChange) + money(Math.abs(R.dayChange))), color: tone(R.dayChange), sub: R.dayChange != null && R.equity ? pct((R.dayChange / (R.equity - R.dayChange)) * 100) : '', subColor: tone(R.dayChange) },
     { label: 'Realized today', value: R.realized == null ? '$0.00' : money(R.realized, true), color: tone(R.realized), sub: R.sells.length ? `${wins}/${R.sells.length} wins` : '' },
     { label: 'Positions', value: `${R.holding?.length ?? 0} / 10`, sub: 'dip slots' }]);
   if (R.sells.length) { S.section('Sold', { v: 'Total ' + money(R.realized, true), c: tone(R.realized) });
@@ -136,12 +136,16 @@ export function reportSvg(R) {
     S.table([{ h: 'Stock', w: 11, a: 'start' }, { h: 'Reason', w: 31, a: 'start' }, { h: 'Price', w: 15 }, { h: 'Amount', w: 14 }, { h: 'Target +5%', w: 16 }],
       R.buys.map((x) => [{ v: x.symbol }, { v: x.reason, pill: PILL(x.reason) }, { v: money(x.price) }, { v: money(x.amount) }, { v: money(x.target), c: C.green }])); }
   if (R.holding?.length) { S.section('Holding now');
-    S.table([{ h: 'Stock', w: 11, a: 'start' }, { h: 'Bought', w: 14 }, { h: 'Now', w: 14 }, { h: 'Gain', w: 13 }, { h: 'Target +5%', w: 15 }, { h: 'Days held (max 5)', w: 21 }],
-      R.holding.map((h) => [{ v: h.symbol }, { v: money(h.buy) }, { v: money(h.now) }, { v: arrow(h.pct) + pct(h.pct).replace(/^[+-]/, ''), c: tone(h.pct) }, { v: money(h.buy ? h.buy * 1.05 : null) }, { bar: { n: h.day ?? 0, of: 5 } }])); }
+    S.table([{ h: 'Stock', w: 10, a: 'start' }, { h: 'Bought', w: 13 }, { h: 'Now', w: 13 }, { h: 'Gain', w: 11 }, { h: 'Target +5%', w: 14 }, { h: 'Avg sell >', w: 14 }, { h: 'Days held (max 5)', w: 19 }],
+      R.holding.map((h) => [{ v: h.symbol }, { v: money(h.buy) }, { v: money(h.now) }, { v: arrow(h.pct) + pct(h.pct).replace(/^[+-]/, ''), c: tone(h.pct) }, { v: money(h.buy ? h.buy * 1.05 : null) },
+        { v: h.avgSell != null ? money(h.avgSell) : '—', c: h.avgSell != null && h.now > h.avgSell ? C.green : C.muted }, { bar: { n: h.day ?? 0, of: 5 } }]));
+    if (R.holding.some((h) => h.avgSell != null)) S.note('Avg sell > : at tomorrow\'s 3:47 check, a price above this is above the 5-day average (it sells). Green = already above.'); }
   if (!R.sells.length && !R.buys.length) S.note('No stock trades today.', C.muted, 17);
   const pk = Object.entries(R.park);
   if (pk.length) S.note('Spare cash (parking): ' + pk.map(([sy, p]) => `${sy}  in ${money(p.in)} · out ${money(p.out)}`).join('   '));
-  if (R.vsClosePct != null) S.note(`Fill quality: ${R.vsClosePct >= 0 ? '+' : ''}${R.vsClosePct}% vs the closing price (negative = better than the close)`);
+  const fq = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+  const fqs = [R.vsClosePct != null ? `3:47 orders ${fq(R.vsClosePct)} vs the close` : null, R.vsSeenPct != null ? `15-min orders ${fq(R.vsSeenPct)} vs the price at the check` : null].filter(Boolean);
+  if (fqs.length) S.note(`Fill quality: ${fqs.join(' · ')} (negative = better)`);
   return S.svg('Sentinel · dip strategy v3.2 · fills from Robinhood');
 }
 /** order alert (3:47 pm step or a 15-minute check). D = { title, when, account, cash, free, picked, orders, result, slotsUsed, slots }
