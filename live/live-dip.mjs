@@ -26,6 +26,7 @@ import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, c
 import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow } from './periodic.mjs';
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
+import { writeLedger, ledgerPaths, loadLedger } from './ledger.mjs';
 import { gatherSignalsRH, compareSignals, shadowAlert } from './rh-data.mjs';
 
 // Read ~/.sentinel-live/config.env ourselves. systemd's EnvironmentFile keeps inline "# comments" as part of the value
@@ -143,6 +144,22 @@ async function rh() {
 const acctArgs = (name, extra = {}) => { const p = toolMap[name]?.inputSchema?.properties || {}; const k = Object.keys(p).find((x) => /account/i.test(x)); return { ...(k && E.RH_ACCOUNT ? { [k]: E.RH_ACCOUNT } : {}), ...extra }; };
 const SLEEVE = join(HOME, 'sleeve.json');   // part of the account owned by another strategy (see applySleeve)
 export const loadSleeve = () => { try { return existsSync(SLEEVE) ? JSON.parse(readFileSync(SLEEVE, 'utf8')) : null; } catch (e) { throw new Error('sleeve.json is unreadable: ' + e.message); } };
+// a Robinhood reply with no positions at all while the account is mostly invested is a read glitch, not a sale:
+// stop instead of forgetting the bot's positions (they would never be sold by the rules again)
+export function guardHeld(state, r) {
+  const eq = r.money?.equity, cash = r.money?.buying_power;
+  if ((state.positions || []).length >= 2 && !Object.keys(r.held || {}).length && eq > 0 && cash != null && eq - cash > 0.25 * eq)
+    throw new Error(`Robinhood listed no positions, but $${(eq - cash).toFixed(0)} of the account is invested: read glitch, nothing changed. Try again later.`);
+}
+// who placed each order (for the ledger): the dip bot's own records, the Frontrunner slice's order ids, else 'other'
+export function ledgerContext(state, sleeve) {
+  const by = new Map();
+  for (const h of state.history || []) for (const p of h.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean)) by.set(String(id), { bot: 'dip', why: p.why || '', run: 'close' });
+  for (const x of state.intraday || []) for (const p of x.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean)) by.set(String(id), { bot: 'dip', why: p.why || '', run: 'check' });
+  for (const id of sleeve?.order_ids || []) by.set(String(id), { bot: 'frontrunner', why: 'Frontrunner rebalance', run: 'frontrunner' });
+  const g = (o) => by.get(String(o.id));
+  return { botOf: (o) => g(o)?.bot || 'other', whyOf: (o) => g(o)?.why || '', runOf: (o) => g(o)?.run || '' };
+}
 const rhRead = async (client) => {
   const [pf, pos, ord] = await Promise.all([call(client, 'get_portfolio', acctArgs('get_portfolio')), call(client, 'get_equity_positions', acctArgs('get_equity_positions')), call(client, 'get_equity_orders', acctArgs('get_equity_orders'))]);
   return applySleeve({ money: readMoney(pf), held: readPositions(pos), orders: readOrders(ord), raw: { pf, pos, ord } }, loadSleeve());
@@ -235,7 +252,7 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
   if (!lock()) return console.log('another run is in progress');
   try {
     const { client } = await rh();
-    const before = await rhRead(client);
+    const before = await rhRead(client); guardHeld(state, before);
     const accountValue = before.money.equity; if (!(accountValue > 0)) throw new Error('could not read Robinhood account value');
     const equity = E.EQUITY_CAP ? Math.min(accountValue, +E.EQUITY_CAP) : accountValue;
     // drawdown breaker: well beyond the backtest's worst drop (-28%) means something is broken
@@ -364,7 +381,7 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
   const slot = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor((m % 60) / 15) * 15).padStart(2, '0')}`;
   try {
     const { client } = await rh();
-    const before = await rhRead(client);
+    const before = await rhRead(client); guardHeld(state, before);
     const accountValue = before.money.equity; if (!(accountValue > 0)) throw new Error('could not read Robinhood account value');
     const equity = E.EQUITY_CAP ? Math.min(accountValue, +E.EQUITY_CAP) : accountValue;
     state.peak_equity = Math.max(state.peak_equity || 0, accountValue);
@@ -499,7 +516,7 @@ async function cmdVerify({ preview = false } = {}) {
     if (gate !== 'run') return console.log('verify', gate, now.hm);
   }
   try {
-    const { client } = await rh(); const r = await rhRead(client);
+    const { client } = await rh(); const r = await rhRead(client); guardHeld(state, r);
     state.positions = state.positions.filter((p) => r.held[p.symbol] > 0).map((p) => ({ ...p, qty: r.held[p.symbol] }));
     const todays = r.orders.filter((o) => o.created_at && ny(new Date(o.created_at)).date === today);
     const mine = matchOurOrders([...(h?.placed || []), ...(state.intraday || []).filter((x) => x.today === today).flatMap((x) => x.placed || [])], todays);
@@ -537,6 +554,7 @@ async function cmdVerify({ preview = false } = {}) {
       traded: todays.filter((o) => /fill/.test(o.state) && o.avg_price > 0 && o.filled_qty > 0).reduce((a, o) => { a[o.side === 'sell' ? 'sell' : 'buy'] += o.avg_price * o.filled_qty; return a; }, { buy: 0, sell: 0 }) };
     const prevV = (state.verify || []).at(-1), dep = snapFlow(prevV, v) || 0;   // money added/withdrawn today (worked out from Robinhood data)
     const prevEq = prevV?.equity != null ? prevV.equity + dep : null;   // so today's change shows profit only, not the deposit
+    if (!preview && dep < 0 && state.peak_equity > 0) state.peak_equity = Math.max(0, state.peak_equity + dep);   // a withdrawal is not a loss for the drawdown breaker
     if (!preview) { state.verify = [...(state.verify || []), v].slice(-500); saveState(state); }
     const whys = {};
     for (const p of [...(h?.placed || []), ...(state.intraday || []).filter((x) => x.today === today).flatMap((x) => x.placed || [])]) (whys[p.symbol + ':' + p.side] ||= []).push(String(p.why || ''));
@@ -557,6 +575,14 @@ async function cmdVerify({ preview = false } = {}) {
     });
     const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, vsSeenPct: v.avg_check_vs_seen_pct, whyOf, etfs: ETF_DIP_LIST, holding });
     const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`, dep ? `${dep > 0 ? 'deposit +' : 'withdrawal -'}$${Math.abs(dep).toFixed(2)} (not profit)` : ''].filter(Boolean).join(' | ');
+    if (!preview && MODE === 'live') {
+      try {
+        const sl = loadSleeve(), all = readOrders(r.raw.ord);   // every fill Robinhood lists; ids already in the ledger are skipped, so a missed day fills itself in
+        const w = writeLedger(HOME, all, ledgerContext(state, sl), { date_et: today, account_total_usd: readMoney(r.raw.pf).equity ?? '', dip_bot_usd: r.money.equity ?? '', dip_cash_usd: r.money.buying_power ?? '',
+          frontrunner_usd: sl?.value ?? 0, money_added_usd: +(dep || 0).toFixed(2), dip_positions: state.positions.length, realized_today_usd: R.realized != null ? +R.realized.toFixed(2) : 0 });
+        console.log(`ledger: ${w.length} new fill(s) -> ${ledgerPaths(HOME).tx}`);
+      } catch (e) { console.error('ledger write failed (report not affected):', e.message); }
+    }
     if (preview) { await notifyImage('PREVIEW ' + reportTitle(R), await reportPng(reportSvg(R)), 'Preview (nothing saved): ' + line, reportText(R), { priority: 2, tags: 'eyes' }); console.log(JSON.stringify(v, null, 1)); return; }
     if (strangers.length) { writeFileSync(HALT, `Orders today that the bot did not place: ${v.strangers.join(', ')}. Check Robinhood, then: node live-dip.mjs resume`); await notify('Dip bot HALTED: unknown orders in the account', v.strangers.join('\n'), { priority: 5, tags: 'rotating_light' }); }
     else if (unfilled.length) await notify(`LIVE dip bot ${today}: ${unfilled.length} order(s) NOT filled`, ['Not filled (check Robinhood):', ...v.unfilled, '', reportText(R)].join('\n'), { priority: 4, tags: 'warning' });
@@ -695,6 +721,19 @@ export function targetsRows({ positions, days, today, prices, closes }) {
     return { s: p.symbol, entry_px: p.entry_px, px: px ?? null, pl: px > 0 && p.entry_px > 0 ? (px / p.entry_px - 1) * 100 : 0, target, avg5, age, maxHold, status, hot };
   });
 }
+// ---- transactions ledger (CSV, opens in Excel): backfill older fills Robinhood still lists, or show where it is ----
+async function cmdLedgerBackfill() {
+  const state = loadState(), { client } = await rh(); const r = await rhRead(client);
+  const rows = writeLedger(HOME, readOrders(r.raw.ord), ledgerContext(state, loadSleeve()));
+  console.log(`added ${rows.length} fill(s) to ${ledgerPaths(HOME).tx}` + (rows.length ? ` (${rows[0].date_et} .. ${rows.at(-1).date_et})` : ''));
+  console.log('Note: sells whose buy happened before the oldest order Robinhood lists have a blank realized P/L.');
+}
+function cmdLedger() {
+  const L = loadLedger(HOME);
+  console.log(`transactions: ${L.P.tx} (${L.rows.length} rows)\ndaily:        ${L.P.day}\nlast 10:`);
+  for (const x of L.rows.slice(-10)) console.log(`  ${x.date_et} ${x.time_et} ${x.bot.padEnd(11)} ${x.side.padEnd(4)} ${x.symbol.padEnd(6)} ${String(x.quantity).padStart(10)} @ ${x.avg_price}  $${x.amount_usd}${x.realized_pl_usd !== '' ? '  P/L $' + x.realized_pl_usd : ''}`);
+}
+
 async function cmdTargets() {
   const now = ny(), today = now.date, days = await tradingDays(today), state = loadState();
   const g = state.positions.length ? await gatherSignals({ api, today, days }) : { prices: {}, closes: {} };
@@ -712,14 +751,14 @@ function cmdStatus() {
 
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
+  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), 'ledger-backfill': cmdLedgerBackfill, ledger: cmdLedger, preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
     'ntfy-test': () => notify('Dip bot: test alert', 'If you see this on your phone, alerts from the VM work. ' + new Date().toISOString()),
     'report-test': async () => {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
       const R = sampleReport(); await notifyImage('SAMPLE ' + reportTitle(R), await reportPng(reportSvg(R)), 'Sample of the new end-of-day table (made-up AMD buy price)', reportText(R), { priority: 2, tags: 'white_check_mark' });
     },
     halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });

@@ -94,3 +94,11 @@ and `ACCOUNT_TYPE=roth` in that config. Wash-sale guard (`wash.mjs`): the regula
 
 ## Sell targets
 `node live-dip.mjs targets` sends a read-only card: each holding's +5% price, 5-day average (4 prior closes + price now, as at 3:47), days held and whether it would sell at current prices. Don't run it 3:30-4:00 pm.
+
+## Transactions ledger (opens in Excel)
+Every filled order in the account is appended after the close (by `verify`) to `~/.sentinel-live/ledger/transactions.csv`:
+date and time (ET), bot (`dip`, `frontrunner`, `other` = placed by hand), symbol, side, quantity, price, amount, realized P/L
+(first in, first out, per bot), reason, run (15-min check / 3:47 close / Frontrunner), Robinhood order id. One row per order id.
+`daily.csv` next to it has one row per day: account total, dip bot value and cash, Frontrunner slice, money added, positions.
+`node live-dip.mjs ledger-backfill` adds older fills Robinhood still lists; `node live-dip.mjs ledger` shows the last rows.
+For taxes, Robinhood's 1099 is the official record.

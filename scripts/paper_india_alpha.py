@@ -39,6 +39,7 @@ def rebalance(st, M, mret, t, day, nifty_ok, gold_ok):
     tgt = {x: eq0 / N for x in new} if new else {}
     traded = sum(abs(tgt.get(x, 0) - st["holdings"].get(x, 0)) for x in set(tgt) | set(st["holdings"]))
     sells = sorted(x for x in st["holdings"] if x not in tgt); buys = sorted(x for x in tgt if x not in st["holdings"])
+    if tgt and sum(tgt.values()) + COST * traded > eq0: tgt = {x: v * (eq0 - COST * traded) / sum(tgt.values()) for x, v in tgt.items()}   # Dec 2: costs come out of the buys, never negative cash
     st["holdings"] = tgt; st["cash"] = eq0 - sum(tgt.values()) - COST * traded
     px = {x: round(float(C.iloc[t][x]), 2) for x in tgt}
     rec = {"day": str(day.date()), "inside": st["inside"], "hide": None if st["inside"] else st["hide"], "sells": sells, "buys": buys, "hold": sorted(tgt),
