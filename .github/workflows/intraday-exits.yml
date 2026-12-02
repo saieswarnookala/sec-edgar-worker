@@ -14,6 +14,9 @@ on:
       fetch_m1:
         description: '1 = download 1-minute bars into R2 (alpaca/m1day) and stop; resumable'
         default: '0'
+      twait:
+        description: '1 = v3.2: skip the +5% target while the 5-day average is higher -> data/intraday_twait.json'
+        default: '0'
       bounce:
         description: '1 = v3.2 with the 3:45 bounce exit only in profit (+ follow-ups) -> data/intraday_bounce.json'
         default: '0'
@@ -44,10 +47,11 @@ jobs:
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          OUT_FILE: ${{ inputs.bounce == '1' && 'data/intraday_bounce.json' || inputs.avg15 == '1' && 'data/intraday_avg15.json' || inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
+          OUT_FILE: ${{ inputs.twait == '1' && 'data/intraday_twait.json' || inputs.bounce == '1' && 'data/intraday_bounce.json' || inputs.avg15 == '1' && 'data/intraday_avg15.json' || inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
           COMBO: ${{ inputs.combo || '0' }}
           AVG15: ${{ inputs.avg15 || '0' }}
           BOUNCE: ${{ inputs.bounce || '0' }}
+          TWAIT: ${{ inputs.twait || '0' }}
           V33: ${{ inputs.v33 || '0' }}
           EX2: ${{ inputs.ex2 || '0' }}
           EX3: ${{ inputs.ex2 == 'O' && '1' || '0' }}
