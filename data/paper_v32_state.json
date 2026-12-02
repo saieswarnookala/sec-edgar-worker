@@ -2566,10 +2566,24 @@
    "park": "CASH",
    "equity": 10382.34,
    "orders": []
+  },
+  {
+   "at": "2026-12-02T15:15:42.685Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": [
+    "DLTR"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10349.24,
+   "orders": [
+    "BUY $1035 DLTR (dip -10.25%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 3124.1574103365874,
+  "cash": 2089.2332268965874,
   "positions": [
    {
     "symbol": "WST",
@@ -2631,6 +2645,15 @@
     "qty": 16.405735,
     "entry_px": 62.72,
     "dip_pct": -10.01,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "DLTR",
+    "entry_date": "2026-12-02",
+    "qty": 7.225106,
+    "entry_px": 143.24,
+    "dip_pct": -10.25,
     "size_pct": 10,
     "bought_intraday": true
    }
@@ -2711,7 +2734,7 @@
    }
   ]
  },
- "updated": "2026-12-02T15:00:36.549Z",
+ "updated": "2026-12-02T15:15:42.685Z",
  "twin": {
   "cash": 5047.8096362649985,
   "positions": [
