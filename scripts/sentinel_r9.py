@@ -304,6 +304,34 @@ if G == "exits":
     for tg in (0.03, 0.05, 0.07, 0.10): ex(f"+{int(tg*100)}% target only (no avg exit), max 5", target=tg, ma_exit=False)
     ex("+5% target only, max 10 days", target=0.05, ma_exit=False, mhs=10)
 
+if G == "bounce":   # Dec 2 (Sai): should the 5-day-average exit wait until the position is in profit? + follow-ups
+    RES["variants"], CUR = {}, {}
+    T5 = dict(target=0.05)                  # daily stand-in for v3.2: +5% target (at the close) + 5-day average exit, max 5 days
+    def ex(name, **k):
+        row = {}
+        for lab, kw in (("live", LIVE), ("realistic", REAL)):
+            r, c = run(kw, **k); row[lab] = r; log(f"{name} [{lab}]", r); CUR[(name, lab)] = c
+        RES["variants"][name] = row
+    ex("v3.0: above 5-day avg or 5 days")
+    BASE = "v3.2 daily: +5% target + 5-day avg, max 5"; ex(BASE, **T5)
+    ex("+ 5-day avg exit only in profit (Sai)", ma_min=0.0, **T5)
+    ex("+ 5-day avg exit only at +0.5% or more", ma_min=0.005, **T5)
+    ex("+ 5-day avg exit only at +1% or more", ma_min=0.01, **T5)
+    ex("+ 5-day avg exit only if loss is 1% or less", ma_min=-0.01, **T5)
+    ex("+ 5-day avg exit only if loss is 2% or less", ma_min=-0.02, **T5)
+    ex("+ only in profit, max 7 days", ma_min=0.0, mhs=7, **T5)
+    ex("+ only in profit, max 10 days", ma_min=0.0, mhs=10, **T5)
+    ex("+ only 1% above the 5-day avg", ma_mult=1.01, **T5)
+    ex("+5% target only, no avg exit, max 5", ma_exit=False, **T5)
+    def years(c):
+        s = pd.Series(c[t0:], index=S.dates[t0:]); y = s.resample("YE").last(); y0 = pd.concat([pd.Series([s.iloc[0]], index=[s.index[0]]), y])
+        return {str(i.year): round(float(v) * 100, 1) for i, v in y0.pct_change().dropna().items()}
+    RES["years_vs_base"] = {}
+    for name in RES["variants"]:
+        for lab in ("live", "realistic"):
+            a, b = years(CUR[(name, lab)]), years(CUR[(BASE, lab)])
+            RES["years_vs_base"][f"{name} [{lab}]"] = {"years_better": sum(a[y] > b[y] + 0.05 for y in a), "years_worse": sum(a[y] < b[y] - 0.05 for y in a), "years": len(a), "by_year_diff": {y: round(a[y] - b[y], 1) for y in a}}
+
 if G == "mc":   # bad-year odds: block bootstrap of daily returns (1-month blocks), 1-year horizon, 10,000 paths
     _, c = run(LIVE); _, cr = run(REAL)
     rng = np.random.default_rng(11)

@@ -238,7 +238,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, avg_z=0.0, avg_from=600):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, avg_z=0.0, avg_from=600, bmin=None):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -272,7 +272,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                 if sd and sd_cap is not None and sum(1 for d_ in DT if d_ > t - sd_win) >= sd_cap: sd = False
                 if now is None or (age < 1 and not sd): keep.append(p); continue
                 m5 = np.mean(np.r_[Cx[t - 4:t, j], now]); out = False
-                if final: out = now > m5 or age >= mh
+                if final: out = (now > m5 and (bmin is None or now / p["px"] - 1 >= bmin)) or age >= mh   # Dec 2: bmin = bounce exit only at this gain or better
                 elif open_exit is not None and T == oe_T:      # Nov 29 idea 1: sell at the morning check (held 1+ day) if the bounce already came overnight
                     om, th = open_exit
                     out = (now > m5) if om == "bounce" else (now >= p["px"] * (1 + th)) if om == "up" else (np.isfinite(Cx[t - 1, j]) and now >= Cx[t - 1, j] * (1 + th))
@@ -417,6 +417,16 @@ if os.environ.get("TRAIL") == "1":                      # Nov 24: trailing stop 
         for xn in (15, 5):
             V.append((f"v3.2 trailing: arm +{int(arm*100)}%, sell {int(y*100)}% below high, every {xn} min", dict(exit_mode="trail", x=arm, y=y, xn=xn, **i15)))
     V.append(("v3.2 trailing +5% / 1%, every 5 min, buys every 5 min too", dict(exit_mode="trail", x=0.05, y=0.01, xn=5, **i5)))
+if os.environ.get("BOUNCE") == "1":                      # Dec 2 (Sai): v3.2 with the 3:45 bounce exit only when the position is in profit (+ follow-ups)
+    b = dict(etf=True, bond=True, intraday_buy=True, bn=15, x=0.05, exit_mode="target", xn=15); C2 = dict(cs=0.001, ce=0.0004)
+    V = [("LIVE v3.2 (+5% target every 15 min, 5-day average at the close)", dict(**b)),
+         ("v3.2 + 5-day avg exit only in profit (Sai)", dict(bmin=0.0, **b)),
+         ("v3.2 + 5-day avg exit only at +0.5% or more", dict(bmin=0.005, **b)),
+         ("v3.2 + 5-day avg exit only if loss is 2% or less", dict(bmin=-0.02, **b)),
+         ("v3.2 + only in profit, max 7 days", dict(bmin=0.0, mhs=7, **b)),
+         ("v3.2 + only in profit, max 10 days", dict(bmin=0.0, mhs=10, **b)),
+         ("LIVE v3.2 | 2x costs", dict(**b, **C2)),
+         ("v3.2 + 5-day avg exit only in profit (Sai) | 2x costs", dict(bmin=0.0, **b, **C2))]
 if os.environ.get("AVG15") == "1":                       # Dec 2 (Sai): v3.2 + sell at the 5-day average during the day too, not only at 3:47
     b = dict(etf=True, bond=True, intraday_buy=True, bn=15, x=0.05); C2 = dict(cs=0.001, ce=0.0004)
     V = [("LIVE v3.2 (+5% target every 15 min, 5-day average at the close)", dict(exit_mode="target", xn=15, **b)),
@@ -626,7 +636,8 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("LIVE v3.2 (+5% target every 15 min, 5-day average at the close)", "v3.2 + 5-day average every 15 min (Sai)"), ("LIVE v3.2 | 2x costs", "v3.2 + 5-day average every 15 min (Sai) | 2x costs")) if os.environ.get("AVG15") == "1" else \
+PAIRS = (("LIVE v3.2 (+5% target every 15 min, 5-day average at the close)", "v3.2 + 5-day avg exit only in profit (Sai)"), ("LIVE v3.2 | 2x costs", "v3.2 + 5-day avg exit only in profit (Sai) | 2x costs")) if os.environ.get("BOUNCE") == "1" else \
+        (("LIVE v3.2 (+5% target every 15 min, 5-day average at the close)", "v3.2 + 5-day average every 15 min (Sai)"), ("LIVE v3.2 | 2x costs", "v3.2 + 5-day average every 15 min (Sai) | 2x costs")) if os.environ.get("AVG15") == "1" else \
         (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
         (("v3.2", "v3.2 + no re-buy 31 days after a losing sale"), ("v3.3-lite", "v3.3-lite + no re-buy 31 days")) if os.environ.get("V33") == "C" else \
