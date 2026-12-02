@@ -466,3 +466,14 @@ if (!mode) {
   if (r.held.NVDA !== 0.6) throw new Error('must not mutate the input');
   console.log('ok   sleeve: another strategy\'s shares, cash, value and orders are hidden from the dip bot');
 }
+
+// order card: a Cash tile (money in the account now) next to Free to buy (after this check's sells), one tile when they match
+{
+  const { ordersSvg } = await import('./report.mjs');
+  const base = { title: 't', when: '2026-12-02', account: 4013.13, picked: [], orders: [], slotsUsed: 4, slots: 10, result: [] };
+  const two = ordersSvg({ ...base, cash: 1598.93, free: 2429.67 }), one = ordersSvg({ ...base, cash: 2000, free: 2000 }), old = ordersSvg({ ...base, free: 50 });
+  if (!(two.includes('CASH') && two.includes('$1,598.93') && two.includes('after sells') && two.includes('$2,429.67'))) throw new Error('cash + free tiles');
+  if (!(one.includes('CASH') && !one.includes('FREE TO BUY'))) throw new Error('same amount -> only the Cash tile');
+  if (!(old.includes('FREE TO BUY') && !old.includes('>CASH<'))) throw new Error('no cash given -> old card');
+  console.log('ok   order card: Cash tile (account now) + Free to buy after sells');
+}
