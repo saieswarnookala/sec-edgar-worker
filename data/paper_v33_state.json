@@ -2871,6 +2871,33 @@
     "BUY $1501 SWKS (dip -10.1%, during the day, 1.5x)"
    ],
    "cool_blocked": []
+  },
+  {
+   "at": "2026-12-02T19:00:43.131Z",
+   "ny_time": "14:00",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "SWKS": "strength rank 77% -> 1.5x"
+   },
+   "park": "CASH",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10008.24,
+   "lite_equity": 9978.89,
+   "twin_equity": 10082.03,
+   "cool_equity": 10008.24,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": []
   }
  ],
  "start_day": "2026-11-30",
@@ -3511,5 +3538,5 @@
   "park": {},
   "trades": []
  },
- "updated": "2026-12-02T18:55:36.424Z"
+ "updated": "2026-12-02T19:00:43.131Z"
 }

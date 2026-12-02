@@ -152,22 +152,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-23T16:00:35.353Z",
-   "ny_time": "11:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "CNC",
-    "ELV",
-    "HUM"
-   ],
-   "etf_signals": [
-    "XLE"
-   ],
-   "park": "IEF",
-   "equity": 9971.97,
-   "orders": []
-  },
-  {
    "at": "2026-11-23T16:15:37.044Z",
    "ny_time": "11:15",
    "phase": "intraday",
@@ -2715,6 +2699,18 @@
    "orders": [
     "BUY $1038 SWKS (dip -10.1%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-02T19:00:43.122Z",
+   "ny_time": "14:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "SWKS"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10383.4,
+   "orders": []
   }
  ],
  "vs": {
@@ -2878,7 +2874,7 @@
    }
   ]
  },
- "updated": "2026-12-02T18:55:36.148Z",
+ "updated": "2026-12-02T19:00:43.122Z",
  "twin": {
   "cash": 5047.8096362649985,
   "positions": [
