@@ -477,3 +477,24 @@ if (!mode) {
   if (!(old.includes('FREE TO BUY') && !old.includes('>CASH<'))) throw new Error('no cash given -> old card');
   console.log('ok   order card: Cash tile (account now) + Free to buy after sells');
 }
+
+// sell targets card rows
+{
+  const { targetsRows } = await import('./live-dip.mjs');
+  const days = ['2026-11-25', '2026-11-26', '2026-11-27', '2026-11-30', '2026-12-01', '2026-12-02'];
+  const rows = targetsRows({ today: '2026-12-02', days, positions: [
+    { symbol: 'AAA', entry_date: '2026-12-01', entry_px: 100 },              // day 1, +6% -> target
+    { symbol: 'BBB', entry_date: '2026-12-01', entry_px: 100 },              // above 5-day avg
+    { symbol: 'CCC', entry_date: '2026-12-01', entry_px: 100 },              // below avg
+    { symbol: 'DDD', entry_date: '2026-12-02', entry_px: 100 },              // bought today
+    { symbol: 'EEE', entry_date: '2026-11-25', entry_px: 100 }],             // day 5 -> time limit
+    prices: { AAA: 106, BBB: 101, CCC: 95, DDD: 110, EEE: 90 },
+    closes: { AAA: [100, 100, 100, 100], BBB: [100, 100, 100, 100], CCC: [100, 100, 100, 100], DDD: [100, 100, 100, 100], EEE: [100, 100, 100, 100] } });
+  const by = Object.fromEntries(rows.map((r) => [r.s, r]));
+  if (!(by.AAA.hot && /\+5% hit/.test(by.AAA.status) && Math.abs(by.AAA.target - 105) < 1e-9)) throw new Error('AAA ' + by.AAA.status);
+  if (!(by.BBB.hot && /above avg/.test(by.BBB.status) && Math.abs(by.BBB.avg5 - 100.2) < 1e-9)) throw new Error('BBB ' + by.BBB.status);
+  if (!(!by.CCC.hot && /needs \+4\.2% to avg/.test(by.CCC.status))) throw new Error('CCC ' + by.CCC.status);
+  if (!(!by.DDD.hot && /bought today/.test(by.DDD.status))) throw new Error('DDD ' + by.DDD.status);
+  if (!(by.EEE.hot && /time limit/.test(by.EEE.status) && by.EEE.age === 5)) throw new Error('EEE ' + by.EEE.status);
+  console.log('ok   sell targets: +5%, 5-day average, bought today, time limit');
+}

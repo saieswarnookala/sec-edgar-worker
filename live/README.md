@@ -91,3 +91,6 @@ Run a second copy of the bot for the Roth with its own folder: `SENTINEL_HOME=~/
 and `ACCOUNT_TYPE=roth` in that config. Wash-sale guard (`wash.mjs`): the regular-account bot writes its loss sales to
 `~/.sentinel-shared/loss-sales.json`; the Roth bot skips buying any stock the regular account sold at a loss in the last 31 days
 (a Roth buy inside that window would make the loss disappear for good). With one account nothing changes.
+
+## Sell targets
+`node live-dip.mjs targets` sends a read-only card: each holding's +5% price, 5-day average (4 prior closes + price now, as at 3:47), days held and whether it would sell at current prices. Don't run it 3:30-4:00 pm.
