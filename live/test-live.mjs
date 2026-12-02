@@ -498,3 +498,26 @@ if (!mode) {
   if (!(by.EEE.hot && /time limit/.test(by.EEE.status) && by.EEE.age === 5)) throw new Error('EEE ' + by.EEE.status);
   console.log('ok   sell targets: +5%, 5-day average, bought today, time limit');
 }
+
+// end-of-day report: "Account change today", 5-day-average sell price per holding, fill quality split by run
+{
+  const { avgSellAbove } = await import('./live-dip.mjs');
+  const { fillReport, reportSvg, reportText } = await import('./report.mjs');
+  const { fillStats } = await import('./fills.mjs');
+  const bars = [['2026-11-25', 90], ['2026-11-26', 100], ['2026-11-27', 102], ['2026-11-30', 104], ['2026-12-01', 106], ['2026-12-02', 108]];
+  if (Math.abs(avgSellAbove(bars, '2026-12-02', 999) - 105) > 1e-9) throw new Error('avg of last 4 closes incl today');
+  if (Math.abs(avgSellAbove(bars.slice(0, 5), '2026-12-02', 110) - 105.5) > 1e-9) throw new Error('today missing from bars -> use now');
+  if (avgSellAbove([['2026-12-01', 1]], '2026-12-02', 2) !== null) throw new Error('too little history -> null');
+  // tomorrow at price p the check sells when p > (4 closes + p)/5  <=>  p > mean(4 closes)
+  const m4 = 105, p = 105.01; if (!(p > ([102, 104, 106, 108].reduce((a, b) => a + b, 0) + p) / 5 && p > m4)) throw new Error('identity');
+  const R = fillReport({ today: '2026-12-02', orders: [], todayFills: [], isParking: () => false, equity: 4032.01, prevEquity: 3993.5, vsClosePct: 0.031, vsSeenPct: -0.02,
+    holding: [{ symbol: 'WST', buy: 366.88, now: 364.53, pct: -0.6, day: 2, avgSell: 362.1 }, { symbol: 'DLTR', buy: 143.24, now: 147.69, pct: 3.1, day: 0, avgSell: null }] });
+  const svg = reportSvg(R), txt = reportText(R);
+  if (!(svg.includes('CHANGE TODAY') && !svg.includes('SINCE LAST REPORT'))) throw new Error('label');
+  if (!(svg.includes('AVG SELL &gt;') || svg.includes('AVG SELL >'))) throw new Error('avg column');
+  if (!(svg.includes('$362.10') && svg.includes('3:47 orders +0.03% vs the close') && svg.includes('15-min orders -0.02% vs the price at the check'))) throw new Error('avg value / fill quality');
+  if (!txt.includes('avg sell > $362.10')) throw new Error('text');
+  const S = fillStats([{ today: '2026-12-02', fills: [{ symbol: 'A', side: 'buy', price: 10, run: 'close', vs_close_pct: 0.1 }, { symbol: 'B', side: 'buy', price: 10, run: 'check', vs_close_pct: -3, vs_seen_pct: 0.05 }] }]);
+  if (!(S.dip_buys.vs_close.avg === 0.1 && S.dip_buys.vs_close.n === 1 && S.checks.vs_seen.avg === 0.05)) throw new Error('fillStats split ' + JSON.stringify(S.dip_buys));
+  console.log('ok   end-of-day report: change today, avg-sell price, fill quality by run');
+}

@@ -397,6 +397,7 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
     const placed = [], failed = [];
     for (const o of [...orders.filter((x) => x.side === 'sell'), ...orders.filter((x) => x.side === 'buy')]) {
       o.refKey = `${E.RH_ACCOUNT}|${today}|${slot}|${o.symbol}|${o.side}`;   // one key per 15-min check: a retry can't double, the next check can
+      o.seen_px = g.prices[o.symbol] ?? null;   // the price this check decided on: fill quality for 15-min orders is measured against it (the backtest's price)
       const b = buildOrderArgs(toolMap.place_equity_order, o, E.RH_ACCOUNT);
       if (!b.ok) { failed.push({ ...o, error: b.error }); continue; }
       if (mode !== 'live') { placed.push({ ...o, dry: true }); continue; }
@@ -518,8 +519,17 @@ async function cmdVerify() {
       try { closes = { ...closes, ...rhTodayClose(await call(client, 'get_equity_quotes', { symbols: miss }), today) }; }
       catch (e) { log_close_err = (log_close_err ? log_close_err + ' | ' : '') + 'robinhood: ' + String(e.message || e).slice(0, 160); }
     }
-    const fills = todays.filter((o) => o.avg_price).map((o) => ({ symbol: o.symbol, side: o.side, price: o.avg_price, close: closes[o.symbol] ?? null, vs_close_pct: closes[o.symbol] ? +(((o.avg_price / closes[o.symbol]) - 1) * (o.side === 'buy' ? 100 : -100)).toFixed(3) : null }));
-    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: fills.filter((f) => f.vs_close_pct != null).length ? +(fills.filter((f) => f.vs_close_pct != null).reduce((a, f) => a + f.vs_close_pct, 0) / fills.filter((f) => f.vs_close_pct != null).length).toFixed(3) : null, equity: r.money.equity, close_lookup_error: log_close_err,
+    // fill quality like the backtest: 3:47 orders vs the close; 15-minute orders vs the price the check decided on (not the close: the stock moves after)
+    const chk = new Map();
+    for (const x of (state.intraday || []).filter((x) => x.today === today)) for (const p of x.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean))
+      chk.set(String(id), p.seen_px ?? (p.side === 'buy' ? state.positions.find((q) => q.symbol === p.symbol && q.entry_date === today)?.entry_px : null) ?? null);
+    const sgn = (side) => (side === 'buy' ? 100 : -100);
+    const fills = todays.filter((o) => o.avg_price).map((o) => { const isChk = chk.has(String(o.id)), seen = isChk ? chk.get(String(o.id)) : null;
+      return { symbol: o.symbol, side: o.side, price: o.avg_price, run: isChk ? 'check' : 'close', close: closes[o.symbol] ?? null,
+        vs_close_pct: closes[o.symbol] ? +(((o.avg_price / closes[o.symbol]) - 1) * sgn(o.side)).toFixed(3) : null,
+        ...(isChk ? { seen, vs_seen_pct: seen > 0 ? +(((o.avg_price / seen) - 1) * sgn(o.side)).toFixed(3) : null } : {}) }; });
+    const avgOf = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(3) : null);
+    const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: avgOf(fills.filter((f) => f.run === 'close' && f.vs_close_pct != null).map((f) => f.vs_close_pct)), avg_check_vs_seen_pct: avgOf(fills.filter((f) => f.run === 'check' && f.vs_seen_pct != null).map((f) => f.vs_seen_pct)), equity: r.money.equity, close_lookup_error: log_close_err,
       // for automatic deposit/withdrawal detection (periodic.mjs dayFlows): every holding's shares and close, and today's filled $ by side
       snap: Object.fromEntries(Object.entries(r.held).map(([s_, q]) => [s_, [q, closes[s_] ?? null]])),
       traded: todays.filter((o) => /fill/.test(o.state) && o.avg_price > 0 && o.filled_qty > 0).reduce((a, o) => { a[o.side === 'sell' ? 'sell' : 'buy'] += o.avg_price * o.filled_qty; return a; }, { buy: 0, sell: 0 }) };
@@ -532,11 +542,18 @@ async function cmdVerify() {
     const whyOf = (sym, side) => { const w = whys[sym + ':' + side] || []; return w.find((x) => !/parking/i.test(x)) ?? w[0] ?? ''; };
     let tdays = []; try { tdays = await tradingDays(today); } catch {}
     const lastBuy = (sym) => r.orders.filter((o) => o.symbol === sym && o.side === 'buy' && /fill/.test(o.state) && +o.avg_price > 0).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+    // tomorrow's 3:47 check sells when price > (last 4 closes + price) / 5, i.e. when price > the mean of the last 4 closes (today's included)
+    const hist = {}, hsyms = state.positions.map((p) => p.symbol), t0 = tdays[Math.max(0, tdays.indexOf(today) - 6)];
+    for (const feed of ['sip', 'iex']) {
+      if (!hsyms.length || !t0 || hsyms.every((s) => hist[s])) break;
+      try { const js = await api(DATA, '/v2/stocks/bars?' + new URLSearchParams({ symbols: hsyms.join(','), timeframe: '1Day', start: t0, end: new Date(Date.now() - 16 * 60e3).toISOString(), feed })); for (const [s, b] of Object.entries(js.bars || {})) if (!hist[s] && b.length) hist[s] = b.map((x) => [String(x.t).slice(0, 10), x.c]); }
+      catch {}
+    }
     const holding = state.positions.map((p) => {
       const buy = +(lastBuy(p.symbol)?.avg_price || p.entry_px || 0) || null, now = closes[p.symbol] ?? null, ti = tdays.indexOf(today), ei = tdays.indexOf(p.entry_date);
-      return { symbol: p.symbol, buy, now, pct: buy && now ? (now / buy - 1) * 100 : null, day: ti >= 0 && ei >= 0 ? ti - ei : null };
+      return { symbol: p.symbol, buy, now, pct: buy && now ? (now / buy - 1) * 100 : null, day: ti >= 0 && ei >= 0 ? ti - ei : null, avgSell: avgSellAbove(hist[p.symbol], today, now) };
     });
-    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, whyOf, etfs: ETF_DIP_LIST, holding });
+    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, vsSeenPct: v.avg_check_vs_seen_pct, whyOf, etfs: ETF_DIP_LIST, holding });
     const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`, dep ? `${dep > 0 ? 'deposit +' : 'withdrawal -'}$${Math.abs(dep).toFixed(2)} (not profit)` : ''].filter(Boolean).join(' | ');
     if (strangers.length) { writeFileSync(HALT, `Orders today that the bot did not place: ${v.strangers.join(', ')}. Check Robinhood, then: node live-dip.mjs resume`); await notify('Dip bot HALTED: unknown orders in the account', v.strangers.join('\n'), { priority: 5, tags: 'rotating_light' }); }
     else if (unfilled.length) await notify(`LIVE dip bot ${today}: ${unfilled.length} order(s) NOT filled`, ['Not filled (check Robinhood):', ...v.unfilled, '', reportText(R)].join('\n'), { priority: 4, tags: 'warning' });
@@ -651,6 +668,14 @@ async function cmdFills() {
 }
 
 // ---- sell targets per holding (read-only): +5% price, 5-day average (4 prior closes + price now, like the 3:47 run), days held ----
+/** price above which tomorrow's 3:47 check sees the stock above its 5-day average: mean of the last 4 closes (today's close = `now` if the bars don't have today yet) */
+export function avgSellAbove(bars, today, now) {
+  if (!bars?.length) return null;
+  const cl = bars.filter(([d]) => d < today).map(([, c]) => c), todayC = bars.find(([d]) => d === today)?.[1] ?? now;
+  if (!(todayC > 0) || cl.length < 3) return null;
+  const last4 = [...cl.slice(-3), todayC];
+  return last4.reduce((a, b) => a + b, 0) / 4;
+}
 export function targetsRows({ positions, days, today, prices, closes }) {
   const ti = days.indexOf(today);
   return positions.map((p) => {
