@@ -1,0 +1,237 @@
+{
+ "note": "Checking during the day (Nov 19 2026): sell when a dip bounces intraday, profit targets, lock-ins, and buying dips during the\nday instead of only at 3:45 pm. Research only, not financial advice.\nReplays 2016-2026 on Alpaca SIP 5-minute bars (9:30-16:00 ET) for every stock/ETF near a signal and every held position.\nBase = the live bot: decide with the 15:45 price, fill at the 15:45-15:50 bar's close; 0.05% per side (also 0.10%).\nExit variants (a stock must have been held at least 1 trading day; the normal 3:45 check always runs too):\n  CHECK n   - every n minutes (5/15/30): sell as soon as the price is above the 5-day average (4 prior closes + current price)\n  TARGET x  - every 5 minutes: sell as soon as the price is x% above the buy price (2/3/5%)\n  LOCK      - every 5 minutes: once above the 5-day average, sell if it falls back below it, or y% below the day's high since (1/2%)\nEntry variant: INTRADAY BUY - every 15 minutes from 10:00, buy a stock/ETF the moment it meets the dip rules (else wait for 3:45).\nA stock sold during the day frees its slot for that day's 3:45 buys. Idle money (Clear Leader / IEF / cash) uses daily closes.\nPrices: 5-minute raw bars scaled to the adjusted daily series with the stock's own move to its last bar of the day; minute data\nmore than 3% away from the S&P data's raw close is treated as bad and that day uses the daily close (counted).\nBars cached in R2 (alpaca/m5day/<YYYY-MM>.json.gz). DRY=1: fake intraday paths (no network): a code test only - fake paths pinned to the real close are NOT a fair null test\n(an intraday rule can 'see' noise around a known close); the real-data check is the PLACEBO version (sell at a random time).\nNov 19 final-run fixes: (a) idle money is valued at the time of day it is spent or comes back (the parked ETF's own 5-minute\nbars; IEF/SPY fallback), not at the close; (b) ETFs that dipped only during the day are included (Yahoo daily lows);\n(c) the stock list is a strict superset of every possible intraday dip: day's LOW vs SPY's day HIGH (no SPY-close shortcut);\n(d) half-days: the 3:45 decision moves to 15 minutes before the early close; (e) calendar-year returns for every version.",
+ "walk_forward": null,
+ "built": "2026-12-02",
+ "dry": null,
+ "period_start": "2016-01-04",
+ "fallbacks": [
+  6544,
+  84470
+ ],
+ "park_value_lookups": [
+  406392,
+  0,
+  0
+ ],
+ "half_days": 0,
+ "fair_volume": true,
+ "fair_volume_stats": [
+  12041400,
+  10372159,
+  187488
+ ],
+ "alpaca_calls": 0,
+ "results": {
+  "LIVE v3.2 (+5% target every 15 min, 5-day average at the close)": {
+   "per_year_pct": 30.3,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.76,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 21.9,
+   "2021-2026": 38.1,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.2,
+    "2019": 4.2,
+    "2020": 72.2,
+    "2021": 33.3,
+    "2022": 13.7,
+    "2023": 28.5,
+    "2024": 24.7,
+    "2025": 39.5,
+    "2026": 92.2
+   }
+  },
+  "v3.2 + wait for the 5-day average if it is above +5% (Sai)": {
+   "per_year_pct": 30.6,
+   "worst_drop_pct": -16.9,
+   "trades_per_month": 18.2,
+   "avg_trade_pct": 0.78,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.2,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.7,
+   "2016-2020": 21.6,
+   "2021-2026": 38.9,
+   "years": {
+    "2016": 11.1,
+    "2017": 19.9,
+    "2018": 12.0,
+    "2019": 3.5,
+    "2020": 72.4,
+    "2021": 33.4,
+    "2022": 13.6,
+    "2023": 28.9,
+    "2024": 24.4,
+    "2025": 39.3,
+    "2026": 99.3
+   }
+  },
+  "v3.2 + wait only if the average is 3%+ above the +5% target": {
+   "per_year_pct": 30.3,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.4,
+   "avg_trade_pct": 0.76,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.4,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.9,
+   "2016-2020": 21.8,
+   "2021-2026": 38.1,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 11.4,
+    "2019": 4.5,
+    "2020": 72.4,
+    "2021": 32.5,
+    "2022": 12.7,
+    "2023": 28.9,
+    "2024": 25.2,
+    "2025": 38.5,
+    "2026": 95.7
+   }
+  },
+  "v3.2 + wait only if the average is 5%+ above the +5% target": {
+   "per_year_pct": 30.5,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.5,
+   "avg_trade_pct": 0.77,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.5,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.0,
+   "2016-2020": 22.0,
+   "2021-2026": 38.3,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.4,
+    "2019": 4.3,
+    "2020": 72.5,
+    "2021": 32.9,
+    "2022": 12.8,
+    "2023": 28.5,
+    "2024": 25.2,
+    "2025": 40.4,
+    "2026": 94.5
+   }
+  },
+  "v3.0: no +5% target (5-day average at the close only)": {
+   "per_year_pct": 30.3,
+   "worst_drop_pct": -17.7,
+   "trades_per_month": 17.9,
+   "avg_trade_pct": 0.79,
+   "win_pct": 65,
+   "sold_during_day_per_month": 0.0,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.8,
+   "2016-2020": 22.4,
+   "2021-2026": 37.6,
+   "years": {
+    "2016": 10.8,
+    "2017": 19.5,
+    "2018": 12.7,
+    "2019": 3.5,
+    "2020": 77.9,
+    "2021": 22.4,
+    "2022": 17.4,
+    "2023": 30.6,
+    "2024": 25.2,
+    "2025": 35.0,
+    "2026": 100.8
+   }
+  },
+  "LIVE v3.2 | 2x costs": {
+   "per_year_pct": 27.7,
+   "worst_drop_pct": -17.1,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.67,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 20.4,
+   "2021-2026": 34.4,
+   "years": {
+    "2016": 9.8,
+    "2017": 19.7,
+    "2018": 10.9,
+    "2019": 3.3,
+    "2020": 67.7,
+    "2021": 29.3,
+    "2022": 11.7,
+    "2023": 26.8,
+    "2024": 22.2,
+    "2025": 35.9,
+    "2026": 83.4
+   }
+  },
+  "v3.2 + wait for the 5-day average (Sai) | 2x costs": {
+   "per_year_pct": 28.1,
+   "worst_drop_pct": -17.1,
+   "trades_per_month": 18.2,
+   "avg_trade_pct": 0.69,
+   "win_pct": 65,
+   "sold_during_day_per_month": 3.2,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.7,
+   "2016-2020": 20.1,
+   "2021-2026": 35.3,
+   "years": {
+    "2016": 9.9,
+    "2017": 19.2,
+    "2018": 10.7,
+    "2019": 2.6,
+    "2020": 68.0,
+    "2021": 29.4,
+    "2022": 11.6,
+    "2023": 27.1,
+    "2024": 21.9,
+    "2025": 35.8,
+    "2026": 90.5
+   }
+  },
+  "YEARS: v3.2 + wait for the 5-day average if it is above +5% (Sai) minus base": {
+   "by_year": {
+    "2016": 0.2,
+    "2017": -0.4,
+    "2018": -0.2,
+    "2019": -0.7,
+    "2020": 0.2,
+    "2021": 0.1,
+    "2022": -0.1,
+    "2023": 0.4,
+    "2024": -0.3,
+    "2025": -0.2,
+    "2026": 7.1
+   },
+   "years_better": 5.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 89
+  },
+  "YEARS: v3.2 + wait for the 5-day average (Sai) | 2x costs minus base": {
+   "by_year": {
+    "2016": 0.1,
+    "2017": -0.5,
+    "2018": -0.2,
+    "2019": -0.7,
+    "2020": 0.3,
+    "2021": 0.1,
+    "2022": -0.1,
+    "2023": 0.3,
+    "2024": -0.3,
+    "2025": -0.1,
+    "2026": 7.1
+   },
+   "years_better": 5.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 90
+  }
+ }
+}
