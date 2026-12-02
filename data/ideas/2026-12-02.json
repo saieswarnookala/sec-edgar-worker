@@ -1,0 +1,1405 @@
+{
+ "date": "2026-12-02",
+ "mode": "digest",
+ "summary": "Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-growing open-source projects, 3 funding stories, 3 screener leads. (Add an ANTHROPIC_API_KEY secret for researched, ranked ideas.)",
+ "ideas": [
+  {
+   "title": "Show HN: I made a tiny live replica of SFO",
+   "category": "build",
+   "what": "Popular launch (627 points). Ideas: a niche version, integrations, or a hosted service around it.",
+   "evidence": [
+    "https://news.ycombinator.com/item?id=50681616"
+   ]
+  },
+  {
+   "title": "Show HN: bouncemarket – a live prediction market game for a bouncing ball",
+   "category": "build",
+   "what": "Popular launch (432 points). Ideas: a niche version, integrations, or a hosted service around it.",
+   "evidence": [
+    "https://news.ycombinator.com/item?id=50667726"
+   ]
+  },
+  {
+   "title": "Show HN: I wrote an entire Vim manual over 4 years",
+   "category": "build",
+   "what": "Popular launch (313 points). Ideas: a niche version, integrations, or a hosted service around it.",
+   "evidence": [
+    "https://news.ycombinator.com/item?id=50655868"
+   ]
+  },
+  {
+   "title": "xcl-dev/xcl: Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL",
+   "category": "build",
+   "what": "New GitHub project with 8989 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.",
+   "evidence": [
+    "https://github.com/xcl-dev/xcl"
+   ]
+  },
+  {
+   "title": "4lwayz/portwatch-vi: Does GTA VI run on PC yet? A live tracker of community recompilation and emulation efforts, updated daily.",
+   "category": "build",
+   "what": "New GitHub project with 8120 stars in 2 weeks (JavaScript). Look for a hosted/paid version, support, or plugins.",
+   "evidence": [
+    "https://github.com/4lwayz/portwatch-vi"
+   ]
+  },
+  {
+   "title": "EL4CTEO/fast-anything: Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kot",
+   "category": "build",
+   "what": "New GitHub project with 5411 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.",
+   "evidence": [
+    "https://github.com/EL4CTEO/fast-anything"
+   ]
+  },
+  {
+   "title": "Australian finance software startup raises $2.7M seed round - Dealroom",
+   "category": "service",
+   "what": "Where investors are putting money this week. Look for adjacent problems these customers have.",
+   "evidence": [
+    "https://news.google.com/rss/articles/CBMilwFBVV95cUxPMGpKbEFIYngwY0NVYnRWZUJLeUZFVnhhRnBHN3k5dFd0X3F2RjAzR3oxYXJvRThWeElOcjRmdHJ1amFVaDRiQS1PTnVUdGFVQ2JENkltdWk2RHdRTkF3aXlmdTZtWDJjN2ZOV2RrcXFQNUpkWFBQRXl3d25LbmxUcVdlME9zVEQxdVpKVlVWUV9CbEx1TGJV?oc=5"
+   ]
+  },
+  {
+   "title": "From Darden’s i.Lab to AI Startup Success | UVA Darden - Darden Report",
+   "category": "service",
+   "what": "Where investors are putting money this week. Look for adjacent problems these customers have.",
+   "evidence": [
+    "https://news.google.com/rss/articles/CBMiugFBVV95cUxPQmY1Um5QUzVZU1JHNFlTU08xLXMxZGtkbEhvbXZiaFc4N3NDN3A4aHlLTC1ld3NIWndHQ3J0cmQ3cTRwSVdPWDFHeXVYUm5JVUlnYjZsZkVIdTU1aGRqdENma2pXa3QwdnhIWHd6NXZ6aTlzVzVIMzkySmlDWXlOdy1NaEtfS2piaVJXdmQ0M29LV0c0UEtsdWRlVjhIeG9BdHpyQmQ2VEd2TzBwcE1heWRjVkdtUFdDWEE?oc=5"
+   ]
+  },
+  {
+   "title": "AI privacy demand pushes Virginia startup Hardshell to early $5M seed - Technical.ly",
+   "category": "service",
+   "what": "Where investors are putting money this week. Look for adjacent problems these customers have.",
+   "evidence": [
+    "https://news.google.com/rss/articles/CBMipAFBVV95cUxQV05hc2JuVkxwdVBNMU5IMGZja3UteDVjV3RFVXhkZGFjZEl0eTlfSzlBUFBXWTRSSUVPNFVrUS1sOGJfQU1WanlKcmxWTUYzaGpwZjNteS1tR3NIelotNEFGaW94bjZzbkE2U0xBcWRsNnduREJEYU9oOEVLSnBuY0Y2Q29RelR0SkxvTFFZTlBfQW1ZMUFaOXRkUUsyb3ZjYmFsOA?oc=5"
+   ]
+  },
+  {
+   "title": "NVDA NVIDIA Corporation (Technology)",
+   "category": "invest",
+   "what": "From your screener: profitable and growing, P/E 30.6, net margin 55.6%. A research lead, not a buy signal.",
+   "evidence": []
+  },
+  {
+   "title": "NFLX Netflix Inc. (Consumer Discretionary)",
+   "category": "invest",
+   "what": "From your screener: profitable and growing, P/E 23.0, net margin 24.3%. A research lead, not a buy signal.",
+   "evidence": []
+  },
+  {
+   "title": "JNJ Johnson & Johnson (Health Care)",
+   "category": "invest",
+   "what": "From your screener: profitable and growing, P/E 24.3, net margin 28.5%. A research lead, not a buy signal.",
+   "evidence": []
+  }
+ ],
+ "errors": {
+  "reddit": "403"
+ },
+ "signals": {
+  "hn": [
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Apple suspended my dev account 69 days ago and no human will respond",
+    "text": "I&#x27;m an independent iOS developer. On September 22, 2026, 44 minutes after an update of my app finished processing, Apple suspended my Apple Developer Program membership. The email said my business &quot;might involve dealing with or transacting with digital assets&quot; because I&#x27;m &quot;located in the Russian Federation or the Republic of Belarus&quot;. Both points are wrong: - My app s",
+    "url": "https://news.ycombinator.com/item?id=50697631",
+    "points": 701,
+    "comments": 229,
+    "score": 8.05
+   },
+   {
+    "src": "Hacker News",
+    "title": "Tell HN: Happy Thanksgiving",
+    "text": "Hopefully it’s a great day spent with your friends and family. And if it’s not, make it a great day anyway!",
+    "url": "https://news.ycombinator.com/item?id=50655664",
+    "points": 725,
+    "comments": 158,
+    "score": 7.92
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: I made a tiny live replica of SFO",
+    "text": "Hey all! For the past few weeks, I&#x27;ve been working on a tiny replica of SFO that runs in the browser. It has live planes, real ATC, custom liveries, AirTrain, BART, and a TON of easter eggs! I grew up in the bay area and have spent a lot of time at this airport, so it felt like a good way to pay omage to a place that almost feels like a second home. I welcome feedback, and hope you have fun e",
+    "url": "https://news.ycombinator.com/item?id=50681616",
+    "points": 627,
+    "comments": 186,
+    "score": 7.87
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: bouncemarket – a live prediction market game for a bouncing ball",
+    "text": "a ball will fall. trade on where it lands. I made this game! Some technical details: The entire drop of the ball is simulated server-side, then streamed to each client as server-sent events with a small buffer. Every drop is deterministic from its starting position, so rounds can be replayed exactly for later analysis, but tiny variations in starting position can change the ultimate outcome. There",
+    "url": "https://news.ycombinator.com/item?id=50667726",
+    "points": 432,
+    "comments": 149,
+    "score": 7.45
+   },
+   {
+    "src": "Hacker News",
+    "title": "Tell HN: Lots of Ask HNs again",
+    "text": "There have been questions about why the &#x2F;ask page ( https:&#x2F;&#x2F;news.ycombinator.com&#x2F;ask ) was running dry of Ask HNs - e.g.:  Ask HN: Why is Ask HN only showing me 14 posts?  -  https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=49984484  - Oct 2026 (47 comments)  Ask HN: Why is pagination gone on &quot;Ask HN&quot;, and showing only 19 items?  -  https:&#x2F;&#x2F;news.ycombinat",
+    "url": "https://news.ycombinator.com/item?id=50649864",
+    "points": 414,
+    "comments": 155,
+    "score": 7.43
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: I wrote an entire Vim manual over 4 years",
+    "text": "I&#x27;m glad to announce that I&#x27;m releasing my new book, Learning to Play Vim. When I started using Vim more than a decade ago, I wished there was a manual out there teaching how to use this fantastic editor step by step, beginning with the foundations up to more advanced features. Of course at the time I did the vimtutor, but it was too dense for me to remember much from it. I also read the",
+    "url": "https://news.ycombinator.com/item?id=50655868",
+    "points": 313,
+    "comments": 124,
+    "score": 7.09
+   },
+   {
+    "src": "Hacker News",
+    "title": "Michael Levin's \"Platonic Space Hypothesis\" aims to explain emergent behavior",
+    "text": " https:&#x2F;&#x2F;x.com&#x2F;drmichaellevin&#x2F;status&#x2F;2097681695856058801   https:&#x2F;&#x2F;www.mdpi.com&#x2F;2409-9287&#x2F;11&#x2F;5&#x2F;161 ",
+    "url": "https://news.ycombinator.com/item?id=50718594",
+    "points": 216,
+    "comments": 148,
+    "score": 6.85
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: A GUI for polishing the text your coding agent writes",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50713581",
+    "points": 210,
+    "comments": 96,
+    "score": 6.64
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Fuck_data_brokers.py",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50658191",
+    "points": 262,
+    "comments": 59,
+    "score": 6.62
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Device, a free open-source DAW for Mac, Windows and Linux",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50704595",
+    "points": 196,
+    "comments": 94,
+    "score": 6.57
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Luciole Mono – terminal font designed for legibility",
+    "text": "TLDR : Atkinson Hyperlegible Mono alternative Luciole Mono is a vibe-clauded derivative of Luciole.Luciole was designed for visually impaired readers by Laurent Bourcellier and Jonathan Perez, at the Centre Technique Régional pour la Déficience Visuelle (typographies.fr) Please tell me what you think - thanks in advance",
+    "url": "https://news.ycombinator.com/item?id=50677091",
+    "points": 190,
+    "comments": 76,
+    "score": 6.45
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: DragDropMath – Learn math by feel",
+    "text": "Hi HN! I am a professional physicist and I shuffle symbols in equations and mathematical expressions all day long. During my PhD (almost 20 years ago) I noticed that it is as if the symbols have their own &#x27;physics&#x27;, which makes the wrong moves impossible and the right ones obvious. So I created DragDropMath, where you can learn how to simplify mathematical expressions and how to solve eq",
+    "url": "https://news.ycombinator.com/item?id=50669673",
+    "points": 181,
+    "comments": 51,
+    "score": 6.24
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Olumino, a Markdown notes and spaced repetition app",
+    "text": "I was inspired by Mochi and Anki, but wanted to make something that’s a mix of the two. Anki is very confusing and has an outdated interface while Mochi is very simple and has a more minimalist interface. Olumino is the combination of both. I also added Japanese flashcard support, including kana readings, for anyone learning the language. I’m a CS student building this in my free time, so I’d love",
+    "url": "https://news.ycombinator.com/item?id=50651099",
+    "points": 129,
+    "comments": 73,
+    "score": 6.1
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Three Linux VMs in a browser tab, each running a different browser",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50656036",
+    "points": 155,
+    "comments": 34,
+    "score": 5.93
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: How do you find meaning of life at 41?",
+    "text": "Happy Thanksgiving! This question crossed my mind in the morning. It feels like I have seen pretty much everything under the Sun. I have modest house (still renting), small kids, a okayish job. I spent time on daily activities and occassionally on long walks. The progress with AI and impact on Software is frankly exciting and depressing at the same time. What are people my age doing these days? Ho",
+    "url": "https://news.ycombinator.com/item?id=50657957",
+    "points": 76,
+    "comments": 129,
+    "score": 5.89
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Archive95, an independent archive of the early web",
+    "text": "Hi, my name is Ian and I&#x27;m the creator and sole developer of Archive95, a web archive which has so far preserved nearly 270,000 pages and files from the early web. While the Wayback Machine primarily derives its archive from automated crawls, Archive95 is an aggregation of painstakingly-restored data originally discovered in CD-ROMs, browser caches, and other obscure places. These alternative",
+    "url": "https://news.ycombinator.com/item?id=50682132",
+    "points": 160,
+    "comments": 23,
+    "score": 5.79
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Learn Japanese kanji by understanding their parts",
+    "text": "Hi! Since I was traveling to Japan, I wanted to learn the basics. I started with hiragana and katakana with an app-for-one  https:&#x2F;&#x2F;github.com&#x2F;stared&#x2F;vibe-japanese  (beware, some mnemonics are idiosyncratic, or refer to my native Polish). I struggled to find online materials for kanji that would resonate with me... so I created one (standing on the shoulders of giants of other ",
+    "url": "https://news.ycombinator.com/item?id=50690132",
+    "points": 101,
+    "comments": 47,
+    "score": 5.7
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Gully Cricket",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50693207",
+    "points": 105,
+    "comments": 30,
+    "score": 5.54
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Any courses/products by indie makers worth getting today?",
+    "text": "Though I am not a JS dev, I got threejs-journey (no affiliation with the creator) last year on a whim, enjoyed it. Any courses&#x2F;products&#x2F;books etc that you recommend, specifically from Indie makers? Not interested in big promotions like Udemy, Datacamp etc",
+    "url": "https://news.ycombinator.com/item?id=50656763",
+    "points": 85,
+    "comments": 43,
+    "score": 5.51
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Understanding FAT16 – an interactive filesystem explainer",
+    "text": "I made this explorable explanation of the FAT16 filesystem. This was largely to satisfy my own childhood curiosity about the defrag screen, but I thought others might appreciate it too. It&#x27;s very text heavy but there are a number of interactive pieces that let you make changes, read files, and see the underlying bytes. The first one is in section 2. There&#x27;s also a minigame at the end whe",
+    "url": "https://news.ycombinator.com/item?id=50678938",
+    "points": 119,
+    "comments": 20,
+    "score": 5.48
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: I restored Palm's last device, and brought its OS to other platforms",
+    "text": "webOS Community Edition 3.2.0 is the first OTA Update for Palm&#x2F;HP&#x27;s TouchPad, modernizing a 15-year old device. Lunacy is its sibling: the webOS experience, and apps, on Android. Luna DE is a developer tool that brings the webOS app contract to Mac, Windows and Linux as a SDK-compatible Electron app.",
+    "url": "https://news.ycombinator.com/item?id=50667452",
+    "points": 93,
+    "comments": 30,
+    "score": 5.44
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Who is hiring? (December 2026)",
+    "text": "Please state the location and include REMOTE for remote work, REMOTE (US)\nor similar if the country is restricted, and ONSITE when remote work is  not  an option. Please only post if you personally are part of the hiring company—no\nrecruiting firms or job boards. One post per company. If it isn&#x27;t a household name,\nexplain what your company does. Please only post if you are actively filling a ",
+    "url": "https://news.ycombinator.com/item?id=50716606",
+    "points": 43,
+    "comments": 130,
+    "score": 5.4
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Peat, a fork of Neon's serverless Postgres, on Postgres 18 and 19",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50682897",
+    "points": 92,
+    "comments": 19,
+    "score": 5.24
+   },
+   {
+    "src": "Hacker News",
+    "title": "Tell HN: Don't use AI to write your comments or they'll get automatically killed",
+    "text": "I just ran into this when I posted a &quot;Show HN&quot; and tried replying to some comments. I was using AI to help me draft replies, and dang let me know that this is completely banned on HN. If your post or comment gets classified as genai then your comment is killed immediately and no-one can see it. He shared the tip that they send to users about this: Write any text that you post to HN by ha",
+    "url": "https://news.ycombinator.com/item?id=50685061",
+    "points": 45,
+    "comments": 69,
+    "score": 5.17
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Where is all the amazing AI-generated software?",
+    "text": "I feel like the most amazing thing about AI so far is AI itself. Is anyone using a brand-new tool that was not available 5 years ago? I see people decompiling&#x2F;reverse engineering the Adobe suite, which is an amazing feat, but the resulting software itself is barely usable. Since it’s so easy to build anything now, I get a sense we’re seeing a proliferation of one-off, proof-of-concept project",
+    "url": "https://news.ycombinator.com/item?id=50643767",
+    "points": 38,
+    "comments": 77,
+    "score": 5.07
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Who wants to be hired? (December 2026)",
+    "text": "Share your information if you are looking for work. Please use this format:     Location:\n  Remote:\n  Willing to relocate:\n  Technologies:\n  Résumé&#x2F;CV:\n  Email:\n  \nPlease only post if you are personally looking for work. Agencies, recruiters, job boards,\nand so on, are off topic here. Readers: please only email these addresses to discuss work opportunities. Searchers: try  https:&#x2F;&#x2F;w",
+    "url": "https://news.ycombinator.com/item?id=50716605",
+    "points": 18,
+    "comments": 297,
+    "score": 5.03
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Venndetta, daily Venn diagram puzzles about real-world data",
+    "text": "Hi HN - I made a small daily puzzle&#x2F;trivia&#x2F;real-world knowledge game where you have to drag the Venn diagram to match the data. It&#x27;s a test of your intuition about real-world stats and data! Please check it out:  https:&#x2F;&#x2F;trost.co&#x2F;venndetta&#x2F;  Every puzzle comes from a published source (Pew, Gallup, CDC, TRAC, etc.) with the link shown after you answer. The overlap",
+    "url": "https://news.ycombinator.com/item?id=50682432",
+    "points": 62,
+    "comments": 24,
+    "score": 5
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Web app to practice piano from a MIDI file",
+    "text": "While learning to play piano, I have tried a few apps that allow connecting it to get live feedback. This is fun but most apps have subscriptions involved with a limited song list + inconsistent features. I wanted to build one of these for a long time but never had the time, I tried AI to see how far I can go and I&#x27;m very happy with the result. This works by selecting a MIDI file as input, sh",
+    "url": "https://news.ycombinator.com/item?id=50699112",
+    "points": 46,
+    "comments": 33,
+    "score": 4.88
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Fleetlayer – Framework for running many AI agents on multiple machines",
+    "text": "Hi HN! I ran into many problems when I started running lots of Claude Code sessions in parallel. I quickly ran out of usage, so I signed up for more Claude subs (which Anthropic terms allow.) Running so many different accounts meant that I couldn&#x27;t use claude.ai artifacts anymore, because the browser has to be signed in to the same account in order to access them. It&#x27;s a pain to keep sig",
+    "url": "https://news.ycombinator.com/item?id=50675831",
+    "points": 35,
+    "comments": 31,
+    "score": 4.62
+   },
+   {
+    "src": "Show HN",
+    "title": "Show HN: Flat fee inference limited by speed, not tokens",
+    "text": "I feel like inference is in its dial-up era. Everyone charges pay per use, while internet moved out of this. I believe LLMs will also move away from this to an &#x27;intelligence from a tap&#x27;-solution. But for that to happen you can&#x27;t be reselling Claude tokens as you&#x27;ll just be crushed by heavy users. Thus you have to own the full-stack which in itself places some limitations. Prett",
+    "url": "https://news.ycombinator.com/item?id=50690687",
+    "points": 29,
+    "comments": 42,
+    "score": 4.59
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: What software and hardware are you sing for self hosted LLM rigs?",
+    "text": "Want to buy some used server hardware and do MOE for myself at home.",
+    "url": "https://news.ycombinator.com/item?id=50695664",
+    "points": 38,
+    "comments": 19,
+    "score": 4.48
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Is RSA in Jeopardy?",
+    "text": "I&#x27;ve seen numerous anecdotal reports that at least 2 of the AI labs have figured out factoring large prime numbers. 1. Has anyone else heard this? &#x2F; Is it true? 2. Given most of the Internet relies on RSA, now what?",
+    "url": "https://news.ycombinator.com/item?id=50645915",
+    "points": 26,
+    "comments": 17,
+    "score": 4.12
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: How do independent engineers make a living from open-source work?",
+    "text": "I am a software engineer and open-source contributor mainly working with Rust, Go, Python. I have contributed to several open-source projects, including kiviDB and Reth, working on database internals, performance optimization, memory management, concurrency and distributed systems. I have also reported several security vulnerabilities in open-source infrastructure. I am currently exploring AI infr",
+    "url": "https://news.ycombinator.com/item?id=50713247",
+    "points": 20,
+    "comments": 20,
+    "score": 3.97
+   },
+   {
+    "src": "Hacker News",
+    "title": "Nvidia says more than 200k GPUs to be deployed at AI sites in Israel by 2030",
+    "text": "",
+    "url": "https://news.ycombinator.com/item?id=50706892",
+    "points": 35,
+    "comments": 6,
+    "score": 3.96
+   },
+   {
+    "src": "Hacker News",
+    "title": "I was hired by an AI agent",
+    "text": "has anyone else been hired by agents? i had a very pleasant experience as it was a more reasonable client then any of my other commercial clients I have worked with, but my final invoice was paid in 2000 bank transactions of $5!?!",
+    "url": "https://news.ycombinator.com/item?id=50672702",
+    "points": 17,
+    "comments": 20,
+    "score": 3.83
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Why bother with new programming languages?",
+    "text": "Genuine question, no snark, no existential despair. Why bother learning a new programming language? Why bother creating a new programming language? I saw some recent posts announcing new languages, and the reasoning usually goes that these are meant for Agentic use - either to write really performant code, or some other value proposition. But that didn&#x27;t sit well with me. If I want to create ",
+    "url": "https://news.ycombinator.com/item?id=50684981",
+    "points": 16,
+    "comments": 21,
+    "score": 3.8
+   },
+   {
+    "src": "Ask HN",
+    "title": "Ask HN: Android takes 14GB on my phone. Why does it not include a manual?",
+    "text": "The only help on my Android (v16) phone isn&#x27;t an obvious icon. It&#x27;s not among apps. It doesn&#x27;t appear when you swipe from left, right, top or bottom. It&#x27;s tucked all the way down in the Settings menu. But that&#x27;s not the worst. When offline (no Wi-Fi or mobile data), it doesn&#x27;t even work! The available help is online, not on the phone. Why? I&#x27;ve pondered about thi",
+    "url": "https://news.ycombinator.com/item?id=50690208",
+    "points": 19,
+    "comments": 9,
+    "score": 3.6
+   },
+   {
+    "src": "Hacker News",
+    "title": "How can people make money as AI replaces intellectual jobs?",
+    "text": "As AI automates more knowledge work, what practical ways are there to earn a living through this transition?",
+    "url": "https://news.ycombinator.com/item?id=50651911",
+    "points": 17,
+    "comments": 10,
+    "score": 3.55
+   },
+   {
+    "src": "Hacker News",
+    "title": "DietPi released a new version v10.9",
+    "text": "DietPi is a lightweight Debian based Linux distribution for SBCs and server systems, with the option to install desktop environments, too. It ships as minimal image but allows to install complete and ready-to-use software stacks with a set of console based shell dialogs and scripts. The source code is hosted on GitHub: https:&#x2F;&#x2F;github.com&#x2F;MichaIng&#x2F;DietPi\nThe main website can be ",
+    "url": "https://news.ycombinator.com/item?id=50658963",
+    "points": 21,
+    "comments": 3,
+    "score": 3.29
+   }
+  ],
+  "github": [
+   {
+    "src": "GitHub",
+    "title": "xcl-dev/xcl: Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL",
+    "url": "https://github.com/xcl-dev/xcl",
+    "points": 8989,
+    "lang": "Rust",
+    "score": 7.91
+   },
+   {
+    "src": "GitHub",
+    "title": "4lwayz/portwatch-vi: Does GTA VI run on PC yet? A live tracker of community recompilation and emulation efforts, updated daily.",
+    "url": "https://github.com/4lwayz/portwatch-vi",
+    "points": 8120,
+    "lang": "JavaScript",
+    "score": 7.82
+   },
+   {
+    "src": "GitHub",
+    "title": "EL4CTEO/fast-anything: Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kot",
+    "url": "https://github.com/EL4CTEO/fast-anything",
+    "points": 5411,
+    "lang": "Rust",
+    "score": 7.47
+   },
+   {
+    "src": "GitHub",
+    "title": "AFK-surf/xnulinux: XNU as a loadable kernel module inside Linux (macOS personality for arm64 Linux)",
+    "url": "https://github.com/AFK-surf/xnulinux",
+    "points": 4972,
+    "lang": "C",
+    "score": 7.39
+   },
+   {
+    "src": "GitHub",
+    "title": "QuixiAI/nvdriver: ",
+    "url": "https://github.com/QuixiAI/nvdriver",
+    "points": 4853,
+    "lang": "Rust",
+    "score": 7.37
+   },
+   {
+    "src": "GitHub",
+    "title": "ProjectLeonida/mandy: A continuation of Leonida, the Xbox > PC port interface for GTA VI",
+    "url": "https://github.com/ProjectLeonida/mandy",
+    "points": 4824,
+    "lang": "Python",
+    "score": 7.37
+   },
+   {
+    "src": "GitHub",
+    "title": "nexu-io/opengame: The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games",
+    "url": "https://github.com/nexu-io/opengame",
+    "points": 4777,
+    "lang": "TypeScript",
+    "score": 7.36
+   },
+   {
+    "src": "GitHub",
+    "title": "alesha-pro/llm.asm: Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, ",
+    "url": "https://github.com/alesha-pro/llm.asm",
+    "points": 4694,
+    "lang": "Assembly",
+    "score": 7.34
+   },
+   {
+    "src": "GitHub",
+    "title": "Reukix/Reloc: iOS accessory-level location simulator(iAP2 / MFi-v3 / NMEA)",
+    "url": "https://github.com/Reukix/Reloc",
+    "points": 4581,
+    "lang": "Swift",
+    "score": 7.32
+   },
+   {
+    "src": "GitHub",
+    "title": "gary23w/f-ck_data_brokers: f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
+    "url": "https://github.com/gary23w/f-ck_data_brokers",
+    "points": 3872,
+    "lang": "Python",
+    "score": 7.18
+   },
+   {
+    "src": "GitHub",
+    "title": "DeadInternetStudios/100x-engineer-skill: 100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
+    "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+    "points": 3457,
+    "lang": "JavaScript",
+    "score": 7.08
+   },
+   {
+    "src": "GitHub",
+    "title": "INK-Q/agy-fast: Non-invasive MCP accelerator plugin for Google Antigravity (CLI/Desktop/IDE): cuts LLM turns (-34%), token quota (-31%), and upload traffic (-40%) without affecting native UI or diffs.",
+    "url": "https://github.com/INK-Q/agy-fast",
+    "points": 3241,
+    "lang": "TypeScript",
+    "score": 7.02
+   },
+   {
+    "src": "GitHub",
+    "title": "iamajmeena/neonclipping: Paste a link, get captioned 9:16 clips in ~2 min. Free, local, open-source clipping engine (audio-first, YouTube captions, local LLM).",
+    "url": "https://github.com/iamajmeena/neonclipping",
+    "points": 3210,
+    "lang": "Python",
+    "score": 7.01
+   },
+   {
+    "src": "GitHub",
+    "title": "readmet3xt-lab/foxhound: A compatibility layer that runs Xbox Series (GDK) executables on Windows: console Direct3D 12 and GPU shaders translated to PC Direct3D 12/DXIL, plus the console's memory, fil",
+    "url": "https://github.com/readmet3xt-lab/foxhound",
+    "points": 3038,
+    "lang": "Rust",
+    "score": 6.97
+   },
+   {
+    "src": "GitHub",
+    "title": "xikhar/papercraft: Agent skill to build games, interactive scenes, web pages and animations in a handcrafted pop-up papercraft style",
+    "url": "https://github.com/xikhar/papercraft",
+    "points": 2517,
+    "lang": "JavaScript",
+    "score": 6.8
+   },
+   {
+    "src": "GitHub",
+    "title": "qianyiai/KuroCat: KuroCat (唯一官网 kurocat.org) — Free open-source 3D/2D desktop typing cat & AI companion (Bongo Cat alternative · MCP · Win/Mac/Linux/Android)",
+    "url": "https://github.com/qianyiai/KuroCat",
+    "points": 2516,
+    "lang": "Rust",
+    "score": 6.8
+   },
+   {
+    "src": "GitHub",
+    "title": "os6/nospeaker: make your macbook's trackpad talk using its haptic motor",
+    "url": "https://github.com/os6/nospeaker",
+    "points": 2114,
+    "lang": "Swift",
+    "score": 6.65
+   },
+   {
+    "src": "GitHub",
+    "title": "Avaneesh-Inamdar/Stream-Tube-Desktop: Native YouTube client for Windows in Rust, with SponsorBlock, DeArrow and Return YouTube Dislike built in",
+    "url": "https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop",
+    "points": 2110,
+    "lang": "Rust",
+    "score": 6.65
+   },
+   {
+    "src": "GitHub",
+    "title": "R0Y00/Xbox2Windows: Static recompilation research for Xbox Series X|S software on x64 Windows, with source-built CPU and GPU tests. Full-game startup is unverified.",
+    "url": "https://github.com/R0Y00/Xbox2Windows",
+    "points": 2092,
+    "lang": "Python",
+    "score": 6.64
+   },
+   {
+    "src": "GitHub",
+    "title": "clipy-recorder/clipy: The AI-native screen recorder. Record your screen and talk; the people you share it with and your AI agents both get it.",
+    "url": "https://github.com/clipy-recorder/clipy",
+    "points": 1851,
+    "lang": "Rust",
+    "score": 6.54
+   },
+   {
+    "src": "GitHub",
+    "title": "omonkeyz/xbox-emulator: Progress notes for running Xbox Series X|S builds on PC (TomBox + rage9)",
+    "url": "https://github.com/omonkeyz/xbox-emulator",
+    "points": 1844,
+    "lang": "Rust",
+    "score": 6.53
+   },
+   {
+    "src": "GitHub",
+    "title": "baidu/Unlimited-SVG: Unlimited SVG Works: Trace On — Projection of Visual Worlds into SVG-Anything",
+    "url": "https://github.com/baidu/Unlimited-SVG",
+    "points": 1766,
+    "lang": "Python",
+    "score": 6.49
+   },
+   {
+    "src": "GitHub",
+    "title": "sol1560/Captae: Local media downloader and library for macOS, Windows and Linux, with a browser extension and an MCP server for AI assistants",
+    "url": "https://github.com/sol1560/Captae",
+    "points": 1737,
+    "lang": "Rust",
+    "score": 6.48
+   },
+   {
+    "src": "GitHub",
+    "title": "leanprover-community/riemann-hypothesis: Lean formalization of the Riemann Hypothesis (Alpöge, 2026-11-20) being cleaned up by members of the Lean community.",
+    "url": "https://github.com/leanprover-community/riemann-hypothesis",
+    "points": 1672,
+    "lang": "Lean",
+    "score": 6.45
+   },
+   {
+    "src": "GitHub",
+    "title": "Nwflower/Reims-Go: Portable GPU-accelerated macOS VM launcher for Windows. 在X86 Windows 平台上运行带图形加速的 macOS 虚拟机",
+    "url": "https://github.com/Nwflower/Reims-Go",
+    "points": 1666,
+    "lang": "Go",
+    "score": 6.44
+   }
+  ],
+  "news": [
+   {
+    "src": "News",
+    "title": "Australian finance software startup raises $2.7M seed round - Dealroom",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPMGpKbEFIYngwY0NVYnRWZUJLeUZFVnhhRnBHN3k5dFd0X3F2RjAzR3oxYXJvRThWeElOcjRmdHJ1amFVaDRiQS1PTnVUdGFVQ2JENkltdWk2RHdRTkF3aXlmdTZtWDJjN2ZOV2RrcXFQNUpkWFBQRXl3d25LbmxUcVdlME9zVEQxdVpKVlVWUV9CbEx1TGJV?oc=5",
+    "date": "Tue, 01 Dec 2026 11:20:34 GMT"
+   },
+   {
+    "src": "News",
+    "title": "From Darden’s i.Lab to AI Startup Success | UVA Darden - Darden Report",
+    "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPQmY1Um5QUzVZU1JHNFlTU08xLXMxZGtkbEhvbXZiaFc4N3NDN3A4aHlLTC1ld3NIWndHQ3J0cmQ3cTRwSVdPWDFHeXVYUm5JVUlnYjZsZkVIdTU1aGRqdENma2pXa3QwdnhIWHd6NXZ6aTlzVzVIMzkySmlDWXlOdy1NaEtfS2piaVJXdmQ0M29LV0c0UEtsdWRlVjhIeG9BdHpyQmQ2VEd2TzBwcE1heWRjVkdtUFdDWEE?oc=5",
+    "date": "Tue, 01 Dec 2026 12:18:41 GMT"
+   },
+   {
+    "src": "News",
+    "title": "AI privacy demand pushes Virginia startup Hardshell to early $5M seed - Technical.ly",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQV05hc2JuVkxwdVBNMU5IMGZja3UteDVjV3RFVXhkZGFjZEl0eTlfSzlBUFBXWTRSSUVPNFVrUS1sOGJfQU1WanlKcmxWTUYzaGpwZjNteS1tR3NIelotNEFGaW94bjZzbkE2U0xBcWRsNnduREJEYU9oOEVLSnBuY0Y2Q29RelR0SkxvTFFZTlBfQW1ZMUFaOXRkUUsyb3ZjYmFsOA?oc=5",
+    "date": "Mon, 30 Nov 2026 13:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Egyptian climate-tech startup NoorNation raises $1.05m seed round - - Disrupt Africa",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQUZucTktVE1sV3pCWkdaaDZnak1nX0FqRFQyU2s3NjNrZ2RFWWhJQkwyejBxTG9TRGdzMFFURkQtbUsyMUstaVBYbDRnWWZhNTBHbXNrc2RfMjZLZTM1WXF5M1VvaTE1SUJDOUtIWlJMaTFaa3l4TDByWDFBcDJuZTE2XzN3S1Roclpud01Pa1VXUEc3Um5leXg5VTVVTU1vTEktOA?oc=5",
+    "date": "Mon, 30 Nov 2026 09:00:58 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Australian Startup Funding: 8 Raise $111.2M in a Week - shattered.io",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQOGdmQ3hNTklKU0ZUMlMtSFVsQXJXWkdhU2RVMXp1Z2Vaa0o4ZnBIZ3NYcjhteF8xMWhyTnNnbFc1c05DaDFMSGliRWpHeDJrSXFJT1BYWmFaamtUbDFzRndnVHN1Y2NUMl9yZHU1Z1ducUNBaF9nTzh0V3RHVWhtTFNodmhmR0k5STQ4bXlPd195djhsaTkw?oc=5",
+    "date": "Wed, 25 Nov 2026 13:26:01 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Avra raises $6M seed round led by NXTP - LatamList",
+    "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE93QkdoQktOSFdOT0lDYUZEaEJhd1g5dzQtVnZQOW85X01oQlVCOEFBR2ozQ2JINDdxY3FIWC1oRW12X01ZanRMZ2cxblB4cFpvMTRlME1GcmxFR2lOVHFrMEN5cXhaZFdDdWVJStIBckFVX3lxTE95S0tpOW1LVmJRckM2VlhpUzR5eXpUTDZvN1N1V3Zvb0tLVUl0T1hOOWw2X1JlX0tDRHFwYTVtOFRLN3ZRVVpiMlRqV1Fza2ZfVC1SajBNWWFUX0Itb1g4TEc3UlRvS0ItdzV2cXk0OGxNZw?oc=5",
+    "date": "Wed, 02 Dec 2026 05:01:50 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Israeli startups raise $940 million in November, bringing 2026 total to nearly $15 billion - CTech",
+    "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9Pck1rNlNNS3prODVDSzNpZ3BJUVFUOXZVNHBwLTViTF9XRm9GN05GcHotWmRYSWpleDJNbEJVR2VrZmNvQVRCc1c1Zll1ekpIRlZPS0xkaEI1WUZtNmNrWVVIUDlKN3BP?oc=5",
+    "date": "Tue, 01 Dec 2026 09:26:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "CEE Tech Weekly: Lute Raises €17.2M, Eleven Closes €57M - The Recursive",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPaE01MmlTUEtNQko0b0VJTzN6Zjh6ZFVCVk1ldVMyWEJBT3FqR0VLY0RBLVZUM2QwaWNpYkQxNk9ZRG9GZk41c1pCWlY2Yk1WR0daSkhxdUh1QU1ublFtNjBDeDVLbW9WbU13emdadlZvZ0F6VWdUM0hjQ3JqSkpabUtQc3RsY2ctOGgyeEdYSk4xbnNqcllZYy1jNmVJVmF3VWhsZEhCRVloR1hS?oc=5",
+    "date": "Fri, 27 Nov 2026 17:32:28 GMT"
+   },
+   {
+    "src": "News",
+    "title": "PolyAI’s ex-machine learning chief raises $20m for new robotics startup - Sifted",
+    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNQmtneEViWDB2VW41eWJ6NEhQZkZpMy1iVVN5VjZMWWVhS01WVXFUdmY4Sm9jaFVmbEROdkxEVFlNNlN2ZmRiYVhGQXVTM0ZKS0F0X1JFdDJVSGRHT3dfLWtWZExLMVdqOXkwT1l3QjZhZEFIUmE0ZVoxUmZEeFczRHpUWjZQcVd1ekRJUG1XNU0xcUZxWlBPM2VBd28?oc=5",
+    "date": "Wed, 25 Nov 2026 15:00:31 GMT"
+   },
+   {
+    "src": "News",
+    "title": "BioNTech founders in talks to raise $1B for mRNA cancer startup Arife - European Biotechnology Magazine",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQc0FjNzhGUWJxb2ZFUDFMWlFVNlJ2bUVjdHdjRE51cnJ2YmxSZllxaTdnSklCbFd5U2s5dXNHV2VvNFVKRWQzVWxCRzNIRjdaXzhWc1lNRjhrMjJXZnlaaVQ1ejljTDBJdkNmbjdTaFhzZ2hubWxuSmtwSWdNNjFSaUxBdGxjSkxoMnRlNHdfUkNLQldOcUpXODhXY1ViRGFVd1VVOEJaR3dDRU41SUVtRXRmbV9qcVk?oc=5",
+    "date": "Wed, 25 Nov 2026 13:55:21 GMT"
+   },
+   {
+    "src": "News",
+    "title": "This startup says AI agents are tripping over each other. It raised $5.5 million from A16z to help them work together. - Business Insider",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNaUZEUUZNUE9IT2hEMkR5QkJFSTNLNWdLcFFfamVkU1ZRRGNQOGlpOGgzeFpSR25aSjV6QVo1QXE3aHYweTd0UGc5V1RzVDJsdU9pbWJTMVlXRmlpdk5KZVVSb0NlVGs2XzVXVG5JRUlMTzM1UGxwTVplU25yZEdraTRyc0NZajFGUE1DNzAwUmF6dHAwVVdYUWczOU9vUQ?oc=5",
+    "date": "Mon, 30 Nov 2026 11:01:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Lute Raises $20M in Funding to Develop Touch-Based AI Models for Robots - AI Insider",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNYlBsT2xtb3BNaHFsaHBKSkRRNVBmQldzbl9QR0NGdDUxWkV4dTY3MnNnQzJBYzRaRVpTZ2g3MDhPNFl2ZHdITldNZGlueHZiRW9ZYTVjbGlCWmliYkljX3ZvMVdTX2JnY25IdENNa2RPeWdBekY2VTIydkc1NE10RXo4NGRIcDFWN3lBSnZleFRPSE9Ja3BQcHlZM3FqVUxwa2paUlNZR0NFVG1E?oc=5",
+    "date": "Fri, 27 Nov 2026 14:00:01 GMT"
+   },
+   {
+    "src": "News",
+    "title": "XEBO.ai Raises $10.5M Series A to Expand Agentic AI and Analytics - Unite.AI",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOMGJLM1dSU0pfN3otZGdjWGM0NzZsSjhIUXhpcDlrRXkxTzNMQjB6YWhCX0lIMmVxdlNEMWNEOU5EV2VNa3JmeDVCbkc1VzdlYXNwWlRXbEZYa2tiTjZKdzBIRHFqYUxxMC1lTUlrUXRraVQtd1l0SlhobGkyNFRFZWdpbHpQX0JDR0JXNHk0NA?oc=5",
+    "date": "Thu, 26 Nov 2026 05:38:03 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Physical AI Underwriting Platform Cenotian Raises $48 Million - Forbes",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQTXM4aUdzLUVoOF9Pdl91U2JNNkFrbGFWelpTUUVZOHpybjliQkMwOTFQTk5rcGRnMm85N2Y5dWFhVDh3Um9mV01iRmVXNHhlY0tFc1ZMbFQ2UEptMHJQOW9yZjlueVFuYXBpV19ZVFdZdjNnamtXN3VvUUZZYlFvVGhLX3VvUVJSbnl6ZHBGY1dLZFEyNGR1eV92djJUWVR1a2hZajBiOXFGNVlXNTBz?oc=5",
+    "date": "Tue, 01 Dec 2026 12:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Exclusive / AI browser startup Kernel raises $60M - Semafor",
+    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPQWR4UmluN29GTFU1ZHVneEZJQzgycFZQVnBFZHI0Qms1ZUlVcEZ5Q2szRnY4TnQwdkFNdktMVTQ0R2FMM2YyMWZYc1NTOGI2eklvSnMxMEVmVFZHQVpTMUFyRHZXUEk3RnI5WUl1blFtSlFBM0VHSWpxWlBBcy1HaDBYZVEzQQ?oc=5",
+    "date": "Tue, 01 Dec 2026 12:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "China's Yingwei Innovation raises $150M Series C for edge AI chips - Dealroom",
+    "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOeklWR05XUXo5WGhDWXhLRFlMa0dQa2xhMFZpTHJ5NFdpWUd1bVUtZS1pWVNER2ZhYmN6WjRfcGJ1emRQV2NxV29UbHVMajlaVHd5WjZhQXo4bGpuMU8yenNzbVFkZWx4SVZSU1Fja0xDaHdxTUFYZk9JOERmSF9JejZoaXFWZ3hUc3pBLUhhOFc4WjRObVRheWNzNG56eU1I?oc=5",
+    "date": "Sun, 29 Nov 2026 09:01:04 GMT"
+   },
+   {
+    "src": "News",
+    "title": "AI platform Sierra raises $1.75 bn in Series F, doubling its valuation to $30 bn - Beinsure",
+    "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5IcFQ2dEZJLWY1dThOV1I0X3B1U3JpMTJsek9jeFpCYTZDTmpkdkpoQnk4cmNKMGl6R0o0eWFWVzR4M3V0VzBzQ0h3aENtdHFDLU9mcTc1TjQ0WTJHYXdzU25CY1NDSHE5a19UMkhmUEcwNy0zbnMxcnk0TGU?oc=5",
+    "date": "Mon, 30 Nov 2026 20:20:44 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Augment raises $100M in series B funding - DC Velocity",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOWDFYTlpmMkpvT2s0ZHNzbHZ6Tm5FalBWMVFqUDJNVElsZDNwQjVSbVIwY24tNlp1Z1o4TVV1OVBHNURKNThDNFMyVjFnOXlyaXRhT3NjZURKMXFIZUVsTUp1Zlp0aWtjNGw3Qzd5TGhPcE0xTlZUdDBUYlNPelFoVVVRME1qOHVneWVWSGpR?oc=5",
+    "date": "Tue, 01 Dec 2026 18:35:37 GMT"
+   },
+   {
+    "src": "News",
+    "title": "AI chipmaker Imvision Innovation raises over RMB 1 billion in Series C - TechNode",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPaVJ3R09XR2lFWWJTQzBVaDJ0anctaGM4MWJ3azJQRnZuOE4xR3F0eExpQ2ZGeVVnY1lqTkdIZHZ5UVFrUzVTWUg1bDFXUWRxbW9FR0tGZ3NsMW5EaDBfRXJ1ZzdSQWJUQnRna2FuSGc3R29DMnVLd0xINVdMcFAwT0RreExnUWZxUnpROEk3VnhqV1NiNFJZWUpqNW1sdVN6aXdONFdB?oc=5",
+    "date": "Mon, 30 Nov 2026 07:09:45 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Nuvacore Raises $200M+ Series A for AI CPUs - CASRAI",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPY3B5d01LQWM5VUl6dHlPZkpTbHRxUmdVTXM3VUdhQlB4VnJtbnN5MHBGUmNYTnVPd0txbDJ4QXVMN3JITkhwZ3hCUWlxN1NucXQ5SnFMdW53UWhBZXRkaFFzTzYybEoxVW1ZRG1GLWtvN1ExLWVtQmpDYk5RREdxQ2s4bmZYZDAzX3VIZHZB?oc=5",
+    "date": "Tue, 01 Dec 2026 14:53:25 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Startup Petual raises $25 million for its AI tools that aim to lighten the burden of Sarbanes-Oxley compliance - Fortune",
+    "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNMGhFTTdCc3pIQkVqMjlnQzlTenN0Y2NrSFNROEFfbjBlaGNtQ3hHUUtIR2E3M2ttbE41cndlMm1yUm1lOXhRZHk3ZVFYdGZwdTVCNmtDalUxSkRVSy1ldTZxLXpiRURERFhHZy0yOU1tMmhKaHhyMkV0NU5kbFhKNzduM2dXQUVfM1prdUowYjZtaXZxWEZ1eXlwZXVWcFR0?oc=5",
+    "date": "Tue, 01 Dec 2026 14:30:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Reonic raises €40M+ Series B led by Lazard Elaia Capital to bring AI agents to energy installers - Tech Funding News",
+    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOLWR1aWVPSXQydVVneWRyRVFoSU9sdE80a3ZNeE42YlQwVUdsWVlSSEY4b3E1T3hyQUJIakk1ak9waE1BZ0NsQmRrMTlBRlZzeUdHU1Eta1RwdVVfb0VPcEpQTm5pNGhTOVlRSS1YUlBjZGtHV0gwOGtCQ1VNa0dLbkgwQ3h0MWFselZqU2xaZ3FSMERmOFNFVVB2bmwzdkk0QlVvYjVxOTJNdEZyX2dhTnNnYUwzN0RLU0RZX19DTUJPUQ?oc=5",
+    "date": "Tue, 01 Dec 2026 07:01:40 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Logistics AI Augment Raises $100M Series B, Bringing Total Funding to $210M - Wowtale",
+    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9fN09fNjdDcXgtdDBYQTdrNlNCQjBvdTF1ZHoyeUdmclVUb043UlBlZVZ2VU5jS25qLTlrTFkwX19mVXZUOFRfWE9nS2d1cjlDcGJr?oc=5",
+    "date": "Tue, 01 Dec 2026 20:27:27 GMT"
+   },
+   {
+    "src": "News",
+    "title": "XEBO.ai raises $10.5 million in Series A funding from Emirates Growth Fund - The Journal Gazette",
+    "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxPVGIyVTNUN1pCcDZXVGVtVkdVY3E5RGdTRFNmU3RsNDE3SGhLQmlPbElER3h2VlZSb2dIMUV5WVA5NnVVeUxPbVd3WmlBd1puMjZMR0U5LVU3OHdScjRlMTVVdVo1Qm9pUnVuMzBxVFJQSHpFWlRLU1BITGlvZ2NOVDZraFctd1F4WWotaUNVemVvbWlLZUhqRTNqVTB2TDVwUFZXWl9SUFE3MHlUNnFocnZvYmpJcDluNWtpY1hmc2hWUFNLdjdQS3NHR2dIM3lqWjNoZDNoZWtjVUhYUVp4SGxSMVJYVnBfQ29fX1c1RDRwWDlnZ2dsZmx2Tk9uN2ExQzJDRThHQzh1UXNPZjJIS3FVRQ?oc=5",
+    "date": "Thu, 26 Nov 2026 05:59:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Xero helps small businesses reclaim their time with everyday AI technology - KEYE",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVE5NVDRxMWs3c3VhX3lEVTJuTmtfQ2dsTmVJM1lfMXVUSm54VHpQSnpKbDVYLTBUc24xSC1KdnJDLVF2eXZyMTBUQTZfZjJNbzAxYy1mdno2eWRPTURCZGZBQkI5VUd3UnhoVmN3Nm5SN01NTlc3eFJ1d3RyLWRQV2pIOTFGNC1lSnJzRVhVY09jbUV4OUdJblpXbHhRcjdHTjM1dGF2TG5lRkVoallXdnVNUzFBVjJnMUow?oc=5",
+    "date": "Tue, 01 Dec 2026 17:31:05 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Best Payroll Software And Services For Small Business (2026) - Forbes",
+    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBTMGFiaTRlZ1hBSW53UHcyMkdXUEcyb1BLdXhWaWhmbHRZaFhGd1hpTGNjb2JXZVpWM1NUZDFYWkpLYmRPSzBkdmkyajJQWklRUTAwMUYtTTh2VHRfd25CT1lJZU50MUNlOExKaWhaU3ZKSFQ2N09CT296QQ?oc=5",
+    "date": "Tue, 01 Dec 2026 15:52:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "3 Software Stocks Riding AI Demand Beyond Nvidia Stock - Yahoo Finance",
+    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxONXhFZDN6T3g1VXc2VUJocFoweG5IemZ0ZXBBRzN4MHpSTUhPNjdLUkFDeDBEY1Jmbi12c05KRTJQN2ZZdU9pWGVPcGRzdENFZTVqeHhqd2FhOTBIWG1zM3dsbF9ZNk8zM05WYUhMU0pZVWhWQzdLbDE0VmV5SEx2TUJ2ZTZTUG9TYlUtREs1cGk4Wkc2dlE?oc=5",
+    "date": "Tue, 01 Dec 2026 02:09:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "The 10 Best Companies to Invest in Now - Morningstar",
+    "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5XeXUxSmpmQ05QaDI1M09oZXJXWk16QW1XT3lIb2dVR2toOVdrbGQ0dkNmRHk5b3prc0dRMU9FeHZ2LWJfRWZyOXQtdWhIX1B3VTFlNVd3b050eDZxTmZ4cnJhc2dMRXRKd3ZYbnFaaG5SNXhDaW5EUHVkNWI?oc=5",
+    "date": "Thu, 26 Nov 2026 08:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Top Subscription Management Software (2026) - Business of Apps",
+    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE14cWlzT09FTnVjVFFiX3lKQWR5aVFWSk00cW5LYV9OTFNyeXRuTG8tSHZNakh2ckNSU05qLUJDaVcwdHhJcG04MkdKME5CZkNfdUhLRExwaERNaXFqSjBNcVRfQVlJcjg?oc=5",
+    "date": "Fri, 27 Nov 2026 08:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Top Website Statistics For 2026 - Forbes",
+    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBJMmdZVVBsT1NPWjkya1RhVnkydkJ3bG11UW5TNXZCT2t6cUFKYUNWeDN2STI2Ym5oRGhQWUg1a0xUZzI0dUZIUF9vM0lDRUpRdGpMVXlOdldTSWtwM3UtbVZuLXZCWGhSN0VnbzJZdmNEYU5GY3VR?oc=5",
+    "date": "Wed, 25 Nov 2026 12:45:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Amplitude at UBS tech conference: enterprise push fuels growth - Investing.com",
+    "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMWpwbmc3R25UWkVRM2lmUVE5aDhiblp1d29pMkR0YTNfVU1YcHVnYVBxYW9TVnNybVBJZlRXOTVLRTlMU2JHWkYzeWhiT3I0Y25TRDZsRGgwMEFiZmhTb0luejZhRWFFajhPWEU3TTZ1YW52OVZIQkFjaTZEdFpqcDg5b056TURmZndHR05QdW5VOG5JalU2dHFZel9kbTVwM3hmRHFDNGJkRk5OY1JXRGViWlNZX2o0?oc=5",
+    "date": "Wed, 02 Dec 2026 00:10:26 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Microsoft’s Copilot Daily Users Surge 5-Fold as Outage Hits Cloud Metric - TradingView",
+    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxObEtHR2NuYTBhdmcwbDc3VUZhM1BscUl2dE9aaGVjaXAweWNucEJpWWxpVzBxRGNlRmVRQXd2N2tBX1E2Z0R5UE9tTVZfdWIyNDFmRlJrOFNEOGVhOXliQnBNVHhLcWNROUhPVXZkQnVLUjlveGJ0ZTNUaEx0M0tINWtlWlNzOGdxUVhrUnNJM2R6YTZtQlhCSjVsWmRPNTQxbXRzb19YS1AzN1RoN3NGVWZhVEVOMlZvbUxWNHpULUVxenFGVHRxcWNMWWF5Zw?oc=5",
+    "date": "Tue, 01 Dec 2026 20:12:14 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Small Businesses Are Moving to All-in-One Business Software. Here’s What That Means - ThePrint",
+    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNS21wYVQyODJqbUtaTnBuQTBfZUUyRi16blI4N0twRmQ2QW5PWmU5cHZHVlZmQ2V2enZwRjk4TC05dXFaM2NXT3BhbFRMTmEwVTFtVE9kVGdmcGN4dTk1QTJZa2d4ZWxFSnlrMFl4dUJDOWFMcG1WWDNua2JETWw2OFNXOTg0b0V1NWtDbWVZMmpiTnBtTkZ5d0pSRjc3a0E1ZUFBaXJSVXNTNWo5eXQ4R21HMXJMYkVMTEhGNXF5MmM4Qk5UNnQ0a9IBzgFBVV95cUxNLVdqVGRWR1hrNXBnU3A2Q215R1dXZHBDXzI1UklIODhNQTY0RzVIYVBGMmc2MXp0UFhJTU1rLU5iWlg0NnJabWpDX2RKYlFCUHdXc2JlcHBFQThGbUNpUFBIQmxVZmY0cjhzbm81eTJPZE1xdUFmU2ZROUQ1dVczUHNoYmhyaGRUQjhIMXY5STd2LWI1QWdWemk4QlFndjJCdllnNWpHaDF4Wl9aQnMtR1lDOWJDQ29rd1FoNWNqajhhTGFvTkZhRXhLa29lQQ?oc=5",
+    "date": "Fri, 27 Nov 2026 10:33:09 GMT"
+   },
+   {
+    "src": "News",
+    "title": "U.S. Small Business Workers See Continued Growth in Earnings Amid Tight Labor Market - Yahoo Finance Singapore",
+    "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQanBWeWoxa2plY21xQlluVk1BcnJvWFJ1ZjJoSmsyWGdSVFpEb25WbFN6d0lpSTFwdVYxYlpIblE1RFgwVzQwWnd5clBENVhRc0lzQklGZU4xajNfVjNDS1dkeTB5LXgtNGRhZEc4UUUxZlh3VXRFdTUtcFdaT2FjQ1Vraw?oc=5",
+    "date": "Tue, 01 Dec 2026 13:30:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "AI Business Ideas: 15 Ways to Start in 2027 - Shopify",
+    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5lSWZmcDR2dzJZbG1zSkxkWFlGRWxlSjJGZ2MyNWxkYTI4NHRSTmNOLUlOd1h1cGlpODdNZTlMOXk3d3B5cHZUcjdRVWswNkh2cjdQVjk5LWxoUQ?oc=5",
+    "date": "Thu, 26 Nov 2026 08:00:00 GMT"
+   },
+   {
+    "src": "News",
+    "title": "Argentina’s Knowledge-Based Services Exports Reach Record US$9.6 Billion, Driving Growth in the IT and Technology Sector - Spherical Insights",
+    "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOVFF5Mmc4UWItLWhvTUtVSmpoVWhrb0lFZldPT2lkVTR3UGJUcGtpNVFad1JUdTlPZ0dZWFhIY2stbnVVT05QNDcxamg2STBNTkVoTmNDQVQ0ZXRJU2dOUTgwSUJNa2I2R1p0b2NDX3FSenRzMnNzeG9Eam8wU29uZ0dNdWRhOXQ3TExYZ1VVS3AxV0pZS0FKRS1kdW9TMUlHS2J1S3E1Q3R0S1BUSzE1MVJKeUFyZkJTb3dheWxNRWFpSjRsSk8tdzdkeTZYeGpSZWw4MW9iMm9PcFJ5YmJXN3BqU2tRcU5wZzdsM0tn?oc=5",
+    "date": "Wed, 02 Dec 2026 08:04:05 GMT"
+   }
+  ],
+  "producthunt": [
+   {
+    "src": "Product Hunt",
+    "title": "Keynod",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Amazon Ergo",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Tailwing",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Atelier by Drippy",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "MacRelay",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Ritemark",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Snuggly",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "jager.social",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Cloud for prod",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Tethered",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "GWork",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Friday",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Atelier Social MCP",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Offreel",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "HobCrew",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Phanera",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Wellows 2.0",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "readywhen",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Landbase",
+    "url": "",
+    "date": ""
+   },
+   {
+    "src": "Product Hunt",
+    "title": "Buildrship",
+    "url": "",
+    "date": ""
+   }
+  ],
+  "reddit": [],
+  "screener": [
+   {
+    "src": "Screener",
+    "title": "NVDA NVIDIA Corporation",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 1,
+     "symbol": "NVDA",
+     "name": "NVIDIA Corporation",
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "price": 152.55,
+     "market_cap": 3676455000000,
+     "score": 71,
+     "pe": 30.62,
+     "roe": 0.5243,
+     "net_margin": 0.556,
+     "fcf_yield": 0.0279,
+     "sales_g3": 1.0005,
+     "sales_growth": 0.6547,
+     "profit_growth": 0.6475,
+     "profit_g3": 2.018,
+     "de": 0.1457,
+     "net_income": 120067000000,
+     "revenue": 215938000000,
+     "fy_end": "2026-01-25"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "NFLX Netflix Inc.",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 2,
+     "symbol": "NFLX",
+     "name": "Netflix Inc.",
+     "sector": "Consumer Discretionary",
+     "industry": "Consumer Electronics/Video Chains",
+     "price": 61.58,
+     "market_cap": 252867549107,
+     "score": 68,
+     "pe": 23.03,
+     "roe": 0.375,
+     "net_margin": 0.243,
+     "fcf_yield": 0.0374,
+     "sales_g3": 0.1264,
+     "sales_growth": 0.1585,
+     "profit_growth": 0.2604,
+     "profit_g3": 0.3471,
+     "de": 0.5167,
+     "net_income": 10981000000,
+     "revenue": 45183036000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "JNJ Johnson & Johnson",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 3,
+     "symbol": "JNJ",
+     "name": "Johnson & Johnson",
+     "sector": "Health Care",
+     "industry": "Biotechnology: Pharmaceutical Preparations",
+     "price": 270.91,
+     "market_cap": 652164424162,
+     "score": 58,
+     "pe": 24.33,
+     "roe": 0.3288,
+     "net_margin": 0.2846,
+     "fcf_yield": 0.0302,
+     "sales_g3": 0.056,
+     "sales_growth": 0.0605,
+     "profit_growth": 0.9056,
+     "profit_g3": 0.1432,
+     "de": 0.5722,
+     "net_income": 26804000000,
+     "revenue": 94193000000,
+     "fy_end": "2025-12-28"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "META Meta Platforms Inc.",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 4,
+     "symbol": "META",
+     "name": "Meta Platforms Inc.",
+     "sector": "Technology",
+     "industry": "Computer Software: Programming Data Processing",
+     "price": 633.47,
+     "market_cap": 1619302146538,
+     "score": 56,
+     "pe": 26.78,
+     "roe": 0.222,
+     "net_margin": 0.3008,
+     "fcf_yield": 0.0285,
+     "sales_g3": 0.1989,
+     "sales_growth": 0.2217,
+     "profit_growth": -0.0305,
+     "profit_g3": 0.3761,
+     "de": 0.3072,
+     "net_income": 60458000000,
+     "revenue": 200966000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "LRCX Lam Research Corporation",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 5,
+     "symbol": "LRCX",
+     "name": "Lam Research Corporation",
+     "sector": "Technology",
+     "industry": "Industrial Machinery/Components",
+     "price": 198.08,
+     "market_cap": 247435791680,
+     "score": 50,
+     "pe": 34.06,
+     "roe": 0.5224,
+     "net_margin": 0.3127,
+     "fcf_yield": 0.0237,
+     "sales_g3": 0.1006,
+     "sales_growth": 0.2602,
+     "profit_growth": 0.3559,
+     "profit_g3": 0.1722,
+     "de": 0.2676,
+     "net_income": 7265396000,
+     "revenue": 23232690000,
+     "fy_end": "2026-06-28"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "MSFT Microsoft Corporation",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 6,
+     "symbol": "MSFT",
+     "name": "Microsoft Corporation",
+     "sector": "Technology",
+     "industry": "Computer Software: Prepackaged Software",
+     "price": 487.2,
+     "market_cap": 3618041985734,
+     "score": 37,
+     "pe": 35.53,
+     "roe": 0.2164,
+     "net_margin": 0.3615,
+     "fcf_yield": 0.0198,
+     "sales_g3": 0.1242,
+     "sales_growth": 0.1493,
+     "profit_growth": 0.1554,
+     "profit_g3": 0.1187,
+     "de": 0.0754,
+     "net_income": 101832000000,
+     "revenue": 281724000000,
+     "fy_end": "2025-06-30"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "GOOGL Alphabet Inc.",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 7,
+     "symbol": "GOOGL",
+     "name": "Alphabet Inc.",
+     "sector": "Technology",
+     "industry": "Computer Software: Programming Data Processing",
+     "price": 295.16,
+     "market_cap": 3628697040000,
+     "score": 32,
+     "pe": 27.45,
+     "roe": 0.1951,
+     "net_margin": 0.3281,
+     "fcf_yield": 0.0202,
+     "sales_g3": 0.1251,
+     "sales_growth": 0.1509,
+     "profit_growth": 0.3201,
+     "profit_g3": 0.3014,
+     "de": 0.1861,
+     "net_income": 132170000000,
+     "revenue": 402836000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "AMZN Amazon.com Inc.",
+    "detail": {
+     "bucket": "Mega",
+     "rank": 8,
+     "symbol": "AMZN",
+     "name": "Amazon.com Inc.",
+     "sector": "Consumer Discretionary",
+     "industry": "Catalog/Specialty Distribution",
+     "price": 258.74,
+     "market_cap": 2797791405294,
+     "score": 27,
+     "pe": 36.02,
+     "roe": 0.1266,
+     "net_margin": 0.1083,
+     "fcf_yield": 0.0499,
+     "sales_g3": 0.1173,
+     "sales_growth": 0.1238,
+     "profit_growth": 0.3109,
+     "profit_g3": null,
+     "de": 0.2939,
+     "net_income": 77670000000,
+     "revenue": 716924000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "AMP Ameriprise Financial Inc.",
+    "detail": {
+     "bucket": "Large",
+     "rank": 1,
+     "symbol": "AMP",
+     "name": "Ameriprise Financial Inc.",
+     "sector": "Finance",
+     "industry": "Investment Managers",
+     "price": 504.5,
+     "market_cap": 43796890611,
+     "score": 89,
+     "pe": 12.29,
+     "roe": 0.6973,
+     "net_margin": 0.1884,
+     "fcf_yield": 0.19,
+     "sales_g3": 0.0968,
+     "sales_growth": 0.0549,
+     "profit_growth": 0.0476,
+     "profit_g3": 0.042,
+     "de": 0,
+     "net_income": 3563000000,
+     "revenue": 18911000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "ADBE Adobe Inc.",
+    "detail": {
+     "bucket": "Large",
+     "rank": 2,
+     "symbol": "ADBE",
+     "name": "Adobe Inc.",
+     "sector": "Technology",
+     "industry": "Computer Software: Prepackaged Software",
+     "price": 226.43,
+     "market_cap": 88126556000,
+     "score": 89,
+     "pe": 12.36,
+     "roe": 0.6061,
+     "net_margin": 0.3,
+     "fcf_yield": 0.1118,
+     "sales_g3": 0.1052,
+     "sales_growth": 0.1053,
+     "profit_growth": 0.2824,
+     "profit_g3": 0.1445,
+     "de": 0.4051,
+     "net_income": 7130000000,
+     "revenue": 23769000000,
+     "fy_end": "2025-11-28"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "RNR RenaissanceRe Holdings Ltd.",
+    "detail": {
+     "bucket": "Large",
+     "rank": 3,
+     "symbol": "RNR",
+     "name": "RenaissanceRe Holdings Ltd.",
+     "sector": "Finance",
+     "industry": "Property-Casualty Insurers",
+     "price": 341.816,
+     "market_cap": 13812521020,
+     "score": 86,
+     "pe": 5.15,
+     "roe": 0.2363,
+     "net_margin": 0.2088,
+     "fcf_yield": 0.2674,
+     "sales_g3": 0.3642,
+     "sales_growth": 0.0986,
+     "profit_growth": 0.4341,
+     "profit_g3": null,
+     "de": 0.2054,
+     "net_income": 2682334000,
+     "revenue": 12848074000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "ACGL Arch Capital Group Ltd.",
+    "detail": {
+     "bucket": "Large",
+     "rank": 4,
+     "symbol": "ACGL",
+     "name": "Arch Capital Group Ltd.",
+     "sector": "Finance",
+     "industry": "Property-Casualty Insurers",
+     "price": 109.11,
+     "market_cap": 35518069411,
+     "score": 81,
+     "pe": 8.07,
+     "roe": 0.1913,
+     "net_margin": 0.2207,
+     "fcf_yield": 0.1738,
+     "sales_g3": 0.2751,
+     "sales_growth": 0.1427,
+     "profit_growth": 0.0202,
+     "profit_g3": 0.4391,
+     "de": null,
+     "net_income": 4399000000,
+     "revenue": 19929000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "NEM Newmont Corporation",
+    "detail": {
+     "bucket": "Large",
+     "rank": 5,
+     "symbol": "NEM",
+     "name": "Newmont Corporation",
+     "sector": "Basic Materials",
+     "industry": "Precious Metals",
+     "price": 105.49,
+     "market_cap": 109624489086,
+     "score": 78,
+     "pe": 15.47,
+     "roe": 0.1986,
+     "net_margin": 0.3125,
+     "fcf_yield": 0.0943,
+     "sales_g3": 0.2391,
+     "sales_growth": 0.2134,
+     "profit_growth": 1.1162,
+     "profit_g3": null,
+     "de": 0.1426,
+     "net_income": 7085000000,
+     "revenue": 22669000000,
+     "fy_end": "2025-12-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "DECK Deckers Outdoor Corporation",
+    "detail": {
+     "bucket": "Large",
+     "rank": 6,
+     "symbol": "DECK",
+     "name": "Deckers Outdoor Corporation",
+     "sector": "Consumer Discretionary",
+     "industry": "Shoe Manufacturing",
+     "price": 83.42,
+     "market_cap": 11134900516,
+     "score": 77,
+     "pe": 10.87,
+     "roe": 0.4411,
+     "net_margin": 0.1871,
+     "fcf_yield": 0.0985,
+     "sales_g3": 0.1469,
+     "sales_growth": 0.0976,
+     "profit_growth": 0.06,
+     "profit_g3": 0.256,
+     "de": null,
+     "net_income": 1024071000,
+     "revenue": 5472296000,
+     "fy_end": "2026-03-31"
+    }
+   },
+   {
+    "src": "Screener",
+    "title": "EXEL Exelixis Inc.",
+    "detail": {
+     "bucket": "Large",
+     "rank": 7,
+     "symbol": "EXEL",
+     "name": "Exelixis Inc.",
+     "sector": "Health Care",
+     "industry": "Biotechnology: Biological Products (No Diagnostic Substances)",
+     "price": 67.38,
+     "market_cap": 16441454105,
+     "score": 76,
+     "pe": 21.01,
+     "roe": 0.4268,
+     "net_margin": 0.3373,
+     "fcf_yield": 0.0533,
+     "sales_g3": 0.1293,
+     "sales_growth": 0.0698,
+     "profit_growth": 0.5012,
+     "profit_g3": 0.6252,
+     "de": 0,
+     "net_income": 782600000,
+     "revenue": 2320126000,
+     "fy_end": "2026-01-02"
+    }
+   }
+  ]
+ }
+}

@@ -1648,5 +1648,65 @@
   "date": "2026-12-01",
   "title": "JNJ Johnson & Johnson (Health Care)",
   "category": "invest"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "Show HN: I made a tiny live replica of SFO",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "Show HN: bouncemarket – a live prediction market game for a bouncing ball",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "Show HN: I wrote an entire Vim manual over 4 years",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "xcl-dev/xcl: Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "4lwayz/portwatch-vi: Does GTA VI run on PC yet? A live tracker of community recompilation and emulation efforts, updated daily.",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "EL4CTEO/fast-anything: Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kot",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "Australian finance software startup raises $2.7M seed round - Dealroom",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "From Darden’s i.Lab to AI Startup Success | UVA Darden - Darden Report",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "AI privacy demand pushes Virginia startup Hardshell to early $5M seed - Technical.ly",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "NVDA NVIDIA Corporation (Technology)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "NFLX Netflix Inc. (Consumer Discretionary)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-02",
+  "title": "JNJ Johnson & Johnson (Health Care)",
+  "category": "invest"
  }
 ]
