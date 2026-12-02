@@ -122,6 +122,21 @@
     "BOUGHT 79 CHENNPETRO @ 1289.00"
    ],
    "orders": 2
+  },
+  {
+   "day": "2026-12-02",
+   "equity": 1012716.42,
+   "nifty": 25624.8,
+   "cash": 20926.71,
+   "liquid": 0.0,
+   "stocks": 1,
+   "park": {
+    "NIFTYBEES": 3043
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 0,
+   "filled": [],
+   "orders": 0
   }
  ],
  "started": "2026-11-23",
@@ -132,14 +147,12 @@
   "CMPDI",
   "EMMVEE",
   "FRACTAL",
-  "GROWW",
   "HEGRAPHITE",
   "ICICIAMC",
   "MEESHO",
   "PINELABS",
   "PWL",
   "TENNIND",
-  "TMCV",
   "VAML",
   "VEDPOWER",
   "VISL",
