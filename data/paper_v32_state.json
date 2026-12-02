@@ -148,25 +148,31 @@
    "twin_orders": [
     "SELL IEF (switch parking)"
    ]
+  },
+  {
+   "today": "2026-12-02",
+   "equity": 10400.06,
+   "twin_equity": 10153.17,
+   "spy": 740.19,
+   "park": "CASH",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "intraday_checks": 34,
+   "intraday_orders": [
+    "10:15 BUY $1035 DLTR (dip -10.25%, during the day)",
+    "13:55 BUY $1038 SWKS (dip -10.1%, during the day)"
+   ],
+   "orders": [
+    "SELL SJM (bounced above 5-day average)",
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "twin_orders": [
+    "SELL BF.B (bounced above 5-day average)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-11-23T17:45:36.372Z",
-   "ny_time": "12:45",
-   "phase": "intraday",
-   "stock_signals": [
-    "CNC",
-    "ELV",
-    "HUM"
-   ],
-   "etf_signals": [
-    "XLE"
-   ],
-   "park": "IEF",
-   "equity": 9987.17,
-   "orders": []
-  },
   {
    "at": "2026-11-23T17:50:41.783Z",
    "ny_time": "12:50",
@@ -2673,10 +2679,25 @@
    "park": "CASH",
    "equity": 10400.06,
    "orders": []
+  },
+  {
+   "at": "2026-12-02T20:45:36.989Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10400.06,
+   "twin_equity": 10153.17,
+   "orders": [
+    "SELL SJM (bounced above 5-day average)",
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 1051.0031833965875,
+  "cash": 4192.549356531587,
   "positions": [
    {
     "symbol": "WST",
@@ -2706,38 +2727,11 @@
     "bought_intraday": true
    },
    {
-    "symbol": "SJM",
-    "entry_date": "2026-11-30",
-    "qty": 8.065816,
-    "entry_px": 127.4,
-    "dip_pct": -10.65,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
     "symbol": "EBAY",
     "entry_date": "2026-11-30",
     "qty": 9.299411,
     "entry_px": 110.5,
     "dip_pct": -10.35,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 35.867575,
-    "entry_px": 28.73,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 16.405735,
-    "entry_px": 62.72,
-    "dip_pct": -10.01,
     "size_pct": 10,
     "bought_intraday": true
    },
@@ -2833,12 +2827,36 @@
     "exit_date": "2026-12-01",
     "ret_pct": 3.31,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "SJM",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 3.54,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 1.32,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.44,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-02T20:30:38.609Z",
+ "updated": "2026-12-02T20:45:36.989Z",
  "twin": {
-  "cash": 5047.8096362649985,
+  "cash": 6098.539452764999,
   "positions": [
    {
     "symbol": "HRL",
@@ -2854,14 +2872,6 @@
     "qty": 2.769774,
     "entry_px": 368.8,
     "dip_pct": -12,
-    "size_pct": 10
-   },
-   {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 36.09515,
-    "entry_px": 28.3,
-    "dip_pct": -11.9,
     "size_pct": 10
    },
    {
@@ -2921,6 +2931,14 @@
     "entry_date": "2026-11-27",
     "exit_date": "2026-11-30",
     "ret_pct": 9.29,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 2.86,
     "reason": "bounced above 5-day average"
    }
   ]

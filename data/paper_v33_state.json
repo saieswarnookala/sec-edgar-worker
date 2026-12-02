@@ -87,6 +87,52 @@
     "SELL IEF (switch parking)"
    ],
    "cool_intraday_orders": []
+  },
+  {
+   "today": "2026-12-02",
+   "equity": 10031.58,
+   "lite_equity": 9997.62,
+   "twin_equity": 10098.18,
+   "cool_equity": 10031.58,
+   "cool_blocked": [],
+   "spy": 740.19,
+   "park": "CASH",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "intraday_checks": 34,
+   "intraday_orders": [
+    "10:15 BUY $1497 DLTR (dip -10.25%, during the day, 1.5x)",
+    "13:55 BUY $1501 SWKS (dip -10.1%, during the day, 1.5x)"
+   ],
+   "lite_intraday_orders": [
+    "10:15 BUY $996 DLTR (dip -10.25%, during the day, 1x)",
+    "13:55 BUY $998 SWKS (dip -10.1%, during the day, 1x)"
+   ],
+   "twin_intraday_orders": [
+    "10:15 BUY $1005 DLTR (dip -10.25%, during the day)",
+    "13:55 BUY $1008 SWKS (dip -10.1%, during the day)"
+   ],
+   "orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "lite_orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "twin_orders": [
+    "SELL SJM (bounced above 5-day average)",
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "cool_orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "cool_intraday_orders": [
+    "10:15 BUY $1497 DLTR (dip -10.25%, during the day, 1.5x)",
+    "13:55 BUY $1501 SWKS (dip -10.1%, during the day, 1.5x)"
+   ]
   }
  ],
  "checks": [
@@ -3106,6 +3152,44 @@
    "twin_orders": [],
    "cool_orders": [],
    "cool_blocked": []
+  },
+  {
+   "at": "2026-12-02T20:45:37.003Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "CASH",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10031.58,
+   "lite_equity": 9997.62,
+   "twin_equity": 10098.18,
+   "cool_equity": 10031.58,
+   "orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "lite_orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "twin_orders": [
+    "SELL SJM (bounced above 5-day average)",
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "cool_orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ],
+   "cool_blocked": []
   }
  ],
  "start_day": "2026-11-30",
@@ -3419,7 +3503,7 @@
   }
  },
  "vs": {
-  "cash": 480.94609554835074,
+  "cash": 2994.6005476783507,
   "positions": [
    {
     "symbol": "WST",
@@ -3452,26 +3536,6 @@
     "mult": 1.5
    },
    {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 34.757412,
-    "entry_px": 28.73,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 23.841038,
-    "entry_px": 62.72,
-    "dip_pct": -10.01,
-    "size_pct": 15,
-    "bought_intraday": true,
-    "mult": 1.5
-   },
-   {
     "symbol": "DLTR",
     "entry_date": "2026-12-02",
     "qty": 10.453145,
@@ -3493,10 +3557,29 @@
    }
   ],
   "park": {},
-  "trades": []
+  "trades": [
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 1.32,
+    "reason": "bounced above 5-day average",
+    "mult": 1
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.44,
+    "reason": "bounced above 5-day average",
+    "mult": 1.5
+   }
+  ]
  },
  "lite": {
-  "cash": 2966.3120375041003,
+  "cash": 4980.818892914101,
   "positions": [
    {
     "symbol": "WST",
@@ -3529,26 +3612,6 @@
     "mult": 1
    },
    {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 34.772533,
-    "entry_px": 28.73,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 15.910444,
-    "entry_px": 62.72,
-    "dip_pct": -10.01,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
-   {
     "symbol": "DLTR",
     "entry_date": "2026-12-02",
     "qty": 6.955196,
@@ -3570,10 +3633,29 @@
    }
   ],
   "park": {},
-  "trades": []
+  "trades": [
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 1.32,
+    "reason": "bounced above 5-day average",
+    "mult": 1
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.44,
+    "reason": "bounced above 5-day average",
+    "mult": 1
+   }
+  ]
  },
  "twin": {
-  "cash": 1009.2857200729699,
+  "cash": 4061.93554020797,
   "positions": [
    {
     "symbol": "WST",
@@ -3603,38 +3685,11 @@
     "bought_intraday": true
    },
    {
-    "symbol": "SJM",
-    "entry_date": "2026-11-30",
-    "qty": 7.849293,
-    "entry_px": 127.4,
-    "dip_pct": -10.65,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
     "symbol": "EBAY",
     "entry_date": "2026-11-30",
     "qty": 9.049773,
     "entry_px": 110.5,
     "dip_pct": -10.35,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 34.826088,
-    "entry_px": 28.73,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 15.929235,
-    "entry_px": 62.72,
-    "dip_pct": -10.01,
     "size_pct": 10,
     "bought_intraday": true
    },
@@ -3666,11 +3721,35 @@
     "exit_date": "2026-12-01",
     "ret_pct": 3.31,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "SJM",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 3.54,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 1.32,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.44,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
  "cool": {
-  "cash": 480.94609554835074,
+  "cash": 2994.6005476783507,
   "positions": [
    {
     "symbol": "WST",
@@ -3703,26 +3782,6 @@
     "mult": 1.5
    },
    {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 34.757412,
-    "entry_px": 28.73,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 23.841038,
-    "entry_px": 62.72,
-    "dip_pct": -10.01,
-    "size_pct": 15,
-    "bought_intraday": true,
-    "mult": 1.5
-   },
-   {
     "symbol": "DLTR",
     "entry_date": "2026-12-02",
     "qty": 10.453145,
@@ -3744,7 +3803,26 @@
    }
   ],
   "park": {},
-  "trades": []
+  "trades": [
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 1.32,
+    "reason": "bounced above 5-day average",
+    "mult": 1
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.44,
+    "reason": "bounced above 5-day average",
+    "mult": 1.5
+   }
+  ]
  },
- "updated": "2026-12-02T20:30:38.625Z"
+ "updated": "2026-12-02T20:45:37.003Z"
 }
