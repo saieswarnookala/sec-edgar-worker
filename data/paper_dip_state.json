@@ -13,22 +13,10 @@
    "dip_pct": -12.2
   },
   {
-   "symbol": "BF.B",
-   "entry_date": "2026-11-30",
-   "qty": 34,
-   "dip_pct": -11.6
-  },
-  {
    "symbol": "MDT",
    "entry_date": "2026-11-30",
    "qty": 10,
    "dip_pct": -11.1
-  },
-  {
-   "symbol": "TSN",
-   "entry_date": "2026-11-30",
-   "qty": 15,
-   "dip_pct": -10
   }
  ],
  "history": [
@@ -1390,7 +1378,100 @@
     "orders": 2
    },
    "orders": []
+  },
+  {
+   "run": "2026-12-02T20:25:40.345Z",
+   "today": "2026-12-02",
+   "ny_time": "15:25",
+   "equity": 9919.86,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "AZO": {
+     "ratio": 0.68,
+     "today_est": 160990
+    },
+    "HCA": {
+     "ratio": 1.04,
+     "today_est": 1615531
+    },
+    "SWKS": {
+     "ratio": 0.8,
+     "today_est": 5576649
+    },
+    "WST": {
+     "ratio": 1.64,
+     "today_est": 1036299
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 740.575,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {},
+   "sells": [
+    {
+     "symbol": "BF.B",
+     "qty": 34,
+     "reason": "bounced above 5-day average"
+    },
+    {
+     "symbol": "TSN",
+     "qty": 15,
+     "reason": "bounced above 5-day average"
+    }
+   ],
+   "buys": [],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.492,
+    "equity": 10195.99,
+    "orders": 2
+   },
+   "etf_bot": {
+    "equity": 10173.88,
+    "twin_equity": 10130.14,
+    "etf_signals": 0,
+    "orders": 2
+   },
+   "mix_bot": {
+    "equity": 10133.43,
+    "drift_signals": 0,
+    "orders": 2
+   },
+   "short_bot": {
+    "equity": 10130.14,
+    "twin_equity": 10130.14,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 2
+   },
+   "bond_bot": {
+    "equity": 10033.84,
+    "twin_equity": 10093.46,
+    "park": "CASH",
+    "orders": 2
+   },
+   "v3_bot": {
+    "equity": 10071.08,
+    "park": "CASH",
+    "orders": 2
+   },
+   "v31_bot": {
+    "equity": 10037.39,
+    "drift": 2,
+    "orders": 2
+   },
+   "tuned_bot": {
+    "equity": 10449.79,
+    "signals": 4,
+    "orders": 7
+   },
+   "orders": [
+    "SELL 34 BF.B (bounced above 5-day average)",
+    "SELL 15 TSN (bounced above 5-day average)"
+   ]
   }
  ],
- "updated": "2026-12-01T20:25:45.178Z"
+ "updated": "2026-12-02T20:25:40.345Z"
 }

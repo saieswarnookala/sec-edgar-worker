@@ -122,10 +122,24 @@
    "orders": [
     "SELL IEF (switch parking)"
    ]
+  },
+  {
+   "today": "2026-12-02",
+   "equity": 10037.39,
+   "spy": 740.575,
+   "park": "CASH",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "drift_signals": [],
+   "drift_signals_found": true,
+   "orders": [
+    "SELL BF.B (bounced above 5-day average)",
+    "SELL TSN (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 3014.2202913449996,
+  "cash": 5056.765499505,
   "positions": [
    {
     "symbol": "WST",
@@ -144,27 +158,11 @@
     "size_pct": 10
    },
    {
-    "symbol": "BF.B",
-    "entry_date": "2026-11-30",
-    "qty": 35.478559,
-    "entry_px": 28.375,
-    "dip_pct": -11.6,
-    "size_pct": 10
-   },
-   {
     "symbol": "MDT",
     "entry_date": "2026-11-30",
     "qty": 10.564635,
     "entry_px": 95.29,
     "dip_pct": -11.1,
-    "size_pct": 10
-   },
-   {
-    "symbol": "TSN",
-    "entry_date": "2026-11-30",
-    "qty": 16.041815,
-    "entry_px": 62.755,
-    "dip_pct": -10,
     "size_pct": 10
    }
   ],
@@ -225,6 +223,22 @@
     "exit_date": "2026-11-30",
     "ret_pct": 8.48,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "BF.B",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 2.52,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "TSN",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-02",
+    "ret_pct": 0.37,
+    "reason": "bounced above 5-day average"
    }
   ],
   "drift": [
@@ -246,5 +260,5 @@
    }
   ]
  },
- "updated": "2026-12-01T20:25:45.178Z"
+ "updated": "2026-12-02T20:25:40.345Z"
 }
