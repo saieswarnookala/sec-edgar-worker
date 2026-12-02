@@ -91,3 +91,12 @@ Run a second copy of the bot for the Roth with its own folder: `SENTINEL_HOME=~/
 and `ACCOUNT_TYPE=roth` in that config. Wash-sale guard (`wash.mjs`): the regular-account bot writes its loss sales to
 `~/.sentinel-shared/loss-sales.json`; the Roth bot skips buying any stock the regular account sold at a loss in the last 31 days
 (a Roth buy inside that window would make the loss disappear for good). With one account nothing changes.
+
+## Phone commands (ntfy, read-only + halt)
+
+`cmd-listen.mjs` listens on a private ntfy topic and answers on the normal alerts topic. Send `<CMD_CODE> <command>`:
+`status`, `preview` (what 3:47 would do, no orders), `health`, `targets` (sell targets per holding), `halt`, `help`.
+No buy/sell/resume/deposit commands; nothing runs 3:30-4:05 pm ET; one command a minute; messages older than 2 minutes and
+messages without the code are ignored. Setup: add `NTFY_CMD_TOPIC=` (new random name) and `CMD_CODE=` (6+ characters) to
+`~/.sentinel-live/config.env`, then `bash setup-cmd.sh`. After a `git pull`, restart it: `systemctl --user restart dip-cmd`.
+`node live-dip.mjs targets` sends the sell-targets card directly too.

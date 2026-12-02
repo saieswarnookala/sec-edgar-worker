@@ -265,6 +265,21 @@ export function watchSvg(D) {
   S.note('Checked again every 15 minutes until 20 min before the close; buys happen automatically.');
   return S.svg('Sentinel · watch list · "buys below" assumes SPY stays where it is');
 }
+/** sell targets per holding (read-only card). D = { today, time, rows: [{ s, entry_px, px, pl, target, avg5, age, maxHold, status, hot }] } */
+export function targetsSvg(D) {
+  const S = sheet(), up = D.rows.filter((r) => r.hot).length;
+  S.brand('Dip bot · Sell targets', `${dateLabel(D.today)} · ${D.time} ET`);
+  S.kpis([{ label: 'Holdings', value: String(D.rows.length), sub: 'dip slots in use' }, { label: 'Would sell now', value: String(up), color: up ? C.green : C.ink, sub: 'at today\'s prices' },
+    { label: 'Best', value: D.rows.length ? pct(Math.max(...D.rows.map((r) => r.pl))) : '—', color: D.rows.length ? tone(Math.max(...D.rows.map((r) => r.pl))) : C.muted },
+    { label: 'Worst', value: D.rows.length ? pct(Math.min(...D.rows.map((r) => r.pl))) : '—', color: D.rows.length ? tone(Math.min(...D.rows.map((r) => r.pl))) : C.muted }]);
+  S.section('Holdings', { v: 'sells at +5% any check, or above the 5-day average at 3:47', c: C.dim });
+  if (!D.rows.length) S.note('No dip holdings right now.', C.muted, 17);
+  else S.table([{ h: 'Stock', w: 9, a: 'start' }, { h: 'Bought', w: 11 }, { h: 'Now', w: 11 }, { h: 'P/L', w: 9 }, { h: '+5% at', w: 11 }, { h: '5-day avg', w: 11 }, { h: 'Day', w: 7 }, { h: 'Status', w: 31, a: 'start', text: true }],
+    D.rows.map((r) => [{ v: r.s }, { v: money(r.entry_px) }, { v: money(r.px) }, { v: pct(r.pl), c: tone(r.pl) }, { v: money(r.target), c: C.muted }, { v: money(r.avg5), c: C.muted },
+      { v: `${r.age}/${r.maxHold}`, c: C.muted }, { v: r.status, c: r.hot ? C.green : C.muted }]));
+  S.note('5-day avg = last 4 closes + price now (as at 3:47). The real decision is made at the check.');
+  return S.svg('Sentinel · sell targets · read-only');
+}
 /** private paper bots, monthly card. D = { month: 'YYYY-MM', data_through, rows: [{ name, value, month_pct, total_pct, since }] } (names and numbers only) */
 export function paperSvg(D) {
   const S = sheet(), rows = [...D.rows].sort((a, b) => (a.name === 'SPY') - (b.name === 'SPY') || b.total_pct - a.total_pct);

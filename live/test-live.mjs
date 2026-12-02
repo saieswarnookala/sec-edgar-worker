@@ -477,3 +477,51 @@ if (!mode) {
   if (!(old.includes('FREE TO BUY') && !old.includes('>CASH<'))) throw new Error('no cash given -> old card');
   console.log('ok   order card: Cash tile (account now) + Free to buy after sells');
 }
+
+// phone commands: code check, quiet window, rate limit, old messages, replies
+{
+  const { parseCommand, gate, summarize, quietNow } = await import('./cmd-listen.mjs');
+  const code = 'k7Q2x9';
+  const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ': ' + JSON.stringify(a)); };
+  eq(parseCommand('k7Q2x9 preview', code), { cmd: 'preview' }, 'good code');
+  eq(parseCommand('  k7Q2x9   TARGETS ', code), { cmd: 'targets' }, 'spaces + case');
+  eq(parseCommand('wrong preview', code).ignore, 'bad code', 'wrong code ignored');
+  eq(parseCommand('preview', code).ignore, 'bad code', 'no code ignored');
+  eq(parseCommand('k7Q2x9 buy AMD', code), { cmd: 'help', unknown: 'buy' }, 'no buy command');
+  eq(parseCommand('k7Q2x9 resume', code), { cmd: 'help', unknown: 'resume' }, 'no resume command');
+  eq(parseCommand('123 preview', '123').ignore, 'CMD_CODE missing or shorter than 6 characters', 'short code refused');
+  const m = (text, time = 1000) => ({ event: 'message', time, message: text }), st = { lastRun: 0 };
+  eq(gate(m('k7Q2x9 preview'), { code, nowS: 1010, nyMin: 600, state: st }), { run: 'preview' }, 'runs');
+  if (!gate(m('k7Q2x9 preview'), { code, nowS: 1010, nyMin: 15 * 60 + 47, state: st }).reply) throw new Error('3:47 must be refused');
+  if (!gate(m('k7Q2x9 preview'), { code, nowS: 1010, nyMin: 16 * 60 + 4, state: st }).reply) throw new Error('4:04 must be refused');
+  eq(gate(m('k7Q2x9 preview'), { code, nowS: 1010, nyMin: 16 * 60 + 5, state: st }).run, 'preview', '4:05 ok');
+  if (!gate(m('k7Q2x9 status'), { code, nowS: 1030, nyMin: 600, state: { lastRun: 1000 } }).reply) throw new Error('rate limit');
+  eq(gate(m('k7Q2x9 status', 100), { code, nowS: 1000, nyMin: 600, state: st }).skip, 'older than 2 minutes', 'old message');
+  eq(gate(m('nope status'), { code, nowS: 1010, nyMin: 600, state: st }).skip, 'bad code', 'bad code skipped silently');
+  eq(gate({ event: 'keepalive', time: 1000 }, { code, nowS: 1010, nyMin: 600, state: st }).skip, 'not a message', 'keepalive');
+  if (!(quietNow(930) && !quietNow(929) && !quietNow(965))) throw new Error('quiet window');
+  const h = summarize('health', 'x {"ok":true,"mode":"live","equity":3978.24,"buying_power":80.45,"token_hours_left":143,"reserved_for":"frontrunner","reserved_value":200}');
+  if (!(h.includes('Account: $3978.24') && h.includes('Cash: $80.45') && h.includes('Reserved for frontrunner: $200.00'))) throw new Error('health summary ' + h);
+  console.log('ok   phone commands: code, quiet 3:30-4:05, 1/min, no replays, no trade commands');
+}
+
+// sell targets card rows
+{
+  const { targetsRows } = await import('./live-dip.mjs');
+  const days = ['2026-11-25', '2026-11-26', '2026-11-27', '2026-11-30', '2026-12-01', '2026-12-02'];
+  const rows = targetsRows({ today: '2026-12-02', days, positions: [
+    { symbol: 'AAA', entry_date: '2026-12-01', entry_px: 100 },              // day 1, +6% -> target
+    { symbol: 'BBB', entry_date: '2026-12-01', entry_px: 100 },              // above 5-day avg
+    { symbol: 'CCC', entry_date: '2026-12-01', entry_px: 100 },              // below avg
+    { symbol: 'DDD', entry_date: '2026-12-02', entry_px: 100 },              // bought today
+    { symbol: 'EEE', entry_date: '2026-11-25', entry_px: 100 }],             // day 5 -> time limit
+    prices: { AAA: 106, BBB: 101, CCC: 95, DDD: 110, EEE: 90 },
+    closes: { AAA: [100, 100, 100, 100], BBB: [100, 100, 100, 100], CCC: [100, 100, 100, 100], DDD: [100, 100, 100, 100], EEE: [100, 100, 100, 100] } });
+  const by = Object.fromEntries(rows.map((r) => [r.s, r]));
+  if (!(by.AAA.hot && /\+5% hit/.test(by.AAA.status) && Math.abs(by.AAA.target - 105) < 1e-9)) throw new Error('AAA ' + by.AAA.status);
+  if (!(by.BBB.hot && /above avg/.test(by.BBB.status) && Math.abs(by.BBB.avg5 - 100.2) < 1e-9)) throw new Error('BBB ' + by.BBB.status);
+  if (!(!by.CCC.hot && /needs \+4\.2% to avg/.test(by.CCC.status))) throw new Error('CCC ' + by.CCC.status);
+  if (!(!by.DDD.hot && /bought today/.test(by.DDD.status))) throw new Error('DDD ' + by.DDD.status);
+  if (!(by.EEE.hot && /time limit/.test(by.EEE.status) && by.EEE.age === 5)) throw new Error('EEE ' + by.EEE.status);
+  console.log('ok   sell targets: +5%, 5-day average, bought today, time limit');
+}
