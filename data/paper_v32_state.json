@@ -2556,6 +2556,16 @@
     "SELL IEF (switch parking)",
     "SELL J (bounced above 5-day average)"
    ]
+  },
+  {
+   "at": "2026-12-02T15:00:36.549Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10382.34,
+   "orders": []
   }
  ],
  "vs": {
@@ -2701,7 +2711,7 @@
    }
   ]
  },
- "updated": "2026-12-01T20:45:50.297Z",
+ "updated": "2026-12-02T15:00:36.549Z",
  "twin": {
   "cash": 5047.8096362649985,
   "positions": [
