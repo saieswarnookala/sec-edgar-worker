@@ -71,7 +71,7 @@ function sheet(W = 960) {
     },
     kpis(items) {
       const g = 14, w = (W - 2 * P - g * (items.length - 1)) / items.length;
-      items.forEach((k, i) => { const x = P + i * (w + g); rect(x, y, w, 108, C.card, 12, C.line); text(x + 18, y + 30, k.label.toUpperCase(), { size: 13, weight: 700, fill: C.muted, ls: 1 }); text(x + 18, y + 66, k.value, { size: 26, weight: 700, fill: k.color || C.ink }); if (k.sub) text(x + 18, y + 92, k.sub, { size: 15, fill: k.subColor || C.muted }); });
+      items.forEach((k, i) => { const x = P + i * (w + g); rect(x, y, w, 108, C.card, 12, C.line); text(x + 18, y + 30, k.label.toUpperCase(), { size: 13, weight: 700, fill: C.muted, ls: 1 }); text(x + 18, y + 66, k.value, { size: items.length > 4 ? 23 : 26, weight: 700, fill: k.color || C.ink }); if (k.sub) text(x + 18, y + 92, k.sub, { size: 15, fill: k.subColor || C.muted }); });
       y += 108 + 26;
     },
     section(title, right) { text(P, y + 20, title.toUpperCase(), { size: 15, weight: 700, fill: C.muted, ls: 2 }); if (right) text(W - P, y + 20, right.v, { size: 17, weight: 700, fill: right.c || C.ink, anchor: 'end' }); y += 34; },
@@ -144,13 +144,17 @@ export function reportSvg(R) {
   if (R.vsClosePct != null) S.note(`Fill quality: ${R.vsClosePct >= 0 ? '+' : ''}${R.vsClosePct}% vs the closing price (negative = better than the close)`);
   return S.svg('Sentinel · dip strategy v3.2 · fills from Robinhood');
 }
-/** order alert (3:47 pm step or a 15-minute check). D = { title, when, account, free, picked, orders, result, slotsUsed, slots } */
+/** order alert (3:47 pm step or a 15-minute check). D = { title, when, account, cash, free, picked, orders, result, slotsUsed, slots }
+ *  cash = cash in the account when the check started; free = money for buys after this check's sells (shown only when it differs) */
 export function ordersSvg(D) {
   const S = sheet();
   const when = /^\d{4}-\d\d-\d\d$/.test(D.when) ? dateLabel(D.when) : D.when;
   S.brand(D.title, when);
   const placed = D.orders.filter((o) => o.ok).length, bad = D.orders.filter((o) => o.ok === false).length;
-  S.kpis([{ label: 'Account', value: D.account != null ? money(D.account) : 'n/a' }, { label: 'Free to buy', value: D.free != null ? money(D.free) : 'n/a' },
+  const both = D.cash != null && D.free != null && Math.abs(D.cash - D.free) >= 0.01;
+  S.kpis([{ label: 'Account', value: D.account != null ? money(D.account) : 'n/a' },
+    ...(D.cash != null ? [{ label: 'Cash', value: money(D.cash), sub: 'in the account now' }] : []),
+    ...(D.cash == null || both ? [{ label: 'Free to buy', value: D.free != null ? money(D.free) : 'n/a', ...(both ? { sub: 'after sells' } : {}) }] : []),
     { label: 'Orders', value: `${placed} / ${D.orders.length}`, color: bad ? C.red : C.ink, sub: bad ? `${bad} failed` : 'placed', subColor: bad ? C.red : C.muted },
     { label: 'Dip slots', value: D.slotsUsed != null ? `${D.slotsUsed} / ${D.slots || 10}` : '—', sub: 'in use' }]);
   if (D.picked) {

@@ -183,12 +183,12 @@ export function formatTradeAlert(o) {
   const newBuys = o.placed.filter((p) => p.side === 'buy' && !/parking/.test(p.why || '')).length, nowHeld = keepSet.size + newBuys;
   L.push(`   Dip stocks ${live ? 'held now' : 'it would hold'}: ${nowHeld} of ${o.slots} slots${newBuys ? ` (${keepSet.size} kept + ${newBuys} new)` : ''}`);
   L.push(`   Idle money: ${o.park ? `parked in ${o.park} ${o.park === 'IEF' ? '(bonds: SPY is below its 100-day average)' : '(market is in an uptrend)'}` : 'kept in cash (SPY is below its 100-day average, so no parking ETF)'}`);
-  L.push(`   Account: ${usd(o.account || 0)} total, ${o.buyingPower != null ? usd(o.buyingPower) : 'n/a'} free to buy with`);
+  L.push(`   Account: ${usd(o.account || 0)} total${o.cash != null ? `, ${usd(o.cash)} cash now` : ''}, ${o.buyingPower != null ? usd(o.buyingPower) : 'n/a'} free to buy with${o.cash != null && o.buyingPower != null && Math.abs(o.cash - o.buyingPower) >= 0.01 ? ' after sells' : ''}`);
   L.push(`   Checked: ${o.today} ${o.time} ET`);
   if (live && ok) L.push('   fills get confirmed after the close (fill alert comes after 4 pm ET)');
   const head = live ? (bad ? `${bad} order${bad > 1 ? 's' : ''} NOT placed` : planned.length ? `${ok} order${ok === 1 ? '' : 's'} placed` : 'no trades today') : `${planned.length} orders planned`;
   const title = `${live ? 'LIVE' : 'DRY RUN'} dip bot ${o.today}: ${head}${bought.size ? ` | buys ${[...bought].join(', ')}` : ''}`;
-  const data = { title: `${live ? 'Dip bot' : 'DRY RUN dip bot'} · ${o.time} ET check`, when: o.today, account: o.account, free: o.buyingPower, picked, orders: rows, slotsUsed: nowHeld, slots: o.slots,
+  const data = { title: `${live ? 'Dip bot' : 'DRY RUN dip bot'} · ${o.time} ET check`, when: o.today, account: o.account, cash: o.cash, free: o.buyingPower, picked, orders: rows, slotsUsed: nowHeld, slots: o.slots,
     result: [`Spare cash: ${o.park ? `in ${o.park}${o.park === 'IEF' ? ' (bonds: SPY below its 100-day average)' : ' (market uptrend)'}` : 'cash (SPY below its 100-day average)'}`, ...(o.heavyVolume?.length ? [`Ignored (panic volume): ${o.heavyVolume.join(', ')}`] : [])] };
   return { title, body: L.join('\n'), priority: bad ? 4 : live ? 3 : 2, tags: bad ? 'warning' : !planned.length ? 'zzz' : 'chart_with_upwards_trend', data };
 }
