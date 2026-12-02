@@ -3031,6 +3031,31 @@
    "twin_orders": [],
    "cool_orders": [],
    "cool_blocked": []
+  },
+  {
+   "at": "2026-12-02T20:00:49.371Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "CASH",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10042.25,
+   "lite_equity": 10002.75,
+   "twin_equity": 10105.94,
+   "cool_equity": 10042.25,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": []
   }
  ],
  "start_day": "2026-11-30",
@@ -3671,5 +3696,5 @@
   "park": {},
   "trades": []
  },
- "updated": "2026-12-02T19:55:45.318Z"
+ "updated": "2026-12-02T20:00:49.371Z"
 }
