@@ -43,9 +43,12 @@ jobs:
           [ -n "$FR_KEY" ] || { echo "FR_KEY secret missing"; exit 1; }
           mkdir -p /tmp/w/out private/out
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:FR_KEY -in "private/jobs/$JOB.py.enc" -out /tmp/w/job.py 2>/dev/null || { echo "decrypt failed"; exit 1; }
-          python -I /tmp/w/job.py /tmp/w/out > /tmp/w/out/log.txt 2>&1; echo "exit=$?" >> /tmp/w/out/log.txt
+          set +e; python -I /tmp/w/job.py /tmp/w/out > /tmp/w/out/log.txt 2>&1; rc=$?; set -e; echo "exit=$rc" >> /tmp/w/out/log.txt
+          # a crashed job must not replace the last good bundle: its output goes to <job>-error.tar.enc instead (still encrypted)
+          OUTF="private/out/$JOB.tar.enc"; [ "$rc" = 0 ] || OUTF="private/out/$JOB-error.tar.enc"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
           tar -czf /tmp/w/out.tgz -C /tmp/w out
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:FR_KEY -in /tmp/w/out.tgz -out "private/out/$JOB.tar.enc"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:FR_KEY -in /tmp/w/out.tgz -out "$OUTF"
           rm -rf /tmp/w
           [ -f /tmp/fr_notify.json ] && echo "card=1" >> "$GITHUB_OUTPUT"
           echo "done (output encrypted)"
@@ -68,3 +71,6 @@ jobs:
           git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
           git add private/out; [ -f data/paper_fr_public.json ] && git add data/paper_fr_public.json; git commit -qm "private job output" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep 7; done; exit 1
+      - name: Fail if the job crashed
+        if: steps.run.outputs.rc != '0'
+        run: echo "private job crashed; its encrypted log is in private/out/<job>-error.tar.enc"; exit 1
