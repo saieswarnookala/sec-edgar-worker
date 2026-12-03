@@ -174,22 +174,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-23T17:55:36.000Z",
-   "ny_time": "12:55",
-   "phase": "intraday",
-   "stock_signals": [
-    "CNC",
-    "ELV",
-    "HUM"
-   ],
-   "etf_signals": [
-    "XLE"
-   ],
-   "park": "IEF",
-   "equity": 9987.57,
-   "orders": []
-  },
-  {
    "at": "2026-11-23T18:00:36.797Z",
    "ny_time": "13:00",
    "phase": "intraday",
@@ -2695,10 +2679,24 @@
     "BUY $1023 UHS (dip -10.61%, during the day)",
     "BUY $1023 TSCO (dip -10.22%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-03T15:15:43.097Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": [
+    "FISV"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10211.55,
+   "orders": [
+    "BUY $1021 FISV (dip -11.47%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 3238.571470541587,
+  "cash": 2217.416366866587,
   "positions": [
    {
     "symbol": "WST",
@@ -2760,6 +2758,15 @@
     "qty": 27.394471,
     "entry_px": 37.34,
     "dip_pct": -10.22,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 18.762611,
+    "entry_px": 54.425,
+    "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
    }
@@ -2872,7 +2879,7 @@
    }
   ]
  },
- "updated": "2026-12-03T15:00:36.425Z",
+ "updated": "2026-12-03T15:15:43.097Z",
  "twin": {
   "cash": 6098.539452764999,
   "positions": [
