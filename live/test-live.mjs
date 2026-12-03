@@ -521,3 +521,36 @@ if (!mode) {
   if (!(S.dip_buys.vs_close.avg === 0.1 && S.dip_buys.vs_close.n === 1 && S.checks.vs_seen.avg === 0.05)) throw new Error('fillStats split ' + JSON.stringify(S.dip_buys));
   console.log('ok   end-of-day report: change today, avg-sell price, fill quality by run');
 }
+
+// transactions ledger: FIFO realized P/L per bot, no duplicates, CSV round trip; position-read guard
+{
+  const { ledgerRows, writeLedger, loadLedger, parseCsv, csvLine, TX_COLS } = await import('./ledger.mjs');
+  const { guardHeld, ledgerContext } = await import('./live-dip.mjs');
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join: pj } = await import('node:path');
+  const O = (id, side, sym, qty, px, t) => ({ id, side, symbol: sym, state: 'filled', filled_qty: qty, avg_price: px, created_at: t });
+  const orders = [O('b1', 'buy', 'AAA', 2, 10, '2026-12-01T15:00:00Z'), O('b2', 'buy', 'AAA', 2, 12, '2026-12-01T16:00:00Z'), O('s1', 'sell', 'AAA', 3, 15, '2026-12-02T20:47:00Z'),
+    O('f1', 'buy', 'AAA', 1, 11, '2026-12-01T20:38:00Z'), O('x1', 'sell', 'ZZZ', 1, 5, '2026-12-02T15:00:00Z'), { ...O('c1', 'buy', 'AAA', 1, 9, '2026-12-02T15:00:00Z'), state: 'cancelled' }];
+  const botOf = (o) => (o.id === 'f1' ? 'frontrunner' : o.id === 'x1' ? 'other' : 'dip');
+  const lots = {}, seen = new Set(), rows = ledgerRows(orders, { lots, seen, botOf });
+  const s1 = rows.find((r) => r.order_id === 's1');
+  if (rows.length !== 5) throw new Error('5 filled rows expected, got ' + rows.length);
+  if (!(s1.cost_basis_usd === 32 && s1.realized_pl_usd === 13)) throw new Error('FIFO dip: 2x10 + 1x12 = 32 cost, 45 - 32 = 13, got ' + JSON.stringify(s1));   // Frontrunner's AAA lot is separate
+  if (rows.find((r) => r.order_id === 'x1').realized_pl_usd !== undefined) throw new Error('unknown buy -> blank P/L');
+  if (!(lots['dip:AAA'].length === 1 && Math.abs(lots['dip:AAA'][0].qty - 1) < 1e-9 && lots['frontrunner:AAA'][0].qty === 1)) throw new Error('lots left');
+  if (rows[0].date_et !== '2026-12-01' || rows.find((r) => r.order_id === 's1').time_et !== '15:47:00') throw new Error('ET time ' + rows.find((r) => r.order_id === 's1').time_et);
+  if (ledgerRows(orders, { lots: {}, seen, botOf }).length !== 0) throw new Error('seen ids are skipped');
+  const back = parseCsv(TX_COLS.join(',') + '\n' + csvLine(TX_COLS, { ...s1, reason: 'bounced, "above" avg' }) + '\n');
+  if (back[0].reason !== 'bounced, "above" avg' || back[0].realized_pl_usd !== '13') throw new Error('csv round trip');
+  const home = mkdtempSync(pj(tmpdir(), 'ledger-'));
+  const w1 = writeLedger(home, orders, { botOf }, { date_et: '2026-12-02', account_total_usd: 100 }), w2 = writeLedger(home, orders, { botOf }, { date_et: '2026-12-02', account_total_usd: 100 });
+  const L = loadLedger(home), daily = readFileSync(pj(home, 'ledger', 'daily.csv'), 'utf8').trim().split('\n');
+  if (!(w1.length === 5 && w2.length === 0 && L.rows.length === 5 && daily.length === 2)) throw new Error(`append-only, no duplicates (${w1.length}/${w2.length}/${L.rows.length}/${daily.length})`);
+  rmSync(home, { recursive: true });
+  const ctx = ledgerContext({ history: [{ placed: [{ id: 'd1', why: 'bounced above 5-day average' }] }], intraday: [{ placed: [{ id: 'd2', ids: ['d3'], why: 'dip -10% (intraday)' }] }] }, { order_ids: ['fr1'] });
+  if (!(ctx.botOf({ id: 'd1' }) === 'dip' && ctx.runOf({ id: 'd3' }) === 'check' && ctx.botOf({ id: 'fr1' }) === 'frontrunner' && ctx.botOf({ id: 'zz' }) === 'other' && ctx.whyOf({ id: 'd2' }) === 'dip -10% (intraday)')) throw new Error('ledger context');
+  let threw = false; try { guardHeld({ positions: [{ symbol: 'A' }, { symbol: 'B' }] }, { held: {}, money: { equity: 4000, buying_power: 500 } }); } catch { threw = true; }
+  if (!threw) throw new Error('empty positions read while invested must stop');
+  guardHeld({ positions: [{ symbol: 'A' }, { symbol: 'B' }] }, { held: {}, money: { equity: 4000, buying_power: 3990 } });   // all cash: really sold
+  guardHeld({ positions: [{ symbol: 'A' }, { symbol: 'B' }] }, { held: { A: 1 }, money: { equity: 4000, buying_power: 500 } });
+  console.log('ok   ledger: FIFO P/L per bot, append-only, CSV round trip; empty-positions read guard');
+}
