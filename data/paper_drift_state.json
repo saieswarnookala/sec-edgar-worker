@@ -832,7 +832,25 @@
     "stock_value": 89394
    },
    "orders": []
+  },
+  {
+   "run": "2026-12-03T11:05:58.908Z",
+   "today": "2026-12-03",
+   "equity": 102678.69,
+   "dry": false,
+   "tif": "day",
+   "earnings_reactions_checked": 4,
+   "signals": [],
+   "sells": [],
+   "buys": [],
+   "park": {
+    "spy_held": 13,
+    "spy_delta": 0,
+    "spy_price": 738.86,
+    "stock_value": 90608
+   },
+   "orders": []
   }
  ],
- "updated": "2026-12-02T10:29:52.858Z"
+ "updated": "2026-12-03T11:05:58.908Z"
 }
