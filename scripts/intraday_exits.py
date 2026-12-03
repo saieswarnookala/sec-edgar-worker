@@ -446,7 +446,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -520,6 +520,25 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D"):     # Nov 28: v
               ("v3.3", {**V32, **B33}), ("v3.3 + no re-buy 31 days after a loss worse than -5%", {**V32, **B33, "cool_days": 31, "cool_min": 0.05}),
               ("v3.3-lite", {**V32, **LITE_}), ("v3.3-lite + no re-buy 31 days after a loss worse than -5%", {**V32, **LITE_, "cool_days": 31, "cool_min": 0.05})]
         V += [(f"PLACEBO v3.2 + random skips like the -5% rule (seed {k_})", {**V32, **cplacebo(k_)}) for k_ in (1, 2, 3)]
+    if MODE33 == "E":   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
+        ITe = json.load(open("data/sec_8k_items.json"))["tickers"] if os.path.exists("data/sec_8k_items.json") else {}
+        dse = np.array(ds); ahead = {h: np.zeros(S.S_C.shape, bool) for h in (3, 5)}; nrep = 0
+        for j, tk in enumerate(S.tick):
+            for d, mi, it in ITe.get(tk) or []:
+                if not ({"2.02", "12"} & set((it or "").split(","))): continue
+                i = int(np.searchsorted(dse, d))
+                if i >= len(dse): continue
+                if dse[i] == d and mi is not None and mi > 15 * 60 + 45: i += 1   # after-close release -> the next day reacts
+                nrep += 1
+                for h, m in ahead.items(): m[max(0, i - h):i, j] = True          # buy days whose next h trading days include the reaction day
+        print(f"earnings-ahead masks: {nrep} releases; stock-days marked: next 3 days {int(ahead[3][tr0:].sum())}, next 5 days {int(ahead[5][tr0:].sum())}", flush=True)
+        rate5 = ahead[5][tr0:].mean()
+        def eplacebo(seed): r_ = np.random.default_rng(seed); return dict(skip=r_.random(S.S_C.shape) < rate5)
+        V = [("v3.2", V32), ("v3.2 + skip dips with earnings in the next 5 days (during the hold)", {**V32, "skip": ahead[5]}),
+             ("v3.2 + skip dips with earnings in the next 3 days", {**V32, "skip": ahead[3]}),
+             ("v3.2 + skip earnings ahead (5 days) + skip earnings dips", {**V32, "skip": ahead[5] | EARN}),
+             ("v3.2 | 2x costs", {**V32, **C2}), ("v3.2 + skip earnings in the next 5 days | 2x costs", {**V32, **C2, "skip": ahead[5]})]
+        V += [(f"PLACEBO v3.2 + random skips at the same rate (seed {k_})", {**V32, **eplacebo(k_)}) for k_ in (1, 2, 3)]
     if MODE33 == "Q":   # v3.4 test: v3.3-lite (skip earnings + sector-wide 1.5x) + dip quality score, vs v3.2 / v3.3
         import quality_model as QM
         mom12 = S.Cs.shift(5) / S.Cs.shift(257) - 1; MR = np.nan_to_num(mom12.where(S.M).rank(axis=1, pct=True).values, nan=0.5)
@@ -611,7 +630,8 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
+PAIRS = (("v3.2", "v3.2 + skip dips with earnings in the next 5 days (during the hold)"), ("v3.2 | 2x costs", "v3.2 + skip earnings in the next 5 days | 2x costs")) if os.environ.get("V33") == "E" else \
+        (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
         (("v3.2", "v3.3 (1.5x / 0.5x)"), ("v3.2", "v3.2 + skip earnings dips + sector-wide 1.5x (no strength)")) if os.environ.get("V33") == "B" else \
         (("v3.2", "v3.2 + no re-buy 31 days after a losing sale"), ("v3.3-lite", "v3.3-lite + no re-buy 31 days")) if os.environ.get("V33") == "C" else \
         (("v3.2", "v3.2 + no re-buy 31 days after a loss worse than -5%"), ("v3.3", "v3.3 + no re-buy 31 days after a loss worse than -5%")) if os.environ.get("V33") == "D" else \

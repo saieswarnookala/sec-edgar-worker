@@ -38,7 +38,7 @@ jobs:
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          OUT_FILE: ${{ inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
+          OUT_FILE: ${{ inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.v33 == 'E' && 'data/intraday_earnfwd.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
           COMBO: ${{ inputs.combo || '0' }}
           V33: ${{ inputs.v33 || '0' }}
           EX2: ${{ inputs.ex2 || '0' }}
