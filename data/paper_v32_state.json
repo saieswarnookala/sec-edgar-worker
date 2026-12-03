@@ -174,22 +174,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-23T17:50:41.783Z",
-   "ny_time": "12:50",
-   "phase": "intraday",
-   "stock_signals": [
-    "CNC",
-    "ELV",
-    "HUM"
-   ],
-   "etf_signals": [
-    "XLE"
-   ],
-   "park": "IEF",
-   "equity": 9982.23,
-   "orders": []
-  },
-  {
    "at": "2026-11-23T17:55:36.000Z",
    "ny_time": "12:55",
    "phase": "intraday",
@@ -2694,10 +2678,27 @@
     "SELL BF.B (bounced above 5-day average)",
     "SELL TSN (bounced above 5-day average)"
    ]
+  },
+  {
+   "at": "2026-12-03T15:00:36.425Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "TSCO",
+    "UHS"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10229.1,
+   "orders": [
+    "SELL SWKS (+5.16%, target)",
+    "BUY $1023 UHS (dip -10.61%, during the day)",
+    "BUY $1023 TSCO (dip -10.22%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 4192.549356531587,
+  "cash": 3238.571470541587,
   "positions": [
    {
     "symbol": "WST",
@@ -2745,11 +2746,20 @@
     "bought_intraday": true
    },
    {
-    "symbol": "SWKS",
-    "entry_date": "2026-12-02",
-    "qty": 13.817275,
-    "entry_px": 75.14,
-    "dip_pct": -10.1,
+    "symbol": "UHS",
+    "entry_date": "2026-12-03",
+    "qty": 5.834195,
+    "entry_px": 175.33,
+    "dip_pct": -10.61,
+    "size_pct": 10,
+    "bought_intraday": true
+   },
+   {
+    "symbol": "TSCO",
+    "entry_date": "2026-12-03",
+    "qty": 27.394471,
+    "entry_px": 37.34,
+    "dip_pct": -10.22,
     "size_pct": 10,
     "bought_intraday": true
    }
@@ -2851,10 +2861,18 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.44,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "SWKS",
+    "kind": "stock",
+    "entry_date": "2026-12-02",
+    "exit_date": "2026-12-03",
+    "ret_pct": 5.16,
+    "reason": "target +5% during the day"
    }
   ]
  },
- "updated": "2026-12-02T20:45:36.989Z",
+ "updated": "2026-12-03T15:00:36.425Z",
  "twin": {
   "cash": 6098.539452764999,
   "positions": [
