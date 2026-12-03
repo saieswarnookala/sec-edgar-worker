@@ -174,18 +174,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-24T17:30:36.115Z",
-   "ny_time": "12:30",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10136.01,
-   "orders": [
-    "SELL HUM (+5.17%, target)"
-   ]
-  },
-  {
    "at": "2026-11-24T17:45:36.336Z",
    "ny_time": "12:45",
    "phase": "intraday",
@@ -2710,6 +2698,20 @@
    "park": "CASH",
    "equity": 10291.73,
    "orders": []
+  },
+  {
+   "at": "2026-12-03T20:15:34.939Z",
+   "ny_time": "15:15",
+   "phase": "intraday",
+   "stock_signals": [
+    "FISV",
+    "GDDY",
+    "UHS"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10297.49,
+   "orders": []
   }
  ],
  "vs": {
@@ -2914,7 +2916,7 @@
    }
   ]
  },
- "updated": "2026-12-03T20:00:35.262Z",
+ "updated": "2026-12-03T20:15:34.939Z",
  "twin": {
   "cash": 6098.539452764999,
   "positions": [
