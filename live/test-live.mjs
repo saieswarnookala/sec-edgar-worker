@@ -554,3 +554,26 @@ if (!mode) {
   guardHeld({ positions: [{ symbol: 'A' }, { symbol: 'B' }] }, { held: { A: 1 }, money: { equity: 4000, buying_power: 500 } });
   console.log('ok   ledger: FIFO P/L per bot, append-only, CSV round trip; empty-positions read guard');
 }
+
+// taxes: Frontrunner sales in the set-aside; Form 8949-style export (account-level FIFO, wash flags, unknown basis)
+{
+  const { taxExport, frTaxRows } = await import('./ledger.mjs');
+  const P = await import('./periodic.mjs');
+  const R = (date, bot, side, sym, qty, px, id, pl = '') => ({ date_et: date, time_et: '15:47:00', bot, side, symbol: sym, quantity: String(qty), avg_price: String(px), order_id: id, realized_pl_usd: String(pl) });
+  const rows = [R('2026-12-01', 'dip', 'buy', 'AAA', 2, 10, 'a1'), R('2026-12-01', 'frontrunner', 'buy', 'AAA', 1, 20, 'a2'), R('2026-12-02', 'dip', 'sell', 'AAA', 3, 15, 'a3'),
+    R('2026-12-03', 'dip', 'buy', 'BBB', 1, 50, 'b1'), R('2026-12-04', 'dip', 'sell', 'BBB', 1, 40, 'b2'), R('2026-12-10', 'dip', 'buy', 'BBB', 1, 41, 'b3'),
+    R('2026-12-05', 'dip', 'sell', 'ZZZ', 1, 9, 'z1'), R('2025-06-01', 'frontrunner', 'buy', 'CCC', 1, 100, 'c1'), R('2026-12-07', 'frontrunner', 'sell', 'CCC', 1, 130, 'c2', 30)];
+  const T = taxExport(rows, 2026), by = Object.fromEntries(T.rows.map((r) => [r.order_id, r]));
+  if (!(by.a3.cost_basis_usd === 40 && by.a3.gain_loss_usd === 5 && by.a3.date_acquired === '2026-12-01' && by.a3.bots === 'dip+frontrunner')) throw new Error('account FIFO across bots ' + JSON.stringify(by.a3));
+  if (!(by.b2.gain_loss_usd === -10 && by.b2.possible_wash_sale === 'yes')) throw new Error('wash flag ' + JSON.stringify(by.b2));
+  if (!(by.z1.cost_basis_usd === '' && by.z1.gain_loss_usd === '')) throw new Error('unknown basis blank');
+  if (!(by.c2.term === 'long' && by.c2.gain_loss_usd === 30)) throw new Error('long term ' + JSON.stringify(by.c2));
+  if (!(T.sum.gains === 5 && T.sum.losses === 10 && T.sum.wash === 10 && T.sum.unknown === 1 && T.sum.long === 30)) throw new Error('sums ' + JSON.stringify(T.sum));
+  if (!T.csv.startsWith('description,date_acquired,date_sold,') || T.csv.trim().split('\n').length !== 5) throw new Error('csv');
+  if (taxExport(rows, 2025).rows.length !== 0) throw new Error('year filter');
+  const fr = frTaxRows(rows);
+  if (!(fr.length === 3 && fr.find((x) => x.side === 'sell').pl === 30 && fr.find((x) => x.side === 'buy').pl === null)) throw new Error('fr tax rows');
+  const tax = P.taxYTD({ ledger: [{ date: '2026-11-20', side: 'sell', symbol: 'X', pl: 100 }, ...fr], today: '2026-12-15', rate: 0.24 });
+  if (!(tax.gains === 130 && tax.set_aside === 31.2)) throw new Error('set-aside includes Frontrunner ' + JSON.stringify(tax));
+  console.log('ok   taxes: Frontrunner in the set-aside; 8949-style export (account FIFO, wash flags, long/short, unknown basis)');
+}

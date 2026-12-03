@@ -23,10 +23,10 @@ import { HOME, connect, call, login, ensureFresh, tokenSecondsLeft, AuthRequired
 import { readPositions, readOrders, readMoney, readAvgPrices, buildOrderArgs, planToOrders, checkLimits, fitBuys, formatTradeAlert, applySleeve } from './orders.mjs';
 import { claudeClient, UnexpectedAction } from './claude-exec.mjs';
 import { fillReport, reportText, reportTitle, reportSvg, reportPng, ordersSvg, category, weeklySvg, monthlySvg, watchSvg, alertSvg, targetsSvg } from './report.mjs';
-import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow } from './periodic.mjs';
+import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, weekKey, monthKey, snapFlow, taxYTD } from './periodic.mjs';
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
-import { writeLedger, ledgerPaths, loadLedger } from './ledger.mjs';
+import { writeLedger, ledgerPaths, loadLedger, frTaxRows, taxExport } from './ledger.mjs';
 import { gatherSignalsRH, compareSignals, shadowAlert } from './rh-data.mjs';
 
 // Read ~/.sentinel-live/config.env ourselves. systemd's EnvironmentFile keeps inline "# comments" as part of the value
@@ -620,6 +620,8 @@ async function sendWeekly(state, today, holding = []) {
 async function sendMonthly(state, today) {
   const first = (state.verify || []).find((v) => v.equity > 0)?.today || today;
   const M = monthlyData({ ledger: state.ledger || [], verify: state.verify || [], manualFlows: state.flows || [], taxRate: E.TAX_RATE ? +E.TAX_RATE : 0.24, roth: ROTH, today, spy: await spyCloses(new Date(Date.parse(first + 'T12:00:00Z') - 20 * 86400e3).toISOString().slice(0, 10)) });
+  // taxes are owed on the whole account: add the Frontrunner slice's sales (from the transactions ledger) to the set-aside; the report rows stay dip-bot only
+  if (M.tax) { try { const fr = frTaxRows(loadLedger(HOME).rows); if (fr.some((x) => x.side === 'sell')) M.tax = { ...taxYTD({ ledger: [...(state.ledger || []), ...fr], today, rate: M.tax.rate }), fr_trades: fr.filter((x) => x.side === 'sell' && x.date.slice(0, 4) === today.slice(0, 4)).length }; } catch (e) { console.error('Frontrunner tax rows skipped:', e.message); } }
   const cur = M.rows.at(-1) || {}, mc = cur.retPct ?? (cur.startEq && cur.endEq ? (cur.endEq / cur.startEq - 1) * 100 : null);
   const line = `${M.month}: ${mc == null ? 'n/a' : (mc >= 0 ? '+' : '') + mc.toFixed(1) + '%'} | realized ${(cur.realized || 0) >= 0 ? '+' : '-'}$${Math.abs(cur.realized || 0).toFixed(2)} | ${cur.trades || 0} trades, ${cur.wins || 0} wins${M.tax && M.tax.set_aside > 0 ? ` | set aside ~$${M.tax.set_aside.toFixed(0)} for tax` : ''}`;
   await notifyImage(`Dip bot monthly report card (${M.month})`, await reportPng(monthlySvg(M)), line, M.rows.map((m) => `${m.month}: $${(m.startEq || 0).toFixed(2)} -> $${(m.endEq || 0).toFixed(2)}, realized ${(m.realized || 0).toFixed(2)}, ${m.trades} trades`).join('\n'), { priority: 3, tags: 'bar_chart' });
@@ -728,6 +730,17 @@ async function cmdLedgerBackfill() {
   console.log(`added ${rows.length} fill(s) to ${ledgerPaths(HOME).tx}` + (rows.length ? ` (${rows[0].date_et} .. ${rows.at(-1).date_et})` : ''));
   console.log('Note: sells whose buy happened before the oldest order Robinhood lists have a blank realized P/L.');
 }
+// year-end check against Robinhood's 1099: every sale with date bought, date sold, proceeds, cost, gain, possible wash sale
+function cmdTaxExport() {
+  const year = /^\d{4}$/.test(process.argv[3] || '') ? process.argv[3] : ny().date.slice(0, 4);
+  const L = loadLedger(HOME), T = taxExport(L.rows, year), out = join(L.P.dir, `tax-${year}.csv`);
+  writeFileSync(out, T.csv);
+  console.log(`${out}: ${T.rows.length} sale(s) in ${year}`);
+  console.log(`short-term: gains $${T.sum.gains.toFixed(2)}, losses $${T.sum.losses.toFixed(2)}, net $${T.sum.net.toFixed(2)}${T.sum.long ? ` | long-term net $${T.sum.long.toFixed(2)}` : ''}`);
+  if (T.sum.wash) console.log(`possible wash sales: $${T.sum.wash.toFixed(2)} of losses (bought the same stock again within 30 days)`);
+  if (T.sum.unknown) console.log(`${T.sum.unknown} sale(s) without a matching buy in the ledger (bought before it began): cost basis blank, see Robinhood's 1099`);
+  console.log("This is a cross-check. Robinhood's 1099-B is the official record for taxes.");
+}
 function cmdLedger() {
   const L = loadLedger(HOME);
   console.log(`transactions: ${L.P.tx} (${L.rows.length} rows)\ndaily:        ${L.P.day}\nlast 10:`);
@@ -751,14 +764,14 @@ function cmdStatus() {
 
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), 'ledger-backfill': cmdLedgerBackfill, ledger: cmdLedger, preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
+  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), 'ledger-backfill': cmdLedgerBackfill, ledger: cmdLedger, 'tax-export': cmdTaxExport, preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
     'ntfy-test': () => notify('Dip bot: test alert', 'If you see this on your phone, alerts from the VM work. ' + new Date().toISOString()),
     'report-test': async () => {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
       const R = sampleReport(); await notifyImage('SAMPLE ' + reportTitle(R), await reportPng(reportSvg(R)), 'Sample of the new end-of-day table (made-up AMD buy price)', reportText(R), { priority: 2, tags: 'white_check_mark' });
     },
     halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|tax-export [year]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });

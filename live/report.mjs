@@ -248,6 +248,7 @@ export function monthlySvg(M) {
     S.table([{ h: 'Gains', w: 20 }, { h: 'Losses', w: 18 }, { h: 'Wash sales', w: 22 }, { h: 'Net taxable', w: 20 }, { h: `Tax at ${Math.round(T.rate * 100)}%`, w: 18 }],
       [[{ v: money(T.gains, true), c: C.green }, { v: T.losses ? '-' + money(T.losses).replace('-', '') : money(0), c: T.losses ? C.red : C.muted }, { v: T.washed ? money(T.washed) + (T.wash_symbols.length ? ' (' + T.wash_symbols.slice(0, 3).join(', ') + ')' : '') : '—', c: C.muted }, { v: money(T.net, true), c: tone(T.net), b: true }, { v: money(T.set_aside), c: T.set_aside > 0 ? C.amber : C.muted, b: true }]]);
     S.note(T.net > 0 ? `Keep about ${money(T.set_aside)} aside for taxes. All bot trades are short-term (taxed like salary); Texas has no state tax.` : 'No net gain yet this year, so nothing to set aside. Unused losses can offset gains later.', C.muted, 14);
+    if (T.fr_trades) S.note(`Includes the Frontrunner slice's ${T.fr_trades} sale(s) this year (taxes are owed on the whole account).`, C.muted, 14);
     if (T.washed) S.note('Wash sales: losses on stocks bought again within 30 days don\'t lower this year\'s tax (they move into the new shares).', C.muted, 14); }
   const dep = M.rows.reduce((a, m) => a + (m.flows || 0), 0);
   if (dep) S.note(`Deposits/withdrawals so far: ${money(dep, true)} (not counted as profit)`, C.muted, 14);

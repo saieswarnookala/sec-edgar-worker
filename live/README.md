@@ -102,3 +102,6 @@ date and time (ET), bot (`dip`, `frontrunner`, `other` = placed by hand), symbol
 `daily.csv` next to it has one row per day: account total, dip bot value and cash, Frontrunner slice, money added, positions.
 `node live-dip.mjs ledger-backfill` adds older fills Robinhood still lists; `node live-dip.mjs ledger` shows the last rows.
 For taxes, Robinhood's 1099 is the official record.
+`node live-dip.mjs tax-export [year]` writes `ledger/tax-YEAR.csv` (Form 8949 style: date bought, date sold, proceeds,
+cost, gain, short/long, possible wash sale) to check against Robinhood's 1099-B. The monthly card's tax set-aside
+includes the Frontrunner slice's sales.
