@@ -75,3 +75,38 @@ export function writeLedger(home, orders, opts = {}, day = null) {
   }
   return rows;
 }
+
+// ---- taxes ----
+/** Frontrunner rows of the transactions ledger, in the shape taxYTD() reads ({ date, side, symbol, pl }) */
+export const frTaxRows = (rows) => rows.filter((r) => r.bot === 'frontrunner').map((r) => ({ date: r.date_et, side: r.side, symbol: r.symbol, pl: r.realized_pl_usd === '' || r.realized_pl_usd == null ? null : +r.realized_pl_usd }));
+
+export const TAX_COLS = ['description', 'date_acquired', 'date_sold', 'proceeds_usd', 'cost_basis_usd', 'gain_loss_usd', 'term', 'possible_wash_sale', 'bots', 'order_id'];
+const dnum = (d) => Date.parse(d + 'T12:00:00Z') / 86400e3;
+/** Form 8949-style rows for `year` from the transactions ledger. Lots are matched first in, first out across the whole
+ *  account (how the IRS and Robinhood see it), not per bot. A loss sale with another buy of the same stock within 30 days
+ *  (before or after, other than the shares it closed) is flagged as a possible wash sale; nothing is adjusted. */
+export function taxExport(rows, year) {
+  const tx = [...rows].sort((a, b) => (a.date_et + a.time_et < b.date_et + b.time_et ? -1 : 1)), lots = {}, out = [];
+  const buys = tx.filter((r) => r.side === 'buy');
+  for (const r of tx) {
+    const qty = +r.quantity, px = +r.avg_price;
+    if (!(qty > 0) || !(px > 0)) continue;
+    if (r.side === 'buy') { (lots[r.symbol] ||= []).push({ qty, px, date: r.date_et, id: r.order_id, bot: r.bot }); continue; }
+    let left = qty, cost = 0; const used = [], L = lots[r.symbol] || [];
+    while (left > 1e-9 && L.length) { const take = Math.min(left, L[0].qty); cost += take * L[0].px; used.push(L[0]); L[0].qty -= take; left -= take; if (L[0].qty <= 1e-9) L.shift(); }
+    if (r.date_et.slice(0, 4) !== String(year)) continue;
+    const known = left <= 1e-6, proceeds = qty * px, gain = known ? proceeds - cost : null;
+    const acq = [...new Set(used.map((u) => u.date))], held = known && acq.length ? Math.max(...used.map((u) => dnum(r.date_et) - dnum(u.date))) : null;
+    const ids = new Set(used.map((u) => u.id)), t = dnum(r.date_et);
+    const wash = gain != null && gain < 0 && buys.some((b) => b.symbol === r.symbol && !ids.has(b.order_id) && Math.abs(dnum(b.date_et) - t) <= 30);
+    out.push({ description: `${+qty.toFixed(6)} sh ${r.symbol}`, date_acquired: !known ? '' : acq.length === 1 ? acq[0] : 'VARIOUS', date_sold: r.date_et,
+      proceeds_usd: +proceeds.toFixed(2), cost_basis_usd: known ? +cost.toFixed(2) : '', gain_loss_usd: gain == null ? '' : +gain.toFixed(2),
+      term: held == null ? '' : held > 365 ? 'long' : 'short', possible_wash_sale: wash ? 'yes' : '', bots: [...new Set([r.bot, ...used.map((u) => u.bot)])].join('+'), order_id: r.order_id });
+  }
+  const st = out.filter((x) => x.term === 'short' && x.gain_loss_usd !== ''), sum = {
+    gains: st.filter((x) => x.gain_loss_usd > 0).reduce((a, x) => a + x.gain_loss_usd, 0), losses: -st.filter((x) => x.gain_loss_usd < 0).reduce((a, x) => a + x.gain_loss_usd, 0),
+    long: out.filter((x) => x.term === 'long').reduce((a, x) => a + x.gain_loss_usd, 0), wash: -out.filter((x) => x.possible_wash_sale).reduce((a, x) => a + x.gain_loss_usd, 0),
+    unknown: out.filter((x) => x.cost_basis_usd === '').length };
+  sum.net = sum.gains - sum.losses;
+  return { rows: out, sum, csv: [TAX_COLS.join(','), ...out.map((x) => csvLine(TAX_COLS, x))].join('\n') + '\n' };
+}
