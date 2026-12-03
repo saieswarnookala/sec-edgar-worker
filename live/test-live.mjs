@@ -585,7 +585,7 @@ if (!mode) {
     rebalances: [{ day: '2026-12-01', equity: 100000, hold: ['A', 'B'] }] };
   const r = botRow('Momentum', st);
   if (!(Math.abs(r.sincePct - 4.03) < 1e-9 && Math.abs(r.todayPct - 1) < 1e-9 && Math.abs(r.vsNiftyPct - 5.03) < 1e-9 && r.n === 2 && Math.abs(r.niftyTodayPct + 1.980198) < 1e-5)) throw new Error('botRow ' + JSON.stringify(r));
-  const m = movers(st); if (!(m.rows[0].s === 'A' && Math.abs(m.rows[0].pct - 10) < 1e-9 && m.rows[1].pct === -10)) throw new Error('movers');
+  const m = movers(st); if (!(m.rows[0].s === 'A' && Math.abs(m.rows[0].pct - 10) < 1e-9 && Math.abs(m.rows[1].pct + 10) < 1e-9)) throw new Error('movers');
   const D = cardData({ mom: st, mom200: st, alpha: null, alphaF: null }, '2026-12-02'); if (!(D.bots.length === 2 && D.date === '2026-12-02' && /January/.test(D.next[0]))) throw new Error('cardData');
   console.log('ok   India momentum daily card numbers');
 }
