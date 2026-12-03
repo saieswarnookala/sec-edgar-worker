@@ -170,19 +170,36 @@
    "twin_orders": [
     "SELL BF.B (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-03",
+   "equity": 10316.1,
+   "twin_equity": 9987.24,
+   "spy": 738.51,
+   "park": "CASH",
+   "stock_signals": 4,
+   "etf_signals": [],
+   "intraday_checks": 35,
+   "intraday_orders": [
+    "10:00 SELL SWKS (+5.16%, target)",
+    "10:00 BUY $1023 UHS (dip -10.61%, during the day)",
+    "10:00 BUY $1023 TSCO (dip -10.22%, during the day)",
+    "10:15 BUY $1021 FISV (dip -11.47%, during the day)",
+    "10:30 BUY $1019 WDAY (dip -10.35%, during the day)",
+    "10:30 BUY $1019 HCA (dip -10.17%, during the day)"
+   ],
+   "orders": [
+    "SELL DLTR (bounced above 5-day average)",
+    "BUY $1032 GDDY (dip -10.3%)"
+   ],
+   "twin_orders": [
+    "BUY $999 FISV (dip -11.3%)",
+    "BUY $999 UHS (dip -11.2%)",
+    "BUY $999 GDDY (dip -10.3%)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-11-24T17:55:35.999Z",
-   "ny_time": "12:55",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10137.7,
-   "orders": []
-  },
   {
    "at": "2026-11-24T18:00:36.940Z",
    "ny_time": "13:00",
@@ -2720,10 +2737,29 @@
    "park": "CASH",
    "equity": 10298.25,
    "orders": []
+  },
+  {
+   "at": "2026-12-03T20:45:39.854Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [
+    "EBAY",
+    "FISV",
+    "GDDY",
+    "UHS"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10316.1,
+   "twin_equity": 9987.24,
+   "orders": [
+    "SELL DLTR (bounced above 5-day average)",
+    "BUY $1032 GDDY (dip -10.3%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 178.8853011165868,
+  "cash": 214.20729471158666,
   "positions": [
    {
     "symbol": "WST",
@@ -2758,15 +2794,6 @@
     "qty": 9.299411,
     "entry_px": 110.5,
     "dip_pct": -10.35,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "DLTR",
-    "entry_date": "2026-12-02",
-    "qty": 7.225106,
-    "entry_px": 143.24,
-    "dip_pct": -10.25,
     "size_pct": 10,
     "bought_intraday": true
    },
@@ -2814,6 +2841,14 @@
     "dip_pct": -10.17,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.583323,
+    "entry_px": 97.475,
+    "dip_pct": -10.3,
+    "size_pct": 10
    }
   ],
   "park": {},
@@ -2921,12 +2956,20 @@
     "exit_date": "2026-12-03",
     "ret_pct": 5.16,
     "reason": "target +5% during the day"
+   },
+   {
+    "symbol": "DLTR",
+    "kind": "stock",
+    "entry_date": "2026-12-02",
+    "exit_date": "2026-12-03",
+    "ret_pct": 3.09,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-03T20:30:49.202Z",
+ "updated": "2026-12-03T20:45:39.854Z",
  "twin": {
-  "cash": 6098.539452764999,
+  "cash": 3102.3672946799984,
   "positions": [
    {
     "symbol": "HRL",
@@ -2958,6 +3001,30 @@
     "qty": 10.717019,
     "entry_px": 95.315,
     "dip_pct": -11.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 18.211599,
+    "entry_px": 54.84,
+    "dip_pct": -11.3,
+    "size_pct": 10
+   },
+   {
+    "symbol": "UHS",
+    "entry_date": "2026-12-03",
+    "qty": 5.713524,
+    "entry_px": 174.8,
+    "dip_pct": -11.2,
+    "size_pct": 10
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.245951,
+    "entry_px": 97.475,
+    "dip_pct": -10.3,
     "size_pct": 10
    }
   ],
