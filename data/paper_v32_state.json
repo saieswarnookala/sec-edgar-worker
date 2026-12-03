@@ -174,22 +174,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-23T18:15:41.907Z",
-   "ny_time": "13:15",
-   "phase": "intraday",
-   "stock_signals": [
-    "CNC",
-    "ELV",
-    "HUM"
-   ],
-   "etf_signals": [
-    "XLE"
-   ],
-   "park": "IEF",
-   "equity": 9988.79,
-   "orders": []
-  },
-  {
    "at": "2026-11-23T18:30:39.902Z",
    "ny_time": "13:30",
    "phase": "intraday",
@@ -2694,6 +2678,20 @@
     "BUY $1019 WDAY (dip -10.35%, during the day)",
     "BUY $1019 HCA (dip -10.17%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-03T15:45:39.667Z",
+   "ny_time": "10:45",
+   "phase": "intraday",
+   "stock_signals": [
+    "FISV",
+    "HCA",
+    "TSCO"
+   ],
+   "etf_signals": [],
+   "park": "CASH",
+   "equity": 10214.88,
+   "orders": []
   }
  ],
  "vs": {
@@ -2898,7 +2896,7 @@
    }
   ]
  },
- "updated": "2026-12-03T15:30:43.252Z",
+ "updated": "2026-12-03T15:45:39.667Z",
  "twin": {
   "cash": 6098.539452764999,
   "positions": [
