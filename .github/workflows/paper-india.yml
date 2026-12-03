@@ -14,8 +14,8 @@ on:
         description: 'Run even outside its time window / non-session day (uses the latest prices)'
         default: ''
       notify:
-        description: 'Send the phone alert (yes/no)'
-        default: 'yes'
+        description: 'Phone alerts are off for the India dip bot (Dec 2). force = send this run anyway'
+        default: 'no'
 permissions:
   contents: write
 concurrency:
@@ -36,7 +36,7 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '45 2 * * 1-5' && 'morning' || 'close') || (inputs.bot == 'morning' && 'morning' || (inputs.bot == 'A' && 'open' || 'close')) }}
           FORCE: ${{ inputs.force }}
-          NO_NOTIFY: ${{ inputs.notify == 'no' && '1' || '' }}
+          NO_NOTIFY: ${{ inputs.notify == 'force' && '' || '1' }}   # Dec 2: Sai turned the India dip bot's alerts off (it keeps running and saving)
           NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
         run: |
           echo "India bot MODE=$MODE"

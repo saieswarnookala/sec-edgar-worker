@@ -68,8 +68,12 @@ def ext(dates):
     n = IP.yahoo("^NSEI", "2023-01-01").reindex(dates).ffill(); g = IP.yahoo("GOLDBEES.NS", "2023-01-01").reindex(dates).ffill()
     return n, g
 def notify(title, body):
+    if os.environ.get("NO_NOTIFY"): print("[no ntfy]", title, "\n" + body); return
+    if os.environ.get("ALERT_FILE"):    # Dec 2: sent as an image card by scripts/india-card.mjs after the run
+        f = os.environ["ALERT_FILE"]; a = json.load(open(f)) if os.path.exists(f) else []
+        json.dump(a + [{"title": title, "body": body}], open(f, "w")); print("[alert queued]", title); return
     topic = os.environ.get("NTFY_TOPIC_INDIA")
-    if not topic or os.environ.get("NO_NOTIFY"): print("[no ntfy]", title, "\n" + body); return
+    if not topic: print("[no ntfy]", title, "\n" + body); return
     try: urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode(), headers={"Title": title.encode("ascii", "ignore").decode(), "Priority": "high", "Tags": "india,rocket"}), timeout=30); print("ntfy sent")
     except Exception as e: print("ntfy failed", e)
 def equity(st): return st["cash"] + sum(st["holdings"].values())

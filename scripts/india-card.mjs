@@ -1,0 +1,64 @@
+// India momentum paper bots -> phone, as image cards (same look as the live dip bot's cards).
+//  1) queued alerts (reshuffles, crash filter) from ALERT_FILE, each as an alert card
+//  2) the daily card: Momentum, Momentum + 200-day filter, Alpha 50, Alpha + filter vs the Nifty 50
+// Sends to NTFY_TOPIC_INDIA only (never the US topic). DRY=1 writes india-card.png and sends nothing.
+// Run after scripts/paper_india_mom.py / paper_india_alpha.py:  node scripts/india-card.mjs
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { indiaSvg, alertSvg, reportPng } from '../live/report.mjs';
+
+const E = process.env, TOPIC = E.NTFY_TOPIC_INDIA, DRY = E.DRY === '1';
+const load = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
+const istDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+async function send(title, png, line, fallback, priority = 3) {
+  if (DRY || !TOPIC) { console.log(`[${DRY ? 'dry' : 'no NTFY_TOPIC_INDIA'}] ${title}\n${fallback}`); return; }
+  const ascii = (s) => String(s).replace(/[^\x20-\x7E]/g, '-');
+  for (let i = 1; i <= 3; i++) {
+    try {
+      const r = png ? await fetch(`https://ntfy.sh/${TOPIC}`, { method: 'PUT', body: png, headers: { Title: ascii(title), Message: ascii(line).slice(0, 900), Filename: 'india.png', Priority: String(priority), Tags: 'flag-in' }, signal: AbortSignal.timeout(20000) })
+        : await fetch(`https://ntfy.sh/${TOPIC}`, { method: 'POST', body: fallback, headers: { Title: ascii(title), Priority: String(priority) }, signal: AbortSignal.timeout(20000) });
+      if (r.ok) { console.log('sent:', title); return; }
+      console.error(`ntfy HTTP ${r.status} (try ${i})`);
+    } catch (e) { console.error(`ntfy failed (try ${i}):`, e.message); }
+    await new Promise((res) => setTimeout(res, 4000 * i));
+  }
+}
+
+/** one bot's numbers from its state file */
+export function botRow(name, st, base) {
+  const h = st?.history || []; if (!h.length) return null;
+  const last = h.at(-1), prev = h.at(-2), start = base ?? 1e6;
+  const sincePct = (last.equity / start - 1) * 100, niftySince = (last.nifty / h[0].nifty - 1) * 100;
+  return { name, value: last.equity, todayPct: prev ? (last.equity / prev.equity - 1) * 100 : null, sincePct, vsNiftyPct: sincePct - niftySince, n: Object.keys(st.holdings || {}).length,
+    day: last.day, niftySincePct: niftySince, niftyTodayPct: prev ? (last.nifty / prev.nifty - 1) * 100 : null, start: st.start || h[0].day };
+}
+/** biggest moves in the momentum basket since its last reshuffle (holding value vs the amount put in) */
+export function movers(st, k = 3) {
+  const rec = (st?.rebalances || []).at(-1); if (!rec || !rec.hold?.length) return null;
+  const put = rec.equity / rec.hold.length, rows = Object.entries(st.holdings || {}).map(([s, v]) => ({ s, pct: (v / put - 1) * 100 })).sort((a, b) => b.pct - a.pct);
+  if (rows.length <= 2 * k) return { title: `Momentum stocks since the ${rec.day} reshuffle`, rows };
+  return { title: `Momentum: best and worst ${k} since the ${rec.day} reshuffle`, rows: [...rows.slice(0, k), ...rows.slice(-k)] };
+}
+export function cardData(states, today) {
+  const bots = [['Momentum', states.mom], ['Momentum + filter', states.mom200], ['Alpha 50', states.alpha], ['Alpha 50 + filter', states.alphaF]]
+    .map(([n, s]) => botRow(n, s)).filter(Boolean);
+  if (!bots.length) return null;
+  const d = new Date(today + 'T12:00:00Z'), nm = MONTHS[(d.getUTCMonth() + 1) % 12], q = [1, 4, 7, 10].find((m) => m > d.getUTCMonth() + 1) ?? 1;
+  return { date: bots[0].day, start: bots[0].start, niftySincePct: bots[0].niftySincePct, niftyTodayPct: bots[0].niftyTodayPct, bots, movers: movers(states.mom),
+    next: [`Next reshuffle: Momentum on the first trading day of ${nm}, Alpha 50 in ${MONTHS[q - 1]}.`, 'The filter twins move to gold or a liquid fund only when the Nifty is below its average.', 'Paper money only: no orders are placed.'] };
+}
+
+async function main() {
+  const queued = load(E.ALERT_FILE || '/tmp/india_alerts.json') || [];
+  for (const a of queued) await send(a.title, await reportPng(alertSvg({ title: a.title, body: a.body, priority: 4, brand: 'India momentum · Alert', when: istDate(), footer: 'Sentinel · India paper bots · virtual money' })), a.body.split('\n')[0], a.body, 4);
+  const states = { mom: load('data/paper_india_mom_state.json'), mom200: load('data/paper_india_mom200_state.json'), alpha: load('data/paper_india_alpha_state.json'), alphaF: load('data/paper_india_alpha_filter_state.json') };
+  const D = cardData(states, istDate());
+  if (!D) return console.log('no India momentum state yet');
+  if (D.date !== istDate() && E.FORCE !== '1') return console.log(`no new NSE day (last ${D.date}); daily card skipped`);
+  const png = await reportPng(indiaSvg(D)), b = D.bots[0];
+  if (DRY && png) writeFileSync('india-card.png', png);
+  const line = `Momentum Rs ${Math.round(b.value).toLocaleString('en-IN')} (${b.todayPct >= 0 ? '+' : ''}${b.todayPct?.toFixed(2)}% today, ${b.sincePct >= 0 ? '+' : ''}${b.sincePct.toFixed(2)}% since start) vs Nifty ${D.niftySincePct >= 0 ? '+' : ''}${D.niftySincePct.toFixed(2)}%`;
+  await send(`India momentum ${D.date}`, png, line, [line, ...D.bots.slice(1).map((x) => `${x.name}: Rs ${Math.round(x.value).toLocaleString('en-IN')} (${x.sincePct.toFixed(2)}%)`)].join('\n'), 2);
+}
+if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1); });

@@ -188,10 +188,10 @@ const ALERT_LEVEL = (p) => (p >= 5 ? ['ACTION NEEDED', C.red] : p === 4 ? ['NEED
 /** any plain alert as a Sentinel card. A = { title, body, priority, when } */
 export function alertSvg(A) {
   const S = sheet(), [label, color] = ALERT_LEVEL(A.priority ?? 3);
-  S.brand('Dip bot · Alert', A.when || '');
+  S.brand(A.brand || 'Dip bot · Alert', A.when || '');
   S.banner(label, String(A.title || '').replace(/^Dip bot( v3\.2)?:\s*/i, ''), color);
   S.lines(A.body);
-  return S.svg('Sentinel · dip strategy v3.2 · alert');
+  return S.svg(A.footer || 'Sentinel · dip strategy v3.2 · alert');
 }
 /** PNG bytes, or null when the optional renderer / fonts are not installed */
 export async function reportPng(svg) {
@@ -269,6 +269,23 @@ export function watchSvg(D) {
   if (D.etfs?.length) S.note('ETFs closest (buy at -5% in 5 days): ' + D.etfs.map((x) => `${x.s} ${pct(x.r5 * 100)}`).join('   '));
   S.note('Checked again every 15 minutes until 20 min before the close; buys happen automatically.');
   return S.svg('Sentinel · watch list · "buys below" assumes SPY stays where it is');
+}
+/** India momentum paper bots, daily card. D = { date, bots: [{ name, value, todayPct, sincePct, vsNiftyPct, n }], niftySincePct, niftyTodayPct, start,
+ *  movers: { title, rows: [{ s, pct }] } | null, next: [string] }   (virtual rupees, no broker) */
+export function indiaSvg(D) {
+  const S = sheet(), rs = (v) => (v == null ? 'n/a' : 'Rs ' + Math.round(v).toLocaleString('en-IN')), lead = D.bots[0] || {};
+  S.brand('India momentum · paper bots', `${dateLabel(D.date)} · after the NSE close`);
+  S.kpis([{ label: 'Momentum', value: rs(lead.value), sub: `${pct(lead.todayPct)} today` }, { label: 'Since start', value: pct(lead.sincePct), color: tone(lead.sincePct), sub: `from Rs 10 lakh, ${dateLabel(D.start).replace(/^\w+, /, '')}` },
+    { label: 'Vs Nifty 50', value: pct(lead.vsNiftyPct), color: tone(lead.vsNiftyPct), sub: `Nifty ${pct(D.niftySincePct)} since start` }, { label: 'Nifty today', value: pct(D.niftyTodayPct), color: tone(D.niftyTodayPct) }]);
+  S.section('Bots', { v: 'virtual Rs 10 lakh each, no broker', c: C.dim });
+  S.table([{ h: 'Bot', w: 26, a: 'start' }, { h: 'Value', w: 20 }, { h: 'Today', w: 12 }, { h: 'Since start', w: 15 }, { h: 'Vs Nifty', w: 14 }, { h: 'Stocks', w: 10 }],
+    D.bots.map((b) => [{ v: b.name }, { v: rs(b.value) }, { v: pct(b.todayPct), c: tone(b.todayPct) }, { v: pct(b.sincePct), c: tone(b.sincePct) }, { v: pct(b.vsNiftyPct), c: tone(b.vsNiftyPct) }, { v: String(b.n), c: C.muted }]));
+  if (D.movers?.rows?.length) {
+    S.section(D.movers.title);
+    S.table([{ h: 'Stock', w: 50, a: 'start' }, { h: 'Change', w: 50 }], D.movers.rows.map((r) => [{ v: r.s }, { v: pct(r.pct), c: tone(r.pct) }]));
+  }
+  for (const n of D.next || []) S.note(n, C.muted, 15);
+  return S.svg('Sentinel · India paper bots · virtual money');
 }
 /** sell targets per holding (read-only card). D = { today, time, rows: [{ s, entry_px, px, pl, target, avg5, age, maxHold, status, hot }] } */
 export function targetsSvg(D) {
