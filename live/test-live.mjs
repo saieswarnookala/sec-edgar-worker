@@ -589,3 +589,43 @@ if (!mode) {
   const D = cardData({ mom: st, mom200: st, alpha: null, alphaF: null }, '2026-12-02'); if (!(D.bots.length === 2 && D.date === '2026-12-02' && /January/.test(D.next[0]))) throw new Error('cardData');
   console.log('ok   India momentum daily card numbers');
 }
+
+// earnings filter: same windows as the backtest (reaction day in the last 5 / next 5 trading days), sources, fail-safe
+{
+  const { reactionIndex, windowReason, parseNasdaq, parseSec, earningsSkips } = await import('./earnings.mjs');
+  const { dropEarnings } = await import('./live-dip.mjs');
+  const { formatTradeAlert } = await import('./orders.mjs');
+  const days = ['2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-07', '2026-12-08', '2026-12-09'];
+  if (reactionIndex(days, '2026-11-25', 'post') !== 4 || reactionIndex(days, '2026-11-26', 'pre') !== 4 || reactionIndex(days, '2026-11-25', 16 * 60) !== 4 || reactionIndex(days, '2026-11-25', 15 * 60) !== 3) throw new Error('reaction day');
+  const W = (date, when) => windowReason(days, '2026-11-30', [{ date, when }]);
+  if (!/^earnings due 12\/03 before the open/.test(W('2026-12-03', 'pre'))) throw new Error('HRL case: report 3 days after the buy must skip');   // Nov 30 buy, Dec 3 report
+  if (W('2026-12-07', 'pre') === null) throw new Error('k=5 ahead must skip');
+  if (W('2026-12-07', 'post') !== null || W('2026-12-08', 'pre') !== null) throw new Error('k=6 ahead must not skip');
+  if (!/just out/.test(W('2026-11-23', 'pre') || '') || !/just out/.test(W('2026-11-20', 'post') || '')) throw new Error('k=-4 past must skip');   // Nov 20 after the close reacts Nov 23
+  if (W('2026-11-20', 'pre') !== null) throw new Error('k=-5 past must not skip');
+  if (!/just out/.test(W('2026-11-30', 'pre') || '')) throw new Error('reported this morning = the dip is the news');
+  if (!/due 11\/30 after/.test(W('2026-11-30', 'post') || '')) throw new Error('reports tonight -> ahead');
+  if (W('2026-12-08', 'unknown') !== null || W('2026-12-07', 'unknown') === null) throw new Error('unknown time: earliest of pre/post');
+  const nq = parseNasdaq({ data: { rows: [{ symbol: 'HRL', time: 'time-pre-market' }, { symbol: 'BF.B', time: 'time-after-hours' }, { symbol: 'X', time: 'time-not-supplied' }] } });
+  if (JSON.stringify(nq) !== JSON.stringify([['HRL', 'pre'], ['BF.B', 'post'], ['X', 'unknown']])) throw new Error('nasdaq parse ' + JSON.stringify(nq));
+  if (parseNasdaq({ data: { rows: null } }).length !== 0) throw new Error('empty day');
+  const sec = parseSec({ filings: { recent: { form: ['8-K', '8-K', '10-Q', '8-K/A'], items: ['2.02,9.01', '5.07', '', '2.02'], acceptanceDateTime: ['2026-12-03T06:31:00.000Z', '2026-12-02T16:00:00.000Z', '2026-12-01T08:00:00.000Z', '2026-11-01T17:00:00.000Z'], filingDate: ['2026-12-03', '2026-12-02', '2026-12-01', '2026-11-01'] } } }, '2026-11-10');
+  if (!(sec.length === 1 && sec[0].date === '2026-12-03' && sec[0].when === 391)) throw new Error('sec parse ' + JSON.stringify(sec));
+  // end to end with fake sources
+  const resp = (ok, body) => ({ ok, status: ok ? 200 : 403, json: async () => body });
+  const fNasdaq = async (url) => resp(true, { data: { rows: /date=2026-12-03/.test(url) ? [{ symbol: 'HRL', time: 'time-pre-market' }] : [] } });
+  const R = await earningsSkips({ symbols: ['HRL', 'GDDY'], today: '2026-11-30', allDays: days, f: fNasdaq, now: Date.parse('2026-11-30T20:00:00Z') });
+  if (!(R.ok && /due 12\/03/.test(R.skip.HRL) && !R.skip.GDDY && R.status.sec.startsWith('off'))) throw new Error('end to end ' + JSON.stringify(R));
+  const down = await earningsSkips({ symbols: ['HRL'], today: '2026-11-30', allDays: days, f: async () => resp(false, {}), now: Date.parse('2026-11-30T20:00:00Z') });
+  if (!(down.ok === false && Object.keys(down.skip).length === 0 && /^down/.test(down.status.calendar))) throw new Error('no data -> skip nothing, not ok ' + JSON.stringify(down));
+  const fSec = async (url) => /company_tickers/.test(url) ? resp(true, { 0: { ticker: 'HRL', cik_str: 48465 } }) : /submissions/.test(url)
+    ? resp(true, { filings: { recent: { form: ['8-K'], items: ['2.02'], acceptanceDateTime: ['2026-11-26T07:00:00.000Z'], filingDate: ['2026-11-26'] } } }) : resp(false, {});
+  const S2 = await earningsSkips({ symbols: ['HRL'], today: '2026-11-30', allDays: days, f: fSec, ua: 'test x@y.z', now: Date.parse('2026-11-30T20:00:00Z') });
+  if (!(S2.ok && /just out \(11\/26, SEC 8-K\)/.test(S2.skip.HRL || '') && /^down/.test(S2.status.calendar))) throw new Error('SEC alone works ' + JSON.stringify(S2));
+  const sc = dropEarnings({ HRL: -0.12, GDDY: -0.1 }, { HRL: 'x' }); if (Object.keys(sc).join() !== 'GDDY') throw new Error('drop');
+  const A = formatTradeAlert({ mode: 'live', today: '2026-11-30', time: '15:47', planBuys: ['GDDY'], frac: {}, prices: {}, signals: [['HRL', -0.12], ['GDDY', -0.1]], earnSkip: { HRL: 'earnings due 12/03 before the open' },
+    keep: [], orders: [{ side: 'buy', symbol: 'GDDY', dollars: 400, why: 'dip' }], placed: [{ side: 'buy', symbol: 'GDDY', dollars: 400, why: 'dip' }], failed: [], skipped: [], account: 4000, slots: 10 });
+  const hr = A.data.picked.find((p) => p.symbol === 'HRL');
+  if (!(hr && hr.decision === 'skip: earnings due 12/03 before the open' && A.body.includes('HRL') && A.body.includes('earnings due 12/03'))) throw new Error('card shows the earnings skip ' + JSON.stringify(hr));
+  console.log('ok   earnings filter: backtest windows (-4..+5 trading days), HRL case, Nasdaq/SEC parsing, no data -> no skip');
+}

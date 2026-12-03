@@ -105,3 +105,12 @@ For taxes, Robinhood's 1099 is the official record.
 `node live-dip.mjs tax-export [year]` writes `ledger/tax-YEAR.csv` (Form 8949 style: date bought, date sold, proceeds,
 cost, gain, short/long, possible wash sale) to check against Robinhood's 1099-B. The monthly card's tax set-aside
 includes the Frontrunner slice's sales.
+
+## Earnings filter (Dec 3, 2026)
+The bot skips a dip when the stock's earnings reaction day is in the last 5 or the next 5 trading days (the drop is the
+news, or results land during the hold). Backtest v3.2 2016-2026: 30.5%/yr, worst drop -16.8% -> 31.8%, -15.3%, about 25%
+fewer trades, beat 6 random-skip placebos; better in 6 of 11 years; no gain in the 1999-2026 daily test (see
+data/intraday_earncombo.json on research/earnings-ahead). Sources: Nasdaq's earnings calendar and SEC 8-K item 2.02
+(set `SEC_USER_AGENT="Your Name your@email"` in config.env). No data -> nothing skipped + one alert that day.
+Check: `node live-dip.mjs earnings HRL GDDY`. Off switch: `EARNINGS_FILTER=0`. The v3.2 paper bot keeps the old rules
+(no filter) as the comparison.

@@ -163,9 +163,10 @@ export function formatTradeAlert(o) {
   const whySkip = (s) => (!full && o.planBuys?.includes(s) && o.frac?.[s] === false
     ? `skip: Robinhood says no fractional shares for ${s}, and the ${usd(slotUsd)} slot can't buy 1 whole share${o.prices?.[s] ? ` (${usd(o.prices[s])})` : ''}`
     : whySkip0);
-  const picked = o.signals.slice(0, 12).map(([s, d]) => ({ symbol: s, move: pc(o.moves?.[s] != null && o.spy5 != null ? o.moves[s] - o.spy5 : d), decision: bought.has(s) ? 'BUY' : keepSet.has(s) ? 'skip: already own it' : whySkip(s).replace(/^skip: /, 'skip: ') }));
+  const earn = o.earnSkip || {};
+  const picked = o.signals.slice(0, 12).map(([s, d]) => ({ symbol: s, move: pc(o.moves?.[s] != null && o.spy5 != null ? o.moves[s] - o.spy5 : d), decision: bought.has(s) ? 'BUY' : keepSet.has(s) ? 'skip: already own it' : earn[s] ? 'skip: ' + earn[s] : whySkip(s).replace(/^skip: /, 'skip: ') }));
   if (o.signals.length > 12) picked.push({ symbol: `+${o.signals.length - 12} more`, move: '', decision: 'skipped: ' + whySkip0.replace(/^skip: /, '') });
-  o.signals.slice(0, 12).forEach(([s, d], i) => L.push(`   ${s} ${o.moves?.[s] != null && o.spy5 != null ? `${pc(o.moves[s])} (SPY ${pc(o.spy5)})` : pc(d)} -> ${bought.has(s) ? 'BUY' : keepSet.has(s) ? 'skip: already own it' : whySkip(s)}`));
+  o.signals.slice(0, 12).forEach(([s, d], i) => L.push(`   ${s} ${o.moves?.[s] != null && o.spy5 != null ? `${pc(o.moves[s])} (SPY ${pc(o.spy5)})` : pc(d)} -> ${bought.has(s) ? 'BUY' : keepSet.has(s) ? 'skip: already own it' : earn[s] ? 'skip: ' + earn[s] : whySkip(s)}`));
   if (o.signals.length > 12) L.push(`   +${o.signals.length - 12} more, all skipped: ${whySkip0.replace(/^skip: /, '')}`);
   if (o.heavyVolume?.length) L.push(`   ignored (panic-level volume): ${o.heavyVolume.join(', ')}`);
   L.push('', '2) ORDERS TRIGGERED');
