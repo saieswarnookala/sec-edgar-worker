@@ -11,6 +11,9 @@ on:
       notify:
         description: '0 = no phone alert this run'
         default: '1'
+      card:
+        description: 'force = send the daily card now even if there is no new NSE day'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -57,6 +60,7 @@ jobs:
         env:
           NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
           ALERT_FILE: /tmp/india_alerts.json
+          FORCE: ${{ inputs.card == 'force' && '1' || '' }}
         run: node scripts/india-card.mjs
       - name: Commit
         if: inputs.dry_run != '1'
