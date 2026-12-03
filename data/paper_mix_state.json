@@ -146,10 +146,23 @@
     "SELL BF.B dip (bounced above 5-day average)",
     "SELL TSN dip (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-03",
+   "equity": 10076.34,
+   "spy": 738.69,
+   "park": "CASH",
+   "dip_signals": 2,
+   "drift_signals": [],
+   "drift_signals_found": true,
+   "orders": [
+    "BUY $1008 FISV dip (dip -11.2%)",
+    "BUY $1008 GDDY dip (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 4097.2679167000015,
+  "cash": 2082.0007007200015,
   "positions": [
    {
     "symbol": "WMT",
@@ -198,6 +211,22 @@
     "qty": 10.6032,
     "entry_px": 95.29,
     "info": "dip -11.1%"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "dip",
+    "entry_date": "2026-12-03",
+    "qty": 18.347298,
+    "entry_px": 54.92,
+    "info": "dip -11.2%"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "dip",
+    "entry_date": "2026-12-03",
+    "qty": 10.347439,
+    "entry_px": 97.38,
+    "info": "dip -10.4%"
    }
   ],
   "park": {},
@@ -276,5 +305,5 @@
    }
   ]
  },
- "updated": "2026-12-02T20:25:40.345Z"
+ "updated": "2026-12-03T20:12:02.310Z"
 }

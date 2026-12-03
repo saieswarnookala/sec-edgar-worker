@@ -154,10 +154,26 @@
     "BUY $1045 AZO (dip -8.4%)",
     "BUY $1045 SWKS (dip -8%)"
    ]
+  },
+  {
+   "today": "2026-12-03",
+   "equity": 10493.55,
+   "spy": 738.69,
+   "park": "CASH",
+   "stock_signals": 21,
+   "etf_signals": [],
+   "orders": [
+    "SELL KR (bounced above 5-day average)",
+    "BUY $1049 UHS (dip -12.1%)",
+    "BUY $1049 FISV (dip -11.2%)",
+    "BUY $1049 GDDY (dip -10.4%)",
+    "BUY $1049 TSCO (dip -10%)",
+    "BUY $1049 DHI (dip -9.6%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 4240.503490840001,
+  "cash": 36.14146826000069,
   "positions": [
    {
     "symbol": "WST",
@@ -173,14 +189,6 @@
     "qty": 10.818596,
     "entry_px": 95.29,
     "dip_pct": -11.1,
-    "size_pct": 10
-   },
-   {
-    "symbol": "KR",
-    "entry_date": "2026-11-30",
-    "qty": 15.343116,
-    "entry_px": 67.19,
-    "dip_pct": -8.2,
     "size_pct": 10
    },
    {
@@ -205,6 +213,46 @@
     "qty": 13.585264,
     "entry_px": 76.92,
     "dip_pct": -8,
+    "size_pct": 10
+   },
+   {
+    "symbol": "UHS",
+    "entry_date": "2026-12-03",
+    "qty": 6.056706,
+    "entry_px": 173.255,
+    "dip_pct": -12.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 19.106968,
+    "entry_px": 54.92,
+    "dip_pct": -11.2,
+    "size_pct": 10
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.775875,
+    "entry_px": 97.38,
+    "dip_pct": -10.4,
+    "size_pct": 10
+   },
+   {
+    "symbol": "TSCO",
+    "entry_date": "2026-12-03",
+    "qty": 27.926938,
+    "entry_px": 37.575,
+    "dip_pct": -10,
+    "size_pct": 10
+   },
+   {
+    "symbol": "DHI",
+    "entry_date": "2026-12-03",
+    "qty": 7.158921,
+    "entry_px": 146.58,
+    "dip_pct": -9.6,
     "size_pct": 10
    }
   ],
@@ -345,8 +393,16 @@
     "exit_date": "2026-12-02",
     "ret_pct": 1.97,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "KR",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-03",
+    "ret_pct": 1.12,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-02T20:25:40.345Z"
+ "updated": "2026-12-03T20:12:02.310Z"
 }

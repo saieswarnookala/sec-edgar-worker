@@ -111,10 +111,22 @@
     "SELL BF.B (bounced above 5-day average)",
     "SELL TSN (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-03",
+   "equity": 10012.52,
+   "spy": 738.69,
+   "park": "CASH",
+   "stock_signals": 2,
+   "etf_signals": [],
+   "orders": [
+    "BUY $1001 FISV (dip -11.2%)",
+    "BUY $1001 GDDY (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 7043.32890576,
+  "cash": 5040.825813740001,
   "positions": [
    {
     "symbol": "WST",
@@ -138,6 +150,22 @@
     "qty": 10.60384,
     "entry_px": 95.29,
     "dip_pct": -11.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 18.231092,
+    "entry_px": 54.92,
+    "dip_pct": -11.2,
+    "size_pct": 10
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.281901,
+    "entry_px": 97.38,
+    "dip_pct": -10.4,
     "size_pct": 10
    }
   ],
@@ -217,5 +245,5 @@
    }
   ]
  },
- "updated": "2026-12-02T20:25:40.345Z"
+ "updated": "2026-12-03T20:12:02.310Z"
 }

@@ -185,10 +185,28 @@
     "SELL BF.B (bounced above 5-day average)",
     "SELL TSN (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-03",
+   "equity": 10071.58,
+   "twin_equity": 10071.58,
+   "spy": 738.69,
+   "park": "CASH",
+   "si_date": "20261113",
+   "dip_signals": 2,
+   "days_to_cover": {
+    "FISV": 2.36,
+    "GDDY": 3.9
+   },
+   "skipped": {},
+   "orders": [
+    "BUY $1007 FISV (dip -11.2%)",
+    "BUY $1007 GDDY (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 7102.370496194999,
+  "cash": 5088.055265294999,
   "positions": [
    {
     "symbol": "WST",
@@ -212,6 +230,22 @@
     "qty": 10.603908,
     "entry_px": 95.29,
     "dip_pct": -11.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 18.338631,
+    "entry_px": 54.92,
+    "dip_pct": -11.2,
+    "size_pct": 10
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.342551,
+    "entry_px": 97.38,
+    "dip_pct": -10.4,
     "size_pct": 10
    }
   ],
@@ -292,7 +326,7 @@
   ]
  },
  "twin": {
-  "cash": 7102.370496194999,
+  "cash": 5088.055265294999,
   "positions": [
    {
     "symbol": "WST",
@@ -316,6 +350,22 @@
     "qty": 10.603908,
     "entry_px": 95.29,
     "dip_pct": -11.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "FISV",
+    "entry_date": "2026-12-03",
+    "qty": 18.338631,
+    "entry_px": 54.92,
+    "dip_pct": -11.2,
+    "size_pct": 10
+   },
+   {
+    "symbol": "GDDY",
+    "entry_date": "2026-12-03",
+    "qty": 10.342551,
+    "entry_px": 97.38,
+    "dip_pct": -10.4,
     "size_pct": 10
    }
   ],
@@ -395,5 +445,5 @@
    }
   ]
  },
- "updated": "2026-12-02T20:25:40.345Z"
+ "updated": "2026-12-03T20:12:02.310Z"
 }

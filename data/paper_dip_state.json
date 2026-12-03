@@ -17,6 +17,18 @@
    "entry_date": "2026-11-30",
    "qty": 10,
    "dip_pct": -11.1
+  },
+  {
+   "symbol": "FISV",
+   "entry_date": "2026-12-03",
+   "qty": 17,
+   "dip_pct": -11.2
+  },
+  {
+   "symbol": "GDDY",
+   "entry_date": "2026-12-03",
+   "qty": 10,
+   "dip_pct": -10.4
   }
  ],
  "history": [
@@ -1471,7 +1483,171 @@
     "SELL 34 BF.B (bounced above 5-day average)",
     "SELL 15 TSN (bounced above 5-day average)"
    ]
+  },
+  {
+   "run": "2026-12-03T20:12:02.310Z",
+   "today": "2026-12-03",
+   "ny_time": "15:12",
+   "equity": 9866.8,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "FISV": {
+     "ratio": 0.91,
+     "today_est": 11173125
+    },
+    "GDDY": {
+     "ratio": 0.89,
+     "today_est": 1466286
+    },
+    "ABT": {
+     "ratio": 0.72,
+     "today_est": 9498073
+    },
+    "ACGL": {
+     "ratio": 0.63,
+     "today_est": 1048584
+    },
+    "AZO": {
+     "ratio": 0.64,
+     "today_est": 99378
+    },
+    "BAX": {
+     "ratio": 0.79,
+     "today_est": 4195237
+    },
+    "CAH": {
+     "ratio": 1.3,
+     "today_est": 1443672
+    },
+    "DG": {
+     "ratio": 1.5,
+     "today_est": 4479839
+    },
+    "DHI": {
+     "ratio": 0.54,
+     "today_est": 1141203
+    },
+    "EFX": {
+     "ratio": 0.56,
+     "today_est": 683685
+    },
+    "HCA": {
+     "ratio": 1.06,
+     "today_est": 906682
+    },
+    "JKHY": {
+     "ratio": 0.8,
+     "today_est": 1002620
+    },
+    "ORLY": {
+     "ratio": 0.97,
+     "today_est": 4421147
+    },
+    "PGR": {
+     "ratio": 0.98,
+     "today_est": 1698460
+    },
+    "PHM": {
+     "ratio": 0.86,
+     "today_est": 1122866
+    },
+    "SYK": {
+     "ratio": 0.8,
+     "today_est": 2066076
+    },
+    "TSCO": {
+     "ratio": 0.75,
+     "today_est": 6647486
+    },
+    "UHS": {
+     "ratio": 0.88,
+     "today_est": 376193
+    },
+    "VRTX": {
+     "ratio": 1.3,
+     "today_est": 786867
+    },
+    "WDAY": {
+     "ratio": 1.05,
+     "today_est": 2592949
+    },
+    "ZTS": {
+     "ratio": 0.99,
+     "today_est": 3875878
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 738.69,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {
+    "FISV": -0.11198038685449274,
+    "GDDY": -0.10448864728031515
+   },
+   "sells": [],
+   "buys": [
+    {
+     "symbol": "FISV",
+     "qty": 17,
+     "dip_pct": -11.2
+    },
+    {
+     "symbol": "GDDY",
+     "qty": 10,
+     "dip_pct": -10.4
+    }
+   ],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.472,
+    "equity": 10107.93,
+    "orders": 2
+   },
+   "etf_bot": {
+    "equity": 10115.07,
+    "twin_equity": 10071.58,
+    "etf_signals": 0,
+    "orders": 2
+   },
+   "mix_bot": {
+    "equity": 10076.34,
+    "drift_signals": 0,
+    "orders": 2
+   },
+   "short_bot": {
+    "equity": 10071.58,
+    "twin_equity": 10071.58,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 2
+   },
+   "bond_bot": {
+    "equity": 9975.5,
+    "twin_equity": 10035.11,
+    "park": "CASH",
+    "orders": 2
+   },
+   "v3_bot": {
+    "equity": 10012.52,
+    "park": "CASH",
+    "orders": 2
+   },
+   "v31_bot": {
+    "equity": 9955.9,
+    "drift": 2,
+    "orders": 2
+   },
+   "tuned_bot": {
+    "equity": 10493.55,
+    "signals": 21,
+    "orders": 6
+   },
+   "orders": [
+    "BUY 17 FISV (dip -11.2%)",
+    "BUY 10 GDDY (dip -10.4%)"
+   ]
   }
  ],
- "updated": "2026-12-02T20:25:40.345Z"
+ "updated": "2026-12-03T20:12:02.310Z"
 }
