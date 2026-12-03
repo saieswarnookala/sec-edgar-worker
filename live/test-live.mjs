@@ -577,3 +577,15 @@ if (!mode) {
   if (!(tax.gains === 130 && tax.set_aside === 31.2)) throw new Error('set-aside includes Frontrunner ' + JSON.stringify(tax));
   console.log('ok   taxes: Frontrunner in the set-aside; 8949-style export (account FIFO, wash flags, long/short, unknown basis)');
 }
+
+// India momentum daily card numbers
+{
+  const { botRow, movers, cardData } = await import('../scripts/india-card.mjs');
+  const st = { start: '2026-11-20', holdings: { A: 55000, B: 45000 }, history: [{ day: '2026-11-20', equity: 997000, nifty: 100 }, { day: '2026-12-01', equity: 1030000, nifty: 101 }, { day: '2026-12-02', equity: 1040300, nifty: 99 }],
+    rebalances: [{ day: '2026-12-01', equity: 100000, hold: ['A', 'B'] }] };
+  const r = botRow('Momentum', st);
+  if (!(Math.abs(r.sincePct - 4.03) < 1e-9 && Math.abs(r.todayPct - 1) < 1e-9 && Math.abs(r.vsNiftyPct - 5.03) < 1e-9 && r.n === 2 && Math.abs(r.niftyTodayPct + 1.980198) < 1e-5)) throw new Error('botRow ' + JSON.stringify(r));
+  const m = movers(st); if (!(m.rows[0].s === 'A' && Math.abs(m.rows[0].pct - 10) < 1e-9 && m.rows[1].pct === -10)) throw new Error('movers');
+  const D = cardData({ mom: st, mom200: st, alpha: null, alphaF: null }, '2026-12-02'); if (!(D.bots.length === 2 && D.date === '2026-12-02' && /January/.test(D.next[0]))) throw new Error('cardData');
+  console.log('ok   India momentum daily card numbers');
+}
