@@ -27,6 +27,7 @@ import { addToLedger, backfillLedger, mergeLedger, weeklyData, monthlyData, week
 import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
 import { writeLedger, ledgerPaths, loadLedger, frTaxRows, taxExport } from './ledger.mjs';
+import { earningsSkips } from './earnings.mjs';
 import { gatherSignalsRH, compareSignals, shadowAlert } from './rh-data.mjs';
 
 // Read ~/.sentinel-live/config.env ourselves. systemd's EnvironmentFile keeps inline "# comments" as part of the value
@@ -123,6 +124,23 @@ const api = async (base, path) => { const r = await fetch(base + path, { headers
 // Market calendar; also remembers each day's real closing time (half days close at 13:00 ET).
 const closeMins = {};
 const tradingDays = async (today) => (await api(PAPER, `/v2/calendar?start=${new Date(Date.now() - 400 * 86400e3).toISOString().slice(0, 10)}&end=${today}`)).map((c) => { const [hh, mm] = String(c.close || '16:00').split(':'); closeMins[c.date] = +hh * 60 + +mm; return c.date; });
+const tradingDaysAhead = async (today) => (await api(PAPER, `/v2/calendar?start=${new Date(Date.parse(today + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10)}&end=${new Date(Date.parse(today + 'T12:00:00Z') + 21 * 86400e3).toISOString().slice(0, 10)}`)).map((c) => c.date);
+// Earnings filter (Dec 3): drop dips whose earnings reaction day is within the last 5 / next 5 trading days (live/earnings.mjs).
+// EARNINGS_FILTER=0 in config.env turns it off. If no data source answers, nothing is skipped and one alert goes out that day.
+export function dropEarnings(scores, skip) { return Object.fromEntries(Object.entries(scores || {}).filter(([s]) => !skip[s])); }
+async function earnFilter(state, today, days, symbols) {
+  if (E.EARNINGS_FILTER === '0' || !symbols.length) return { skip: {}, status: { off: E.EARNINGS_FILTER === '0' } };
+  try {
+    const allDays = [...days, ...(await tradingDaysAhead(today))];
+    const r = await earningsSkips({ symbols, today, allDays, home: HOME, ua: E.SEC_USER_AGENT || '' });
+    if (!r.ok && state.earn_alert_day !== today) { state.earn_alert_day = today; await notify('Dip bot: earnings filter has no data today', `Neither the earnings calendar nor SEC answered (${r.status.calendar}; SEC ${r.status.sec}). Dips are bought without the earnings check until it works again.`, { priority: 3 }); }
+    return r;
+  } catch (e) {
+    if (state.earn_alert_day !== today) { state.earn_alert_day = today; await notify('Dip bot: earnings filter error', `${e.message}. Dips are bought without the earnings check today.`, { priority: 3 }); }
+    return { skip: {}, status: { error: e.message } };
+  }
+}
+
 // Trade window relative to the day's close: start 13 min before, last order 1.25 min before (3:47-3:58:45 on a normal day).
 export const tradeWindow = (closeMin = 960) => ({ start: closeMin - 13, end: closeMin - 2, cutoff: closeMin - 1.25 });
 const fmtMin = (m) => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
@@ -269,7 +287,8 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     const V3 = STRAT === 'v3' || STRAT === 'v32';
     const park = V3 ? bondParkSymbol({ park: g.park, bondCloses: g.closes?.[BOND], bondPx: g.prices?.[BOND] }) : g.park;
     const etfScores = V3 ? Object.fromEntries(Object.entries(g.etfScores || {}).filter(([s]) => s !== park && !(parkHeld[s] > 0))) : {};
-    const plan = decide({ today, days, state, held, equity, prices: g.prices, closes: g.closes, scores: g.scores, park, parkHeld, fractional: true, etfScores });
+    const ef = await earnFilter(state, today, days, Object.keys(g.scores || {}).filter((s) => !(held[s] > 0)));
+    const plan = decide({ today, days, state, held, equity, prices: g.prices, closes: g.closes, scores: dropEarnings(g.scores, ef.skip), park, parkHeld, fractional: true, etfScores });
     const frac = await fractionalMap(client, [...new Set([...plan.buys.map((b) => b.symbol), ...plan.parkTrades.map((t) => t.symbol)])]);
     let orders = planToOrders(plan, g.prices, (s) => frac[s] !== false);
     log.fractional = { answer: frac, raw: FRAC_RAW };
@@ -282,7 +301,7 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     const allowed = new Set([...g.members, ...etfs, ...(V3 ? ETF_DIP_LIST : []), ...Object.keys(held)]);
     const maxOrderUsd = +(E.MAX_ORDER_USD || Math.max(5, equity * 0.2));
     const problems = checkLimits(orders, { equity, held, prices: g.prices, allowed, maxOrderUsd });
-    Object.assign(log, { account_value: accountValue, equity_used: equity, buying_power: before.money.buying_power, park: park || 'CASH', strategy: STRAT, etf_signals: Object.keys(etfScores), signals: Object.keys(g.scores).length, signal_list: Object.entries(g.scores).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`), skipped_heavy_volume: g.skipped_heavy_volume, plan: orders });
+    Object.assign(log, { account_value: accountValue, equity_used: equity, buying_power: before.money.buying_power, park: park || 'CASH', strategy: STRAT, etf_signals: Object.keys(etfScores), earnings_skip: ef.skip, earnings_status: ef.status, signals: Object.keys(g.scores).length, signal_list: Object.entries(g.scores).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`), skipped_heavy_volume: g.skipped_heavy_volume, plan: orders });
     if (problems.length) { if (preview) throw new Error('safety check would fail: ' + problems.join('; ')); writeFileSync(HALT, `Safety check failed on ${today}: ${problems.join('; ')}`); throw new Error('safety check failed: ' + problems.join('; ')); }
     const placed = [], failed = [];
     const place = async (o) => {
@@ -314,7 +333,7 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     if (MODE === 'live') state.positions = state.positions.filter((p) => !placed.some((x) => x.side === 'sell' && x.symbol === p.symbol));
     Object.assign(log, { placed, failed, prices_at_order: Object.fromEntries(placed.map((p) => [p.symbol, g.prices[p.symbol]])) });
     const r5 = (s) => { const c = g.closes?.[s] || [], p = g.prices?.[s]; return c.length >= 5 && p > 0 ? p / c.at(-5) - 1 : null; };   // same 5-day window as dipScore
-    const a = formatTradeAlert({ mode: MODE, today, time: now.hm, planBuys: plan.buys.map((b) => b.symbol), frac, prices: g.prices, spy5: r5('SPY'), moves: Object.fromEntries(Object.keys(g.scores).map((s) => [s, r5(s)])), signals: Object.entries(g.scores).sort((x, y) => x[1] - y[1]), keep: plan.keep, orders, placed, failed, skipped: log.skipped_already_placed || [], park, account: accountValue, cash: before.money.buying_power, buyingPower: bp, slots: SLOTS, heavyVolume: (g.skipped_heavy_volume || []).map((x) => x.symbol ?? x), etfs: ETF_DIP_LIST });
+    const a = formatTradeAlert({ mode: MODE, today, time: now.hm, planBuys: plan.buys.map((b) => b.symbol), frac, prices: g.prices, spy5: r5('SPY'), moves: Object.fromEntries(Object.keys(g.scores).map((s) => [s, r5(s)])), signals: Object.entries(g.scores).sort((x, y) => x[1] - y[1]), earnSkip: ef.skip, keep: plan.keep, orders, placed, failed, skipped: log.skipped_already_placed || [], park, account: accountValue, cash: before.money.buying_power, buyingPower: bp, slots: SLOTS, heavyVolume: (g.skipped_heavy_volume || []).map((x) => x.symbol ?? x), etfs: ETF_DIP_LIST });
     const aLine = [a.data.picked.length ? 'Picked ' + a.data.picked.map((x) => x.symbol).join(', ') : 'No new dips', a.data.orders.length ? 'Orders ' + a.data.orders.map((x) => x.side.toUpperCase() + ' ' + x.symbol).join(', ') : 'no orders'].join(' | ');
     await notifyImage((preview ? 'PREVIEW (nothing placed) ' : '') + a.title, await reportPng(ordersSvg({ ...a.data, title: (preview ? 'PREVIEW · ' : '') + a.data.title })), aLine, a.body, { priority: a.priority, tags: a.tags });
     // SHADOW: the same picks from Robinhood data only (after the orders, so it can never delay or change them). RH_SHADOW=0 turns it off.
@@ -394,7 +413,8 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
     const parkHeld = Object.fromEntries(Object.entries(held).filter(([s]) => etfs.includes(s) && !positions.some((p) => p.symbol === s)));
     const heldVal = Object.entries(held).reduce((a, [s, q]) => a + q * (g.prices[s] || 0), 0);
     const cash = Math.min(before.money.buying_power ?? accountValue - heldVal, accountValue - heldVal);   // never margin
-    const plan = intradayPlan({ today, days, positions, held, equity, cash, prices: g.prices, scores: g.scores, etfScores: g.etfScores || {}, park, parkHeld });
+    const ef = await earnFilter(state, today, days, Object.keys(g.scores || {}).filter((s) => !(held[s] > 0)));
+    const plan = intradayPlan({ today, days, positions, held, equity, cash, prices: g.prices, scores: dropEarnings(g.scores, ef.skip), etfScores: g.etfScores || {}, park, parkHeld });
     const frac = await fractionalMap(client, plan.buys.map((b) => b.symbol));
     const fr = (s) => frac[s] !== false;
     const r2 = (x) => Math.floor(x * 100) / 100;
@@ -409,7 +429,7 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
     const allowed = new Set([...g.members, ...etfs, ...ETF_DIP_LIST, ...Object.keys(held)]);
     const problems = checkLimits(orders, { equity, held, prices: g.prices, allowed, maxOrderUsd: +(E.MAX_ORDER_USD || Math.max(5, equity * 0.2)) });
     log.holding = positions.map((p) => ({ symbol: p.symbol, entry_date: p.entry_date, entry_px: p.entry_px ?? null, now: g.prices[p.symbol] ?? null, pct: p.entry_px && g.prices[p.symbol] ? +((g.prices[p.symbol] / p.entry_px - 1) * 100).toFixed(1) : null }));   // dry day: check every position has an entry price
-    Object.assign(log, { slot, account_value: accountValue, park: park || 'CASH', cash, signals: Object.keys(g.scores).length, etf_signals: Object.keys(g.etfScores || {}), orders });
+    Object.assign(log, { slot, account_value: accountValue, park: park || 'CASH', cash, earnings_skip: ef.skip, signals: Object.keys(g.scores).length, etf_signals: Object.keys(g.etfScores || {}), orders });
     if (problems.length) { if (!preview) writeFileSync(HALT, `Intraday safety check failed on ${today} ${now.hm}: ${problems.join('; ')}`); throw new Error('safety check failed: ' + problems.join('; ')); }
     const placed = [], failed = [];
     for (const o of [...orders.filter((x) => x.side === 'sell'), ...orders.filter((x) => x.side === 'buy')]) {
@@ -444,7 +464,7 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
       const D = { title: `${preview ? 'PREVIEW · ' : mode === 'live' ? '' : 'DRY · '}Dip bot · ${now.hm} ET check`, when: today, account: accountValue, cash, free: cash + placed.filter((o) => o.side === 'sell').reduce((a, o) => a + (o.shares ?? 0) * (g.prices[o.symbol] || 0), 0), slotsUsed, slots: SLOTS,
         orders: [...placed.map((o) => ({ side: o.side, symbol: o.symbol, amount: amt(o), reason: category(o.why, o.side, o.symbol, ETF_DIP_LIST), status: o.dry ? 'Dry run' : 'Placed', ok: o.dry ? null : true })),
           ...failed.map((o) => ({ side: o.side, symbol: o.symbol, amount: amt(o), reason: category(o.why, o.side, o.symbol, ETF_DIP_LIST), status: 'FAILED', ok: false }))],
-        result: [`Dips seen now: ${Object.keys(g.scores).length} stocks, ${Object.keys(g.etfScores || {}).length} ETFs · spare cash in ${park || 'cash'}`, ...failed.map((o) => `FAILED ${o.symbol}: ${String(o.error).slice(0, 80)}`)] };
+        result: [`Dips seen now: ${Object.keys(g.scores).length} stocks, ${Object.keys(g.etfScores || {}).length} ETFs · spare cash in ${park || 'cash'}`, ...Object.entries(ef.skip).map(([s, w]) => `Skipped ${s}: ${w}`), ...failed.map((o) => `FAILED ${o.symbol}: ${String(o.error).slice(0, 80)}`)] };
       const iLine = D.orders.map((o) => `${o.side.toUpperCase()} ${o.symbol} (${o.reason})`).join(', ');
       await notifyImage(iTitle, await reportPng(ordersSvg(D)), iLine || 'no orders', iBody, { priority: failed.length ? 4 : 3, tags: 'chart_with_upwards_trend' });
     }
@@ -741,6 +761,14 @@ function cmdTaxExport() {
   if (T.sum.unknown) console.log(`${T.sum.unknown} sale(s) without a matching buy in the ledger (bought before it began): cost basis blank, see Robinhood's 1099`);
   console.log("This is a cross-check. Robinhood's 1099-B is the official record for taxes.");
 }
+// read-only check of the earnings filter: node live-dip.mjs earnings [SYMBOL ...]  (default: what the bot holds)
+async function cmdEarnings() {
+  const today = ny().date, days = await tradingDays(today), syms = process.argv.slice(3).map((x) => x.toUpperCase());
+  const symbols = syms.length ? syms : loadState().positions.map((p) => p.symbol);
+  const allDays = [...days, ...(await tradingDaysAhead(today))];
+  const r = await earningsSkips({ symbols, today, allDays, home: HOME, ua: E.SEC_USER_AGENT || '' });
+  console.log(JSON.stringify({ today, filter: E.EARNINGS_FILTER === '0' ? 'OFF' : 'on', sources: r.status, would_skip: r.skip, checked: symbols }, null, 1));
+}
 function cmdLedger() {
   const L = loadLedger(HOME);
   console.log(`transactions: ${L.P.tx} (${L.rows.length} rows)\ndaily:        ${L.P.day}\nlast 10:`);
@@ -764,14 +792,14 @@ function cmdStatus() {
 
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), 'ledger-backfill': cmdLedgerBackfill, ledger: cmdLedger, 'tax-export': cmdTaxExport, preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
+  const run = { login: async () => { await login(); console.log('Next: node live-dip.mjs doctor'); }, doctor: cmdDoctor, health: cmdHealth, targets: cmdTargets, trade: () => cmdTrade(), 'report-preview': () => cmdVerify({ preview: true }), 'ledger-backfill': cmdLedgerBackfill, ledger: cmdLedger, 'tax-export': cmdTaxExport, earnings: cmdEarnings, preview: () => cmdTrade({ preview: true }), intraday: () => cmdIntraday(), 'preview-intraday': () => cmdIntraday({ preview: true }), rhcall: cmdRhCall, shadow: cmdShadow, tradable: cmdTradable, verify: cmdVerify, status: cmdStatus, weekly: () => cmdPeriodic('weekly'), fills: cmdFills, deposit: cmdDeposit, monthly: () => cmdPeriodic('monthly'), watch: () => cmdWatch(),
     'ntfy-test': () => notify('Dip bot: test alert', 'If you see this on your phone, alerts from the VM work. ' + new Date().toISOString()),
     'report-test': async () => {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
       const R = sampleReport(); await notifyImage('SAMPLE ' + reportTitle(R), await reportPng(reportSvg(R)), 'Sample of the new end-of-day table (made-up AMD buy price)', reportText(R), { priority: 2, tags: 'white_check_mark' });
     },
     halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|tax-export [year]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|tax-export [year]|earnings [SYM..]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });
