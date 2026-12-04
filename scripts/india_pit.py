@@ -774,6 +774,254 @@ def run():
         for lbl, kw in V:
             o, c = mom3(**kw); OUTB["variants"][lbl] = o; pr("BRAIN " + lbl, o)
         os.makedirs("data", exist_ok=True); json.dump(OUTB, open("data/india_brain.json" if not DRY else "/tmp/india_brain_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+    if MODE == "review":
+        # Dec 4 2026: answers to an outside reviewer's 21 questions on the India momentum basket (paper bot 13). Research only.
+        import statistics, math
+        ND = statistics.NormalDist()
+        Mk = members(500); sc = ((Pf.pct_change(126) + Pf.pct_change(252)) / (vol * np.sqrt(248))).values; ok = Mk & ~glitch & np.isfinite(sc)
+        sc6 = (Pf.pct_change(126) / (vol * np.sqrt(248))).values; ok6 = Mk & ~glitch & np.isfinite(sc6)
+        MAS = (80, 100, 120, 150, 200)
+        nma = {m: (n > n.rolling(m).mean()).shift(1, fill_value=False).values for m in MAS}
+        Hv, Lv, Cv = H.values, L.values, C.values; Rv = R.values
+        lockup = ((Hv == Lv) & (Rv > 0) & np.isfinite(Cv)); lockdn = ((Hv == Lv) & (Rv < 0) & np.isfinite(Cv))
+        tvr = tv.where(RC > 20).rank(axis=1, ascending=False).shift(1).values; tvv = tv.shift(1).values
+        mstarts = [i for i in range(1, D) if dates[i].month != dates[i - 1].month]
+        wk = [i for i in range(1, D) if dates[i].weekday() < dates[i - 1].weekday() or (dates[i] - dates[i - 1]).days > 3]
+        HIDE = {"gold": np.where(gtr, gr, liq), "liquid": liq, "cash0": np.zeros(D)}
+        def plan(k, lag, weekly=False, S0=START):
+            out = {}
+            for m0 in (wk if weekly else mstarts):
+                s_ = m0 + (0 if weekly else k - 1)
+                if s_ < D and (weekly or dates[s_].month == dates[m0].month) and s_ >= S0 and s_ + lag < D: out[s_ + lag] = s_
+            return out
+        def tiered(rk): return 0.003 if not np.isfinite(rk) or rk <= 100 else 0.0045 if rk <= 250 else 0.006
+        def sleeve(k=1, lag=0, ma=100, N=20, cost=0.003, hide="gold", filt="rebal", weekly=False, circuit=False, tier=False, cap=None, Rx=None, track=False, S0=START, six=False):
+            P = plan(k, lag, weekly, S0); MS = set(plan(k, lag, False, S0)) if filt == "monthly" else set()
+            RR = Rt if Rx is None else Rx; SCx, OKx = (sc6, ok6) if six else (sc, ok); hr = HIDE[hide]
+            w = {}; eq = 1.0; curve = np.ones(D); turn = 0.0; inside = True; flips = 0; skips = 0; pend = set(); held_lock = 0
+            spells = {}; done = []; part = {"stocks": 0.0, "gold": 0.0, "liquid": 0.0}; share = {"stocks": 0.0, "gold": 0.0, "liquid": 0.0}; buys = []
+            for t in range(S0, D):
+                cash = 1 - sum(w.values()); sr = sum(wi * RR[t, j] for j, wi in w.items())
+                hret = (hr[t] if not inside else liq[t]); day_r = sr + cash * hret
+                if track:
+                    for j, wi in w.items(): spells[j][1] += eq * wi * RR[t, j]
+                    part["stocks"] += eq * sr; share["stocks"] += 1 - cash
+                    gk = "gold" if (not inside and hide == "gold" and gtr[t]) else "liquid"; part[gk] += eq * cash * hret; share[gk] += cash
+                eq *= 1 + day_r
+                w = {j: wi * (1 + RR[t, j]) / (1 + day_r) for j, wi in w.items()}
+                for j in [j for j in w if not traded[t, j]]:
+                    w.pop(j); pend.discard(j)
+                    if track: done.append(spells.pop(j) + [t, "not traded"])
+                for j in [j for j in pend if j in w and not lockdn[t, j]]:     # sells delayed by a lower circuit go through now
+                    c_ = tiered(tvr[t, j]) if tier else cost; eq *= 1 - c_ * w[j]; turn += w[j]; w.pop(j); pend.discard(j)
+                    if track: done.append(spells.pop(j) + [t, "sold"])
+                if filt == "monthly" and t in MS:
+                    nw = bool(nma[ma][t]); flips += nw != inside; inside = nw
+                go = t in P; s_ = P.get(t, t)
+                if filt == "daily" and bool(nma[ma][t]) != inside: go = True; s_ = t
+                if go:
+                    was = inside
+                    if filt == "rebal": inside = bool(nma[ma][s_ + 1] if t > s_ else nma[ma][s_])
+                    elif filt == "daily": inside = bool(nma[ma][t])
+                    elif filt == "none": inside = True
+                    flips += was != inside
+                    if inside:
+                        cand = np.where(OKx[s_] & traded[t])[0]; order = cand[np.argsort(-SCx[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                        kept = [j for j in w if rank.get(j, 1e9) < 1.5 * N][:N]
+                        fresh = [j for j in order if j not in kept and not (circuit and lockup[t, j])]
+                        if circuit: skips += sum(1 for j in order[: N - len(kept)] if j not in kept and lockup[t, j])
+                        new = kept + fresh[: N - len(kept)]; tgt = {j: 1.0 / N for j in new}
+                        if cap:
+                            tgt = {j: (math.floor(eq * cap / N / Cv[t, j]) * Cv[t, j] / (eq * cap) if Cv[t, j] > 0 else 0.0) for j in new}
+                            tgt = {j: x for j, x in tgt.items() if x > 0}
+                    else: tgt = {}
+                    for j in set(tgt) | set(w):
+                        d_ = tgt.get(j, 0) - w.get(j, 0)
+                        if circuit and d_ < 0 and j in w and lockdn[t, j]:      # can't sell at a lower circuit: keep it, sell when it trades freely
+                            tgt[j] = w[j]; pend.add(j); held_lock += 1; continue
+                        c_ = tiered(tvr[t, j]) if tier else cost; eq *= 1 - c_ * abs(d_); turn += abs(d_)
+                    if track:
+                        for j in tgt:
+                            if j not in w: spells[j] = [j, 0.0, t]; buys.append((t, j, tvr[t, j], tvv[t, j]))
+                        for j in [j for j in w if j not in tgt]: done.append(spells.pop(j) + [t, "sold"])
+                    w = dict(tgt)
+                curve[t] = eq
+            ex = {"turnover_per_year": round(turn / ((D - S0) / 248), 1), "filter_flips": flips, "circuit_buys_skipped": skips, "sells_delayed_by_lower_circuit": held_lock}
+            if track:
+                for j in list(spells): done.append(spells.pop(j) + [D - 1, "open"])
+                tot = sum(part.values()); days_ = D - S0
+                ex["parts"] = {k_: {"share_of_time_pct": round(100 * v / days_, 1), "gain_share_pct": round(100 * part[k_] / tot, 1) if tot else None} for k_, v in share.items()}
+                ex["spells"] = done; ex["buys"] = buys
+            return curve, ex
+        def sharpe(curve, S0=START):
+            r = curve[S0 + 1:] / curve[S0:-1] - 1; x = r - liq[S0 + 1:]
+            return float(x.mean() / x.std() * np.sqrt(248)), r
+        def stats(curve, ex=None, S0=START):
+            o = summ(curve); s_, r = sharpe(curve, S0); o["sharpe"] = round(s_, 2)
+            c = pd.Series(curve[S0:], index=dates[S0:]); yr = c.resample("YE").last(); g = yr.pct_change(); g.iloc[0] = yr.iloc[0] / curve[S0 - 1] - 1 if S0 > 0 else yr.iloc[0] - 1
+            o["years"] = {str(i.year): round(100 * v, 1) for i, v in g.items()}
+            if ex: o.update({k_: v for k_, v in ex.items() if k_ not in ("spells", "buys")})
+            return o
+        def runs(days, lag=0, ma=100, **kw):
+            cs = [sleeve(k, lag, ma, **kw) for k in days]; curve = sum(c for c, _ in cs) / len(days)
+            ex = {"turnover_per_year": round(np.mean([e["turnover_per_year"] for _, e in cs]), 1), "filter_flips": int(np.mean([e["filter_flips"] for _, e in cs])),
+                  "circuit_buys_skipped": int(sum(e["circuit_buys_skipped"] for _, e in cs)), "sells_delayed_by_lower_circuit": int(sum(e["sells_delayed_by_lower_circuit"] for _, e in cs))}
+            return curve, ex
+        OUT = {"note": "Answers to an outside review of the India momentum basket (paper bot 13), Dec 4 2026. NSE survivorship-free data, before tax unless noted. Research only, not financial advice.",
+               "built": str(pd.Timestamp.today().date()), "data_first_day": str(dates[0].date()), "backtest_start": str(dates[START].date())}
+        SH = []                                                                   # every Sharpe computed here, for the deflated Sharpe
+        def keep(o): SH.append(o["sharpe"]); return o
+        # base check: matches the momsplit engine (day 1, lag 0, 100-day) = 32.6% / -23.8%
+        bc, bex = sleeve(track=True); base = keep(stats(bc, bex)); OUT["base"] = base; pr("BASE", base)
+        # Q1, Q2, Q13: 18 reshuffle days x 5 filters x lag 0/1
+        DAYS = range(1, 19) if not DRY else (1, 5, 10)
+        grid = {}; yearsd = {}
+        for lag in (0, 1):
+            for ma in MAS:
+                rows = {}
+                for k in DAYS:
+                    c, e = sleeve(k, lag, ma); o = keep(stats(c, e)); rows[str(k)] = {x: o[x] for x in ("cagr", "dd", "sharpe", "filter_flips")}
+                    rows[str(k)]["test_2019_2026"] = o["test_2019_2026"]["cagr"]; rows[str(k)]["train_2009_2018"] = o["train_2009_2018"]["cagr"]
+                    if lag == 0 and ma in (100, 200): yearsd[(ma, k)] = o["years"]
+                cs_ = np.array([r["cagr"] for r in rows.values()]); ds_ = np.array([r["dd"] for r in rows.values()])
+                tr_ = np.array([r["train_2009_2018"] for r in rows.values()]); te_ = np.array([r["test_2019_2026"] for r in rows.values()])
+                grid[f"filter {ma} | lag {lag}"] = {"day1": rows[str(DAYS[0])], "per_year_mean": round(float(cs_.mean()), 1), "per_year_median": round(float(np.median(cs_)), 1), "per_year_min": float(cs_.min()), "per_year_max": float(cs_.max()),
+                    "worst_drop_median": round(float(np.median(ds_)), 1), "worst_drop_worst": float(ds_.min()), "train_2009_2018_mean": round(float(tr_.mean()), 1), "test_2019_2026_mean": round(float(te_.mean()), 1), "days": rows}
+                print(f"Q1 filter {ma} lag {lag}: mean {cs_.mean():.1f} median {np.median(cs_):.1f} [{cs_.min()}..{cs_.max()}] dd median {np.median(ds_):.1f} worst {ds_.min()} | train mean {tr_.mean():.1f} test mean {te_.mean():.1f}", flush=True)
+        OUT["q1_filters_over_all_reshuffle_days"] = grid
+        for ma in (100, 200):
+            yrs_ = sorted(yearsd[(ma, DAYS[0])]); med = {y: float(np.median([yearsd[(ma, k)][y] for k in DAYS])) for y in yrs_}
+            gap = {y: round(yearsd[(ma, DAYS[0])][y] - med[y], 1) for y in yrs_}
+            OUT[f"q2_years_day1_vs_median_day_filter{ma}"] = {"day1": yearsd[(ma, DAYS[0])], "median_day": {y: round(v, 1) for y, v in med.items()}, "day1_minus_median": gap,
+                                                               "biggest_gaps": sorted(gap.items(), key=lambda x: -abs(x[1]))[:5]}
+            print(f"Q2 filter {ma}: day1 - median by year {gap}", flush=True)
+        msy = [i for i in mstarts if i >= START]
+        def flips_in(ma, y0, y1): return int(sum(1 for a_, b_ in zip(msy[:-1], msy[1:]) if y0 <= dates[b_].year <= y1 and nma[ma][a_] != nma[ma][b_]))
+        def out_share(ma, y0, y1): xs = [i for i in msy if y0 <= dates[i].year <= y1]; return round(100 * float(np.mean([not nma[ma][i] for i in xs])), 1) if xs else None
+        OUT["q13_years_filter100_vs_200_day1"] = {"filter100": yearsd[(100, DAYS[0])], "filter200": yearsd[(200, DAYS[0])],
+            "monthly_filter_flips_2010_2015": {str(ma): flips_in(ma, 2010, 2015) for ma in (100, 200)}, "months_out_of_stocks_pct_2010_2015": {str(ma): out_share(ma, 2010, 2015) for ma in (100, 200)},
+            "monthly_filter_flips_all_years": {str(ma): flips_in(ma, 2009, 2100) for ma in (100, 200)}}
+        # Q3: filter checked daily vs at the monthly reshuffle; with and without costs
+        q3 = {}
+        for lbl, kw in (("monthly check, 100-day", dict(ma=100)), ("daily check, 100-day", dict(ma=100, filt="daily")), ("daily check, 100-day, zero costs", dict(ma=100, filt="daily", cost=0.0)),
+                        ("monthly check, 100-day, zero costs", dict(ma=100, cost=0.0)), ("monthly check, 200-day", dict(ma=200)), ("daily check, 200-day", dict(ma=200, filt="daily")), ("daily check, 200-day, zero costs", dict(ma=200, filt="daily", cost=0.0))):
+            c, e = sleeve(**kw); o = keep(stats(c, e)); q3[lbl] = {x: o[x] for x in ("cagr", "dd", "sharpe", "filter_flips", "turnover_per_year")}; pr("Q3 " + lbl, o)
+        OUT["q3_daily_vs_monthly_filter"] = q3
+        # Q4: weekly reshuffle - filter flipping vs extra trading
+        q4 = {}
+        for lbl, kw in (("weekly, filter checked weekly (as tested)", dict(weekly=True, ma=200)), ("weekly, filter checked monthly only", dict(weekly=True, ma=200, filt="monthly")),
+                        ("weekly, no filter", dict(weekly=True, filt="none")), ("weekly, filter weekly, zero costs", dict(weekly=True, ma=200, cost=0.0)), ("weekly, no filter, zero costs", dict(weekly=True, filt="none", cost=0.0)),
+                        ("monthly, no filter", dict(filt="none")), ("monthly, 200-day filter", dict(ma=200))):
+            c, e = sleeve(**kw); o = keep(stats(c, e)); q4[lbl] = {x: o[x] for x in ("cagr", "dd", "sharpe", "filter_flips", "turnover_per_year")}; pr("Q4 " + lbl, o)
+        OUT["q4_weekly_breakdown"] = q4
+        # Q5: earliest possible start; the Nifty filter in 2008
+        cnt = np.isfinite(np.where(ok, sc, np.nan)).sum(1); cnt6 = np.isfinite(np.where(ok6, sc6, np.nan)).sum(1)
+        e12 = int(np.argmax(cnt >= 200)); e6 = int(np.argmax(cnt6 >= 200)); e12m = min(i for i in mstarts if i >= e12); e6m = min(i for i in mstarts if i >= e6)
+        q5 = {"first_day_with_12m_scores": str(dates[e12].date()), "first_day_with_6m_scores": str(dates[e6].date())}
+        nraw = n.copy() if DRY else yahoo("^NSEI"); q5["nifty_data_from"] = str(nraw.index[0].date())
+        for ma in (100, 200):
+            m_ = nraw.rolling(ma).mean()
+            first_ms = next((d for d in nraw.index if d >= pd.Timestamp("2008-01-01") and (d.month != nraw.index[nraw.index.get_loc(d) - 1].month) and np.isfinite(m_.loc[d]) and nraw.loc[d] < m_.loc[d]), None)
+            pk = nraw.loc["2007-09-01":"2008-06-30"].max()
+            q5[f"filter_{ma}_first_month_start_out_in_2008"] = None if first_ms is None else {"date": str(first_ms.date()), "nifty_drop_from_peak_by_then_pct": round(100 * (nraw.loc[first_ms] / pk - 1), 1)}
+        q5["nifty_peak_to_trough_2008_09_pct"] = round(100 * (nraw.loc["2008-01-01":"2009-06-30"].min() / nraw.loc["2007-09-01":"2008-06-30"].max() - 1), 1)
+        for lbl, S0, six in (("12-month score, from the earliest month possible", e12m, False), ("6-month score only, from the earliest month possible (covers more of 2008)", e6m, True)):
+            c, e = sleeve(S0=S0, six=six); cc = pd.Series(c[S0:] / c[S0 - 1], index=dates[S0:]); n_ = pd.Series(np.asarray(n)[S0:] / np.asarray(n)[S0 - 1], index=dates[S0:])
+            seg = lambda s, a, b: s[(s.index >= a) & (s.index <= b)]
+            o = {"start": str(dates[S0].date()), "cagr_to_now": round(100 * (cc.iloc[-1] ** (248 / len(cc)) - 1), 1), "worst_drop": round(100 * float((cc / cc.cummax() - 1).min()), 1),
+                 "to_2009_06_30_pct": round(100 * (seg(cc, "2000", "2009-06-30").iloc[-1] - 1), 1), "nifty_to_2009_06_30_pct": round(100 * (seg(n_, "2000", "2009-06-30").iloc[-1] - 1), 1),
+                 "worst_drop_to_2009_06_30": round(100 * float((seg(cc, "2000", "2009-06-30") / seg(cc, "2000", "2009-06-30").cummax() - 1).min()), 1), "filter_flips": e["filter_flips"]}
+            q5[lbl] = o; print("Q5", lbl, o, flush=True)
+        OUT["q5_2008"] = q5
+        # Q6: calendar years, best 2 years / best 10 months removed (base and median-day-like split)
+        def drop_best(curve, S0=START):
+            c = pd.Series(curve[S0:], index=dates[S0:]); yr = c.resample("YE").last().pct_change().dropna(); mo = c.resample("ME").last().pct_change().dropna()
+            gy = lambda xs, per: round(100 * (float(np.prod(1 + xs)) ** (per / len(xs)) - 1), 1)
+            return {"all_years_cagr": gy(yr.values, 1), "without_best_2_years": gy(np.sort(yr.values)[:-2], 1), "best_2_years": {str(i.year): round(100 * v, 1) for i, v in yr.nlargest(2).items()},
+                    "all_months_cagr": gy(mo.values, 12), "without_best_10_months": gy(np.sort(mo.values)[:-10], 12), "best_10_months": {str(i.date())[:7]: round(100 * v, 1) for i, v in mo.nlargest(10).items()}}
+        sc4, se4 = runs((1, 6, 11, 16), 0, 100)
+        OUT["q6_years"] = {"base_day1": base["years"], "base_day1_drop_best": drop_best(bc), "split_4_days": stats(sc4, se4)["years"], "split_4_days_drop_best": drop_best(sc4)}
+        print("Q6", OUT["q6_years"]["base_day1_drop_best"], flush=True)
+        # Q7: the 10 best single-stock holding spells
+        bex2 = bex; sp = sorted(bex2["spells"], key=lambda x: -x[1]); tot_gain = bc[-1] - 1
+        top = sp[:10]; Rx = Rt.copy()
+        for j, g_, t0, t1, why in top: Rx[t0 + 1:t1 + 1, j] = liq[t0 + 1:t1 + 1]
+        cx, ex_ = sleeve(Rx=Rx); o7 = stats(cx, ex_)
+        OUT["q7_top10_trades"] = {"spells_total": len(sp), "top10": [{"stock": tick[j], "bought": str(dates[t0].date()), "until": str(dates[t1].date()), "gain_in_start_money_units": round(g_, 3), "how_it_ended": why} for j, g_, t0, t1, why in top],
+                                  "top10_share_of_total_gain_pct": round(100 * sum(x[1] for x in top) / tot_gain, 1), "cagr_if_top10_earned_liquid_rate_instead": o7["cagr"], "dd_then": o7["dd"], "base_cagr": base["cagr"],
+                                  "exits_because_not_traded": sum(1 for x in sp if x[4] == "not traded")}
+        print("Q7", {k_: v for k_, v in OUT["q7_top10_trades"].items() if k_ != "top10"}, flush=True)
+        # Q8, Q9: time and return share in stocks / gold / liquid; cash instead of gold
+        OUT["q8_parts_base"] = bex2["parts"]
+        c2, e2 = sleeve(ma=200, track=True); OUT["q8_parts_filter200"] = e2["parts"]
+        q9 = {}
+        for ma in (100, 200):
+            for hide in ("gold", "liquid", "cash0"):
+                c, e = sleeve(ma=ma, hide=hide); o = keep(stats(c, e)); q9[f"filter {ma} | hide in {hide} | day 1"] = {x: o[x] for x in ("cagr", "dd", "sharpe")} | {"test_2019_2026": o["test_2019_2026"], "train_2009_2018": o["train_2009_2018"]}
+                pr(f"Q9 filter {ma} hide {hide}", o)
+            cs_ = [stats(*sleeve(k, 0, ma, hide="liquid"))["cagr"] for k in DAYS]; q9[f"filter {ma} | hide in liquid | mean of 18 days"] = round(float(np.mean(cs_)), 1)
+        OUT["q9_gold_vs_cash"] = q9
+        # Q10: equal-weight 'average stock' of the top 500 (no filter / same filter), for the placebo's -50.9%
+        ew = np.ones(D); ewf = np.ones(D); eq_, eqf = 1.0, 1.0; ins = True; MSET = set(mstarts)
+        for t in range(START, D):
+            m_ = Mk[t - 1] & traded[t]; r_ = float(np.nanmean(Rt[t, m_])) if m_.any() else 0.0
+            if t in MSET: ins = bool(nma[100][t])
+            eq_ *= 1 + r_; eqf *= 1 + (r_ if ins else HIDE["gold"][t]); ew[t] = eq_; ewf[t] = eqf
+        OUT["q10_equal_weight_top500"] = {"no_filter": {x: stats(ew)[x] for x in ("cagr", "dd")}, "with_100day_filter_and_gold": {x: stats(ewf)[x] for x in ("cagr", "dd")},
+                                            "nifty_with_1.3pct_dividends": {x: stats(np.r_[np.ones(START), np.cumprod(1 + nr[START:] + dv)])[x] for x in ("cagr", "dd")}}
+        print("Q10", OUT["q10_equal_weight_top500"], flush=True)
+        # Q15, Q16: circuits, slippage by size, next-day fills, split days - combined
+        q16 = {}
+        for ma in (100, 200):
+            for hide in ("gold", "liquid"):
+                for lbl, days in (("day 1", (1,)), ("4 parts (days 1, 6, 11, 16)", (1, 6, 11, 16))):
+                    c, e = runs(days, 1, ma, hide=hide, circuit=True, tier=True); o = keep(stats(c, e))
+                    q16[f"{lbl} | next-day fills + size-based slippage + circuit limits | filter {ma} | hide {hide}"] = {x: o[x] for x in ("cagr", "dd", "sharpe", "after_tax_rough_cagr", "test_2019_2026", "train_2009_2018", "circuit_buys_skipped", "sells_delayed_by_lower_circuit", "turnover_per_year")}
+                    pr(f"Q16 {lbl} f{ma} {hide}", o)
+            cs_ = []; ds_ = []
+            for k in DAYS:
+                o = stats(*sleeve(k, 1, ma, circuit=True, tier=True)); cs_.append(o["cagr"]); ds_.append(o["dd"])
+            q16[f"all 18 days, same penalties | filter {ma} | hide gold"] = {"per_year_mean": round(float(np.mean(cs_)), 1), "per_year_median": round(float(np.median(cs_)), 1), "per_year_min": min(cs_), "per_year_max": max(cs_), "worst_drop_median": round(float(np.median(ds_)), 1), "worst_drop_worst": min(ds_)}
+            print(f"Q16 all days f{ma}:", q16[f"all 18 days, same penalties | filter {ma} | hide gold"], flush=True)
+        c, e = sleeve(circuit=True); o = stats(c, e); OUT["q15_circuit_only_day1"] = {x: o[x] for x in ("cagr", "dd", "circuit_buys_skipped", "sells_delayed_by_lower_circuit")}
+        OUT["q16_combined_realistic"] = q16
+        # Q17: size of what it buys (traded-value rank) and capacity
+        B = bex2["buys"]; rk = np.array([b[2] for b in B], float); tvb = np.array([b[3] for b in B], float)
+        cap17 = {}
+        for cap_ in (1e6, 1e7, 1e8):
+            pos = cap_ / 20; ratio = 100 * pos / tvb[np.isfinite(tvb) & (tvb > 0)]
+            cap17[f"Rs {int(cap_):,}"] = {"position_as_pct_of_daily_traded_value_median": round(float(np.median(ratio)), 2), "p90": round(float(np.percentile(ratio, 90)), 2), "share_of_buys_over_1pct": round(float(np.mean(ratio > 1) * 100), 1), "share_of_buys_over_5pct": round(float(np.mean(ratio > 5) * 100), 1)}
+        OUT["q17_size_and_capacity"] = {"buys": len(B), "rank_by_traded_value": {"1-100": round(float(np.mean(rk <= 100) * 100), 1), "101-250": round(float(np.mean((rk > 100) & (rk <= 250)) * 100), 1), "251-500+": round(float(np.mean(rk > 250) * 100), 1)},
+                                        "capacity": cap17, "sector": "not available: the NSE archive has no sector field"}
+        print("Q17", OUT["q17_size_and_capacity"], flush=True)
+        # Q19: whole shares
+        q19 = {}
+        for cap_ in (1e6, 2e5):
+            c, e = sleeve(cap=cap_); o = stats(c, e); q19[f"Rs {int(cap_):,} whole shares"] = {x: o[x] for x in ("cagr", "dd")}
+        OUT["q19_whole_shares"] = q19; print("Q19", q19, flush=True)
+        # Q11: Sharpe and deflated Sharpe
+        s0, rb = sharpe(bc); T = len(rb); x = rb - liq[START + 1:]; sk = float(pd.Series(x).skew()); ku = float(pd.Series(x).kurt()) + 3
+        srd = s0 / np.sqrt(248); vs = float(np.var(np.array(SH) / np.sqrt(248), ddof=1)); g_ = 0.5772156649
+        def dsr(ntr):
+            sr0 = math.sqrt(vs) * ((1 - g_) * ND.inv_cdf(1 - 1 / ntr) + g_ * ND.inv_cdf(1 - 1 / (ntr * math.e)))
+            z = (srd - sr0) * math.sqrt(T - 1) / math.sqrt(1 - sk * srd + (ku - 1) / 4 * srd ** 2); return round(sr0 * math.sqrt(248), 2), round(ND.cdf(z), 3)
+        OUT["q11_sharpe"] = {"sharpe_base_vs_liquid_6pct": round(s0, 2), "nifty_sharpe": round(sharpe(np.r_[np.ones(START), np.cumprod(1 + nr[START:] + dv)])[0], 2),
+                             "trials_sharpe_spread_sd": round(math.sqrt(vs) * math.sqrt(248), 2), "trials_counted_here": len(SH), "skew": round(sk, 2), "kurtosis": round(ku, 2),
+                             "deflated": {str(nt): dict(zip(("sharpe_needed_by_luck_alone", "prob_real_skill"), dsr(nt))) for nt in (50, 150, 300, 1000)}}
+        for lbl, (c_, e_) in (("4 parts, next-day, penalties, filter 200, gold", runs((1, 6, 11, 16), 1, 200, circuit=True, tier=True)),):
+            OUT["q11_sharpe"]["realistic_combined_sharpe"] = round(sharpe(c_)[0], 2)
+        print("Q11", OUT["q11_sharpe"], flush=True)
+        # Q21: how bad can it look vs Nifty (rolling 12 / 24 months), realistic combined version
+        cr, _ = runs((1, 6, 11, 16), 1, 200, circuit=True, tier=True); cn = np.r_[np.ones(START), np.cumprod(1 + nr[START:] + dv)]
+        cs = pd.Series(cr[START:], index=dates[START:]); ns = pd.Series(cn[START:], index=dates[START:])
+        q21 = {}
+        for m in (6, 12, 24):
+            L_ = int(248 * m / 12); ex_ = (cs / cs.shift(L_) - 1) - (ns / ns.shift(L_) - 1); ex_ = ex_.dropna() * 100
+            q21[f"{m}m_vs_nifty_pts"] = {"worst": round(float(ex_.min()), 1), "worst_when": str(ex_.idxmin().date()), "p5": round(float(ex_.quantile(0.05)), 1), "median": round(float(ex_.median()), 1)}
+        q21["worst_drop"] = round(100 * float((cs / cs.cummax() - 1).min()), 1); q21["longest_below_peak_days"] = int(max((g.size for _, g in (cs / cs.cummax() < 1).astype(int).groupby(((cs / cs.cummax()) >= 1).cumsum()) ), default=0))
+        OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
+        OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
+        os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
     if MODE == "momrisk":
         # Ways to cut the momentum basket's worst drop (base = the picked version: top 500, (6m+12m)/vol, 20 stocks, monthly,
         # Nifty-200-day filter at reshuffles, hide in gold-if-trending else liquid).
