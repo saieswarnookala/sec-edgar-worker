@@ -28,7 +28,7 @@ import { watchRows, etfRows } from '../scripts/dip-watch.mjs';
 import { recordLosses, washBlocked } from './wash.mjs';
 import { writeLedger, ledgerPaths, loadLedger, frTaxRows, taxExport } from './ledger.mjs';
 import { earningsSkips } from './earnings.mjs';
-import { gatherSignalsRH, compareSignals, shadowAlert } from './rh-data.mjs';
+import { gatherSignalsRH, compareSignals, shadowAlert, parseBidAsk } from './rh-data.mjs';
 
 // Read ~/.sentinel-live/config.env ourselves. systemd's EnvironmentFile keeps inline "# comments" as part of the value
 // (e.g. MAX_DRAWDOWN="0.35   # ..." would silently disable the breaker), so the file always wins, comments stripped.
@@ -147,6 +147,12 @@ const fmtMin = (m) => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padSta
 
 // ---- Robinhood helpers (argument names come from the tools' own schemas) ----
 let toolMap = {};
+// Dec 3: bid/ask at decision time (read-only quote, capped at 6 s; any problem -> {} and trading goes on unchanged)
+async function quotesFor(client, syms) {
+  if (!syms.length || !toolMap.get_equity_quotes) return {};
+  try { return parseBidAsk(await Promise.race([call(client, 'get_equity_quotes', { symbols: [...new Set(syms)] }), new Promise((_, rej) => setTimeout(() => rej(new Error('quote timeout')), 6000))])); }
+  catch { return {}; }
+}
 const EXECUTOR = E.EXECUTOR === 'claude' ? 'claude' : 'direct';
 const reloginHint = () => (EXECUTOR === 'claude' ? 'On the VM run: claude, then /mcp, select robinhood, re-authenticate' : 'On the VM run: node live-dip.mjs login');
 async function rh() {
@@ -304,9 +310,11 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     Object.assign(log, { account_value: accountValue, equity_used: equity, buying_power: before.money.buying_power, park: park || 'CASH', strategy: STRAT, etf_signals: Object.keys(etfScores), earnings_skip: ef.skip, earnings_status: ef.status, signals: Object.keys(g.scores).length, signal_list: Object.entries(g.scores).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`), skipped_heavy_volume: g.skipped_heavy_volume, plan: orders });
     if (problems.length) { if (preview) throw new Error('safety check would fail: ' + problems.join('; ')); writeFileSync(HALT, `Safety check failed on ${today}: ${problems.join('; ')}`); throw new Error('safety check failed: ' + problems.join('; ')); }
     const placed = [], failed = [];
+    const qs = await quotesFor(client, orders.map((o) => o.symbol));
     const place = async (o) => {
       if (!force && ny().min >= win.cutoff) { failed.push({ ...o, error: 'too close to the close, skipped' }); return; }
       o.refKey = `${E.RH_ACCOUNT}|${today}|${o.symbol}|${o.side}`;
+      o.seen_px = g.prices[o.symbol] ?? null; if (qs[o.symbol]) Object.assign(o, qs[o.symbol]);   // decision price + bid/ask: execution cost in verify
       const b = buildOrderArgs(toolMap.place_equity_order, o, E.RH_ACCOUNT);
       if (!b.ok) { failed.push({ ...o, error: b.error }); return; }
       if (toolMap.review_equity_order) { try { o.review = await call(client, 'review_equity_order', buildOrderArgs(toolMap.review_equity_order, o, E.RH_ACCOUNT).args || b.args); } catch (e) { failed.push({ ...o, error: 'review: ' + e.message }); return; } }
@@ -432,7 +440,9 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
     Object.assign(log, { slot, account_value: accountValue, park: park || 'CASH', cash, earnings_skip: ef.skip, signals: Object.keys(g.scores).length, etf_signals: Object.keys(g.etfScores || {}), orders });
     if (problems.length) { if (!preview) writeFileSync(HALT, `Intraday safety check failed on ${today} ${now.hm}: ${problems.join('; ')}`); throw new Error('safety check failed: ' + problems.join('; ')); }
     const placed = [], failed = [];
+    const qs = await quotesFor(client, orders.map((o) => o.symbol));
     for (const o of [...orders.filter((x) => x.side === 'sell'), ...orders.filter((x) => x.side === 'buy')]) {
+      if (qs[o.symbol]) Object.assign(o, qs[o.symbol]);
       o.refKey = `${E.RH_ACCOUNT}|${today}|${slot}|${o.symbol}|${o.side}`;   // one key per 15-min check: a retry can't double, the next check can
       o.seen_px = g.prices[o.symbol] ?? null;   // the price this check decided on: fill quality for 15-min orders is measured against it (the backtest's price)
       const b = buildOrderArgs(toolMap.place_equity_order, o, E.RH_ACCOUNT);
@@ -559,19 +569,27 @@ async function cmdVerify({ preview = false } = {}) {
       catch (e) { log_close_err = (log_close_err ? log_close_err + ' | ' : '') + 'robinhood: ' + String(e.message || e).slice(0, 160); }
     }
     // fill quality like the backtest: 3:47 orders vs the close; 15-minute orders vs the price the check decided on (not the close: the stock moves after)
-    const chk = new Map();
-    for (const x of (state.intraday || []).filter((x) => x.today === today)) for (const p of x.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean))
+    const chk = new Map(), dec = new Map();   // dec: order id -> { px (the price the run decided on), bid, ask } for 3:47 and 15-min orders
+    for (const x of (state.intraday || []).filter((x) => x.today === today)) for (const p of x.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean)) {
       chk.set(String(id), p.seen_px ?? (p.side === 'buy' ? state.positions.find((q) => q.symbol === p.symbol && q.entry_date === today)?.entry_px : null) ?? null);
+      dec.set(String(id), { px: chk.get(String(id)), bid: p.bid ?? null, ask: p.ask ?? null });
+    }
+    for (const x of (state.history || []).filter((x) => x.today === today)) for (const p of x.placed || []) for (const id of [p.id, ...(p.ids || [])].filter(Boolean))
+      if (!dec.has(String(id))) dec.set(String(id), { px: p.seen_px ?? x.prices_at_order?.[p.symbol] ?? null, bid: p.bid ?? null, ask: p.ask ?? null });
     const sgn = (side) => (side === 'buy' ? 100 : -100);
     const fills = todays.filter((o) => o.avg_price).map((o) => { const isChk = chk.has(String(o.id)), seen = isChk ? chk.get(String(o.id)) : null;
       return { symbol: o.symbol, side: o.side, price: o.avg_price, run: isChk ? 'check' : 'close', close: closes[o.symbol] ?? null,
         vs_close_pct: closes[o.symbol] ? +(((o.avg_price / closes[o.symbol]) - 1) * sgn(o.side)).toFixed(3) : null,
-        ...(isChk ? { seen, vs_seen_pct: seen > 0 ? +(((o.avg_price / seen) - 1) * sgn(o.side)).toFixed(3) : null } : {}) }; });
+        ...(isChk ? { seen, vs_seen_pct: seen > 0 ? +(((o.avg_price / seen) - 1) * sgn(o.side)).toFixed(3) : null } : {}),
+        ...(() => { const d = dec.get(String(o.id)) || {}; return d.px > 0 ? { decided: d.px, exec_pct: +(((o.avg_price / d.px) - 1) * sgn(o.side)).toFixed(3), ...(d.bid ? { bid: d.bid, ask: d.ask } : {}) } : {}; })() }; });
     const avgOf = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(3) : null);
     const v = { today, filled: fills.length, unfilled: unfilled.map((o) => `${o.side} ${o.symbol} (${o.state})`), strangers: strangers.map((o) => `${o.side} ${o.symbol} ${o.id}`), fills, avg_cost_vs_close_pct: avgOf(fills.filter((f) => f.run === 'close' && f.vs_close_pct != null).map((f) => f.vs_close_pct)), avg_check_vs_seen_pct: avgOf(fills.filter((f) => f.run === 'check' && f.vs_seen_pct != null).map((f) => f.vs_seen_pct)), equity: r.money.equity, close_lookup_error: log_close_err,
       // for automatic deposit/withdrawal detection (periodic.mjs dayFlows): every holding's shares and close, and today's filled $ by side
       snap: Object.fromEntries(Object.entries(r.held).map(([s_, q]) => [s_, [q, closes[s_] ?? null]])),
       traded: todays.filter((o) => /fill/.test(o.state) && o.avg_price > 0 && o.filled_qty > 0).reduce((a, o) => { a[o.side === 'sell' ? 'sell' : 'buy'] += o.avg_price * o.filled_qty; return a; }, { buy: 0, sell: 0 }) };
+    { const pk = (sym) => [BOND, 'BIL', ...POOL].includes(sym), dipF = fills.filter((f) => !pk(f.symbol));   // Dec 3: execution cost vs the 3:47 -> close move (dip fills)
+      v.avg_exec_pct = avgOf(dipF.filter((f) => f.exec_pct != null).map((f) => f.exec_pct));
+      v.avg_move_to_close_pct = avgOf(dipF.filter((f) => f.run === 'close' && f.decided > 0 && f.close > 0).map((f) => +(((f.close / f.decided) - 1) * 100).toFixed(3))); }
     const prevV = (state.verify || []).at(-1), dep = snapFlow(prevV, v) || 0;   // money added/withdrawn today (worked out from Robinhood data)
     const prevEq = prevV?.equity != null ? prevV.equity + dep : null;   // so today's change shows profit only, not the deposit
     if (!preview && dep < 0 && state.peak_equity > 0) state.peak_equity = Math.max(0, state.peak_equity + dep);   // a withdrawal is not a loss for the drawdown breaker
@@ -593,7 +611,7 @@ async function cmdVerify({ preview = false } = {}) {
       const buy = +(lastBuy(p.symbol)?.avg_price || p.entry_px || 0) || null, now = closes[p.symbol] ?? null, ti = tdays.indexOf(today), ei = tdays.indexOf(p.entry_date);
       return { symbol: p.symbol, buy, now, pct: buy && now ? (now / buy - 1) * 100 : null, day: ti >= 0 && ei >= 0 ? ti - ei : null, avgSell: avgSellAbove(hist[p.symbol], today, now) };
     });
-    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, vsSeenPct: v.avg_check_vs_seen_pct, whyOf, etfs: ETF_DIP_LIST, holding });
+    const R = fillReport({ today, orders: r.orders, todayFills: todays.filter((o) => mine.has(o) && /fill/.test(o.state)), isParking, equity: r.money.equity, prevEquity: prevEq, vsClosePct: v.avg_cost_vs_close_pct, vsSeenPct: v.avg_check_vs_seen_pct, execPct: v.avg_exec_pct, moveToClosePct: v.avg_move_to_close_pct, whyOf, etfs: ETF_DIP_LIST, holding });
     const line = [R.sells.length ? 'Sold ' + R.sells.map((x) => `${x.symbol} ${x.pl == null ? '' : (x.pl >= 0 ? '+$' : '-$') + Math.abs(x.pl).toFixed(2)}`).join(', ') : '', R.buys.length ? 'Bought ' + R.buys.map((x) => x.symbol).join(', ') : '', `Account $${(R.equity || 0).toFixed(2)}`, dep ? `${dep > 0 ? 'deposit +' : 'withdrawal -'}$${Math.abs(dep).toFixed(2)} (not profit)` : ''].filter(Boolean).join(' | ');
     if (!preview && MODE === 'live') {
       try {
@@ -699,6 +717,13 @@ async function cmdShadow() {
 }
 
 // 'fills': real fills vs the backtest's close / next-open assumptions (reads state.verify; next-day opens from Alpaca daily bars)
+// Dec 3: the price each run decided on, for fills saved before verify recorded it: 3:47 run logs (prices_at_order, since Nov 14) and 15-min checks (seen_px / entry price)
+export function decidedPrices(state) {
+  const out = {};
+  for (const h of state.history || []) for (const p of h.placed || []) { const px = p.seen_px ?? h.prices_at_order?.[p.symbol]; if (px > 0) out[`${h.today}:${p.symbol}:${p.side}:close`] ||= { px, bid: p.bid, ask: p.ask }; }
+  for (const x of state.intraday || []) for (const p of x.placed || []) { const px = p.seen_px; if (px > 0) out[`${x.today}:${p.symbol}:${p.side}:check`] ||= { px, bid: p.bid, ask: p.ask }; }
+  return out;
+}
 async function cmdFills() {
   const state = loadState(), verify = state.verify || [];
   const syms = [...new Set(verify.flatMap((v) => (v.fills || []).map((f) => f.symbol)))], first = verify.find((v) => (v.fills || []).length)?.today;
@@ -712,8 +737,8 @@ async function cmdFills() {
       } catch (e) { console.error('next-open lookup', feed, String(e.message || e).slice(0, 160)); }
     }
   }
-  const S = fillStats(verify, opens, (sym) => [BOND, 'BIL', ...POOL].includes(sym));
-  console.log(JSON.stringify({ dip_buys: S.dip_buys, dip_sells: S.dip_sells, parking: S.parking, fills: S.rows.length }, null, 1));
+  const S = fillStats(verify, opens, (sym) => [BOND, 'BIL', ...POOL].includes(sym), decidedPrices(state));
+  console.log(JSON.stringify({ dip_buys: S.dip_buys, dip_sells: S.dip_sells, parking: S.parking, execution: S.exec, fills: S.rows.length }, null, 1));
   console.log(fillsText(S));
   if (!process.argv.includes('quiet')) await notify('Dip bot: real fills vs backtest', fillsText(S), { priority: 2, tags: 'mag' });
 }

@@ -22,6 +22,16 @@ export function parseBars(reply) {
   }
   return out;
 }
+// Bid / ask per symbol from get_equity_quotes (Dec 3: fill cost vs the spread at decision time). Missing or crossed quotes are left out.
+export function parseBidAsk(reply) {
+  const out = {};
+  for (const r of results(reply)) {
+    const q = r.quote || r; if (!q?.symbol) continue;
+    const bid = +q.bid_price, ask = +q.ask_price;
+    if (bid > 0 && ask > 0 && ask >= bid) out[q.symbol] = { bid, ask };
+  }
+  return out;
+}
 // Current price per symbol from get_equity_quotes: the newer of the regular and extended-hours last trade
 export function parseQuotes(reply) {
   const out = {};
