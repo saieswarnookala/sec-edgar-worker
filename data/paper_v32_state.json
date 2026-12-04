@@ -201,16 +201,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-24T18:00:36.940Z",
-   "ny_time": "13:00",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10137.23,
-   "orders": []
-  },
-  {
    "at": "2026-11-24T18:15:37.020Z",
    "ny_time": "13:15",
    "phase": "intraday",
@@ -2756,10 +2746,23 @@
     "SELL DLTR (bounced above 5-day average)",
     "BUY $1032 GDDY (dip -10.3%)"
    ]
+  },
+  {
+   "at": "2026-12-04T15:00:47.482Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10588.57,
+   "orders": [
+    "SELL WDAY (+6.78%, target)",
+    "SELL GDDY (+6.83%, target)"
+   ]
   }
  ],
  "vs": {
-  "cash": 214.20729471158666,
+  "cash": 211.77136854158653,
   "positions": [
    {
     "symbol": "WST",
@@ -2825,15 +2828,6 @@
     "bought_intraday": true
    },
    {
-    "symbol": "WDAY",
-    "entry_date": "2026-12-03",
-    "qty": 6.116205,
-    "entry_px": 166.65,
-    "dip_pct": -10.35,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
     "symbol": "HCA",
     "entry_date": "2026-12-03",
     "qty": 2.24325,
@@ -2841,17 +2835,11 @@
     "dip_pct": -10.17,
     "size_pct": 10,
     "bought_intraday": true
-   },
-   {
-    "symbol": "GDDY",
-    "entry_date": "2026-12-03",
-    "qty": 10.583323,
-    "entry_px": 97.475,
-    "dip_pct": -10.3,
-    "size_pct": 10
    }
   ],
-  "park": {},
+  "park": {
+   "IEF": 24.131793
+  },
   "trades": [
    {
     "symbol": "HUM",
@@ -2964,10 +2952,26 @@
     "exit_date": "2026-12-03",
     "ret_pct": 3.09,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "WDAY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-04",
+    "ret_pct": 6.78,
+    "reason": "target +5% during the day"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-04",
+    "ret_pct": 6.83,
+    "reason": "target +5% during the day"
    }
   ]
  },
- "updated": "2026-12-03T20:45:39.854Z",
+ "updated": "2026-12-04T15:00:47.482Z",
  "twin": {
   "cash": 3102.3672946799984,
   "positions": [
