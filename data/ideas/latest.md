@@ -1,4 +1,4 @@
-# Idea Scout: 2026-12-03
+# Idea Scout: 2026-12-04
 
 Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-growing open-source projects, 3 funding stories, 3 screener leads. (Add an ANTHROPIC_API_KEY secret for researched, ranked ideas.)
 
@@ -6,43 +6,43 @@ Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-gro
 
 **Category:** build
 
-- **What:** Popular launch (631 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **What:** Popular launch (634 points). Ideas: a niche version, integrations, or a hosted service around it.
 - **Evidence:** <https://news.ycombinator.com/item?id=50681616>
 
-## 2. Show HN: bouncemarket – a live prediction market game for a bouncing ball
+## 2. Show HN: misa77 – Up to 3x faster decompression than zstd, with better ratios
 
 **Category:** build
 
-- **What:** Popular launch (432 points). Ideas: a niche version, integrations, or a hosted service around it.
-- **Evidence:** <https://news.ycombinator.com/item?id=50667726>
+- **What:** Popular launch (278 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **Evidence:** <https://news.ycombinator.com/item?id=50742379>
 
-## 3. Show HN: Fuck_data_brokers.py
-
-**Category:** build
-
-- **What:** Popular launch (262 points). Ideas: a niche version, integrations, or a hosted service around it.
-- **Evidence:** <https://news.ycombinator.com/item?id=50658191>
-
-## 4. xcl-dev/xcl: Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL
+## 3. Show HN: ArchLang – floor plans as code, compiled to SVG/DXF/PDF
 
 **Category:** build
 
-- **What:** New GitHub project with 9078 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
-- **Evidence:** <https://github.com/xcl-dev/xcl>
+- **What:** Popular launch (265 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **Evidence:** <https://news.ycombinator.com/item?id=50706368>
 
-## 5. 4lwayz/portwatch-vi: Does GTA VI run on PC yet? A live tracker of community recompilation and emulation efforts, updated daily.
+## 4. 4lwayz/portwatch-vi: Does GTA VI run on PC yet? A live tracker of community recompilation and emulation efforts, updated daily.
 
 **Category:** build
 
-- **What:** New GitHub project with 8283 stars in 2 weeks (JavaScript). Look for a hosted/paid version, support, or plugins.
+- **What:** New GitHub project with 8445 stars in 2 weeks (JavaScript). Look for a hosted/paid version, support, or plugins.
 - **Evidence:** <https://github.com/4lwayz/portwatch-vi>
 
-## 6. QuixiAI/nvdriver: 
+## 5. wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server
 
 **Category:** build
 
-- **What:** New GitHub project with 6102 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
-- **Evidence:** <https://github.com/QuixiAI/nvdriver>
+- **What:** New GitHub project with 7523 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
+- **Evidence:** <https://github.com/wrong-nebula/forma>
+
+## 6. nvdriver/nvdriver: 
+
+**Category:** build
+
+- **What:** New GitHub project with 6634 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
+- **Evidence:** <https://github.com/nvdriver/nvdriver>
 
 ## 7. Jeff Dean’s new startup Discovery Loop raises whopping $1.2B seed - TechCrunch
 
@@ -69,19 +69,19 @@ Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-gro
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 31.4, net margin 55.6%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 30.2, net margin 55.6%. A research lead, not a buy signal.
 
 ## 11. NFLX Netflix Inc. (Consumer Discretionary)
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 22.8, net margin 24.3%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 22.4, net margin 24.3%. A research lead, not a buy signal.
 
 ## 12. JNJ Johnson & Johnson (Health Care)
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 23.9, net margin 28.5%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 23.7, net margin 28.5%. A research lead, not a buy signal.
 
 
 <sub>Sources unavailable this run: reddit (403)</sub>
