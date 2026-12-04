@@ -197,19 +197,32 @@
     "BUY $999 UHS (dip -11.2%)",
     "BUY $999 GDDY (dip -10.3%)"
    ]
+  },
+  {
+   "today": "2026-12-04",
+   "equity": 10511.44,
+   "twin_equity": 10069.21,
+   "spy": 727.99,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "10:00 SELL WDAY (+6.78%, target)",
+    "10:00 SELL GDDY (+6.83%, target)"
+   ],
+   "orders": [
+    "SELL MDT (bounced above 5-day average)",
+    "SELL HCA (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ],
+   "twin_orders": [
+    "SELL MDT (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-11-25T18:50:42.100Z",
-   "ny_time": "13:50",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10212.77,
-   "orders": []
-  },
   {
    "at": "2026-11-25T18:55:35.792Z",
    "ny_time": "13:55",
@@ -2763,10 +2776,25 @@
    "park": "IEF",
    "equity": 10492.19,
    "orders": []
+  },
+  {
+   "at": "2026-12-04T20:45:36.382Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10511.44,
+   "twin_equity": 10069.21,
+   "orders": [
+    "SELL MDT (bounced above 5-day average)",
+    "SELL HCA (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 209.62101513658652,
+  "cash": 210.22890693658655,
   "positions": [
    {
     "symbol": "WST",
@@ -2774,15 +2802,6 @@
     "qty": 2.804773,
     "entry_px": 366.37,
     "dip_pct": -12.08,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.876216,
-    "entry_px": 94.48,
-    "dip_pct": -11.41,
     "size_pct": 10,
     "bought_intraday": true
    },
@@ -2830,19 +2849,10 @@
     "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
-   },
-   {
-    "symbol": "HCA",
-    "entry_date": "2026-12-03",
-    "qty": 2.24325,
-    "entry_px": 454.37,
-    "dip_pct": -10.17,
-    "size_pct": 10,
-    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 24.155455
+   "IEF": 47.046405
   },
   "trades": [
    {
@@ -2972,12 +2982,28 @@
     "exit_date": "2026-12-04",
     "ret_pct": 6.83,
     "reason": "target +5% during the day"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -0.06,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "HCA",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-04",
+    "ret_pct": 3.38,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-04T20:30:35.353Z",
+ "updated": "2026-12-04T20:45:36.382Z",
  "twin": {
-  "cash": 3102.3672946799984,
+  "cash": 201.38428252499853,
   "positions": [
    {
     "symbol": "HRL",
@@ -3001,14 +3027,6 @@
     "qty": 9.291365,
     "entry_px": 109.94,
     "dip_pct": -11.4,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.717019,
-    "entry_px": 95.315,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -3036,7 +3054,9 @@
     "size_pct": 10
    }
   ],
-  "park": {},
+  "park": {
+   "IEF": 43.060829
+  },
   "trades": [
    {
     "symbol": "HUM",
@@ -3084,6 +3104,14 @@
     "entry_date": "2026-11-30",
     "exit_date": "2026-12-02",
     "ret_pct": 2.86,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -0.93,
     "reason": "bounced above 5-day average"
    }
   ]
