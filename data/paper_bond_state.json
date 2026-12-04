@@ -139,10 +139,25 @@
     "BUY $998 FISV (dip -11.2%)",
     "BUY $998 GDDY (dip -10.4%)"
    ]
+  },
+  {
+   "today": "2026-12-04",
+   "equity": 9995.54,
+   "twin_equity": 10055.13,
+   "spy": 726.19,
+   "park": "IEF",
+   "twin_park": "CASH",
+   "ief": 90.935,
+   "ief_ma100": 90.69,
+   "dip_signals": 0,
+   "orders": [
+    "SELL MDT (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 5022.188403965,
+  "cash": 199.91085504500006,
   "positions": [
    {
     "symbol": "WST",
@@ -158,14 +173,6 @@
     "qty": 9.2426,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.564634,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -185,7 +192,9 @@
     "size_pct": 10
    }
   ],
-  "park": {},
+  "park": {
+   "IEF": 63.9646
+  },
   "trades": [
    {
     "symbol": "HUM",
@@ -242,11 +251,19 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
  "twin": {
-  "cash": 5069.6343081,
+  "cash": 6064.060768140001,
   "positions": [
    {
     "symbol": "WST",
@@ -262,14 +279,6 @@
     "qty": 9.243373,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.565517,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -346,8 +355,16 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-03T20:12:02.310Z"
+ "updated": "2026-12-04T20:25:36.176Z"
 }

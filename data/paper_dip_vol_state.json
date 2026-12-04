@@ -151,10 +151,22 @@
     "BUY $1488 FISV (dip -11.2%)",
     "BUY $1488 GDDY (dip -10.4%)"
    ]
+  },
+  {
+   "today": "2026-12-04",
+   "equity": 10138.27,
+   "spy": 726.19,
+   "scale": 1.468,
+   "vol_rank": 0.968,
+   "spy_vol_pct": 28,
+   "park": "CASH",
+   "orders": [
+    "SELL MDT (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 2666.95694414,
+  "cash": 4167.84397126,
   "positions": [
    {
     "symbol": "WST",
@@ -170,14 +182,6 @@
     "qty": 13.951014,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 15
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 15.946526,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 15
    },
    {
@@ -270,8 +274,16 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-03T20:12:02.310Z"
+ "updated": "2026-12-04T20:25:36.176Z"
 }

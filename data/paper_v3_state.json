@@ -123,10 +123,22 @@
     "BUY $1001 FISV (dip -11.2%)",
     "BUY $1001 GDDY (dip -10.4%)"
    ]
+  },
+  {
+   "today": "2026-12-04",
+   "equity": 10032.63,
+   "spy": 726.19,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "orders": [
+    "SELL MDT (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 5040.825813740001,
+  "cash": 200.65272885000013,
   "positions": [
    {
     "symbol": "WST",
@@ -142,14 +154,6 @@
     "qty": 9.276899,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.60384,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -169,7 +173,9 @@
     "size_pct": 10
    }
   ],
-  "park": {},
+  "park": {
+   "IEF": 64.201974
+  },
   "trades": [
    {
     "symbol": "XLV",
@@ -242,8 +248,16 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-03T20:12:02.310Z"
+ "updated": "2026-12-04T20:25:36.176Z"
 }

@@ -149,10 +149,21 @@
     "BUY $1012 FISV (dip -11.2%)",
     "BUY $1012 GDDY (dip -10.4%)"
    ]
+  },
+  {
+   "today": "2026-12-04",
+   "equity": 10135.25,
+   "twin_equity": 10091.66,
+   "spy": 726.19,
+   "park": "CASH",
+   "etf_signals": {},
+   "orders": [
+    "SELL MDT (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 5110.0281346349975,
+  "cash": 6112.377992754998,
   "positions": [
    {
     "symbol": "WST",
@@ -168,14 +179,6 @@
     "qty": 9.317021,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.649701,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -284,11 +287,19 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
  "twin": {
-  "cash": 5088.055265294999,
+  "cash": 6086.095086254999,
   "positions": [
    {
     "symbol": "WST",
@@ -304,14 +315,6 @@
     "qty": 9.276959,
     "entry_px": 108.92,
     "dip_pct": -12.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "MDT",
-    "entry_date": "2026-11-30",
-    "qty": 10.603908,
-    "entry_px": 95.29,
-    "dip_pct": -11.1,
     "size_pct": 10
    },
    {
@@ -404,8 +407,16 @@
     "exit_date": "2026-12-02",
     "ret_pct": 0.37,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "MDT",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-04",
+    "ret_pct": -1.23,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-03T20:12:02.310Z"
+ "updated": "2026-12-04T20:25:36.176Z"
 }
