@@ -18,7 +18,7 @@ export function category(why = '', side = 'buy', symbol = '', etfs = []) {
 }
 
 /** orders: everything Robinhood returned (any day); todayFills: today's filled orders; isParking(symbol, side) -> bool */
-export function fillReport({ today, orders, todayFills, isParking, equity, prevEquity, vsClosePct, vsSeenPct = null, target = 0.05, whyOf = () => '', etfs = [], holding = [] }) {
+export function fillReport({ today, orders, todayFills, isParking, equity, prevEquity, vsClosePct, vsSeenPct = null, execPct = null, moveToClosePct = null, target = 0.05, whyOf = () => '', etfs = [], holding = [] }) {
   const sells = [], buys = [], park = {};
   for (const o of [...todayFills].sort((a, b) => t(a) - t(b))) {
     const px = num(o.avg_price), qty = num(o.filled_qty) ?? num(o.quantity);
@@ -31,7 +31,7 @@ export function fillReport({ today, orders, todayFills, isParking, equity, prevE
     } else buys.push({ symbol: o.symbol, reason: category(whyOf(o.symbol, 'buy'), 'buy', o.symbol, etfs), price: px, amount: px * qty, target: px * (1 + target) });
   }
   const realized = sells.some((s) => s.pl != null) ? sells.reduce((a, s) => a + (s.pl || 0), 0) : null;
-  return { today, sells, buys, park, realized, holding, equity: num(equity), dayChange: equity != null && prevEquity != null ? equity - prevEquity : null, vsClosePct, vsSeenPct };
+  return { today, sells, buys, park, realized, holding, equity: num(equity), dayChange: equity != null && prevEquity != null ? equity - prevEquity : null, vsClosePct, vsSeenPct, execPct, moveToClosePct };
 }
 
 const dateLabel = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -145,7 +145,8 @@ export function reportSvg(R) {
   if (pk.length) S.note('Spare cash (parking): ' + pk.map(([sy, p]) => `${sy}  in ${money(p.in)} · out ${money(p.out)}`).join('   '));
   const fq = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
   const fqs = [R.vsClosePct != null ? `3:47 orders ${fq(R.vsClosePct)} vs the close` : null, R.vsSeenPct != null ? `15-min orders ${fq(R.vsSeenPct)} vs the price at the check` : null].filter(Boolean);
-  if (fqs.length) S.note(`Fill quality: ${fqs.join(' · ')} (negative = better)`);
+  if (R.execPct != null) S.note(`Fill cost vs decision price: ${fq(R.execPct)} (negative = better)${R.moveToClosePct != null ? ` · 3:47 to close move: ${fq(R.moveToClosePct)}` : ''}`);
+  else if (fqs.length) S.note(`Fill quality: ${fqs.join(' · ')} (negative = better)`);
   return S.svg('Sentinel · dip strategy v3.2 · fills from Robinhood');
 }
 /** order alert (3:47 pm step or a 15-minute check). D = { title, when, account, cash, free, picked, orders, result, slotsUsed, slots }

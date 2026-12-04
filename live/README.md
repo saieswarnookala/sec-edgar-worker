@@ -114,3 +114,12 @@ data/intraday_earncombo.json on research/earnings-ahead). Sources: Nasdaq's earn
 (set `SEC_USER_AGENT="Your Name your@email"` in config.env). No data -> nothing skipped + one alert that day.
 Check: `node live-dip.mjs earnings HRL GDDY`. Off switch: `EARNINGS_FILTER=0`. The v3.2 paper bot keeps the old rules
 (no filter) as the comparison.
+
+### Fill cost (Dec 3)
+Each 3:47 and 15-minute order now saves the price the run decided on plus Robinhood's bid/ask at that moment (one read-only
+quote call, max 6 s; if it fails the order goes ahead without them). `verify` stores per fill: `exec_pct` = fill vs the decision
+price (the real execution cost, + = worse) and, for 3:47 orders, the 3:47 -> close move (market noise, not a cost). The end-of-day
+card shows "Fill cost vs decision price" and "3:47 to close move". `node live-dip.mjs fills` adds: execution cost for dip buys /
+sells, round trip vs the backtest columns (live-like 0.16% · realistic 0.30% · 2x 0.60%), spread at decision and paid vs mid,
+the 3:47 -> close move (all / last 10 days), and progress to 100 completed dip trades. Older fills use the decision prices already
+in the run logs (3:47 `prices_at_order` since Nov 14; 15-min `seen_px` / entry price).

@@ -629,3 +629,33 @@ if (!mode) {
   if (!(hr && hr.decision === 'skip: earnings due 12/03 before the open' && A.body.includes('HRL') && A.body.includes('earnings due 12/03'))) throw new Error('card shows the earnings skip ' + JSON.stringify(hr));
   console.log('ok   earnings filter: backtest windows (-4..+5 trading days), HRL case, Nasdaq/SEC parsing, no data -> no skip');
 }
+// Dec 3: execution cost (fill vs the price the bot decided on), the 3:47 -> close move, bid/ask, 100-trade progress
+{
+  const { fillStats, execText, fillsText } = await import('./fills.mjs');
+  const { parseBidAsk } = await import('./rh-data.mjs');
+  const { decidedPrices } = await import('./live-dip.mjs');
+  const { fillReport, reportSvg } = await import('./report.mjs');
+  const ba = parseBidAsk({ results: [{ symbol: 'AMD', bid_price: '99.98', ask_price: '100.02', last_trade_price: '100' }, { symbol: 'X', bid_price: '5', ask_price: '4' }, { quote: { symbol: 'Q', bid_price: '0', ask_price: '1' } }] });
+  if (JSON.stringify(ba) !== JSON.stringify({ AMD: { bid: 99.98, ask: 100.02 } })) throw new Error('bid/ask parse ' + JSON.stringify(ba));
+  const state = { history: [{ today: '2026-11-20', prices_at_order: { AMD: 100 }, placed: [{ symbol: 'AMD', side: 'buy' }] }],
+    intraday: [{ today: '2026-11-24', placed: [{ symbol: 'AMD', side: 'sell', seen_px: 110, bid: 109.9, ask: 110.1 }] }] };
+  const dp = decidedPrices(state);
+  if (!(dp['2026-11-20:AMD:buy:close'].px === 100 && dp['2026-11-24:AMD:sell:check'].px === 110)) throw new Error('decided prices ' + JSON.stringify(dp));
+  const verify = [{ today: '2026-11-20', fills: [{ symbol: 'AMD', side: 'buy', price: 100.2, run: 'close', close: 101, vs_close_pct: -0.792 }, { symbol: 'IEF', side: 'buy', price: 95, run: 'close', close: 95 }] },
+    { today: '2026-11-24', fills: [{ symbol: 'AMD', side: 'sell', price: 109.89, run: 'check', seen: 110, vs_seen_pct: 0.1 }] }];
+  const S = fillStats(verify, {}, (s) => s === 'IEF', dp), E = S.exec;
+  if (!(E.buys.avg === 0.2 && E.sells.avg === 0.1 && E.round_trip_pct === 0.3 && E.verdict === 'between live-like and realistic' && E.trades_done === 1)) throw new Error('exec ' + JSON.stringify(E));
+  if (!(E.move_347_close.buys.avg === 1 && E.move_347_close.all.n === 1)) throw new Error('3:47 -> close move ' + JSON.stringify(E.move_347_close));
+  if (!(E.spread.n === 1 && Math.abs(E.spread.avg - 0.182) < 0.001 && E.vs_mid.avg === 0.1)) throw new Error('spread / vs mid ' + JSON.stringify([E.spread, E.vs_mid]));
+  const T = fillsText(S);
+  if (!(/Round trip: \+0\.30% -> between live-like and realistic/.test(T) && /Progress: 1 of 100 completed dip trades/.test(T) && /3:47 -> close move \(not a cost\): buys \+1\.00% \(1\)/.test(T))) throw new Error('text\n' + T);
+  const cheap = fillStats([{ today: 'd', fills: [{ symbol: 'A', side: 'buy', price: 99.99, run: 'close', decided: 100 }, { symbol: 'A', side: 'sell', price: 105, run: 'close', decided: 105 }] }]).exec;
+  if (cheap.verdict !== 'live-like (expected) column') throw new Error('better than the backtest -> live-like ' + JSON.stringify(cheap));
+  if (execText(null).length !== 0 || fillStats([]).exec.round_trip_pct !== null) throw new Error('no data');
+  const R = fillReport({ today: '2026-12-03', orders: [], todayFills: [], isParking: () => false, equity: 4000, prevEquity: 3990, vsClosePct: -0.7, vsSeenPct: 0, execPct: 0.031, moveToClosePct: 0.45, etfs: [], holding: [] });
+  const svg = reportSvg(R);
+  if (!(svg.includes('Fill cost vs decision price: +0.03%') && svg.includes('3:47 to close move: +0.45%'))) throw new Error('report line');
+  const R0 = fillReport({ today: '2026-12-03', orders: [], todayFills: [], isParking: () => false, equity: 4000, prevEquity: 3990, vsClosePct: -0.7, etfs: [], holding: [] });
+  if (!reportSvg(R0).includes('Fill quality: 3:47 orders -0.70% vs the close')) throw new Error('old line kept when no decision price');
+  console.log('ok   fill cost: execution vs decision price, 3:47 -> close move, bid/ask spread, verdict column, 100-trade progress');
+}
