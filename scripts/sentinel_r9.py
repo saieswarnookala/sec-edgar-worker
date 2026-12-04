@@ -13,6 +13,7 @@ import os, sys, json, time
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 G = os.environ.get("GROUP", "park")
+if G == "attr": os.environ.setdefault("HL", "1")   # daily highs/lows for the v3.2 approximation
 import stack_and_rebound as S
 OUT = f"data/r9_{G}.json" if not S.DRY else f"/tmp/r9_{G}_dry.json"
 LIVE = dict(fill="close", park="cl", cs=0.0008, ce=0.0003, etf=True, bond=True)
@@ -554,6 +555,53 @@ if G == "cooldown":   # Nov 29: full check of "don't re-buy a stock for N days a
     mr, earn, sector = strength_parts(); WF, WL = combo_b(mr, sector), np.where(sector, 1.5, 1.0); lite = S.SIG & ~earn
     row("v3.3", sig=lite, wmul=WF); row("v3.3 + no re-buy 31 days after a loss", sig=lite, wmul=WF, cool=31)
     row("v3.3-lite", sig=lite, wmul=WL); row("v3.3-lite + no re-buy 31 days after a loss", sig=lite, wmul=WL, cool=31)
+
+if G == "attr":   # Dec 3: who makes the money - dip trades or the parking (Clear Leader stock ETFs / IEF bonds / cash)? + daily v3.2 approximation
+    dnI = pd.DatetimeIndex(dn); RES["variants"] = {}
+    def sub(curve, a, b="2100-01-01"):
+        ix = np.flatnonzero((dn >= np.datetime64(a)) & (dn < np.datetime64(b)) & (np.arange(len(dn)) >= t0)); cv = curve[ix] / curve[ix[0] - 1]; y = len(ix) / 252
+        return {"per_year_pct": round((cv[-1] ** (1 / y) - 1) * 100, 1), "worst_drop_pct": round(float((cv / np.maximum.accumulate(np.r_[1, cv])[1:] - 1).min()) * 100, 1)}
+    def attr_run(name, kw, **extra):
+        A_ = []; c, tr = S.sim(**{**kw, **extra}, attr=A_); s_ = S.summ(c, tr)
+        df = pd.DataFrame(A_, columns=["t", "eq", "dip", "etf", "park", "where", "idle"]); df["y"] = dnI[df.t].year
+        lab = {"SPY": "stock ETFs (Clear Leader)", "IEF": "bonds (IEF)", "CASH": "cash"}; df["w"] = df["where"].map(lambda x: lab.get(x, "rebound ETFs"))
+        yrs = {}
+        for y, g in df.groupby("y"):
+            e0 = g["eq"].iloc[0]; tot = c[g.t.iloc[-1]] / e0 - 1
+            row = {"total": round(tot * 100, 1), "dip stocks": round(float((g["eq"] * g.dip).sum() / e0) * 100, 1), "dip ETFs": round(float((g["eq"] * g.etf).sum() / e0) * 100, 1)}
+            for w_ in lab.values(): row["parked: " + w_] = round(float((g["eq"] * g.park)[g.w == w_].sum() / e0) * 100, 1)
+            row["costs"] = round(row["total"] - row["dip stocks"] - row["dip ETFs"] - sum(v for k, v in row.items() if k.startswith("parked")), 1)
+            row["avg % of money parked"] = round(float(g.idle.mean()) * 100)
+            yrs[str(y)] = row
+        keys = list(next(iter(yrs.values())).keys())
+        avg = {k: round(float(np.mean([r[k] for r in yrs.values()])), 1) for k in keys}
+        time_share = {w_: round(float(df.idle[df.w == w_].sum() / len(df)) * 100, 1) for w_ in lab.values()}
+        out = {"1999-2026": s_["1999-2026"], "1999-2012": s_["1999-2012"], "2013-2026": s_["2013-2026"], "2016-2026": sub(c, "2016-01-01"),
+               "2008 crash": s_.get("2008 crash"), "2022 bear": s_.get("2022 bear"), "dot-com 2000-02": s_.get("dot-com 2000-02"), "sharpe": sharpe(c),
+               "trades_per_month": s_["trades_per_month"], "avg_trade_pct": s_["avg_trade_pct"],
+               "average year: contribution by part (pct points)": avg, "% of all time the money sat in each parking (idle share x days)": time_share, "years": yrs}
+        RES["variants"][name] = out
+        print(f"{name:66s} {out['1999-2026']['per_year_pct']}%/yr worst {out['1999-2026']['worst_drop_pct']} | 2016-26 {out['2016-2026']['per_year_pct']} | sharpe {out['sharpe']} | avg yr {json.dumps(avg)} | time {json.dumps(time_share)}", flush=True)
+        return c
+    NODIP = np.zeros_like(S.SIG)
+    for lab_, kw, sl in (("live-like", LIVE, 0.0), ("realistic", REAL, 0.0)):
+        attr_run(f"{lab_} | v3.0 (today's daily engine)", kw)
+        attr_run(f"{lab_} | v3.0 dips only, spare money in cash (0%)", kw, park_force="cash")
+        attr_run(f"{lab_} | v3.0 dips only, spare money in T-bills", kw, park_force="cash", cash_interest=True)
+        attr_run(f"{lab_} | parking alone (no dip trades)", kw, sig=NODIP, etf=False)
+        attr_run(f"{lab_} | v3.2 daily approx (+5% via day's high, dip buys via day's low)", kw, v32d={"x": 0.05, "slip": sl})
+        attr_run(f"{lab_} | v3.2 daily approx, dips only, spare money in T-bills", kw, v32d={"x": 0.05, "slip": sl}, park_force="cash", cash_interest=True)
+    attr_run("stress: realistic + 0.2% worse price on every daytime fill | v3.2 daily approx", REAL, v32d={"x": 0.05, "slip": 0.002})
+    attr_run("stress: realistic 2x costs | v3.2 daily approx", {**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}, v32d={"x": 0.05, "slip": 0.0})
+    attr_run("stress: realistic 2x costs | v3.0", {**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001})
+    BR = S.BOND_R; SR = S.spyr; BM = {}
+    for nm, r_ in (("SPY", SR), ("IEF bonds", BR), ("60/40 SPY/IEF (rebalanced daily)", 0.6 * SR + 0.4 * BR), ("80/20 SPY/IEF", 0.8 * SR + 0.2 * BR)):
+        c = np.cumprod(1 + np.nan_to_num(r_)); c = c / c[t0 - 1]; s_ = S.summ(c, [])
+        BM[nm] = {"1999-2026": s_["1999-2026"], "2013-2026": s_["2013-2026"], "2016-2026": sub(c, "2016-01-01"), "2008 crash": s_.get("2008 crash"), "2022 bear": s_.get("2022 bear"),
+                  "dot-com 2000-02": s_.get("dot-com 2000-02"), "sharpe": sharpe(c)}
+        print(f"BENCH {nm:40s} {BM[nm]['1999-2026']['per_year_pct']}%/yr worst {BM[nm]['1999-2026']['worst_drop_pct']} | 2016-26 {BM[nm]['2016-2026']['per_year_pct']} | sharpe {BM[nm]['sharpe']}", flush=True)
+    RES["benchmarks"] = BM
+    RES["calibration"] = "Compare 2016-2026 here with the 5-minute replay (data/intraday_fillgap.json etc.): replay v3.0 3:45-only 27.2%/yr (worst -15.8%), v3.2 30.5%/yr (worst -16.8%). The daily approximation is only trusted for crash years if its v3.0 -> v3.2 change over 2016-2026 is close to the replay's (+3.3 points)."
 
 os.makedirs("data", exist_ok=True); json.dump(RES, open(OUT, "w"), indent=1, default=str)
 print("DONE", G, int(time.time() - T_START), "s")

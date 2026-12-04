@@ -17,13 +17,16 @@ DRY = os.environ.get("DRY", ""); OUT = "data/stack_and_rebound.json" if not DRY 
 REL = "https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-11/"
 for f in ["prices.parquet", "membership_intervals.parquet"]:
     if not os.path.exists("/tmp/" + f): urllib.request.urlretrieve(REL + f, "/tmp/" + f)
-px = pd.read_parquet("/tmp/prices.parquet", columns=["date", "ticker", "open", "close", "adj_close", "volume"])
+HL = os.environ.get("HL") == "1"   # Dec 3: daily highs/lows for the daily v3.2 approximation (sim v32d=...)
+px = pd.read_parquet("/tmp/prices.parquet", columns=["date", "ticker", "open", "close", "adj_close", "volume"] + (["high", "low"] if HL else []))
 px["date"] = pd.to_datetime(px.date); px = px[px.date >= "1997-06-01"]; px["aopen"] = px.open * px.adj_close / px.close
+if HL: px["ahigh"] = px.high * px.adj_close / px.close; px["alow"] = px.low * px.adj_close / px.close
 mem = pd.read_parquet("/tmp/membership_intervals.parquet"); mem["start"] = pd.to_datetime(mem.start); mem["end"] = pd.to_datetime(mem.end)
 px = px[px.ticker.isin(set(mem.ticker) | {"SPY"})]
 dates = pd.DatetimeIndex(sorted(px[px.ticker == "SPY"].date.unique())); ALLT = sorted(px.ticker.unique())
 P = lambda v: px.pivot_table(index="date", columns="ticker", values=v, dropna=False).reindex(index=dates, columns=ALLT)
-A, RAW, VOLM, AO = P("adj_close"), P("close"), P("volume"), P("aopen"); del px
+A, RAW, VOLM, AO = P("adj_close"), P("close"), P("volume"), P("aopen")
+AH, AL = (P("ahigh"), P("alow")) if HL else (None, None); del px
 tick = [t for t in ALLT if t != "SPY"]; D, J = len(dates), len(tick); TI = {t: j for j, t in enumerate(tick)}
 M = pd.DataFrame(False, index=dates, columns=tick)
 for _, m in mem.iterrows():
@@ -39,6 +42,11 @@ def make_sig(dip=0.10, ma=200):
     return (M & (RAW[tick] >= 5) & (vr <= 2.0) & (Cs > Cs.rolling(ma).mean()) & (ex5 <= -dip)).values
 S_C, S_M5, S_RK = Cs.values, Cs.rolling(5).mean().values, ex5.values
 S_O = AO[tick].values
+if HL:   # Dec 3: daily v3.2 approximation inputs. Filters use yesterday's facts (known before the open); the dip price uses SPY's open.
+    S_H, S_L = AH[tick].values, AL[tick].values
+    _spyo = AO["SPY"].ffill(); SPY5O = (_spyo / spy.shift(5) - 1).values
+    IOK = (M & (RAW[tick] >= 5) & (vr <= 2.0) & (Cs > Cs.rolling(200).mean())).shift(1, fill_value=False).values & M.values
+    C5 = Cs.shift(5).values; THR = C5 * (1 + SPY5O[:, None] - 0.10)     # stock price at which today's 5-day gap vs SPY hits -10%
 SP = spy.values; spyr = np.r_[0, SP[1:] / SP[:-1] - 1]
 dn = dates.values; t0 = int(np.searchsorted(dn, np.datetime64("1999-01-04")))
 park_on = np.r_[False, (spy > spy.rolling(100).mean()).values[:-1]]
@@ -159,7 +167,7 @@ try:
             c0, c1 = S_C[k, j], S_C[k - 1, j]
             if c0 > 0 and c1 > 0: RXC[k, j] = c0 / c1 - 1 - (SP[k] / SP[k - 1] - 1)
 except Exception as e: print("no earnings events:", e, flush=True)
-def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None, force_e=None, slots_day=None, elev=None, cool_min=0.0, cool_any=False):
+def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None, force_e=None, slots_day=None, elev=None, cool_min=0.0, cool_any=False, v32d=None, park_force=None, attr=None):
     """log: list to receive (kind, j, entry_t, exit_t, dollars_in, net_return) per closed trade. cool: None | "31d" (no re-buy within 31 days of a
     losing sale of the same ticker) | "dec" (same, only for losing sales made from Dec 1 on)"""
     LOSS = {}
@@ -221,17 +229,43 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
         if fill == "open":                                        # yesterday's signals, bought at today's open
             if slots_day is not None: LIM = int(slots_day[t - 1])
             cs_, ce_, cd_ = cands(t - 1); buy(t, cs_, ce_, True, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t - 1] if vol else 1.0), cd_)
-        used = sum(p["w"] for p in pos); idle = max(0.0, 1 - used)
+        r_pre, sold_today, w_sold = 0.0, set(), 0.0
+        if v32d is not None:   # Dec 3: daily v3.2 approximation. During the day: +5% target sells (positions bought on EARLIER days only), then dip buys
+            x_, sl = v32d.get("x", 0.05), v32d.get("slip", 0.0); keep2 = []
+            for p in pos:
+                j = p["j"]
+                if p["k"] == "S" and p["d"] < t and np.isfinite(S_H[t, j]) and S_H[t, j] >= p["px"] * (1 + x_) and np.isfinite(S_C[t - 1, j]):
+                    X = max(S_O[t, j] if np.isfinite(S_O[t, j]) else 0.0, p["px"] * (1 + x_)) * (1 - sl)   # gapped above the target -> sold at the open
+                    r_pre += p["w"] * (X / S_C[t - 1, j] - 1); w_sold += p["w"]; sold_today.add(j)
+                    trades.append((p["d"], "S", X / p["px"] - 1 - 2 * cs))
+                    if log is not None: log.append(("S", j, p["d"], t, p["w"] * p.get("eq0", eq), trades[-1][2]))
+                    if trades[-1][2] < -cool_min or cool_any: LOSS[("S", j)] = t
+                else: keep2.append(p)
+            pos = keep2; eq *= 1 - w_sold * cs
+            held_s = {p["j"] for p in pos if p["k"] == "S"}; n_ = sum(1 for q in pos if q["k"] != "D")
+            ic = [j for j in np.flatnonzero(IOK[t]) if j not in held_s and j not in sold_today and np.isfinite(S_L[t, j]) and np.isfinite(THR[t, j]) and S_L[t, j] <= THR[t, j] and np.isfinite(S_C[t, j])]
+            ic.sort(key=lambda j: S_L[t, j] / C5[t, j] - SPY5O[t])
+            for j in ic:
+                if n_ >= LIM: break
+                if cool and ("S", j) in LOSS and (dn[t] - dn[LOSS[("S", j)]]) <= np.timedelta64(cool if isinstance(cool, int) else 31, "D"): continue
+                room = 1 - sum(p["w"] for p in pos) - w_sold
+                if room < 0.02: break
+                X = (min(S_O[t, j], THR[t, j]) if np.isfinite(S_O[t, j]) else THR[t, j]) * (1 + sl); ww = min(0.10, room)
+                pos.append({"k": "S", "j": j, "d": t, "px": X, "w": ww, "open": True, "intra": True, "eq0": eq}); eq *= 1 - ww * cs; n_ += 1
+        used = sum(p["w"] for p in pos); idle = max(0.0, 1 - used - w_sold)
         if trace is not None: trace.append((t, idle))                       # Nov 27: idle share each day (downstream test)
         pon = park_on[t] and (parkx is None or parkx[t])                      # Nov 24: parkx = extra on/off filter for the stock parking (e.g. FOMC even weeks)
         want = (("REB:" + ",".join(REB[t])) if t in REB and pon else "SPY") if pon else ("IEF" if bond and BOND_OK[t] else "CASH")
+        if park_force == "cash": want = "CASH"                                # Dec 3: dips only, spare money in cash
         if want != held_park: eq *= 1 - idle * cp * ((held_park != "CASH") + (want != "CASH")); held_park = want
-        r = 0.0
+        r = r_pre; r_s, r_e = r_pre, 0.0
         for p in pos:
             Cx = E_C if p["k"] == "E" else S_C
             prev = p["px"] if (p["open"] and p["d"] == t) else Cx[t - 1, p["j"]]
             L_ = p.get("L", 1.0); rr = Cx[t, p["j"]] / prev - 1
-            r += p["w"] * (rr if L_ == 1.0 else L_ * rr - (L_ - 1) * TBILL_R[t] - lev_cost / 252)
+            c_ = p["w"] * (rr if L_ == 1.0 else L_ * rr - (L_ - 1) * TBILL_R[t] - lev_cost / 252); r += c_
+            if p["k"] == "E": r_e += c_
+            else: r_s += c_
         if held_park == "SPY" and park_vt:
             sc = PSC[t]; eq *= 1 - idle * cp * abs(sc - _psc[0]); _psc[0] = sc; r += idle * (sc * PR[t] + (1 - sc) * TBILL_R[t])
         elif held_park == "SPY": r += idle * PR[t]
@@ -239,10 +273,11 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
         elif held_park == "CASH" and cash_interest: r += idle * TBILL_R[t]
         elif held_park.startswith("REB:"):
             ss = held_park[4:].split(","); r += idle * float(np.mean([Er[t, EI[s]] for s in ss]))
+        if attr is not None: attr.append((t, eq, r_s, r_e, r - r_s - r_e, held_park, idle))   # Dec 3: who made the money (dips / ETF dips / parking)
         eq *= 1 + r; keep = []
         for p in pos:
             Cx, Mx = (E_C, E_M5) if p["k"] == "E" else (S_C, S_M5 if exit_ma is None else exit_ma)   # Nov 28: exit_ma = other average for stock exits
-            age = t - p["d"] + (1 if p["open"] else 0); mh = {"S": mhs, "E": 10, "D": dhold}[p["k"]]
+            age = t - p["d"] + (1 if p["open"] and not p.get("intra") else 0); mh = {"S": mhs, "E": 10, "D": dhold}[p["k"]]
             out = (age >= mh or not np.isfinite(Cx[t, p["j"]])) if p["k"] == "D" else (age >= 1 and ((ma_exit and Cx[t, p["j"]] > Mx[t, p["j"]]) or age >= mh or (target is not None and p["k"] == "S" and Cx[t, p["j"]] / p["px"] - 1 >= target)))
             if stop and not out and p["k"] != "D" and age >= 1 and np.isfinite(Cx[t, p["j"]]) and Cx[t, p["j"]] / p["px"] - 1 <= -stop: out = True   # Nov 27: per-position stop-loss at the close
             if out:
@@ -253,7 +288,7 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
         pos = keep
         if fill == "close":
             if slots_day is not None: LIM = int(slots_day[t])
-            cs_, ce_, cd_ = cands(t); buy(t, cs_, ce_, False, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t] if vol else 1.0), cd_)
+            cs_, ce_, cd_ = cands(t); cs_ = [j for j in cs_ if j not in sold_today]; buy(t, cs_, ce_, False, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t] if vol else 1.0), cd_)
         curve[t] = eq
     return curve, trades
 PER = [("1999-2026", "1999-01-01", "2100"), ("1999-2012", "1999-01-01", "2013-01-01"), ("2013-2026", "2013-01-01", "2100"), ("2018-2026 (short data)", "2018-01-02", "2100"),
