@@ -15,7 +15,7 @@ on:
         description: '1 = download 1-minute bars into R2 (alpaca/m1day) and stop; resumable'
         default: '0'
       v33:
-        description: '1 = v3.3 vs v3.2 | B = gentler sizing | T = trade breakdown (is 2026 a fluke?) | F = 3:45 fills vs close vs next open | Q = v3.4 (v3.3-lite + quality score) | C = no re-buy after a loss | D = same, only after big losses | EB = buy earnings dips only if they beat (fetches Alpha Vantage earnings first)'
+        description: '1 = v3.3 vs v3.2 | B = gentler sizing | T = trade breakdown (is 2026 a fluke?) | F = 3:45 fills vs close vs next open | Q = v3.4 (v3.3-lite + quality score) | C = no re-buy after a loss | D = same, only after big losses | EB = buy earnings dips only if they beat (fetches Nasdaq earnings history first)'
         default: '0'
 permissions:
   contents: write
@@ -33,11 +33,9 @@ jobs:
           path: /tmp/*.parquet
           key: sp500data-snapshot-2026-11
       - run: pip install pandas pyarrow numpy boto3 scikit-learn
-      - name: Earnings beat/miss history (Alpha Vantage, resumable)
+      - name: Earnings beat/miss history (Nasdaq calendar, resumable)
         if: inputs.v33 == 'EB'
-        env:
-          ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
-        run: python -u scripts/fetch_av_earnings.py
+        run: python -u scripts/fetch_nasdaq_earnings.py
       - name: Run
         shell: bash
         env:
@@ -65,5 +63,5 @@ jobs:
         shell: bash
         run: |
           git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
-          git add data/intraday_*.json data/av_earnings.json 2>/dev/null; git add data/intraday_*.json; git commit -qm "intraday replay results" || exit 0
+          git add data/earnings_surprise.json 2>/dev/null; git add data/intraday_*.json; git commit -qm "intraday replay results" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep 7; done; exit 1

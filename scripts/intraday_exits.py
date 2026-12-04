@@ -16,7 +16,7 @@ Nov 19 final-run fixes: (a) idle money is valued at the time of day it is spent 
 bars; IEF/SPY fallback), not at the close; (b) ETFs that dipped only during the day are included (Yahoo daily lows);
 (c) the stock list is a strict superset of every possible intraday dip: day's LOW vs SPY's day HIGH (no SPY-close shortcut);
 (d) half-days: the 3:45 decision moves to 15 minutes before the early close; (e) calendar-year returns for every version."""
-import os, sys, json, time, urllib.request, urllib.parse, urllib.error
+import os, re, sys, json, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import numpy as np, pandas as pd
@@ -548,10 +548,16 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB")
                  ("v3.2 | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006}), ("combo | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006, "skip": CMB})]
             V += [(f"PLACEBO random skips at the combo rate (seed {k_})", {**V32, **cplac(k_)}) for k_ in range(1, 7)]
     if MODE33 == "EB":   # Dec 3 (live now skips ahead + earnings dips): buy an after-earnings dip anyway when the results BEAT estimates?
-        AV = json.load(open("data/av_earnings.json"))["tickers"] if os.path.exists("data/av_earnings.json") else {}
+        SRCF = "data/earnings_surprise.json" if os.path.exists("data/earnings_surprise.json") else "data/av_earnings.json"   # Nasdaq calendar history (else Alpha Vantage)
+        AV = json.load(open(SRCF))["tickers"] if os.path.exists(SRCF) else {}
+        def surp_rows(tk):   # old reused symbols carry a -YYYYMM suffix (the month the old company stopped using it): take the base symbol's rows before then
+            m_ = re.match(r"^(.*)-(\d{6})$", tk)
+            if not m_: return AV.get(tk) or []
+            lim = m_.group(2)[:4] + "-" + m_.group(2)[4:] + "-31"
+            return [r for r in AV.get(m_.group(1)) or [] if r[0] <= lim]
         BEAT = {c: np.zeros(S.S_C.shape, bool) for c in (0.0, 5.0)}; NOTB = np.zeros(S.S_C.shape, bool); evs = []; lab = {"beat": 0, "miss/in-line": 0, "unknown": 0}
         for j, tk in enumerate(S.tick):
-            av = [(pd.Timestamp(r[0]), r[2]) for r in AV.get(tk) or []]
+            av = [(pd.Timestamp(r[0]), r[2]) for r in surp_rows(tk)]
             for d, mi, it in ITe.get(tk) or []:
                 if not ({"2.02", "12"} & set((it or "").split(","))): continue
                 i = int(np.searchsorted(dse, d))
@@ -567,7 +573,7 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB")
         OK0 = BEAT[0.0] & ~NOTB; OK5 = BEAT[5.0] & ~NOTB          # a second release in the window that did not beat keeps the skip
         cand = NEAR & EARN; cand[:tr0] = False
         print(f"beat test: av tickers {len(AV)} | releases since start: {lab} | earnings-dip stock-days {int(cand.sum())}: beat {int((cand & OK0).sum())}, beat 5%+ {int((cand & OK5).sum())}", flush=True)
-        BEATINFO = {"releases": lab, "earnings_dip_stock_days": int(cand.sum()), "of_which_beat": int((cand & OK0).sum()), "of_which_beat_5pct": int((cand & OK5).sum()), "av_tickers": len(AV)}
+        BEATINFO = {"source": SRCF, "releases": lab, "earnings_dip_stock_days": int(cand.sum()), "of_which_beat": int((cand & OK0).sum()), "of_which_beat_5pct": int((cand & OK5).sum()), "av_tickers": len(AV)}
         CMB = ahead[5] | EARN
         pb = lab["beat"] / max(1, sum(lab.values()))
         def bplac(seed):                                   # same share of releases let through, picked at random (not by beat/miss)
