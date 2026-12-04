@@ -1,0 +1,705 @@
+{
+ "note": "Strict search for a better India momentum basket (Dec 4 2026). Realistic scoring (4-part split days 1/6/11/16, next-day fills, size-based slippage, circuits). Ideas chosen on 2009-2018 only (best 2009-18 per-year with 2009-18 worst drop no worse than -35%); 2019-2026 checked once at the end. Research only, not financial advice.",
+ "built": "2026-12-04",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 24.9,
+  "worst_drop": -34.6,
+  "train_2009_2018": {
+   "cagr": 22.7,
+   "dd": -26.0
+  },
+  "test_2019_2026": {
+   "cagr": 27.5,
+   "dd": -21.9
+  },
+  "sharpe": 0.97,
+  "after_tax_rough": 20.1,
+  "turnover_per_year": 6.3
+ },
+ "one_at_a_time": {
+  "score": {
+   "options": {
+    "{\"score\": \"12-1 month/vol (skip last month)\"}": {
+     "per_year": 23.4,
+     "worst_drop": -35.6,
+     "train_2009_2018": {
+      "cagr": 19.9,
+      "dd": -27.6
+     },
+     "test_2019_2026": {
+      "cagr": 27.6,
+      "dd": -26.1
+     },
+     "sharpe": 0.93,
+     "after_tax_rough": 18.9,
+     "turnover_per_year": 6.5
+    },
+    "{\"score\": \"(6m+12m) skip last month/vol\"}": {
+     "per_year": 23.9,
+     "worst_drop": -32.6,
+     "train_2009_2018": {
+      "cagr": 21.4,
+      "dd": -25.9
+     },
+     "test_2019_2026": {
+      "cagr": 27.0,
+      "dd": -25.9
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 19.4,
+     "turnover_per_year": 6.7
+    },
+    "{\"score\": \"(3m+6m+12m)/vol\"}": {
+     "per_year": 24.4,
+     "worst_drop": -33.9,
+     "train_2009_2018": {
+      "cagr": 23.4,
+      "dd": -26.3
+     },
+     "test_2019_2026": {
+      "cagr": 25.6,
+      "dd": -21.5
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 19.8,
+     "turnover_per_year": 6.8
+    },
+    "{\"score\": \"(6m+12m)/60-day vol\"}": {
+     "per_year": 26.2,
+     "worst_drop": -30.3,
+     "train_2009_2018": {
+      "cagr": 23.3,
+      "dd": -23.3
+     },
+     "test_2019_2026": {
+      "cagr": 29.8,
+      "dd": -23.6
+     },
+     "sharpe": 1.04,
+     "after_tax_rough": 21.2,
+     "turnover_per_year": 6.5
+    },
+    "{\"score\": \"52-week-high closeness\"}": {
+     "per_year": 13.6,
+     "worst_drop": -29.3,
+     "train_2009_2018": {
+      "cagr": 12.5,
+      "dd": -23.5
+     },
+     "test_2019_2026": {
+      "cagr": 14.8,
+      "dd": -24.5
+     },
+     "sharpe": 0.51,
+     "after_tax_rough": 10.8,
+     "turnover_per_year": 13.6
+    },
+    "{\"score\": \"(6m+12m)/vol + smooth climb (rank mix)\"}": {
+     "per_year": 21.1,
+     "worst_drop": -31.3,
+     "train_2009_2018": {
+      "cagr": 18.5,
+      "dd": -24.2
+     },
+     "test_2019_2026": {
+      "cagr": 24.2,
+      "dd": -24.0
+     },
+     "sharpe": 0.85,
+     "after_tax_rough": 17.1,
+     "turnover_per_year": 6.5
+    },
+    "{\"score\": \"residual momentum (vs Nifty)\"}": {
+     "per_year": 22.9,
+     "worst_drop": -28.8,
+     "train_2009_2018": {
+      "cagr": 20.4,
+      "dd": -22.6
+     },
+     "test_2019_2026": {
+      "cagr": 26.0,
+      "dd": -27.6
+     },
+     "sharpe": 0.94,
+     "after_tax_rough": 18.5,
+     "turnover_per_year": 6.3
+    }
+   },
+   "picked_on_2009_2018": "{\"score\": \"(3m+6m+12m)/vol\"}"
+  },
+  "universe": {
+   "options": {
+    "{\"uni\": 300}": {
+     "per_year": 22.0,
+     "worst_drop": -36.2,
+     "train_2009_2018": {
+      "cagr": 18.8,
+      "dd": -28.8
+     },
+     "test_2019_2026": {
+      "cagr": 25.9,
+      "dd": -22.8
+     },
+     "sharpe": 0.86,
+     "after_tax_rough": 17.8,
+     "turnover_per_year": 6.1
+    },
+    "{\"uni\": 750}": {
+     "per_year": 29.0,
+     "worst_drop": -36.6,
+     "train_2009_2018": {
+      "cagr": 23.9,
+      "dd": -27.0
+     },
+     "test_2019_2026": {
+      "cagr": 35.5,
+      "dd": -23.0
+     },
+     "sharpe": 1.14,
+     "after_tax_rough": 23.6,
+     "turnover_per_year": 6.5
+    }
+   },
+   "picked_on_2009_2018": "{\"uni\": 750}"
+  },
+  "stocks": {
+   "options": {
+    "{\"N\": 15}": {
+     "per_year": 24.3,
+     "worst_drop": -35.8,
+     "train_2009_2018": {
+      "cagr": 22.7,
+      "dd": -26.9
+     },
+     "test_2019_2026": {
+      "cagr": 26.2,
+      "dd": -25.4
+     },
+     "sharpe": 0.92,
+     "after_tax_rough": 19.7,
+     "turnover_per_year": 6.6
+    },
+    "{\"N\": 25}": {
+     "per_year": 24.6,
+     "worst_drop": -34.8,
+     "train_2009_2018": {
+      "cagr": 22.8,
+      "dd": -26.7
+     },
+     "test_2019_2026": {
+      "cagr": 26.6,
+      "dd": -21.2
+     },
+     "sharpe": 0.98,
+     "after_tax_rough": 19.9,
+     "turnover_per_year": 6.1
+    },
+    "{\"N\": 30}": {
+     "per_year": 24.6,
+     "worst_drop": -33.4,
+     "train_2009_2018": {
+      "cagr": 22.7,
+      "dd": -26.1
+     },
+     "test_2019_2026": {
+      "cagr": 26.8,
+      "dd": -21.1
+     },
+     "sharpe": 0.99,
+     "after_tax_rough": 19.9,
+     "turnover_per_year": 6.0
+    }
+   },
+   "picked_on_2009_2018": "{\"N\": 25}"
+  },
+  "buffer": {
+   "options": {
+    "{\"buf\": 1.0}": {
+     "per_year": 23.1,
+     "worst_drop": -34.2,
+     "train_2009_2018": {
+      "cagr": 21.2,
+      "dd": -26.4
+     },
+     "test_2019_2026": {
+      "cagr": 25.4,
+      "dd": -22.3
+     },
+     "sharpe": 0.89,
+     "after_tax_rough": 18.7,
+     "turnover_per_year": 7.9
+    },
+    "{\"buf\": 2.0}": {
+     "per_year": 24.9,
+     "worst_drop": -35.1,
+     "train_2009_2018": {
+      "cagr": 22.8,
+      "dd": -27.3
+     },
+     "test_2019_2026": {
+      "cagr": 27.4,
+      "dd": -23.0
+     },
+     "sharpe": 0.98,
+     "after_tax_rough": 20.2,
+     "turnover_per_year": 5.6
+    },
+    "{\"buf\": 2.5}": {
+     "per_year": 25.1,
+     "worst_drop": -35.5,
+     "train_2009_2018": {
+      "cagr": 23.2,
+      "dd": -28.1
+     },
+     "test_2019_2026": {
+      "cagr": 27.2,
+      "dd": -22.7
+     },
+     "sharpe": 0.99,
+     "after_tax_rough": 20.3,
+     "turnover_per_year": 5.3
+    }
+   },
+   "picked_on_2009_2018": "{\"buf\": 2.5}"
+  },
+  "weighting": {
+   "options": {
+    "{\"weight\": \"inverse vol\"}": {
+     "per_year": 21.9,
+     "worst_drop": -34.4,
+     "train_2009_2018": {
+      "cagr": 19.5,
+      "dd": -26.8
+     },
+     "test_2019_2026": {
+      "cagr": 24.8,
+      "dd": -21.1
+     },
+     "sharpe": 0.89,
+     "after_tax_rough": 17.7,
+     "turnover_per_year": 6.8
+    },
+    "{\"weight\": \"score\"}": {
+     "per_year": 23.9,
+     "worst_drop": -32.5,
+     "train_2009_2018": {
+      "cagr": 22.9,
+      "dd": -24.9
+     },
+     "test_2019_2026": {
+      "cagr": 25.0,
+      "dd": -25.7
+     },
+     "sharpe": 0.92,
+     "after_tax_rough": 19.3,
+     "turnover_per_year": 6.4
+    }
+   },
+   "picked_on_2009_2018": "{\"weight\": \"score\"}"
+  },
+  "market filter": {
+   "options": {
+    "{\"filt\": [\"nifty\", 60]}": {
+     "per_year": 26.3,
+     "worst_drop": -37.0,
+     "train_2009_2018": {
+      "cagr": 23.6,
+      "dd": -26.8
+     },
+     "test_2019_2026": {
+      "cagr": 29.9,
+      "dd": -24.5
+     },
+     "sharpe": 1.06,
+     "after_tax_rough": 21.2,
+     "turnover_per_year": 6.8
+    },
+    "{\"filt\": [\"nifty\", 80]}": {
+     "per_year": 26.6,
+     "worst_drop": -34.5,
+     "train_2009_2018": {
+      "cagr": 24.4,
+      "dd": -25.5
+     },
+     "test_2019_2026": {
+      "cagr": 29.3,
+      "dd": -21.3
+     },
+     "sharpe": 1.06,
+     "after_tax_rough": 21.5,
+     "turnover_per_year": 6.4
+    },
+    "{\"filt\": [\"nifty\", 120]}": {
+     "per_year": 23.6,
+     "worst_drop": -32.0,
+     "train_2009_2018": {
+      "cagr": 22.5,
+      "dd": -27.4
+     },
+     "test_2019_2026": {
+      "cagr": 24.8,
+      "dd": -25.6
+     },
+     "sharpe": 0.91,
+     "after_tax_rough": 19.1,
+     "turnover_per_year": 6.3
+    },
+    "{\"filt\": [\"nifty\", 150]}": {
+     "per_year": 22.7,
+     "worst_drop": -40.9,
+     "train_2009_2018": {
+      "cagr": 23.6,
+      "dd": -27.3
+     },
+     "test_2019_2026": {
+      "cagr": 21.7,
+      "dd": -31.6
+     },
+     "sharpe": 0.87,
+     "after_tax_rough": 18.3,
+     "turnover_per_year": 6.2
+    },
+    "{\"filt\": [\"nifty\", 200]}": {
+     "per_year": 22.5,
+     "worst_drop": -42.6,
+     "train_2009_2018": {
+      "cagr": 25.0,
+      "dd": -29.8
+     },
+     "test_2019_2026": {
+      "cagr": 19.5,
+      "dd": -33.2
+     },
+     "sharpe": 0.84,
+     "after_tax_rough": 18.1,
+     "turnover_per_year": 6.1
+    },
+    "{\"filt\": [\"ew\", 100]}": {
+     "per_year": 29.1,
+     "worst_drop": -26.3,
+     "train_2009_2018": {
+      "cagr": 27.6,
+      "dd": -24.0
+     },
+     "test_2019_2026": {
+      "cagr": 30.8,
+      "dd": -26.3
+     },
+     "sharpe": 1.11,
+     "after_tax_rough": 23.5,
+     "turnover_per_year": 5.7
+    },
+    "{\"filt\": [\"ew\", 200]}": {
+     "per_year": 26.4,
+     "worst_drop": -37.7,
+     "train_2009_2018": {
+      "cagr": 28.3,
+      "dd": -24.3
+     },
+     "test_2019_2026": {
+      "cagr": 24.0,
+      "dd": -37.7
+     },
+     "sharpe": 0.98,
+     "after_tax_rough": 21.3,
+     "turnover_per_year": 5.3
+    },
+    "{\"filt\": [\"breadth\", 0.5]}": {
+     "per_year": 26.7,
+     "worst_drop": -34.9,
+     "train_2009_2018": {
+      "cagr": 26.3,
+      "dd": -24.3
+     },
+     "test_2019_2026": {
+      "cagr": 27.0,
+      "dd": -34.9
+     },
+     "sharpe": 1.02,
+     "after_tax_rough": 21.5,
+     "turnover_per_year": 5.1
+    },
+    "{\"filt\": [\"breadth\", 0.4]}": {
+     "per_year": 26.3,
+     "worst_drop": -35.6,
+     "train_2009_2018": {
+      "cagr": 29.8,
+      "dd": -25.2
+     },
+     "test_2019_2026": {
+      "cagr": 21.9,
+      "dd": -35.6
+     },
+     "sharpe": 0.97,
+     "after_tax_rough": 21.3,
+     "turnover_per_year": 5.7
+    },
+    "{\"filt\": [\"nifty+ew\", 100]}": {
+     "per_year": 29.7,
+     "worst_drop": -26.2,
+     "train_2009_2018": {
+      "cagr": 27.0,
+      "dd": -21.5
+     },
+     "test_2019_2026": {
+      "cagr": 33.1,
+      "dd": -26.2
+     },
+     "sharpe": 1.17,
+     "after_tax_rough": 24.0,
+     "turnover_per_year": 5.4
+    },
+    "{\"filt\": [\"nifty|ew\", 100]}": {
+     "per_year": 24.4,
+     "worst_drop": -37.7,
+     "train_2009_2018": {
+      "cagr": 23.3,
+      "dd": -26.3
+     },
+     "test_2019_2026": {
+      "cagr": 25.6,
+      "dd": -29.0
+     },
+     "sharpe": 0.92,
+     "after_tax_rough": 19.8,
+     "turnover_per_year": 6.6
+    },
+    "{\"filt\": [\"none\", 0]}": {
+     "per_year": 27.1,
+     "worst_drop": -48.5,
+     "train_2009_2018": {
+      "cagr": 28.4,
+      "dd": -32.0
+     },
+     "test_2019_2026": {
+      "cagr": 25.7,
+      "dd": -34.4
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 21.9,
+     "turnover_per_year": 6.5
+    }
+   },
+   "picked_on_2009_2018": "{\"filt\": [\"breadth\", 0.4]}"
+  },
+  "where to hide": {
+   "options": {
+    "{\"hide\": \"liquid fund\"}": {
+     "per_year": 21.4,
+     "worst_drop": -35.6,
+     "train_2009_2018": {
+      "cagr": 20.3,
+      "dd": -26.6
+     },
+     "test_2019_2026": {
+      "cagr": 22.8,
+      "dd": -19.3
+     },
+     "sharpe": 0.9,
+     "after_tax_rough": 17.3,
+     "turnover_per_year": 6.3
+    },
+    "{\"hide\": \"half gold, half liquid\"}": {
+     "per_year": 22.9,
+     "worst_drop": -34.5,
+     "train_2009_2018": {
+      "cagr": 21.5,
+      "dd": -26.1
+     },
+     "test_2019_2026": {
+      "cagr": 24.7,
+      "dd": -20.5
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 18.6,
+     "turnover_per_year": 6.3
+    }
+   },
+   "picked_on_2009_2018": null
+  },
+  "skip stocks up >30% last month": {
+   "options": {
+    "{\"rev\": 0.3}": {
+     "per_year": 25.0,
+     "worst_drop": -31.3,
+     "train_2009_2018": {
+      "cagr": 22.7,
+      "dd": -23.1
+     },
+     "test_2019_2026": {
+      "cagr": 27.9,
+      "dd": -22.1
+     },
+     "sharpe": 1.02,
+     "after_tax_rough": 20.3,
+     "turnover_per_year": 7.0
+    },
+    "{\"rev\": 0.5}": {
+     "per_year": 25.3,
+     "worst_drop": -33.7,
+     "train_2009_2018": {
+      "cagr": 23.1,
+      "dd": -25.4
+     },
+     "test_2019_2026": {
+      "cagr": 28.0,
+      "dd": -21.7
+     },
+     "sharpe": 1.0,
+     "after_tax_rough": 20.5,
+     "turnover_per_year": 6.5
+    }
+   },
+   "picked_on_2009_2018": "{\"rev\": 0.5}"
+  },
+  "skip stocks often stuck at circuit": {
+   "options": {
+    "{\"lock\": 0.1}": {
+     "per_year": 24.3,
+     "worst_drop": -34.8,
+     "train_2009_2018": {
+      "cagr": 22.1,
+      "dd": -26.3
+     },
+     "test_2019_2026": {
+      "cagr": 26.8,
+      "dd": -21.9
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 19.6,
+     "turnover_per_year": 6.3
+    },
+    "{\"lock\": 0.05}": {
+     "per_year": 24.4,
+     "worst_drop": -33.9,
+     "train_2009_2018": {
+      "cagr": 22.5,
+      "dd": -25.5
+     },
+     "test_2019_2026": {
+      "cagr": 26.6,
+      "dd": -22.0
+     },
+     "sharpe": 0.95,
+     "after_tax_rough": 19.7,
+     "turnover_per_year": 6.4
+    }
+   },
+   "picked_on_2009_2018": null
+  },
+  "reshuffle every": {
+   "options": {
+    "{\"every\": 2}": {
+     "per_year": 23.4,
+     "worst_drop": -37.7,
+     "train_2009_2018": {
+      "cagr": 24.0,
+      "dd": -27.3
+     },
+     "test_2019_2026": {
+      "cagr": 22.4,
+      "dd": -27.5
+     },
+     "sharpe": 0.92,
+     "after_tax_rough": 18.8,
+     "turnover_per_year": 4.5
+    },
+    "{\"every\": 3}": {
+     "per_year": 25.1,
+     "worst_drop": -39.7,
+     "train_2009_2018": {
+      "cagr": 28.7,
+      "dd": -25.1
+     },
+     "test_2019_2026": {
+      "cagr": 20.6,
+      "dd": -30.8
+     },
+     "sharpe": 1.0,
+     "after_tax_rough": 20.3,
+     "turnover_per_year": 3.6
+    }
+   },
+   "picked_on_2009_2018": "{\"every\": 3}"
+  }
+ },
+ "combination": {
+  "changes": {
+   "market filter": {
+    "filt": [
+     "breadth",
+     0.4
+    ]
+   },
+   "reshuffle every": {
+    "every": 3
+   },
+   "universe": {
+    "uni": 750
+   },
+   "buffer": {
+    "buf": 2.5
+   },
+   "weighting": {
+    "weight": "score"
+   },
+   "skip stocks up >30% last month": {
+    "rev": 0.5
+   }
+  },
+  "realistic": {
+   "per_year": 33.5,
+   "worst_drop": -41.6,
+   "train_2009_2018": {
+    "cagr": 34.4,
+    "dd": -25.3
+   },
+   "test_2019_2026": {
+    "cagr": 32.2,
+    "dd": -41.6
+   },
+   "sharpe": 1.23,
+   "after_tax_rough": 27.1,
+   "turnover_per_year": 3.2
+  }
+ },
+ "all_18_days": {
+  "today": {
+   "per_year_mean": 23.1,
+   "per_year_min": 19.0,
+   "per_year_max": 29.0,
+   "worst_drop_median": -40.2,
+   "worst_drop_worst": -56.5
+  },
+  "combination": {
+   "per_year_mean": 31.3,
+   "per_year_min": 24.8,
+   "per_year_max": 38.4,
+   "worst_drop_median": -42.8,
+   "worst_drop_worst": -53.5
+  }
+ },
+ "deflated_sharpe": {
+  "tries_in_this_search": 74,
+  "earlier_tries_counted": 300,
+  "74": {
+   "sharpe_luck_alone_would_reach": 0.28,
+   "prob_real": 1.0
+  },
+  "374": {
+   "sharpe_luck_alone_would_reach": 0.34,
+   "prob_real": 1.0
+  },
+  "1000": {
+   "sharpe_luck_alone_would_reach": 0.37,
+   "prob_real": 1.0
+  }
+ },
+ "verdict": {
+  "beats_today_on_2019_2026": true,
+  "beats_today_on_18_day_average": true,
+  "worst_drop_not_worse": false,
+  "adopt": false
+ }
+}
