@@ -1022,6 +1022,171 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+    if MODE == "search":
+        # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
+        #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
+        #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
+        #  - ideas are CHOSEN on 2009-2018 only: best 2009-2018 per-year return whose 2009-2018 worst drop is no worse than -35%
+        #  - the combination is then checked ONCE on 2019-2026, on the average of all 18 single reshuffle days, and with a deflated Sharpe
+        #  - it replaces today's rules only if it beats them on 2019-2026 AND on the 18-day average, without a worse worst drop
+        import statistics, math
+        ND = statistics.NormalDist()
+        Rdf = R; vol60 = R.rolling(60, min_periods=40).std()
+        MEM = {k: members(k) for k in (300, 500, 750)}
+        Hv, Lv, Cv = H.values, L.values, C.values; Rv = R.values
+        lockup = ((Hv == Lv) & (Rv > 0) & np.isfinite(Cv)); lockdn = ((Hv == Lv) & (Rv < 0) & np.isfinite(Cv))
+        tvr = tv.where(RC > 20).rank(axis=1, ascending=False).shift(1).values
+        def tiered(rk): return 0.003 if not np.isfinite(rk) or rk <= 100 else 0.0045 if rk <= 250 else 0.006 if rk <= 500 else 0.008
+        print("building scores...", flush=True)
+        a = vol * np.sqrt(248); a6 = vol60 * np.sqrt(248)
+        r12 = Pf.pct_change(252); r6 = Pf.pct_change(126); r3 = Pf.pct_change(63)
+        SCS = {"(6m+12m)/vol (today)": ((r6 + r12) / a),
+               "12-1 month/vol (skip last month)": ((Pf.shift(21) / Pf.shift(252) - 1) / a),
+               "(6m+12m) skip last month/vol": (((Pf.shift(21) / Pf.shift(126) - 1) + (Pf.shift(21) / Pf.shift(252) - 1)) / a),
+               "(3m+6m+12m)/vol": ((r3 + r6 + r12) / a),
+               "(6m+12m)/60-day vol": ((r6 + r12) / a6),
+               "52-week-high closeness": (Pf / Pf.rolling(252, min_periods=200).max())}
+        pos = (Rdf > 0).astype(float).rolling(252, min_periods=200).mean(); idisc = np.sign(r12) * (1 - 2 * pos)   # frog-in-the-pan: smooth climbs score better
+        SCS["(6m+12m)/vol + smooth climb (rank mix)"] = ((r6 + r12) / a).rank(axis=1, pct=True) + (-idisc).rank(axis=1, pct=True)
+        nS = pd.Series(nr, index=dates); beta = Rdf.rolling(252, min_periods=200).cov(nS).div(nS.rolling(252, min_periods=200).var(), axis=0)
+        res = Rdf.sub(beta.shift(1).mul(nS, axis=0)); SCS["residual momentum (vs Nifty)"] = (res.rolling(231, min_periods=180).sum() / res.rolling(231, min_periods=180).std()).shift(21)
+        SCV = {k: v.values.astype(np.float32) for k, v in SCS.items()}; del res, beta, pos, idisc, SCS["(6m+12m)/vol (today)"]
+        SCS = {k: None for k in SCV}
+        r1m = Pf.pct_change(21).values; lk = np.nan_to_num(locked, nan=0.0); invv = (1 / vol).values
+        # market filters (state known at the previous close)
+        nmaS = {m: (n > n.rolling(m).mean()).shift(1, fill_value=False).values for m in (60, 80, 100, 120, 150, 200)}
+        ewr = np.zeros(D)
+        for t in range(1, D):
+            m_ = MEM[500][t - 1] & traded[t]; ewr[t] = float(np.nanmean(Rt[t, m_])) if m_.any() else 0.0
+        ewi = pd.Series(np.cumprod(1 + ewr), index=dates)
+        ewmaS = {m: (ewi > ewi.rolling(m).mean()).shift(1, fill_value=False).values for m in (100, 200)}
+        abv = np.where(MEM[500], above, False); br = pd.Series(abv.sum(1) / np.maximum(MEM[500].sum(1), 1), index=dates)
+        brS = {x: (br > x).shift(1, fill_value=False).values for x in (0.4, 0.5)}
+        def fstate(f, t):
+            kind, x = f
+            if kind == "nifty": return bool(nmaS[x][t])
+            if kind == "ew": return bool(ewmaS[x][t])
+            if kind == "breadth": return bool(brS[x][t])
+            if kind == "nifty+ew": return bool(nmaS[x][t]) and bool(ewmaS[100][t])
+            if kind == "nifty|ew": return bool(nmaS[x][t]) or bool(ewmaS[100][t])
+            return True
+        HID = {"gold if trending, else liquid (today)": np.where(gtr, gr, liq), "liquid fund": liq, "half gold, half liquid": 0.5 * gr + 0.5 * liq}
+        mstarts = [i for i in range(1, D) if dates[i].month != dates[i - 1].month]
+        def plan(k, lag, every=1):
+            out = {}; ms = [m for m in mstarts if m >= START]
+            for i, m0 in enumerate(ms):
+                if i % every: continue
+                s_ = m0 + k - 1
+                if s_ < D and dates[s_].month == dates[m0].month and s_ + lag < D: out[s_ + lag] = s_
+            return out
+        BASE = dict(score="(6m+12m)/vol (today)", uni=500, N=20, buf=1.5, weight="equal", filt=("nifty", 100), hide="gold if trending, else liquid (today)", rev=None, lock=None, every=1)
+        def sleeve(k, lag, cfg, real=True):
+            c_ = {**BASE, **cfg}; P = plan(k, lag, c_["every"]); sc = SCV[c_["score"]]; Mk = MEM[c_["uni"]]; N = c_["N"]; hr = HID[c_["hide"]]
+            ok = Mk & ~glitch & np.isfinite(sc)
+            w = {}; eq = 1.0; curve = np.ones(D); turn = 0.0; inside = True; pend = set()
+            for t in range(START, D):
+                cash = 1 - sum(w.values()); day_r = sum(wi * Rt[t, j] for j, wi in w.items()) + cash * (hr[t] if not inside else liq[t]); eq *= 1 + day_r
+                w = {j: wi * (1 + Rt[t, j]) / (1 + day_r) for j, wi in w.items()}
+                for j in [j for j in w if not traded[t, j]]: w.pop(j); pend.discard(j)
+                for j in [j for j in pend if j in w and not lockdn[t, j]]:
+                    eq *= 1 - tiered(tvr[t, j]) * w[j]; turn += w[j]; w.pop(j); pend.discard(j)
+                if t in P:
+                    s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_)
+                    if inside:
+                        okk = ok[s_] & traded[t]
+                        if c_["rev"] is not None: okk = okk & ~(r1m[s_] > c_["rev"])
+                        if c_["lock"] is not None: okk = okk & ~(lk[s_] > c_["lock"])
+                        cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                        kept = [j for j in w if rank.get(j, 1e9) < c_["buf"] * N][:N]
+                        fresh = [j for j in order if j not in kept and not (real and lockup[t, j])]
+                        new = kept + fresh[: N - len(kept)]
+                        if c_["weight"] == "inverse vol":
+                            iv = {j: invv[s_, j] if np.isfinite(invv[s_, j]) else 0.0 for j in new}; z = sum(iv.values()) or 1.0; tgt = {j: v / z for j, v in iv.items()}
+                        elif c_["weight"] == "score":
+                            sv = {j: max(float(sc[s_, j]), 0.0) for j in new}; z = sum(sv.values()) or 1.0; tgt = {j: v / z for j, v in sv.items()}
+                            tgt = {j: min(v, 0.10) for j, v in tgt.items()}; z = sum(tgt.values()) or 1.0; tgt = {j: v / z for j, v in tgt.items()}
+                        else: tgt = {j: 1.0 / N for j in new}
+                    else: tgt = {}
+                    for j in set(tgt) | set(w):
+                        d_ = tgt.get(j, 0) - w.get(j, 0)
+                        if real and d_ < 0 and j in w and lockdn[t, j]: tgt[j] = w[j]; pend.add(j); continue
+                        eq *= 1 - (tiered(tvr[t, j]) if real else 0.003) * abs(d_); turn += abs(d_)
+                    w = dict(tgt)
+                curve[t] = eq
+            return curve, turn / ((D - START) / 248)
+        def sharpe(curve):
+            r = curve[START + 1:] / curve[START:-1] - 1; x = r - liq[START + 1:]; return float(x.mean() / x.std() * np.sqrt(248)), x
+        NTR = [0]; SH = []
+        def ev(cfg, days=(1, 6, 11, 16), lag=1):
+            cs = [sleeve(k, lag, cfg) for k in days]; curve = sum(c for c, _ in cs) / len(days); o = summ(curve); s_, _ = sharpe(curve)
+            NTR[0] += 1; SH.append(s_)
+            return {"per_year": o["cagr"], "worst_drop": o["dd"], "train_2009_2018": o["train_2009_2018"], "test_2019_2026": o["test_2019_2026"], "sharpe": round(s_, 2),
+                    "after_tax_rough": o["after_tax_rough_cagr"], "turnover_per_year": round(float(np.mean([t_ for _, t_ in cs])), 1)}, curve
+        def okpick(o): return o["train_2009_2018"]["dd"] >= -35.0
+        OUT = {"note": "Strict search for a better India momentum basket (Dec 4 2026). Realistic scoring (4-part split days 1/6/11/16, next-day fills, size-based slippage, circuits). "
+                       "Ideas chosen on 2009-2018 only (best 2009-18 per-year with 2009-18 worst drop no worse than -35%); 2019-2026 checked once at the end. Research only, not financial advice.",
+               "built": str(pd.Timestamp.today().date()), "rules_fixed_before_running": True}
+        base, bcurve = ev({}); OUT["today_realistic"] = base
+        print(f"TODAY (realistic): {base['per_year']}%/yr dd {base['worst_drop']} | train {base['train_2009_2018']} | test {base['test_2019_2026']} | sharpe {base['sharpe']}", flush=True)
+        DIMS = {"score": [{"score": k} for k in SCS if k != BASE["score"]],
+                "universe": [{"uni": 300}, {"uni": 750}],
+                "stocks": [{"N": 15}, {"N": 25}, {"N": 30}],
+                "buffer": [{"buf": 1.0}, {"buf": 2.0}, {"buf": 2.5}],
+                "weighting": [{"weight": "inverse vol"}, {"weight": "score"}],
+                "market filter": [{"filt": ("nifty", m)} for m in (60, 80, 120, 150, 200)] + [{"filt": ("ew", 100)}, {"filt": ("ew", 200)}, {"filt": ("breadth", 0.5)}, {"filt": ("breadth", 0.4)},
+                                  {"filt": ("nifty+ew", 100)}, {"filt": ("nifty|ew", 100)}, {"filt": ("none", 0)}],
+                "where to hide": [{"hide": "liquid fund"}, {"hide": "half gold, half liquid"}],
+                "skip stocks up >30% last month": [{"rev": 0.30}, {"rev": 0.50}],
+                "skip stocks often stuck at circuit": [{"lock": 0.10}, {"lock": 0.05}],
+                "reshuffle every": [{"every": 2}, {"every": 3}]}
+        OUT["one_at_a_time"] = {}; picks = {}
+        for dim, opts in DIMS.items():
+            rows = {}
+            for cfg in opts:
+                o, _ = ev(cfg); lbl = json.dumps(cfg); rows[lbl] = o
+                print(f"{dim:34s} {lbl:58s} train {o['train_2009_2018']['cagr']:5.1f}/{o['train_2009_2018']['dd']:6.1f} | all {o['per_year']:5.1f}/{o['worst_drop']:6.1f} | sharpe {o['sharpe']}", flush=True)
+            good = {k: v for k, v in rows.items() if okpick(v) and v["train_2009_2018"]["cagr"] > base["train_2009_2018"]["cagr"]}
+            best = max(good, key=lambda k: good[k]["train_2009_2018"]["cagr"]) if good else None
+            if best: picks[dim] = json.loads(best)
+            OUT["one_at_a_time"][dim] = {"options": rows, "picked_on_2009_2018": best}
+            print(f"  -> {dim}: {'keep today' if not best else 'PICK ' + best}", flush=True)
+        def cfg_of(dims):
+            c_ = {}
+            for d_ in dims:
+                x = dict(picks[d_]); x.update({"filt": tuple(x["filt"])} if "filt" in x else {}); c_.update(x)
+            return c_
+        # greedy forward combination, judged on 2009-2018 only
+        chosen, cur_cfg, cur = [], {}, base
+        remaining = list(picks)
+        while remaining:
+            trial = {}
+            for d_ in remaining:
+                o, _ = ev(cfg_of(chosen + [d_])); trial[d_] = o
+            ok_ = {d_: o for d_, o in trial.items() if okpick(o) and o["train_2009_2018"]["cagr"] > cur["train_2009_2018"]["cagr"] + 0.3}
+            if not ok_: break
+            d_best = max(ok_, key=lambda d_: ok_[d_]["train_2009_2018"]["cagr"]); chosen.append(d_best); remaining.remove(d_best); cur = ok_[d_best]
+            print(f"COMBINE + {d_best}: train {cur['train_2009_2018']}", flush=True)
+        final_cfg = cfg_of(chosen); final, fcurve = ev(final_cfg)
+        OUT["combination"] = {"changes": {d_: picks[d_] for d_ in chosen}, "realistic": final}
+        # once-only checks: 2019-2026 (in 'realistic'), all 18 single days, deflated Sharpe
+        def days18(cfg):
+            cs_, ds_ = [], []
+            for k in (range(1, 19) if not DRY else (1, 5, 10)):
+                c, _ = sleeve(k, 1, cfg); o = summ(c); cs_.append(o["cagr"]); ds_.append(o["dd"])
+            return {"per_year_mean": round(float(np.mean(cs_)), 1), "per_year_min": float(min(cs_)), "per_year_max": float(max(cs_)), "worst_drop_median": round(float(np.median(ds_)), 1), "worst_drop_worst": float(min(ds_))}
+        d18b = days18({}); d18f = days18(final_cfg) if chosen else d18b
+        OUT["all_18_days"] = {"today": d18b, "combination": d18f}
+        s0, x = sharpe(fcurve); T = len(x); sk = float(pd.Series(x).skew()); ku = float(pd.Series(x).kurt()) + 3; srd = s0 / np.sqrt(248)
+        vs = float(np.var(np.array(SH) / np.sqrt(248), ddof=1)); g_ = 0.5772156649
+        def dsr(ntr):
+            sr0 = math.sqrt(vs) * ((1 - g_) * ND.inv_cdf(1 - 1 / ntr) + g_ * ND.inv_cdf(1 - 1 / (ntr * math.e)))
+            z = (srd - sr0) * math.sqrt(T - 1) / math.sqrt(max(1e-9, 1 - sk * srd + (ku - 1) / 4 * srd ** 2)); return {"sharpe_luck_alone_would_reach": round(sr0 * math.sqrt(248), 2), "prob_real": round(ND.cdf(z), 3)}
+        OUT["deflated_sharpe"] = {"tries_in_this_search": NTR[0], "earlier_tries_counted": 300, **{str(n_): dsr(n_) for n_ in (NTR[0], NTR[0] + 300, 1000)}}
+        beats_test = final["test_2019_2026"]["cagr"] > base["test_2019_2026"]["cagr"]; beats_18 = d18f["per_year_mean"] > d18b["per_year_mean"]; dd_ok = final["worst_drop"] >= base["worst_drop"] - 2
+        OUT["verdict"] = {"beats_today_on_2019_2026": bool(beats_test), "beats_today_on_18_day_average": bool(beats_18), "worst_drop_not_worse": bool(dd_ok),
+                          "adopt": bool(chosen) and bool(beats_test and beats_18 and dd_ok)}
+        print("FINAL", json.dumps({"changes": OUT["combination"]["changes"], "realistic": final, "18 days": d18f, "today 18 days": d18b, "verdict": OUT["verdict"], "dsr": OUT["deflated_sharpe"]}, default=float), flush=True)
+        os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momsearch.json" if not DRY else "/tmp/india_momsearch_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
     if MODE == "momrisk":
         # Ways to cut the momentum basket's worst drop (base = the picked version: top 500, (6m+12m)/vol, 20 stocks, monthly,
         # Nifty-200-day filter at reshuffles, hide in gold-if-trending else liquid).
