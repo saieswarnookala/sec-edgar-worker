@@ -123,3 +123,12 @@ card shows "Fill cost vs decision price" and "3:47 to close move". `node live-di
 sells, round trip vs the backtest columns (live-like 0.16% · realistic 0.30% · 2x 0.60%), spread at decision and paid vs mid,
 the 3:47 -> close move (all / last 10 days), and progress to 100 completed dip trades. Older fills use the decision prices already
 in the run logs (3:47 `prices_at_order` since Nov 14; 15-min `seen_px` / entry price).
+
+## Live audit (Dec 5, 2026)
+`node live-dip.mjs audit` (monthly, ideally on a weekend; never 3:30-4:00 pm ET). Read-only: never talks to Robinhood, never changes state.
+It rebuilds every live run since go-live from Alpaca SIP data and checks: (1) every buy was a real dip by the rules at that moment,
+(2) no qualifying dip went unbought while a slot was free (after held names, earnings skips, the volume filter), (3) each sale happened
+when the v3.2 rules say, (4) live round trips vs the 5-minute replay (avg trade +0.76%, 66% winners, 18.6/month).
+Prints percentages only; details go to `~/.sentinel-live/audit.json` (stays on the VM). 'Borderline' = within 0.5 pt, usually the bot's
+IEX price vs SIP bars. First run (Nov 19 - Dec 5): 21/22 buys clear dips (1 borderline), no real misses, 15/16 sells on time.
+Offline test: `node test-audit.mjs`.
