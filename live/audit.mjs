@@ -7,7 +7,7 @@
 //   4. results: do the live round trips look like the 5-minute replay's (avg trade +0.76%, 66% winners, 18.6 round trips a month)?
 // Prices differ slightly from the bot's (it decides on IEX last trades; this uses SIP 5-minute bars), so near-misses within 0.5 pt are
 // labelled 'borderline', not errors. Output: a summary on screen (percentages only) and ~/.sentinel-live/audit.json (stays on the VM).
-// Run: node live/audit.mjs   (any time outside 3:30-4:00 pm ET; weekends are best). Research tool, not financial advice.
+// Run: node live-dip.mjs audit   (any time outside 3:30-4:00 pm ET; weekends are best). Research tool, not financial advice.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -184,7 +184,7 @@ export async function audit({ home, api, members = null, wikiHtml = null, today 
   log(`1. Buys: ${out.buys.checked} checked -> ${out.buys.ok} real dips, ${out.buys.borderline} borderline (price feed), ${out.buys.not_a_dip.length} NOT dips, ${out.buys.no_data} no data`);
   for (const b of out.buys.not_a_dip) log(`   NOT A DIP: ${b.day} ${b.decided} ${b.symbol} dip vs SPY ${b.dip_vs_spy_pct}% above 200d ${b.above_200d}`);
   log(`2. Dips the rules would have bought (slot free, not held, not earnings/volume-skipped): ${neverBought.length} never bought that day, ${late.length} bought later the same day`);
-  for (const m of neverBought.slice(0, 15)) log(`   NEVER BOUGHT: ${m.day} from ${m.first} (${m.first_run}) ${m.symbol} down to ${m.deepest_pct}% vs SPY, ${m.checks} check(s)`);
+  for (const m of neverBought.slice(0, 15)) log(`   NEVER BOUGHT: ${m.day} from ${m.first} (${m.first_run}) ${m.symbol} down to ${m.deepest_pct}% ${m.kind === 'etf' ? 'over 5 days' : 'vs SPY'}, ${m.checks} check(s)`);
   for (const m of late.slice(0, 10)) log(`   LATE: ${m.day} ${m.symbol} qualified from ${m.first}, bought ${m.bought_later} (${m.checks} check(s) later)`);
   log(`   Bought but not in the rules' top picks: ${extra.length}` + (extra.length ? ' -> ' + extra.slice(0, 10).map((e) => `${e.day} ${e.time} ${e.symbol}${e.in_rules_list ? ' (lower rank)' : ' (not a dip here)'}${e.skipped_by ? ' [' + e.skipped_by + ']' : ''}`).join('; ') : ''));
   log(`3. Sells: ${out.sells.match}/${out.sells.checked} happened when the v3.2 rules say`);

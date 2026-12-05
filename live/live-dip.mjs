@@ -823,8 +823,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const a = sampleOrders(); await notifyImage('SAMPLE ' + a.title, await reportPng(ordersSvg(a.data)), 'Sample of the new order alert', a.body, { priority: 2, tags: 'chart_with_upwards_trend' });
       const R = sampleReport(); await notifyImage('SAMPLE ' + reportTitle(R), await reportPng(reportSvg(R)), 'Sample of the new end-of-day table (made-up AMD buy price)', reportText(R), { priority: 2, tags: 'white_check_mark' });
     },
+    // read-only check of every live decision vs the rules and the replay (audit.mjs); errors are printed, never sent as a crash alert
+    audit: async () => { try { const { audit } = await import('./audit.mjs'); await audit({ home: HOME, api }); } catch (e) { console.error('audit failed:', String(e?.message || e)); process.exitCode = 2; } },
     halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|ledger-backfill|tax-export [year]|earnings [SYM..]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|targets|report-preview|ledger|audit|ledger-backfill|tax-export [year]|earnings [SYM..]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });
