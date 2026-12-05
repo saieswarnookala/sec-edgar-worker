@@ -921,7 +921,43 @@ if os.environ.get("V33") == "TS":
          "wins_with_2x_costs": bool(r2["per_year_pct"] > b2["per_year_pct"]), "beats_90pct_placebos": bool(out["placebo_50pct_cost1"]["real_beats_pct"] >= 90)}
     v["worth_adding"] = all(v[k] for k in ("gain_at_least_1pt", "worst_drop_ok", "better_both_halves", "wins_with_2x_costs", "beats_90pct_placebos")); out["verdict"] = v
     for k_, o_ in out["versions"].items(): print(f"TS {k_:62s} {o_['per_year_pct']}%/yr worst {o_['worst_drop_pct']} sharpe {o_['sharpe']} | 16-20 {o_['2016-2020']} 21-26 {o_['2021-2026']}", flush=True)
-    print("TS placebo", out["placebo_50pct_cost1"], "| verdict", v, flush=True); TSRES = out
+    print("TS placebo", out["placebo_50pct_cost1"], "| verdict", v, flush=True)
+    # ---- Dec 5 (2): REAL managed-futures funds instead of the home-made long-or-cash sleeve (real funds also go SHORT, fees already in the price).
+    # Overlay = fund daily return minus T-bills (what stacking adds on top). 'extra 1%' = 1%/yr more for the stacking itself.
+    # Rules fixed BEFORE running: worth adding only if, with BOTH full-window funds (AQMIX and ASFYX, 2016-2026), the 50% stack with the extra 1%
+    # adds >= 1 pt/yr, the worst drop is no more than 2 pts worse, it is better in both 2016-2020 and 2021-2026, and it still wins with 2x trading costs.
+    # DBMF (2019+) and KMLM (2021+) are shown over their own shorter windows as supporting evidence.
+    def st2(c):
+        c = c / c.iloc[0]; y_ = len(c) / 252; r = c.pct_change().dropna()
+        o = {"per_year_pct": round(100 * (c.iloc[-1] ** (1 / y_) - 1), 1), "worst_drop_pct": round(100 * float((c / c.cummax() - 1).min()), 1), "sharpe": round(float(r.mean() / r.std() * np.sqrt(252)), 2), "from": str(c.index[0].date())}
+        for nm, a_, b_ in (("2016-2020", "2016-01-01", "2020-12-31"), ("2021-2026", "2021-01-01", "2100-01-01")):
+            q = c[(c.index >= a_) & (c.index <= b_)]; o[nm] = round(100 * ((q.iloc[-1] / q.iloc[0]) ** (252 / len(q)) - 1), 1) if len(q) > 120 else None
+        yr = c.resample("YE").last(); prev = np.r_[1.0, yr.values[:-1]]; o["years"] = {str(k.year): round(100 * (v / p_ - 1), 1) for k, v, p_ in zip(yr.index, yr.values, prev)}
+        return o
+    TBs = pd.Series(TB, index=pd.DatetimeIndex(S.dates)); real = {}
+    for sym, lbl in (("AQMIX", "AQR Managed Futures fund"), ("ASFYX", "AlphaSimplex Managed Futures fund"), ("DBMF", "iMGP DBi Managed Futures ETF"), ("KMLM", "KFA Mount Lucas Managed Futures ETF")):
+        fr = pd.Series(S.chain(sym).values, index=pd.DatetimeIndex(S.dates))
+        if fr.notna().sum() < 250: print("TS real fund missing", sym, flush=True); continue
+        first = fr.first_valid_index(); rr = {"fund": lbl, "data_from": str(first.date())}
+        for base_name in ("LIVE v3.2", "LIVE v3.2 | 2x costs"):
+            cv = CURVES[base_name]; cv = cv[cv.index > first]; dr = cv.pct_change().fillna(0); fx = fr.reindex(cv.index).fillna(0) - TBs.reindex(cv.index).fillna(0)
+            rr[base_name] = st2(cv)
+            for k_ in (0.5, 1.0):
+                for fee in (0.0, 0.01):
+                    rr[f"{base_name} + {sym} stacked {int(k_ * 100)}%" + (" | extra 1%" if fee else "")] = st2((1 + dr + k_ * (fx - fee / 252)).cumprod())
+            if base_name == "LIVE v3.2":
+                rr["fund alone"] = st2((1 + fr.reindex(cv.index).fillna(0)).cumprod())
+                m1 = cv.resample("ME").last().pct_change().dropna(); m2 = (1 + fr.reindex(cv.index).fillna(0)).cumprod().resample("ME").last().pct_change().dropna(); rr["monthly_corr_with_v32"] = round(float(m1.corr(m2)), 2)
+        b0, s0 = rr["LIVE v3.2"], rr[f"LIVE v3.2 + {sym} stacked 50% | extra 1%"]; b2, s2 = rr["LIVE v3.2 | 2x costs"], rr[f"LIVE v3.2 | 2x costs + {sym} stacked 50% | extra 1%"]
+        halves_ok = all(s0[h] is not None and b0[h] is not None and s0[h] > b0[h] for h in ("2016-2020", "2021-2026")) if b0["2016-2020"] is not None else None
+        rr["check_50pct_extra1"] = {"gain_pts": round(s0["per_year_pct"] - b0["per_year_pct"], 1), "worst_drop_change_pts": round(s0["worst_drop_pct"] - b0["worst_drop_pct"], 1),
+                                    "better_both_halves": halves_ok, "wins_with_2x_costs": bool(s2["per_year_pct"] > b2["per_year_pct"]),
+                                    "passes": bool(s0["per_year_pct"] - b0["per_year_pct"] >= 1.0 and s0["worst_drop_pct"] >= b0["worst_drop_pct"] - 2 and halves_ok is not False and s2["per_year_pct"] > b2["per_year_pct"])}
+        real[sym] = rr
+        print(f"TS REAL {sym} from {rr['data_from']}: v3.2 {b0['per_year_pct']}/{b0['worst_drop_pct']} -> +50% {s0['per_year_pct']}/{s0['worst_drop_pct']} | fund alone {rr['fund alone']['per_year_pct']}/{rr['fund alone']['worst_drop_pct']} corr {rr['monthly_corr_with_v32']} | {rr['check_50pct_extra1']}", flush=True)
+    full = [real[k]["check_50pct_extra1"]["passes"] for k in ("AQMIX", "ASFYX") if k in real]
+    out["real_funds"] = real; out["real_funds_verdict"] = {"full_window_funds_tested": [k for k in ("AQMIX", "ASFYX") if k in real], "worth_adding": bool(full) and all(full)}
+    print("TS REAL verdict", out["real_funds_verdict"], flush=True); TSRES = out
 json.dump({"note": __doc__, "trend_stack": TSRES, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
