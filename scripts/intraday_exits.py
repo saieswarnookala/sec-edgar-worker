@@ -392,7 +392,8 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
         curve[t] = cash + sum(p["v"] for p in pos)
     ix = np.arange(tr0, D); cv = curve[ix] / curve[tr0 - 1]; y_ = len(ix) / 252
     globals()["LASTCV"] = pd.Series(cv, index=pd.DatetimeIndex(dn[ix]))
-    o = {"per_year_pct": round((cv[-1] ** (1 / y_) - 1) * 100, 1), "worst_drop_pct": round(float((cv / np.maximum.accumulate(cv) - 1).min()) * 100, 1),
+    _dr = np.diff(np.r_[1.0, cv]) / np.r_[1.0, cv][:-1]   # Dec 5: Sharpe (daily returns, no risk-free rate, x sqrt 252)
+    o = {"per_year_pct": round((cv[-1] ** (1 / y_) - 1) * 100, 1), "worst_drop_pct": round(float((cv / np.maximum.accumulate(cv) - 1).min()) * 100, 1), "sharpe": round(float(_dr.mean() / _dr.std() * np.sqrt(252)), 2),
          "trades_per_month": round(len(trades) / (y_ * 12), 1), "avg_trade_pct": round(float(np.mean(trades)) * 100, 2) if trades else None,
          "win_pct": round(float(np.mean(np.array(trades) > 0)) * 100) if trades else None,
          "sold_during_day_per_month": round(early_sells[0] / (y_ * 12), 1), "same_day_sells_per_month": round(len(DT) / (y_ * 12), 2), "bought_during_day_per_month": round(early_buys[0] / (y_ * 12), 1)}
