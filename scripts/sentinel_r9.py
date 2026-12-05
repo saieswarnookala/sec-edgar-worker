@@ -556,6 +556,29 @@ if G == "cooldown":   # Nov 29: full check of "don't re-buy a stock for N days a
     row("v3.3", sig=lite, wmul=WF); row("v3.3 + no re-buy 31 days after a loss", sig=lite, wmul=WF, cool=31)
     row("v3.3-lite", sig=lite, wmul=WL); row("v3.3-lite + no re-buy 31 days after a loss", sig=lite, wmul=WL, cool=31)
 
+if G == "credit":   # Dec 5: credit-spread gate on the dip bot's stock parking, using high-yield bond funds vs Treasuries (Yahoo; FRED blocked from GitHub)
+    RES["variants"] = {}
+    hy = S.chain("HYG", "VWEHX"); tr_ = pd.Series(S.BOND_R, index=S.dates).where(pd.Series(S.BOND_R, index=S.dates) != 0)
+    lq = S.chain("LQD", "VWESX")
+    def rel(a, b):
+        x = (1 + a.fillna(0)).cumprod() / (1 + b.fillna(0)).cumprod(); return x.where(a.notna().cumsum() > 0)
+    R1 = rel(hy, tr_); R2 = rel(hy, lq)
+    RES["credit_proxy_from"] = {"high yield": str(hy.first_valid_index().date()) if hy.first_valid_index() is not None else None, "IG corp": str(lq.first_valid_index().date()) if lq.first_valid_index() is not None else None}
+    G_ = {}
+    for nm, rr in (("high yield vs Treasuries", R1), ("high yield vs investment-grade", R2)):
+        G_[f"{nm}: 14wk avg above 25wk avg (spreads narrowing)"] = np.r_[True, ((rr.rolling(70, min_periods=60).mean() > rr.rolling(125, min_periods=110).mean()) | rr.isna()).values[:-1]]
+        G_[f"{nm}: above its 100-day average"] = np.r_[True, ((rr > rr.rolling(100, min_periods=90).mean()) | rr.isna()).values[:-1]]
+        G_[f"{nm}: above its 200-day average"] = np.r_[True, ((rr > rr.rolling(200, min_periods=180).mean()) | rr.isna()).values[:-1]]
+    RES["share_of_days_calm"] = {k: round(100 * float(v[S.t0:].mean()), 1) for k, v in G_.items()}
+    for lab, kw in (("live-like", LIVE), ("realistic", REAL)):
+        o, _ = run(kw); RES["variants"][f"today's dip bot | {lab}"] = o; log(f"{lab} | today", o)
+        for g_, arr in G_.items():
+            o, _ = run(kw, parkx=arr); RES["variants"][f"park in stocks only if credit calm ({g_}) | {lab}"] = o; log(f"{lab} | {g_}", o)
+        o, _ = run(kw, parkx=np.zeros(S.D, bool)); RES["variants"][f"never park in stocks (IEF/cash only) | {lab}"] = o; log(f"{lab} | never stock parking", o)
+    for g_, arr in list(G_.items())[:2]:
+        o, _ = run({**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}, parkx=arr); RES["variants"][f"park only if credit calm ({g_}) | realistic 2x costs"] = o; log(f"2x | {g_}", o)
+    o, _ = run({**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}); RES["variants"]["today's dip bot | realistic 2x costs"] = o; log("2x | today", o)
+
 if G == "newideas":   # Dec 5: new ideas from the 'untested strategies' research, 1999-2026 daily, strict checks (early vs late halves, placebos, realistic costs)
     import urllib.request
     RES["variants"] = {}; dnI = pd.DatetimeIndex(S.dates); t0 = S.t0; D = S.D
