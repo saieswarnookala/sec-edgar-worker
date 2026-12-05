@@ -148,8 +148,9 @@ def iima_check(dates, START, curves, nifty_daily):
                                                "r2": round(float(1 - res.var() / y.var()), 2)}
     if bigval:
         vleg = SV[bigval] - 0.01 / 12; bl = {}
+        OUT["value_leg_missing_months"] = [str(x) for x in b.index[vleg.reindex(b.index).isna()]]
         for wv in (0.0, 0.2, 0.3, 0.5, 1.0):
-            r_ = (1 - wv) * b + wv * vleg.reindex(b.index); o = {"per_year": ann(r_), "worst_drop": dd(r_)}
+            vl = vleg.reindex(b.index); r_ = (1 - wv) * b + wv * vl.fillna(b); o = {"per_year": ann(r_), "worst_drop": dd(r_)}   # months with no big-value data: that slice stays in the basket
             for h, ab in halves.items(): x = win(r_, *ab); o[h] = {"per_year": ann(x), "worst_drop": dd(x), "return_per_unit_drop": round(ann(x) / max(abs(dd(x)), 0.1), 2)}
             bl[f"{int(100 * wv)}% big value / {int(100 * (1 - wv))}% basket"] = o
         OUT["blends_basket_liquid_hide_with_big_value"] = bl
