@@ -1,7 +1,7 @@
 {
- "built": "2026-11-29",
+ "built": "2026-12-05",
  "note": "Foresight DCF module, research only, not financial advice. FCF = operating cash flow - capex (trailing 12 months, SEC XBRL). Discount rate = 10-yr Treasury + shrunk 5-yr beta x 5% (clamped 7.5-13%). Base growth = lower of 3- and 5-year sales growth (capped -5..35%), fading to 3% by year 10. Scenario chances are placeholders until the progress tracker sets them. Stock comp is not subtracted (see sbc_pct_fcf).",
- "risk_free": 0.049400000000000006,
+ "risk_free": 0.0508,
  "erp": 0.05,
  "terminal_growth": 0.03,
  "dry": false,
@@ -9,9 +9,9 @@
   "NVDA": {
    "name": "NVIDIA",
    "why": "Fast grower, AI chips",
-   "price_day": "2026-11-27",
-   "beta_raw": 2.2832154019588713,
-   "beta": 1.859754319312444,
+   "price_day": "2026-12-04",
+   "beta_raw": 2.2869703332766194,
+   "beta": 1.8622701232953351,
    "fundamentals": {
     "revenue": 302970000000,
     "as_of": "2026-07-26",
@@ -81,15 +81,15 @@
     ]
    },
    "sbc_pct_fcf": 0.05701305450136214,
-   "price": 150.49,
+   "price": 138.81,
    "discount_rate": 0.13,
    "fcf_margin": 0.41920322144106675,
    "base_growth_y1": 0.35,
    "base_value": 174.7875385443409,
    "base_fcf_y10": 696939709307.6095,
-   "implied_growth": 0.18097368672138214,
-   "implied_fcf_y10": 670233992558.4052,
-   "implied_rev_y10": 1598828344530.3374,
+   "implied_growth": 0.16931593779953003,
+   "implied_fcf_y10": 606936044475.8158,
+   "implied_rev_y10": 1447832491337.7156,
    "scenarios": {
     "bear": {
      "growth_y1": 0.175,
@@ -118,8 +118,8 @@
    },
    "weighted_value": 189.84334963179913,
    "weighted_value_3y": 270.96843689396405,
-   "upside_now": 0.2615014262196764,
-   "ret_3y_if_market_agrees": 0.21656977174189596,
+   "upside_now": 0.36764894194798026,
+   "ret_3y_if_market_agrees": 0.2497773529731373,
    "sensitivity": {
     "rates": [
      0.11,
@@ -161,14 +161,14 @@
      ]
     ]
    },
-   "reading": "Price needs 18%/yr cash-flow growth, below its 67%/yr 5-year sales growth: priced for less than its track record."
+   "reading": "Price needs 17%/yr cash-flow growth, below its 67%/yr 5-year sales growth: priced for less than its track record."
   },
   "TSLA": {
    "name": "Tesla",
    "why": "Moonshot: robotaxi + robots",
-   "price_day": "2026-11-27",
-   "beta_raw": 1.6984485841469092,
-   "beta": 1.4679605513784293,
+   "price_day": "2026-12-04",
+   "beta_raw": 1.6929867319242093,
+   "beta": 1.4643011103892205,
    "fundamentals": {
     "revenue": 103570000000,
     "as_of": "2026-09-30",
@@ -238,52 +238,52 @@
     ]
    },
    "sbc_pct_fcf": 1.3018468059339994,
-   "price": 400,
-   "discount_rate": 0.12279802756892147,
+   "price": 410.65,
+   "discount_rate": 0.12401505551946103,
    "fcf_margin": 0.03189147436516366,
    "base_growth_y1": 0.051943257367141005,
-   "base_value": 19.590992832616628,
+   "base_value": 19.45809664117797,
    "base_fcf_y10": 4934000906.931005,
-   "implied_growth": 0.5901470529078405,
-   "implied_fcf_y10": 341414105798.9716,
-   "implied_rev_y10": 10705497710444.895,
+   "implied_growth": 0.5980580298584399,
+   "implied_fcf_y10": 358784795674.2741,
+   "implied_rev_y10": 11250179015435.836,
    "scenarios": {
     "bear": {
      "growth_y1": 0.025971628683570502,
      "margin": 0.02551317949213093,
      "prob": 0.4,
-     "value": 16.78818818552538,
-     "value_3y": 19.557407506041585,
+     "value": 16.693925673006913,
+     "value_3y": 19.454466759543426,
      "story": "Car business only, slow growth"
     },
     "base": {
      "growth_y1": 0.051943257367141005,
      "margin": 0.03189147436516366,
      "prob": 0.45,
-     "value": 19.590992832616628,
-     "value_3y": 23.44753934332954,
+     "value": 19.45809664117797,
+     "value_3y": 23.301855858079318,
      "story": "Cars plus some robotaxi revenue"
     },
     "bull": {
      "growth_y1": 0.4,
      "margin": 0.2,
      "prob": 0.15,
-     "value": 238.084937108778,
-     "value_3y": 329.92791862607805,
+     "value": 234.52376221869912,
+     "value_3y": 325.8918782391725,
      "story": "Robotaxi and robots at scale"
     }
    },
-   "weighted_value": 51.24396261520433,
-   "weighted_value_3y": 67.86354350082664,
-   "upside_now": -0.8718900934619892,
-   "ret_3y_if_market_agrees": -0.446404972646418,
+   "weighted_value": 50.61227809053772,
+   "weighted_value_3y": 67.15140357582894,
+   "upside_now": -0.8767508143418051,
+   "ret_3y_if_market_agrees": -0.453158974415772,
    "sensitivity": {
     "rates": [
-     0.1028,
-     0.1128,
-     0.1228,
-     0.1328,
-     0.1428
+     0.104,
+     0.114,
+     0.124,
+     0.134,
+     0.144
     ],
     "terminal": [
      0.02,
@@ -292,40 +292,40 @@
     ],
     "values": [
      [
-      21.18820656193254,
-      22.413355808574103,
-      24.023807309533133
+      21.017393479383802,
+      22.200852454823387,
+      23.749389228744526
      ],
      [
-      19.900308205851815,
-      20.83114042251628,
-      22.013693243242095
+      19.76425764893269,
+      20.666654653151937,
+      21.809028002948708
      ],
      [
-      18.864083354927576,
-      19.590774618745993,
-      20.489641965563884
+      18.753198103903586,
+      19.45971957017705,
+      20.33117408695477
      ],
      [
-      18.01253665930406,
-      18.592450262733866,
-      19.29449261056591
+      17.920450836068635,
+      18.485598868627807,
+      19.168190884286567
      ],
      [
-      17.300499404387384,
-      17.771755250696604,
-      18.332238266988522
+      17.22282483701318,
+      17.682986989866137,
+      18.22922693077722
      ]
     ]
    },
-   "reading": "Price needs 59%/yr for 10 years, well above its 25%/yr 5-year sales growth: priced for a big change (new products must deliver). Note: capex is 82% of operating cash flow (heavy build-out), so today's free cash flow is unusually low and the DCF may understate it."
+   "reading": "Price needs 60%/yr for 10 years, well above its 25%/yr 5-year sales growth: priced for a big change (new products must deliver). Note: capex is 82% of operating cash flow (heavy build-out), so today's free cash flow is unusually low and the DCF may understate it."
   },
   "MSFT": {
    "name": "Microsoft",
    "why": "Steady compounder, cloud + AI",
-   "price_day": "2026-11-27",
-   "beta_raw": 1.053214630672705,
-   "beta": 1.0356538025507125,
+   "price_day": "2026-12-04",
+   "beta_raw": 1.0674899785272551,
+   "beta": 1.045218285613261,
    "fundamentals": {
     "revenue": 346445000000,
     "as_of": "2026-09-30",
@@ -395,52 +395,52 @@
     ]
    },
    "sbc_pct_fcf": 0.20941674866988008,
-   "price": 492.85,
-   "discount_rate": 0.10118269012753564,
+   "price": 450,
+   "discount_rate": 0.10306091428066305,
    "fcf_margin": 0.17306354544011315,
    "base_growth_y1": 0.1457190738095313,
-   "base_value": 189.4179109899718,
+   "base_value": 184.34012377802554,
    "base_fcf_y10": 138376705407.8193,
-   "implied_growth": 0.22477745215813238,
-   "implied_fcf_y10": 455419602133.4179,
-   "implied_rev_y10": 2631516654621.011,
+   "implied_growth": 0.21665458571976204,
+   "implied_fcf_y10": 426101308741.38464,
+   "implied_rev_y10": 2462108976548.343,
    "scenarios": {
     "bear": {
      "growth_y1": 0.07285953690476565,
      "margin": 0.13845083635209052,
      "prob": 0.25,
-     "value": 114.89162642606112,
-     "value_3y": 149.8911472088016,
+     "value": 111.96516145479497,
+     "value_3y": 146.68060688324428,
      "story": "Cloud growth halves"
     },
     "base": {
      "growth_y1": 0.1457190738095313,
      "margin": 0.17306354544011315,
      "prob": 0.5,
-     "value": 189.4179109899718,
-     "value_3y": 248.60327941615841,
+     "value": 184.34012377802554,
+     "value_3y": 243.00009063402862,
      "story": "Recent growth fades to 3%"
     },
     "bull": {
      "growth_y1": 0.21857861071429696,
      "margin": 0.1990230772561301,
      "prob": 0.25,
-     "value": 286.92988538552225,
-     "value_3y": 378.06324760683043,
+     "value": 278.93519695201934,
+     "value_3y": 369.198287443764,
      "story": "AI lifts cloud growth for longer"
     }
    },
-   "weighted_value": 195.16433344788175,
-   "weighted_value_3y": 256.2902384119872,
-   "upside_now": -0.6040086568978762,
-   "ret_3y_if_market_agrees": -0.19584623172169247,
+   "weighted_value": 189.89515149071633,
+   "weighted_value_3y": 250.46976889876638,
+   "upside_now": -0.5780107744650749,
+   "ret_3y_if_market_agrees": -0.17741471974789946,
    "sensitivity": {
     "rates": [
-     0.0812,
-     0.0912,
-     0.1012,
-     0.1112,
-     0.1212
+     0.0831,
+     0.0931,
+     0.1031,
+     0.1131,
+     0.1231
     ],
     "terminal": [
      0.02,
@@ -449,29 +449,29 @@
     ],
     "values": [
      [
-      229.34319398137356,
-      266.7737988487364,
-      322.2733591363201
+      222.1249872946487,
+      256.8927992152593,
+      307.6983275978829
      ],
      [
-      195.71523923933321,
-      221.69567383561304,
-      257.747302106476
+      190.37685894267142,
+      214.75774550262756,
+      248.24771122082575
      ],
      [
-      170.45462344325176,
-      189.36987705207983,
-      214.40500247382127
+      166.35130802469564,
+      184.23725737877044,
+      207.7331223540628
      ],
      [
-      150.80416821084518,
-      165.07995877301428,
-      183.31543464607614
+      147.5552584524657,
+      161.13353925069487,
+      178.37820626565303
      ],
      [
-      135.09681194269064,
-      146.17842285140952,
-      159.94744270095416
+      132.4631915693664,
+      143.05268253613335,
+      156.15007511891983
      ]
     ]
    },
@@ -480,9 +480,9 @@
   "COST": {
    "name": "Costco",
    "why": "Steady, low growth, 'safe' stock",
-   "price_day": "2026-11-27",
-   "beta_raw": 0.7895117454667969,
-   "beta": 0.8589728694627541,
+   "price_day": "2026-12-04",
+   "beta_raw": 0.8014338326052637,
+   "beta": 0.8669606678455266,
    "fundamentals": {
     "revenue": 303154000000,
     "as_of": "2026-08-30",
@@ -552,52 +552,52 @@
     ]
    },
    "sbc_pct_fcf": 0.098486463440631,
-   "price": 1097.81,
-   "discount_rate": 0.0923486434731377,
+   "price": 1105.04,
+   "discount_rate": 0.09414803339227633,
    "fcf_margin": 0.03094796703985433,
    "base_growth_y1": 0.077562835315093,
-   "base_value": 458.82134062073925,
+   "base_value": 446.59931179539257,
    "base_fcf_y10": 15825233987.550623,
-   "implied_growth": 0.17731529014066505,
-   "implied_fcf_y10": 47998014463.9083,
-   "implied_rev_y10": 1550926249924.4998,
+   "implied_growth": 0.18280264701153504,
+   "implied_fcf_y10": 50282667189.379295,
+   "implied_rev_y10": 1624748634526.6565,
    "scenarios": {
     "bear": {
      "growth_y1": 0.0387814176575465,
      "margin": 0.024758373631883466,
      "prob": 0.25,
-     "value": 323.48054747338267,
-     "value_3y": 406.22376990331685,
+     "value": 315.32206617745027,
+     "value_3y": 397.3027106684428,
      "story": "Same-store sales slow"
     },
     "base": {
      "growth_y1": 0.077562835315093,
      "margin": 0.03094796703985433,
      "prob": 0.5,
-     "value": 458.82134062073925,
-     "value_3y": 581.0525939832902,
+     "value": 446.59931179539257,
+     "value_3y": 567.6504074876902,
      "story": "Recent growth fades to 3%"
     },
     "bull": {
      "growth_y1": 0.1163442529726395,
      "margin": 0.035590162095832475,
      "prob": 0.25,
-     "value": 606.1814840786064,
-     "value_3y": 771.765888258531,
+     "value": 589.4096454430891,
+     "value_3y": 753.3275773678581,
      "story": "Faster store openings abroad"
     }
    },
-   "weighted_value": 461.8261781983669,
-   "weighted_value_3y": 585.0237115321071,
-   "upside_now": -0.5793204851491907,
-   "ret_3y_if_market_agrees": -0.1892590762612768,
+   "weighted_value": 449.4825838028311,
+   "weighted_value_3y": 571.4827757529204,
+   "upside_now": -0.5932431551773409,
+   "ret_3y_if_market_agrees": -0.19732134263759638,
    "sensitivity": {
     "rates": [
-     0.0723,
-     0.0823,
-     0.0923,
-     0.1023,
-     0.1123
+     0.0741,
+     0.0841,
+     0.0941,
+     0.1041,
+     0.1141
     ],
     "terminal": [
      0.02,
@@ -606,29 +606,29 @@
     ],
     "values": [
      [
-      560.2756640592438,
-      665.6254172797511,
-      835.9088240075725
+      542.2849504429714,
+      639.3531476381066,
+      793.0728061211169
      ],
      [
-      473.5298867681876,
-      542.5998069409882,
-      644.1104257145661
+      460.8016814118255,
+      525.2968130702335,
+      618.8356892954264
      ],
      [
-      410.8757284657514,
-      459.16158233339803,
-      525.7459322491733
+      401.40333708694254,
+      446.9166205259662,
+      509.09604286885
      ],
      [
-      363.5260179450476,
-      398.8793889100983,
-      445.4492113933483
+      356.20671605157844,
+      389.76392656962213,
+      433.66333838980256
      ],
      [
-      326.50203072501535,
-      353.3082843243435,
-      387.42076169052575
+      320.6799485742252,
+      346.262535257775,
+      378.64452237534834
      ]
     ]
    },
@@ -637,9 +637,9 @@
   "LLY": {
    "name": "Eli Lilly",
    "why": "Pharma with a big new product (GLP-1)",
-   "price_day": "2026-11-27",
-   "beta_raw": 0.40602342593789337,
-   "beta": 0.6020356953783885,
+   "price_day": "2026-12-04",
+   "beta_raw": 0.40550856700115206,
+   "beta": 0.6016907398907719,
    "fundamentals": {
     "revenue": 86462000000,
     "as_of": "2026-09-30",
@@ -709,52 +709,52 @@
     ]
    },
    "sbc_pct_fcf": 0.03550175474289202,
-   "price": 1392.38,
-   "discount_rate": 0.07950178476891943,
+   "price": 1424.07,
+   "discount_rate": 0.0808845369945386,
    "fcf_margin": 0.2273946936226319,
    "base_growth_y1": 0.21575855656690868,
-   "base_value": 892.6395101460394,
+   "base_value": 865.2907592721738,
    "base_fcf_y10": 61782924335.228325,
-   "implied_growth": 0.18235918535928464,
-   "implied_fcf_y10": 104978387912.86713,
-   "implied_rev_y10": 461657157607.5641,
+   "implied_growth": 0.18943503874840972,
+   "implied_fcf_y10": 111432758754.4019,
+   "implied_rev_y10": 490041156981.99976,
    "scenarios": {
     "bear": {
      "growth_y1": 0.10787927828345434,
      "margin": 0.18191575489810552,
      "prob": 0.25,
-     "value": 438.9985209241382,
-     "value_3y": 559.1105071537877,
+     "value": 425.39995520739575,
+     "value_3y": 544.1960993206832,
      "story": "GLP-1 prices fall, rivals catch up"
     },
     "base": {
      "growth_y1": 0.21575855656690868,
      "margin": 0.2273946936226319,
      "prob": 0.5,
-     "value": 892.6395101460394,
-     "value_3y": 1127.84326267605,
+     "value": 865.2907592721738,
+     "value_3y": 1097.7263237943648,
      "story": "Recent growth fades to 3%"
     },
     "bull": {
      "growth_y1": 0.323637834850363,
      "margin": 0.26150389766602666,
      "prob": 0.25,
-     "value": 1592.7075028633028,
-     "value_3y": 2006.5976508037618,
+     "value": 1543.5372863940258,
+     "value_3y": 1952.278930996556,
      "story": "New obesity pills widen the market"
     }
    },
-   "weighted_value": 954.24626101988,
-   "weighted_value_3y": 1205.3486708274124,
-   "upside_now": -0.31466534924382716,
-   "ret_3y_if_market_agrees": -0.04694425063561891,
+   "weighted_value": 924.8796900364423,
+   "weighted_value_3y": 1172.9819194764923,
+   "upside_now": -0.35053776146085347,
+   "ret_3y_if_market_agrees": -0.06261069660033136,
    "sensitivity": {
     "rates": [
-     0.0595,
-     0.0695,
-     0.0795,
-     0.0895,
-     0.0995
+     0.0609,
+     0.0709,
+     0.0809,
+     0.0909,
+     0.1009
     ],
     "terminal": [
      0.02,
@@ -763,33 +763,33 @@
     ],
     "values": [
      [
-      1193.666742942852,
-      1577.776416333441,
-      2355.1086638111756
+      1148.5344018824158,
+      1500.7842389991583,
+      2189.433603516244
      ],
      [
-      927.6693072926917,
-      1148.010374621831,
-      1517.2737641034716
+      898.8350888764575,
+      1104.691124444111,
+      1443.3499970065382
      ],
      [
-      751.7652584014174,
-      892.6758066050401,
-      1104.6063844902699
+      731.7992544972391,
+      864.993402522232,
+      1063.0055608395937
      ],
      [
-      627.0268325089061,
-      723.7807211703023,
-      859.3791997558492
+      612.4120614840791,
+      704.6071366206901,
+      832.7888229941682
      ],
      [
-      534.1151848168751,
-      603.9788934850276,
-      697.1302027448822
+      522.9738678331622,
+      589.9400116776059,
+      678.7081765583027
      ]
     ]
    },
-   "reading": "Price needs 18%/yr, about its 22%/yr 5-year sales growth: priced for the track record to continue."
+   "reading": "Price needs 19%/yr, about its 22%/yr 5-year sales growth: priced for the track record to continue."
   }
  }
 }
