@@ -1118,7 +1118,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1227,6 +1227,48 @@ def run():
                "built": str(pd.Timestamp.today().date()), "rules_fixed_before_running": True}
         base, bcurve = ev({}); OUT["today_realistic"] = base
         print(f"TODAY (realistic): {base['per_year']}%/yr dd {base['worst_drop']} | train {base['train_2009_2018']} | test {base['test_2019_2026']} | sharpe {base['sharpe']}", flush=True)
+        if MODE == "combocheck":
+            # Dec 5 2026 (2): the Dec 4 search's rejected 'combination' (top 750, quarterly, keep while in top 50, score-weighted capped 10%,
+            # skip >50% risers, breadth filter) had 33.5%/yr but -41.6% worst drop. Swap its crash filter for the strict one (Nifty AND
+            # equal-weight top-500 above 100-day). Another hindsight choice, so rules fixed BEFORE running - run it as a SECOND paper bot only if:
+            #  (a) it passes the same 5 checks vs today's bot (realistic; 18 start days; 80/120/150-day neighbours; 2x costs; 90% of random timings), AND
+            #  (b) it clearly beats the strict filter alone: 18-day average >= +2 pts/yr, 18-day median worst drop no more than 3 pts worse,
+            #      better in BOTH 2009-2018 and 2019-2026, and still ahead with 2x costs.
+            COMBO = {"every": 3, "uni": 750, "buf": 2.5, "weight": "score", "rev": 0.5}
+            A_, S_ = {}, {"filt": ("nifty+ew", 100)}
+            C0, CS = {**COMBO, "filt": ("breadth", 0.4)}, {**COMBO, "filt": ("nifty+ew", 100)}
+            def d18(cfg):
+                cs_, ds_ = [], []
+                for k in (range(1, 19) if not DRY else (1, 5, 10)):
+                    c, _ = sleeve(k, 1, cfg); o = summ(c); cs_.append(o["cagr"]); ds_.append(o["dd"])
+                return {"per_year_mean": round(float(np.mean(cs_)), 1), "per_year_min": float(min(cs_)), "per_year_max": float(max(cs_)), "worst_drop_median": round(float(np.median(ds_)), 1), "worst_drop_worst": float(min(ds_))}
+            names = {"today": A_, "strict alone": S_, "combination (breadth filter, Dec 4)": C0, "combination + strict filter": CS}
+            OUT["realistic"] = {k: ev(c)[0] for k, c in names.items()}
+            for k, o in OUT["realistic"].items(): print("COMBO", k, o["per_year"], o["worst_drop"], o["train_2009_2018"], o["test_2019_2026"], flush=True)
+            OUT["all_18_days"] = {k: d18(c) for k, c in names.items()}; print("COMBO 18", OUT["all_18_days"], flush=True)
+            OUT["neighbours"] = {str(m): ev({**COMBO, "filt": ("both", m)})[0] for m in (80, 100, 120, 150)}
+            CMUL[0] = 2.0; OUT["double_costs"] = {k: ev(c)[0] for k, c in names.items()}; CMUL[0] = 1.0
+            mids = sorted(set(MI.tolist())); rng_ = np.random.default_rng(12); pl = []
+            st_ = [fstate(("nifty+ew", 100), m) for m in mstarts if m >= START]; p_in = float(np.mean(st_))
+            for i in range(200 if not DRY else 5):
+                RS[1000 + i] = np.array([True] * (max(mids) + 1)); RS[1000 + i][mids] = rng_.random(len(mids)) < p_in
+                o, _ = ev({**COMBO, "filt": ("rand", 1000 + i)}); pl.append(o["per_year"] / max(abs(o["worst_drop"]), 0.1))
+            cs = OUT["realistic"]["combination + strict filter"]; r_cs = cs["per_year"] / max(abs(cs["worst_drop"]), 0.1)
+            OUT["random_timing_placebo"] = {"n": len(pl), "ratio_p90": round(float(np.percentile(pl, 90)), 2), "combo_strict_ratio": round(r_cs, 2), "beats_pct": round(100 * float(np.mean(np.array(pl) < r_cs)), 1)}
+            a, s_ = OUT["realistic"]["today"], OUT["realistic"]["strict alone"]; d = OUT["all_18_days"]; dc = OUT["double_costs"]
+            k_ = "combination + strict filter"
+            v = {"a1_realistic_vs_today": bool(cs["per_year"] >= a["per_year"] and cs["worst_drop"] >= a["worst_drop"] + 3),
+                 "a2_18_days_vs_today": bool(d[k_]["per_year_mean"] > d["today"]["per_year_mean"] and d[k_]["worst_drop_median"] > d["today"]["worst_drop_median"]),
+                 "a3_neighbours_vs_today": bool(all(o["per_year"] > a["per_year"] and o["worst_drop"] >= a["worst_drop"] for m, o in OUT["neighbours"].items() if m != "100")),
+                 "a4_2x_costs_vs_today": bool(dc[k_]["per_year"] > dc["today"]["per_year"]), "a5_random_timing": bool(OUT["random_timing_placebo"]["beats_pct"] >= 90),
+                 "b1_18_day_avg_2pts_over_strict": bool(d[k_]["per_year_mean"] >= d["strict alone"]["per_year_mean"] + 2),
+                 "b2_18_day_drop_not_3pts_worse": bool(d[k_]["worst_drop_median"] >= d["strict alone"]["worst_drop_median"] - 3),
+                 "b3_both_halves_over_strict": bool(cs["train_2009_2018"]["cagr"] > s_["train_2009_2018"]["cagr"] and cs["test_2019_2026"]["cagr"] > s_["test_2019_2026"]["cagr"]),
+                 "b4_2x_costs_over_strict": bool(dc[k_]["per_year"] > dc["strict alone"]["per_year"])}
+            v["run_as_second_paper_bot"] = all(v.values()); OUT["verdict"] = v
+            OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
+            print("COMBO VERDICT", v, flush=True)
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "filtcheck":
             # Dec 5 2026: should paper bot 13 switch to the stricter crash filter (invested only when BOTH the Nifty and the equal-weight top-500
             # index are above their 100-day averages)? It looked good in BOTH halves of the Dec 4 search, but it was not the pick of that search's
