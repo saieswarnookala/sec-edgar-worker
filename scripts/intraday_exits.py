@@ -387,6 +387,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
             Cx = S.S_C if p["k"] != "E" else S.E_C; p["v"] *= Cx[t, p["j"]] / p["ref"]; p["ref"] = Cx[t, p["j"]]
         curve[t] = cash + sum(p["v"] for p in pos)
     ix = np.arange(tr0, D); cv = curve[ix] / curve[tr0 - 1]; y_ = len(ix) / 252
+    globals()["LASTCV"] = pd.Series(cv, index=pd.DatetimeIndex(dn[ix]))
     o = {"per_year_pct": round((cv[-1] ** (1 / y_) - 1) * 100, 1), "worst_drop_pct": round(float((cv / np.maximum.accumulate(cv) - 1).min()) * 100, 1),
          "trades_per_month": round(len(trades) / (y_ * 12), 1), "avg_trade_pct": round(float(np.mean(trades)) * 100, 2) if trades else None,
          "win_pct": round(float(np.mean(np.array(trades) > 0)) * 100) if trades else None,
@@ -476,7 +477,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -666,6 +667,9 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
         L1, L0 = [], []; run(**b, tlog=L1); run(**b30, tlog=L0)
         ONSPLIT = {"LIVE v3.2": split_on(L1), "v3.0 (3:45 only)": split_on(L0)}
         print("OVERNIGHT SPLIT", json.dumps(ONSPLIT), flush=True)
+    if MODE33 == "TS":   # Dec 5: the live v3.2 replay curve, then a trend-following overlay stacked on top (analysis after the runs)
+        b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
+        V = [("LIVE v3.2", b), ("LIVE v3.2 | 2x costs", {**b, **C2})]
     if MODE33 == "PM":   # Dec 4: daytime dip buys only in the afternoon (keeps more of the overnight edge?) - sells still checked all day
         b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
         V = [("LIVE v3.2 (daytime buys from 10:00)", b)]
@@ -805,13 +809,13 @@ if os.environ.get("HOLD") == "1":                       # Nov 23: how long to ho
         i32 = dict(intraday_buy=True, bn=15, exit_mode="target", **kw)
         for x in (0.03, 0.05, 0.07, 0.10): V.append((f"{bot} | v3.2 (15 min) target +{int(x*100)}% | max hold 5 days", dict(x=x, **i32)))
         for mh in (7, 10, 40): V.append((f"{bot} | v3.2 (15 min) target +5% | max hold {'40 (= until it bounces)' if mh == 40 else str(mh) + ' days'}", dict(x=0.05, mhs=mh, **i32)))
-RES = {}
+RES = {}; CURVES = {}
 for name, kw in V:
-    RES[name] = run(**kw); a = RES[name]
+    RES[name] = run(**kw); CURVES[name] = globals().get("LASTCV"); a = RES[name]
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
+PAIRS = (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
         (("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 1% below today's low"), ("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 0% below today's low"), ("LIVE v3.2 | 2x costs", "v3.2 + limit 1% below today's low | 2x costs")) if os.environ.get("V33") == "ON" else \
         (("LIVE v3.2", "v3.2 + only buy if RSI(2) < 10"), ("LIVE v3.2", "v3.2 + only buy if IBS < 0.3"), ("LIVE v3.2", "v3.2 + only buy if ConnorsRSI < 25"), ("LIVE v3.2 | 2x costs", "v3.2 + IBS < 0.3 | 2x costs")) if os.environ.get("V33") == "CF" else \
         (("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat"), ("LIVE now | 2x costs", "live + beat | 2x costs"), ("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat by 5%+")) if os.environ.get("V33") == "EB" else \
@@ -852,6 +856,72 @@ if os.environ.get("WF") == "1":                          # pick each year's sett
         out[lbl] = {"per_year_pct": round((np.prod([1 + c / 100 for c in ch]) ** (1 / len(ch)) - 1) * 100, 1), "picks": picks}
     fx = [yr(fixed, y) or 0 for y in yrs[1:]]; out["fixed today (dip 10%, +5%)"] = round((np.prod([1 + c / 100 for c in fx]) ** (1 / len(fx)) - 1) * 100, 1)
     out["years_scored"] = f"{yrs[1]}-{yrs[-1]} (first year only used for picking)"; WFR = out; print("walk-forward", json.dumps(out)[:600], flush=True)
-json.dump({"note": __doc__, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
+TSRES = None
+if os.environ.get("V33") == "TS":
+    # Trend overlay = the same 8-asset sleeve as round 9 'newideas' (each asset held when its 12-month return beats T-bills, inverse-vol,
+    # ~10% vol budget, monthly), as an EXCESS return over T-bills (that is what futures / a return-stacked fund add on top).
+    # Rules fixed BEFORE running: worth adding only if the 50% stack, after a 1%/yr cost on the overlay, beats v3.2 by >= 1 pt/yr,
+    # its worst drop is no more than 2 pts worse, it is better in BOTH 2016-2020 and 2021-2026, it still wins with 2x trading costs,
+    # and it beats >= 90% of 500 placebo overlays (same assets, same vol budget, random on/off each month at the real on-rate).
+    TA = {"US stocks": ("SPY",), "Intl stocks": ("EFA", "VDMIX"), "EM stocks": ("EEM", "VEIEX"), "Long Treasuries": ("TLT", "VUSTX"), "10y Treasuries": ("IEF", "VFITX"),
+          "Gold": ("GLD", "GC=F"), "Commodities": ("DBC", "^SPGSCI"), "US dollar": ("UUP", "DX-Y.NYB")}
+    TRd = pd.DataFrame({k: S.chain(*v) for k, v in TA.items()}).reindex(S.dates); TB = S.TBILL_R
+    lv = (1 + TRd.fillna(0)).cumprod().where(TRd.notna().cumsum() > 0); r12a = lv / lv.shift(252) - 1
+    tb12 = pd.Series(TB, index=S.dates).add(1).rolling(252).apply(np.prod, raw=True) - 1; vol63 = TRd.rolling(63, min_periods=40).std() * np.sqrt(252)
+    ms = set(i for i in range(1, D) if S.dates[i].month != S.dates[i - 1].month)
+    R_ = np.nan_to_num(TRd.values); X_ = R_ - TB[:, None]
+    def sleeve(onfn):
+        W = np.zeros(TRd.shape); w_ = np.zeros(TRd.shape[1]); ons = []
+        for t in range(1, D):
+            if t in ms:
+                fin = np.isfinite(vol63.values[t - 1]); on = onfn(t) & fin; ons.append(on[fin].mean() if fin.any() else 0)
+                iv = np.where(on, 1 / np.maximum(vol63.values[t - 1], 0.03), 0.0); n_av = fin.sum()
+                w_ = iv / max(1, n_av) * 0.10 if n_av else np.zeros_like(iv)
+            W[t] = w_
+        ex = np.nansum(W * X_, axis=1); ex -= 0.0005 / 21 * (np.abs(np.diff(np.vstack([W[:1], W]), axis=0)).sum(1) > 0)
+        return ex, float(np.mean(ons[-150:])) if ons else 0.0
+    ex, onrate = sleeve(lambda t: (r12a.values[t - 1] > tb12.values[t - 1]))
+    EX = pd.Series(ex, index=pd.DatetimeIndex(S.dates))
+    def st(c):
+        c = c / c.iloc[0]; y_ = len(c) / 252; r = c.pct_change().dropna()
+        o = {"per_year_pct": round(100 * (c.iloc[-1] ** (1 / y_) - 1), 1), "worst_drop_pct": round(100 * float((c / c.cummax() - 1).min()), 1), "sharpe": round(float(r.mean() / r.std() * np.sqrt(252)), 2)}
+        for nm, a_, b_ in (("2016-2020", "2016-01-01", "2020-12-31"), ("2021-2026", "2021-01-01", "2100-01-01")):
+            q = c[(c.index >= a_) & (c.index <= b_)]; o[nm] = round(100 * ((q.iloc[-1] / q.iloc[0]) ** (252 / len(q)) - 1), 1)
+        yr = c.resample("YE").last(); prev = np.r_[1.0, yr.values[:-1]]; o["years"] = {str(k.year): round(100 * (v / p_ - 1), 1) for k, v, p_ in zip(yr.index, yr.values, prev)}
+        return o
+    out = {"note": "Live v3.2 5-minute replay (2016-2026) with a trend-following overlay. Overlay = excess return over T-bills of an 8-asset trend sleeve "
+                   "(~10% vol). 'cost 1%' charges 1%/yr on the overlay amount for a return-stacked fund / futures. Research only, not financial advice.",
+           "trend_on_share_recent": round(onrate, 2), "versions": {}}
+    for base_name in ("LIVE v3.2", "LIVE v3.2 | 2x costs"):
+        cv = CURVES[base_name]; dr = cv.pct_change().fillna(0); e_ = EX.reindex(cv.index).fillna(0)
+        out["versions"][base_name] = st(cv)
+        for k_ in (0.25, 0.5, 1.0):
+            for fee in (0.0, 0.01):
+                c = (1 + dr + k_ * (e_ - fee / 252)).cumprod(); out["versions"][f"{base_name} + trend stacked {int(k_ * 100)}%" + (" | cost 1%" if fee else "")] = st(c)
+        tc = (1 + pd.Series(TB, index=pd.DatetimeIndex(S.dates)).reindex(cv.index).fillna(0) + e_).cumprod()
+        if base_name == "LIVE v3.2": out["versions"]["trend sleeve alone (T-bills + overlay)"] = st(tc)
+        trr = tc.pct_change().fillna(0); a_, b_ = 0.7, 0.3; vals = []
+        for i, d in enumerate(cv.index):
+            a_ *= 1 + dr.iloc[i]; b_ *= 1 + trr.iloc[i]; vals.append(a_ + b_)
+            if i + 1 < len(cv.index) and cv.index[i + 1].month != d.month: tot = a_ + b_; a_, b_ = 0.7 * tot, 0.3 * tot
+        out["versions"][f"{base_name} 70% + trend 30% (carved out, monthly)"] = st(pd.Series(vals, index=cv.index))
+    m1 = CURVES["LIVE v3.2"].resample("ME").last().pct_change().dropna(); m2 = (1 + EX.reindex(CURVES["LIVE v3.2"].index).fillna(0)).cumprod().resample("ME").last().pct_change().dropna()
+    out["monthly_corr_v32_vs_overlay"] = round(float(m1.corr(m2)), 2)
+    rng = np.random.default_rng(7); cv = CURVES["LIVE v3.2"]; dr = cv.pct_change().fillna(0); base_py = out["versions"]["LIVE v3.2"]["per_year_pct"]; gains = []
+    for _ in range(500 if not DRY else 30):
+        exp_, _r = sleeve(lambda t: rng.random(TRd.shape[1]) < onrate)
+        e_ = pd.Series(exp_, index=pd.DatetimeIndex(S.dates)).reindex(cv.index).fillna(0); c = (1 + dr + 0.5 * (e_ - 0.01 / 252)).cumprod()
+        gains.append(round(100 * ((c.iloc[-1] / c.iloc[0]) ** (252 / len(c)) - 1), 2) - base_py)
+    real = out["versions"]["LIVE v3.2 + trend stacked 50% | cost 1%"]; g_real = real["per_year_pct"] - base_py
+    out["placebo_50pct_cost1"] = {"n": len(gains), "real_gain_pts": round(g_real, 1), "placebo_gain_p10": round(float(np.percentile(gains, 10)), 1), "placebo_gain_median": round(float(np.median(gains)), 1),
+                                  "placebo_gain_p90": round(float(np.percentile(gains, 90)), 1), "real_beats_pct": round(100 * float(np.mean(np.array(gains) < g_real)), 1)}
+    b0 = out["versions"]["LIVE v3.2"]; b2 = out["versions"]["LIVE v3.2 | 2x costs"]; r2 = out["versions"]["LIVE v3.2 | 2x costs + trend stacked 50% | cost 1%"]
+    v = {"gain_pts_per_year": round(g_real, 1), "gain_at_least_1pt": bool(g_real >= 1.0), "worst_drop_change_pts": round(real["worst_drop_pct"] - b0["worst_drop_pct"], 1),
+         "worst_drop_ok": bool(real["worst_drop_pct"] >= b0["worst_drop_pct"] - 2), "better_both_halves": bool(real["2016-2020"] > b0["2016-2020"] and real["2021-2026"] > b0["2021-2026"]),
+         "wins_with_2x_costs": bool(r2["per_year_pct"] > b2["per_year_pct"]), "beats_90pct_placebos": bool(out["placebo_50pct_cost1"]["real_beats_pct"] >= 90)}
+    v["worth_adding"] = all(v[k] for k in ("gain_at_least_1pt", "worst_drop_ok", "better_both_halves", "wins_with_2x_costs", "beats_90pct_placebos")); out["verdict"] = v
+    for k_, o_ in out["versions"].items(): print(f"TS {k_:62s} {o_['per_year_pct']}%/yr worst {o_['worst_drop_pct']} sharpe {o_['sharpe']} | 16-20 {o_['2016-2020']} 21-26 {o_['2021-2026']}", flush=True)
+    print("TS placebo", out["placebo_50pct_cost1"], "| verdict", v, flush=True); TSRES = out
+json.dump({"note": __doc__, "trend_stack": TSRES, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
