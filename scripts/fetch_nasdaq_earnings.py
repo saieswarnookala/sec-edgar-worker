@@ -88,8 +88,12 @@ def main():
             data["days_done"] = sorted(done); json.dump(data, open(OUT, "w"), separators=(",", ":"))
             print(f"  {n + 1}/{len(todo)} days, {rows} rows ({time.time() - t0:.0f}s)", flush=True)
         time.sleep(SLEEP)
-    for v in data["tickers"].values():
-        v.sort()
+    for k_, v in data["tickers"].items():            # sort by date; one row per (date, time) keeping the one with a surprise figure
+        best = {}
+        for r in v:
+            kk = (r[0], r[1])
+            if kk not in best or (best[kk][2] is None and r[2] is not None): best[kk] = r
+        data["tickers"][k_] = sorted(best.values(), key=lambda r: (r[0], r[1]))
     data["days_done"] = sorted(done); data["built"] = dt.date.today().isoformat(); data["source"] = "api.nasdaq.com/api/calendar/earnings"
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     left = len([d for d in days if d.weekday() < 5 and d.isoformat() not in done])
