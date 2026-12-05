@@ -15,7 +15,7 @@ on:
         description: '1 = download 1-minute bars into R2 (alpaca/m1day) and stop; resumable'
         default: '0'
       v33:
-        description: '1 = v3.3 vs v3.2 | B = gentler sizing | T = trade breakdown (is 2026 a fluke?) | F = 3:45 fills vs close vs next open | Q = v3.4 (v3.3-lite + quality score) | C = no re-buy after a loss | D = same, only after big losses | EB = buy earnings dips only if they beat (fetches Nasdaq earnings history first)'
+        description: '1 = v3.3 vs v3.2 | B = gentler sizing | T = trade breakdown (is 2026 a fluke?) | F = 3:45 fills vs close vs next open | Q = v3.4 (v3.3-lite + quality score) | C = no re-buy after a loss | D = same, only after big losses | EB = buy earnings dips only if they beat (fetches Nasdaq earnings history first) | CF = Connors filters (RSI2, IBS, ConnorsRSI)'
         default: '0'
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          OUT_FILE: ${{ inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'EB' && 'data/intraday_earnbeat.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
+          OUT_FILE: ${{ inputs.ex2 == 'O' && 'data/intraday_overnight.json' || inputs.ex2 == '1' && 'data/intraday_ex2.json' || inputs.ex2 == 'M1' && 'data/intraday_ex2_1min.json' || inputs.v33 == '1' && 'data/intraday_v33.json' || inputs.v33 == 'B' && 'data/intraday_v33_sizing.json' || inputs.v33 == 'T' && 'data/intraday_v33_trades.json' || inputs.v33 == 'F' && 'data/intraday_fillgap.json' || inputs.v33 == 'Q' && 'data/intraday_v34.json' || inputs.v33 == 'EB' && 'data/intraday_earnbeat.json' || inputs.v33 == 'CF' && 'data/intraday_connors.json' || inputs.v33 == 'C' && 'data/intraday_cooldown.json' || inputs.v33 == 'D' && 'data/intraday_cooldown_big.json' || inputs.combo == '1' && 'data/intraday_combo.json' || (inputs.same_day == '1' && 'data/intraday_sameday.json' || 'data/intraday_final.json') }}
           COMBO: ${{ inputs.combo || '0' }}
           V33: ${{ inputs.v33 || '0' }}
           EX2: ${{ inputs.ex2 || '0' }}

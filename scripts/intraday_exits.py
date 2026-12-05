@@ -238,7 +238,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, cf=None, rank=None, cfc=None, rskip=None):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -320,7 +320,14 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     g5 = now / S.S_C[t - 5, j] - 1 - spy5
                     if skip is not None and skip[t, j]: continue
                     if qskip is not None and (final or qskip_lag is not None) and (qskip if final else qskip_lag)[t, j]: continue   # Nov 28: dip quality score (lagged facts during the day)
-                    if g5 <= -dip and now > np.mean(np.r_[S.S_C[t - 199:t, j], now]): cand.append((g5, "S", j))
+                    if g5 <= -dip and now > np.mean(np.r_[S.S_C[t - 199:t, j], now]):
+                        if cf is not None or rskip is not None:          # Dec 4: Connors-style entry filters (only facts known at time T)
+                            if cfc is not None: cfc[0] += 1
+                            keep_ = (prng.random() >= rskip) if rskip is not None else cf(t, j, now, T)
+                            if not keep_:
+                                if cfc is not None: cfc[1] += 1
+                                continue
+                        cand.append((rank(t, j, now, T, g5) if rank is not None else g5, "S", j))
                 cand.sort(key=lambda z: z[0])
                 ce_ = []
                 if etf:
@@ -446,7 +453,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -547,6 +554,63 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB")
                  ("v3.2 | 2x costs", {**V32, **C2}), ("combo | 2x costs", {**V32, **C2, "skip": CMB}),
                  ("v3.2 | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006}), ("combo | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006, "skip": CMB})]
             V += [(f"PLACEBO random skips at the combo rate (seed {k_})", {**V32, **cplac(k_)}) for k_ in range(1, 7)]
+    if MODE33 == "CF":   # Dec 4: Connors-style entry filters on the LIVE v3.2 rules (RSI(2), IBS, ConnorsRSI, cumulative RSI, Bollinger, down streak)
+        Cdf = pd.DataFrame(S.S_C); dlt = Cdf.diff(); up_, dn_ = dlt.clip(lower=0), (-dlt).clip(lower=0)
+        AU = {n_: up_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}; AD = {n_: dn_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}
+        RSI2C = (100 - 100 / (1 + AU[2] / np.where(AD[2] > 0, AD[2], np.nan))); RSI2C = np.where(AD[2] > 0, RSI2C, 100.0)
+        sgn = np.sign(np.nan_to_num(dlt.values)); STK = np.zeros_like(sgn)
+        for t_ in range(1, D):
+            st_ = STK[t_ - 1]; sg = sgn[t_]
+            STK[t_] = np.where(sg > 0, np.where(st_ > 0, st_ + 1, 1), np.where(sg < 0, np.where(st_ < 0, st_ - 1, -1), 0))
+        sd_ = pd.DataFrame(STK).diff(); SU = sd_.clip(lower=0).ewm(alpha=0.5, adjust=False).mean().values; SD = (-sd_).clip(lower=0).ewm(alpha=0.5, adjust=False).mean().values
+        R1 = (Cdf / Cdf.shift(1) - 1).values; SC = S.S_C
+        def wr(au, ad, d_, n_):                               # Wilder RSI with today's price as the newest close
+            a_ = au * (1 - 1 / n_) + max(d_, 0) / n_; b_ = ad * (1 - 1 / n_) + max(-d_, 0) / n_
+            return 100.0 if b_ <= 0 else 100 - 100 / (1 + a_ / b_)
+        def rsi_now(t, j, now, n_=2):
+            p0 = SC[t - 1, j]; return wr(AU[n_][t - 1, j], AD[n_][t - 1, j], now - p0, n_) if np.isfinite(p0) and np.isfinite(AU[n_][t - 1, j]) else 50.0
+        def crsi_now(t, j, now):
+            p0 = SC[t - 1, j]
+            if not np.isfinite(p0): return 50.0
+            st0 = STK[t - 1, j]; st1 = (st0 + 1 if st0 > 0 else 1) if now > p0 else (st0 - 1 if st0 < 0 else -1) if now < p0 else 0
+            s_rsi = wr(SU[t - 1, j], SD[t - 1, j], st1 - st0, 2)
+            hist = R1[max(0, t - 100):t, j]; hist = hist[np.isfinite(hist)]; pr_ = 100 * float(np.mean(hist < now / p0 - 1)) if len(hist) > 20 else 50.0
+            return (rsi_now(t, j, now, 3) + s_rsi + pr_) / 3
+        def ibs_now(t, j, now, T):
+            s_ = series(t, asym(S.tick[j]), S.S_C[t, j], RAWC[t, j])
+            if s_ is None: return None
+            m_, c_ = s_; i = np.searchsorted(m_, T, side="right") - 1
+            if i < 1: return None
+            hi, lo = float(np.max(c_[:i + 1])), float(np.min(c_[:i + 1])); return (now - lo) / (hi - lo) if hi > lo else 0.5
+        def bb_low(t, j, now):
+            x_ = np.r_[SC[t - 19:t, j], now]; return now < np.nanmean(x_) - 2 * np.nanstd(x_)
+        def down_days(t, j, now):
+            k_ = 1 if now < SC[t - 1, j] else 0
+            if not k_: return 0
+            i = t - 1
+            while i > 0 and SC[i, j] < SC[i - 1, j]: k_ += 1; i -= 1
+            return k_
+        F = {"RSI(2) < 5": lambda t, j, now, T: rsi_now(t, j, now) < 5, "RSI(2) < 10": lambda t, j, now, T: rsi_now(t, j, now) < 10,
+             "RSI(2) < 20": lambda t, j, now, T: rsi_now(t, j, now) < 20,
+             "IBS < 0.2 (near the day's low)": lambda t, j, now, T: (lambda v: v is None or v < 0.2)(ibs_now(t, j, now, T)),
+             "IBS < 0.3": lambda t, j, now, T: (lambda v: v is None or v < 0.3)(ibs_now(t, j, now, T)),
+             "IBS < 0.5": lambda t, j, now, T: (lambda v: v is None or v < 0.5)(ibs_now(t, j, now, T)),
+             "RSI(2) < 10 and IBS < 0.3": lambda t, j, now, T: rsi_now(t, j, now) < 10 and (lambda v: v is None or v < 0.3)(ibs_now(t, j, now, T)),
+             "ConnorsRSI < 15": lambda t, j, now, T: crsi_now(t, j, now) < 15, "ConnorsRSI < 25": lambda t, j, now, T: crsi_now(t, j, now) < 25,
+             "2-day cumulative RSI(2) < 35": lambda t, j, now, T: (RSI2C[t - 1, j] + rsi_now(t, j, now)) < 35,
+             "below the lower Bollinger band (20, 2)": lambda t, j, now, T: bb_low(t, j, now),
+             "3+ down days in a row": lambda t, j, now, T: down_days(t, j, now) >= 3,
+             "NOT near the day's low (IBS > 0.5) - opposite check": lambda t, j, now, T: (lambda v: v is None or v > 0.5)(ibs_now(t, j, now, T))}
+        RK = {"rank by RSI(2), lowest first": lambda t, j, now, T, g5: rsi_now(t, j, now), "rank by IBS, lowest first": lambda t, j, now, T, g5: (lambda v: 0.5 if v is None else v)(ibs_now(t, j, now, T)),
+              "rank by ConnorsRSI, lowest first": lambda t, j, now, T, g5: crsi_now(t, j, now)}
+        b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
+        CFC = {}
+        V = [("LIVE v3.2", b)]
+        for k_, f_ in F.items(): CFC[k_] = [0, 0]; V.append((f"v3.2 + only buy if {k_}", {**b, "cf": f_, "cfc": CFC[k_]}))
+        for k_, r_ in RK.items(): V.append((f"v3.2 + {k_}", {**b, "rank": r_}))
+        for p_ in (0.3, 0.5, 0.7):
+            for sd in (1, 2): CFC[f"placebo {p_}/{sd}"] = [0, 0]; V.append((f"PLACEBO: skip {int(p_*100)}% of dips at random (seed {sd})", {**b, "rskip": p_, "seed": 10 + sd, "cfc": CFC[f"placebo {p_}/{sd}"]}))
+        V += [("LIVE v3.2 | 2x costs", {**b, **C2}), ("v3.2 + RSI(2) < 10 | 2x costs", {**b, **C2, "cf": F["RSI(2) < 10"]}), ("v3.2 + IBS < 0.3 | 2x costs", {**b, **C2, "cf": F["IBS < 0.3"]})]
     if MODE33 == "EB":   # Dec 3 (live now skips ahead + earnings dips): buy an after-earnings dip anyway when the results BEAT estimates?
         SRCF = "data/earnings_surprise.json" if os.path.exists("data/earnings_surprise.json") else "data/av_earnings.json"   # Nasdaq calendar history (else Alpha Vantage)
         AV = json.load(open(SRCF))["tickers"] if os.path.exists(SRCF) else {}
@@ -686,7 +750,8 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat"), ("LIVE now | 2x costs", "live + beat | 2x costs"), ("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat by 5%+")) if os.environ.get("V33") == "EB" else \
+PAIRS = (("LIVE v3.2", "v3.2 + only buy if RSI(2) < 10"), ("LIVE v3.2", "v3.2 + only buy if IBS < 0.3"), ("LIVE v3.2", "v3.2 + only buy if ConnorsRSI < 25"), ("LIVE v3.2 | 2x costs", "v3.2 + IBS < 0.3 | 2x costs")) if os.environ.get("V33") == "CF" else \
+        (("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat"), ("LIVE now | 2x costs", "live + beat | 2x costs"), ("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat by 5%+")) if os.environ.get("V33") == "EB" else \
         (("v3.2", "v3.2 + skip earnings ahead (5 days) + skip earnings dips"), ("v3.2 | 2x costs", "combo | 2x costs"), ("v3.2", "v3.2 + skip earnings dips only")) if os.environ.get("V33") == "E2" else \
         (("v3.2", "v3.2 + skip dips with earnings in the next 5 days (during the hold)"), ("v3.2 | 2x costs", "v3.2 + skip earnings in the next 5 days | 2x costs")) if os.environ.get("V33") == "E" else \
         (("v3.2", "v3.3 = v3.2 + strength sizing + skip earnings dips + sector-wide 1.5x"), ("v3.0 | 3:45 only", "v3.0 + v3.3 changes | 3:45 only")) if os.environ.get("V33") == "1" else \
@@ -724,6 +789,6 @@ if os.environ.get("WF") == "1":                          # pick each year's sett
         out[lbl] = {"per_year_pct": round((np.prod([1 + c / 100 for c in ch]) ** (1 / len(ch)) - 1) * 100, 1), "picks": picks}
     fx = [yr(fixed, y) or 0 for y in yrs[1:]]; out["fixed today (dip 10%, +5%)"] = round((np.prod([1 + c / 100 for c in fx]) ** (1 / len(fx)) - 1) * 100, 1)
     out["years_scored"] = f"{yrs[1]}-{yrs[-1]} (first year only used for picking)"; WFR = out; print("walk-forward", json.dumps(out)[:600], flush=True)
-json.dump({"note": __doc__, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
+json.dump({"note": __doc__, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
