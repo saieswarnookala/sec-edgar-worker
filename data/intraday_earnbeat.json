@@ -1,0 +1,447 @@
+{
+ "note": "Checking during the day (Nov 19 2026): sell when a dip bounces intraday, profit targets, lock-ins, and buying dips during the\nday instead of only at 3:45 pm. Research only, not financial advice.\nReplays 2016-2026 on Alpaca SIP 5-minute bars (9:30-16:00 ET) for every stock/ETF near a signal and every held position.\nBase = the live bot: decide with the 15:45 price, fill at the 15:45-15:50 bar's close; 0.05% per side (also 0.10%).\nExit variants (a stock must have been held at least 1 trading day; the normal 3:45 check always runs too):\n  CHECK n   - every n minutes (5/15/30): sell as soon as the price is above the 5-day average (4 prior closes + current price)\n  TARGET x  - every 5 minutes: sell as soon as the price is x% above the buy price (2/3/5%)\n  LOCK      - every 5 minutes: once above the 5-day average, sell if it falls back below it, or y% below the day's high since (1/2%)\nEntry variant: INTRADAY BUY - every 15 minutes from 10:00, buy a stock/ETF the moment it meets the dip rules (else wait for 3:45).\nA stock sold during the day frees its slot for that day's 3:45 buys. Idle money (Clear Leader / IEF / cash) uses daily closes.\nPrices: 5-minute raw bars scaled to the adjusted daily series with the stock's own move to its last bar of the day; minute data\nmore than 3% away from the S&P data's raw close is treated as bad and that day uses the daily close (counted).\nBars cached in R2 (alpaca/m5day/<YYYY-MM>.json.gz). DRY=1: fake intraday paths (no network): a code test only - fake paths pinned to the real close are NOT a fair null test\n(an intraday rule can 'see' noise around a known close); the real-data check is the PLACEBO version (sell at a random time).\nNov 19 final-run fixes: (a) idle money is valued at the time of day it is spent or comes back (the parked ETF's own 5-minute\nbars; IEF/SPY fallback), not at the close; (b) ETFs that dipped only during the day are included (Yahoo daily lows);\n(c) the stock list is a strict superset of every possible intraday dip: day's LOW vs SPY's day HIGH (no SPY-close shortcut);\n(d) half-days: the 3:45 decision moves to 15 minutes before the early close; (e) calendar-year returns for every version.",
+ "walk_forward": null,
+ "beat_info": {
+  "source": "data/earnings_surprise.json",
+  "releases": {
+   "beat": 18841,
+   "miss/in-line": 6219,
+   "unknown": 5491
+  },
+  "earnings_dip_stock_days": 16147,
+  "of_which_beat": 9193,
+  "of_which_beat_5pct": 5492,
+  "av_tickers": 5073,
+  "v3.2 stock trades by group": {
+   "earnings dip, beat": {
+    "trades": 389,
+    "avg_trade_pct": 0.25,
+    "win_pct": 60,
+    "worst_trade_pct": -15.8,
+    "total_pct_of_account": 9.7
+   },
+   "earnings dip, missed/in-line/unknown": {
+    "trades": 211,
+    "avg_trade_pct": 0.35,
+    "win_pct": 59,
+    "worst_trade_pct": -23.2,
+    "total_pct_of_account": 7.4
+   },
+   "earnings due during hold": {
+    "trades": 98,
+    "avg_trade_pct": 0.54,
+    "win_pct": 63,
+    "worst_trade_pct": -23.7,
+    "total_pct_of_account": 5.3
+   },
+   "no earnings": {
+    "trades": 1345,
+    "avg_trade_pct": 1.03,
+    "win_pct": 68,
+    "worst_trade_pct": -30.0,
+    "total_pct_of_account": 138.4
+   }
+  }
+ },
+ "built": "2026-12-05",
+ "dry": null,
+ "period_start": "2016-01-04",
+ "fallbacks": [
+  6546,
+  84504
+ ],
+ "park_value_lookups": [
+  2539950,
+  0,
+  0
+ ],
+ "half_days": 0,
+ "fair_volume": true,
+ "fair_volume_stats": [
+  24082800,
+  20744318,
+  374976
+ ],
+ "alpaca_calls": 0,
+ "results": {
+  "v3.2 (old live)": {
+   "per_year_pct": 30.5,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.8,
+   "avg_trade_pct": 0.76,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.9,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.3,
+   "2016-2020": 21.9,
+   "2021-2026": 38.4,
+   "years": {
+    "2016": 10.1,
+    "2017": 20.5,
+    "2018": 12.5,
+    "2019": 4.3,
+    "2020": 72.6,
+    "2021": 33.6,
+    "2022": 13.0,
+    "2023": 28.1,
+    "2024": 25.1,
+    "2025": 38.8,
+    "2026": 96.8
+   }
+  },
+  "LIVE now: skip earnings ahead + earnings dips": {
+   "per_year_pct": 31.8,
+   "worst_drop_pct": -15.3,
+   "trades_per_month": 14.3,
+   "avg_trade_pct": 0.99,
+   "win_pct": 69,
+   "sold_during_day_per_month": 3.1,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 11.9,
+   "2016-2020": 21.8,
+   "2021-2026": 40.9,
+   "years": {
+    "2016": 11.8,
+    "2017": 22.4,
+    "2018": 10.0,
+    "2019": 7.8,
+    "2020": 65.5,
+    "2021": 39.2,
+    "2022": 12.2,
+    "2023": 26.4,
+    "2024": 22.9,
+    "2025": 48.1,
+    "2026": 104.1
+   }
+  },
+  "live + buy earnings dips that beat": {
+   "per_year_pct": 31.0,
+   "worst_drop_pct": -15.8,
+   "trades_per_month": 17.0,
+   "avg_trade_pct": 0.86,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.0,
+   "2016-2020": 21.9,
+   "2021-2026": 39.3,
+   "years": {
+    "2016": 11.5,
+    "2017": 22.0,
+    "2018": 11.5,
+    "2019": 5.4,
+    "2020": 68.0,
+    "2021": 32.8,
+    "2022": 13.3,
+    "2023": 27.8,
+    "2024": 23.3,
+    "2025": 43.8,
+    "2026": 101.3
+   }
+  },
+  "live + buy earnings dips that beat by 5%+": {
+   "per_year_pct": 32.5,
+   "worst_drop_pct": -15.3,
+   "trades_per_month": 16.1,
+   "avg_trade_pct": 0.95,
+   "win_pct": 69,
+   "sold_during_day_per_month": 3.5,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.3,
+   "2016-2020": 22.9,
+   "2021-2026": 41.3,
+   "years": {
+    "2016": 11.4,
+    "2017": 23.4,
+    "2018": 11.7,
+    "2019": 7.2,
+    "2020": 70.5,
+    "2021": 34.2,
+    "2022": 13.9,
+    "2023": 30.5,
+    "2024": 22.6,
+    "2025": 46.2,
+    "2026": 108.2
+   }
+  },
+  "v3.2 + skip only earnings dips that missed (no ahead skip)": {
+   "per_year_pct": 30.5,
+   "worst_drop_pct": -16.5,
+   "trades_per_month": 17.5,
+   "avg_trade_pct": 0.83,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.7,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.3,
+   "2016-2020": 21.9,
+   "2021-2026": 38.4,
+   "years": {
+    "2016": 11.6,
+    "2017": 22.0,
+    "2018": 10.4,
+    "2019": 5.5,
+    "2020": 69.8,
+    "2021": 33.9,
+    "2022": 13.1,
+    "2023": 32.2,
+    "2024": 24.1,
+    "2025": 40.2,
+    "2026": 89.6
+   }
+  },
+  "LIVE now | 2x costs": {
+   "per_year_pct": 29.8,
+   "worst_drop_pct": -15.6,
+   "trades_per_month": 14.3,
+   "avg_trade_pct": 0.91,
+   "win_pct": 69,
+   "sold_during_day_per_month": 3.1,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 11.9,
+   "2016-2020": 20.7,
+   "2021-2026": 38.1,
+   "years": {
+    "2016": 10.8,
+    "2017": 21.9,
+    "2018": 9.2,
+    "2019": 7.2,
+    "2020": 62.2,
+    "2021": 35.9,
+    "2022": 10.5,
+    "2023": 25.3,
+    "2024": 21.4,
+    "2025": 45.6,
+    "2026": 96.2
+   }
+  },
+  "live + beat | 2x costs": {
+   "per_year_pct": 28.6,
+   "worst_drop_pct": -16.0,
+   "trades_per_month": 17.0,
+   "avg_trade_pct": 0.77,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.0,
+   "2016-2020": 20.5,
+   "2021-2026": 36.0,
+   "years": {
+    "2016": 10.5,
+    "2017": 21.4,
+    "2018": 10.3,
+    "2019": 4.7,
+    "2020": 64.0,
+    "2021": 29.1,
+    "2022": 11.5,
+    "2023": 26.3,
+    "2024": 21.2,
+    "2025": 40.6,
+    "2026": 92.4
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 1)": {
+   "per_year_pct": 30.4,
+   "worst_drop_pct": -15.9,
+   "trades_per_month": 17.0,
+   "avg_trade_pct": 0.82,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.0,
+   "2016-2020": 21.1,
+   "2021-2026": 39.0,
+   "years": {
+    "2016": 11.1,
+    "2017": 20.7,
+    "2018": 9.7,
+    "2019": 4.8,
+    "2020": 69.0,
+    "2021": 36.2,
+    "2022": 13.8,
+    "2023": 24.1,
+    "2024": 24.4,
+    "2025": 39.6,
+    "2026": 102.9
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 2)": {
+   "per_year_pct": 32.7,
+   "worst_drop_pct": -15.8,
+   "trades_per_month": 16.8,
+   "avg_trade_pct": 0.92,
+   "win_pct": 68,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.7,
+   "2016-2020": 21.4,
+   "2021-2026": 43.3,
+   "years": {
+    "2016": 10.2,
+    "2017": 21.9,
+    "2018": 10.4,
+    "2019": 7.0,
+    "2020": 65.8,
+    "2021": 42.1,
+    "2022": 12.4,
+    "2023": 27.7,
+    "2024": 26.3,
+    "2025": 52.1,
+    "2026": 106.2
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 3)": {
+   "per_year_pct": 31.6,
+   "worst_drop_pct": -15.4,
+   "trades_per_month": 17.0,
+   "avg_trade_pct": 0.88,
+   "win_pct": 68,
+   "sold_during_day_per_month": 3.7,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.0,
+   "2016-2020": 22.4,
+   "2021-2026": 40.1,
+   "years": {
+    "2016": 11.0,
+    "2017": 20.9,
+    "2018": 12.7,
+    "2019": 6.4,
+    "2020": 70.8,
+    "2021": 36.6,
+    "2022": 12.5,
+    "2023": 24.8,
+    "2024": 29.8,
+    "2025": 41.6,
+    "2026": 101.5
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 4)": {
+   "per_year_pct": 29.9,
+   "worst_drop_pct": -15.3,
+   "trades_per_month": 16.9,
+   "avg_trade_pct": 0.8,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.9,
+   "2016-2020": 20.8,
+   "2021-2026": 38.4,
+   "years": {
+    "2016": 9.2,
+    "2017": 19.4,
+    "2018": 9.7,
+    "2019": 5.9,
+    "2020": 69.3,
+    "2021": 31.5,
+    "2022": 10.9,
+    "2023": 25.7,
+    "2024": 24.6,
+    "2025": 41.6,
+    "2026": 104.2
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 5)": {
+   "per_year_pct": 31.4,
+   "worst_drop_pct": -15.3,
+   "trades_per_month": 16.9,
+   "avg_trade_pct": 0.87,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.5,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.9,
+   "2016-2020": 22.3,
+   "2021-2026": 39.8,
+   "years": {
+    "2016": 10.4,
+    "2017": 20.5,
+    "2018": 13.5,
+    "2019": 5.5,
+    "2020": 71.3,
+    "2021": 37.3,
+    "2022": 10.7,
+    "2023": 25.5,
+    "2024": 24.5,
+    "2025": 43.8,
+    "2026": 104.9
+   }
+  },
+  "PLACEBO live + random releases let through at the beat share (seed 6)": {
+   "per_year_pct": 31.5,
+   "worst_drop_pct": -15.3,
+   "trades_per_month": 17.0,
+   "avg_trade_pct": 0.88,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.1,
+   "2016-2020": 22.0,
+   "2021-2026": 40.3,
+   "years": {
+    "2016": 9.4,
+    "2017": 21.9,
+    "2018": 11.8,
+    "2019": 5.7,
+    "2020": 70.9,
+    "2021": 36.5,
+    "2022": 10.8,
+    "2023": 24.5,
+    "2024": 26.2,
+    "2025": 45.7,
+    "2026": 106.3
+   }
+  },
+  "YEARS: live + buy earnings dips that beat minus base": {
+   "by_year": {
+    "2016": -0.3,
+    "2017": -0.4,
+    "2018": 1.5,
+    "2019": -2.4,
+    "2020": 2.5,
+    "2021": -6.4,
+    "2022": 1.1,
+    "2023": 1.4,
+    "2024": 0.4,
+    "2025": -4.3,
+    "2026": -2.8
+   },
+   "years_better": 5.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 36
+  },
+  "YEARS: live + beat | 2x costs minus base": {
+   "by_year": {
+    "2016": -0.3,
+    "2017": -0.5,
+    "2018": 1.1,
+    "2019": -2.5,
+    "2020": 1.8,
+    "2021": -6.8,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": -0.2,
+    "2025": -5.0,
+    "2026": -3.8
+   },
+   "years_better": 4.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 37
+  },
+  "YEARS: live + buy earnings dips that beat by 5%+ minus base": {
+   "by_year": {
+    "2016": -0.4,
+    "2017": 1.0,
+    "2018": 1.7,
+    "2019": -0.6,
+    "2020": 5.0,
+    "2021": -5.0,
+    "2022": 1.7,
+    "2023": 4.1,
+    "2024": -0.3,
+    "2025": -1.9,
+    "2026": 4.1
+   },
+   "years_better": 6.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 28
+  }
+ }
+}
