@@ -18,4 +18,11 @@ h = st["history"]; assert h[-1]["day"] == "2026-11-20" and len({x["day"] for x i
 st2, out2 = run(FAKE_END="2026-11-20"); assert len(st2["rebalances"]) == 4 and st2["history"][-1] == h[-1], "re-run on the same day changes nothing"
 os.remove(env["STATE"]); st3, out3 = run(FAKE_END="2026-11-20", FAKE_CRASH="1")
 assert not st3["rebalances"][-1]["inside"] and st3["holdings"] == {}, "crash filter: everything sold"
-print("ok   India momentum paper bot: 20 equal-weight stocks, monthly reshuffle on the first trading day, catch-up of missed days, no double runs, crash filter sells all")
+# Dec 5: strict crash filter - a broad sell-off that leaves the Nifty alone takes the strict bot out, the old Nifty-only rule stays in
+os.remove(env["STATE"]); st4, out4 = run(FAKE_END="2026-11-20", FAKE_EW_CRASH="1", CRASH_FILTER="nifty")
+os.remove(env["STATE"]); st5, out5 = run(FAKE_END="2026-11-20", FAKE_EW_CRASH="1")
+r4, r5 = st4["rebalances"][-1], st5["rebalances"][-1]
+assert r5["ew_ok"] is False and not r5["inside"] and st5["holdings"] == {}, ("strict: equal-weight below its average -> out", r5)
+assert r4["inside"] == r4["nifty_ok"] and r4["crash_filter"] == "nifty", ("nifty-only rule ignores the equal-weight index", r4)
+assert st5["crash_filter"] == "strict" and r5["crash_filter"] == "strict", "default is the strict filter"
+print("ok   India momentum paper bot: 20 equal-weight stocks, monthly reshuffle on the first trading day, catch-up of missed days, no double runs, crash filter sells all, strict filter (Nifty AND equal-weight) vs Nifty-only")
