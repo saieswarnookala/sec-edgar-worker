@@ -35,12 +35,16 @@ ex5c = np.nan_to_num(S.ex5.values, nan=1)
 _lo = pd.read_parquet("/tmp/prices.parquet", columns=["date", "ticker", "low", "high", "close", "adj_close"]); _lo["date"] = pd.to_datetime(_lo.date)
 _lo = _lo[_lo.ticker.isin(S.tick + ["SPY"]) & (_lo.date >= S.dates[0])]; _lo["alow"] = _lo.low * _lo.adj_close / _lo.close; _lo["ahigh"] = _lo.high * _lo.adj_close / _lo.close
 LOWA = _lo.pivot_table(index="date", columns="ticker", values="alow").reindex(index=S.dates, columns=S.tick).values
+HIGHA = _lo.pivot_table(index="date", columns="ticker", values="ahigh").reindex(index=S.dates, columns=S.tick).values   # Dec 5: day highs for the small-dip candidate list
 _sh = _lo[_lo.ticker == "SPY"].set_index("date").ahigh.reindex(S.dates).values; del _lo
 _sh = np.where(np.isfinite(_sh), _sh, S.SP)
 spy5r = np.r_[np.full(5, np.nan), _sh[5:] / S.SP[:-5] - 1]
 lowgap = np.nan_to_num(LOWA / np.vstack([np.full((5, S.S_C.shape[1]), np.nan), S.S_C[:-5]]) - 1 - spy5r[:, None], nan=1)
 DIP_MIN = float(os.environ.get("DIP_MIN", "0.10"))       # smallest dip size tested (COMBO run: 0.09) -> candidate list widened to match
-NEAR = S.M.values & ((ex5c <= -0.06) | (lowgap <= -(DIP_MIN - 0.005))) & (np.nan_to_num(S.RAW[S.tick].values, nan=0) >= 4)
+NEAR = S.M.values & ((ex5c <= -0.06) | (lowgap <= -(min(DIP_MIN, 0.10) - 0.005))) & (np.nan_to_num(S.RAW[S.tick].values, nan=0) >= 4)
+if DIP_MIN < 0.095:   # Dec 5 small dips (3-7%): add stocks whose day low dipped that far AND whose day high reached the 200-day average (a buy needs price > 200-day avg)
+    _ma199 = np.vstack([np.full((1, S.S_C.shape[1]), np.nan), pd.DataFrame(S.S_C).rolling(199).mean().values[:-1]])
+    NEAR = NEAR | (S.M.values & (lowgap <= -(DIP_MIN - 0.005)) & (np.nan_to_num(HIGHA, nan=0) >= np.nan_to_num(_ma199, nan=np.inf)) & (np.nan_to_num(S.RAW[S.tick].values, nan=0) >= 4))
 E5 = np.nan_to_num(S.E_C / np.vstack([np.full((5, S.E_C.shape[1]), np.nan), S.E_C[:-5]]) - 1, nan=1)
 EL5 = np.nan_to_num(S.E_L / np.vstack([np.full((5, S.E_C.shape[1]), np.nan), S.E_C[:-5]]) - 1, nan=1)   # ETF day's low vs 5 days ago
 NEARE = (E5 <= -0.03) | (EL5 <= -0.045)
@@ -477,7 +481,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -667,6 +671,32 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
         L1, L0 = [], []; run(**b, tlog=L1); run(**b30, tlog=L0)
         ONSPLIT = {"LIVE v3.2": split_on(L1), "v3.0 (3:45 only)": split_on(L0)}
         print("OVERNIGHT SPLIT", json.dumps(ONSPLIT), flush=True)
+    # Dec 5 (3): smaller dips and overnight-only holds on the live v3.2 machinery. Rules fixed BEFORE running: a variant replaces v3.2 only if it
+    # beats v3.2 per year AND with 2x costs (vs v3.2 at 2x), is better in BOTH 2016-2020 and 2021-2026, and its worst drop is no more than 2 pts worse.
+    # SM4 = random buy order among the same small dips (is 'deepest first' doing the work, or just being invested?).
+    if MODE33 in ("OV", "SM1", "SM2", "SM3", "SM4"):
+        b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
+        if MODE33 == "OV":
+            on1 = dict(etf=True, bond=True, exit_mode="target", x=9.0, xn=15, open_exit=("up", -1.0))
+            V = [("LIVE v3.2", b), ("overnight only: buy at 3:45, sell everything at 9:35 next morning", on1),
+                 ("v3.2 buys (day + 3:45), but sell everything at 9:35 next morning", {**b, "open_exit": ("up", -1.0)}),
+                 ("v3.2 + sell at 9:35 if up at all, else normal rules", {**b, "open_exit": ("up", 0.0)}),
+                 ("LIVE v3.2 | 2x costs", {**b, **C2}), ("overnight only (3:45 buy, 9:35 sell) | 2x costs", {**on1, **C2}),
+                 ("v3.2 buys, sell all at 9:35 | 2x costs", {**b, "open_exit": ("up", -1.0), **C2})]
+        if MODE33 == "SM1":
+            V = [("LIVE v3.2", b), ("dip 7% | target +5%", {**b, "dip": 0.07}), ("dip 7% | target +3%", {**b, "dip": 0.07, "x": 0.03}),
+                 ("LIVE v3.2 | 2x costs", {**b, **C2}), ("dip 7% | target +5% | 2x costs", {**b, "dip": 0.07, **C2}), ("dip 7% | target +3% | 2x costs", {**b, "dip": 0.07, "x": 0.03, **C2})]
+        if MODE33 == "SM2":
+            V = [(f"dip 5% | target +{int(x_*100)}%", {**b, "dip": 0.05, "x": x_}) for x_ in (0.05, 0.03, 0.02)] + \
+                [(f"dip 5% | target +{int(x_*100)}% | 2x costs", {**b, "dip": 0.05, "x": x_, **C2}) for x_ in (0.05, 0.03, 0.02)]
+        if MODE33 == "SM3":
+            V = [(f"dip 3% | target +{int(x_*100)}%", {**b, "dip": 0.03, "x": x_}) for x_ in (0.03, 0.02)] + \
+                [(f"dip 3% | target +{int(x_*100)}% | 2x costs", {**b, "dip": 0.03, "x": x_, **C2}) for x_ in (0.03, 0.02)]
+        if MODE33 == "SM4":
+            V = [("PLACEBO dip 3% | target +2% | random buy order (seed 1)", {**b, "dip": 0.03, "x": 0.02, "rank": (lambda t, j, now, T, g5, _r=np.random.default_rng(101): _r.random())}),
+                 ("PLACEBO dip 3% | target +2% | random buy order (seed 2)", {**b, "dip": 0.03, "x": 0.02, "rank": (lambda t, j, now, T, g5, _r=np.random.default_rng(102): _r.random())}),
+                 ("PLACEBO dip 5% | target +3% | random buy order (seed 1)", {**b, "dip": 0.05, "x": 0.03, "rank": (lambda t, j, now, T, g5, _r=np.random.default_rng(103): _r.random())}),
+                 ("PLACEBO dip 7% | target +3% | random buy order (seed 1)", {**b, "dip": 0.07, "x": 0.03, "rank": (lambda t, j, now, T, g5, _r=np.random.default_rng(104): _r.random())})]
     if MODE33 == "TS":   # Dec 5: the live v3.2 replay curve, then a trend-following overlay stacked on top (analysis after the runs)
         b = dict(etf=True, bond=True, intraday_buy=True, bn=15, exit_mode="target", x=0.05, xn=15); C2 = dict(cs=0.001, ce=0.0004)
         V = [("LIVE v3.2", b), ("LIVE v3.2 | 2x costs", {**b, **C2})]
@@ -815,7 +845,7 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
+PAIRS = tuple((V[0][0], n_) for n_, _ in V[1:]) if os.environ.get("V33") in ("OV", "SM1", "SM2", "SM3", "SM4") else (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
         (("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 1% below today's low"), ("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 0% below today's low"), ("LIVE v3.2 | 2x costs", "v3.2 + limit 1% below today's low | 2x costs")) if os.environ.get("V33") == "ON" else \
         (("LIVE v3.2", "v3.2 + only buy if RSI(2) < 10"), ("LIVE v3.2", "v3.2 + only buy if IBS < 0.3"), ("LIVE v3.2", "v3.2 + only buy if ConnorsRSI < 25"), ("LIVE v3.2 | 2x costs", "v3.2 + IBS < 0.3 | 2x costs")) if os.environ.get("V33") == "CF" else \
         (("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat"), ("LIVE now | 2x costs", "live + beat | 2x costs"), ("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat by 5%+")) if os.environ.get("V33") == "EB" else \

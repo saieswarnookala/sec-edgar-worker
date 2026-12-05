@@ -1,0 +1,75 @@
+name: "Smaller dips + overnight-only (5-minute replay)"
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [research/trend-stack-v32]
+    paths: [.github/workflows/dip-size-overnight.yml]
+permissions:
+  contents: write
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+  APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+  FAIR_VOL: '1'
+jobs:
+  fetch:
+    # download 5-minute bars for the wider small-dip candidate list once (resumable R2 cache), before the parallel runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/*.parquet
+          key: sp500data-snapshot-2026-11
+      - run: pip install pandas pyarrow numpy boto3 scikit-learn
+      - name: Fetch bars (dips down to 3%)
+        shell: bash
+        env:
+          V33: SM1
+          DIP_MIN: '0.03'
+          FETCH_ONLY: '1'
+          FETCH_MAX_MIN: '320'
+          RATE_PER_MIN: '150'
+        run: |
+          set -o pipefail; python -u scripts/intraday_exits.py 2>&1 | grep -v "^r2cache: loaded" | tee /tmp/run.log || { echo "::error::$(tail -c 1500 /tmp/run.log | tr "\n" " ")"; exit 1; }
+  run:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [OV, SM1, SM2, SM3, SM4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/*.parquet
+          key: sp500data-snapshot-2026-11
+      - run: pip install pandas pyarrow numpy boto3 scikit-learn
+      - name: Run
+        shell: bash
+        env:
+          V33: ${{ matrix.part }}
+          DIP_MIN: ${{ matrix.part == 'OV' && '0.10' || '0.03' }}
+          OUT_FILE: data/intraday_dipsize_${{ matrix.part }}.json
+          RATE_PER_MIN: '60'
+        run: |
+          set -o pipefail; python -u scripts/intraday_exits.py 2>&1 | grep -v "^r2cache: loaded" | tee /tmp/run.log || { echo "::error::$(tail -c 1500 /tmp/run.log | tr "\n" " ")"; exit 1; }
+      - name: Commit
+        if: always()
+        shell: bash
+        run: |
+          git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
+          git add data/intraday_dipsize_${{ matrix.part }}.json 2>/dev/null; git commit -qm "dip size / overnight: ${{ matrix.part }}" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep $((5 + RANDOM % 15)); done; exit 1
