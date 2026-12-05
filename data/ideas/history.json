@@ -1828,5 +1828,65 @@
   "date": "2026-12-04",
   "title": "JNJ Johnson & Johnson (Health Care)",
   "category": "invest"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Show HN: misa77 – Up to 3x faster decompression than zstd, with better ratios",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Show HN: ArchLang – floor plans as code, compiled to SVG/DXF/PDF",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "nvdriver/nvdriver: ",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "alesha-pro/llm.asm: Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB V",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Jeff Dean’s new startup Discovery Loop raises whopping $1.2B seed - TechCrunch",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Ex-Google chief scientist Jeff Dean's AI startup Discovery Loop raises $1.2 billion in seed round - Reuters",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "Australian finance software startup raises $2.7M seed round - Dealroom",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "NVDA NVIDIA Corporation (Technology)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "NFLX Netflix Inc. (Consumer Discretionary)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-05",
+  "title": "JNJ Johnson & Johnson (Health Care)",
+  "category": "invest"
  }
 ]
