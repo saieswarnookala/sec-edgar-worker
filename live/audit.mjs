@@ -66,6 +66,7 @@ export async function audit({ home, api, members = null, wikiHtml = null, today 
   const first = runs[0].day, v32from = runs.find((r) => r.kind === 'check')?.day || null;
   // trading days + closing minutes (half days)
   const cal = await api(PAPER, `/v2/calendar?start=${new Date(new Date(first).getTime() - 460 * 86400e3).toISOString().slice(0, 10)}&end=${today}`);
+  const safeEnd = (iso) => new Date(Math.min(new Date(iso).getTime(), Date.now() - 16 * 60e3)).toISOString();   // free data plan: no SIP data from the last 15 minutes
   const days = cal.map((c) => c.date), closeMin = Object.fromEntries(cal.map((c) => [c.date, toMin(c.close) ?? 960]));
   const liveDays = days.filter((d) => d >= first && d <= today && runs.some((r) => r.day === d));
   const fi = days.indexOf(liveDays[0]);
@@ -75,7 +76,7 @@ export async function audit({ home, api, members = null, wikiHtml = null, today 
   // daily bars (split + dividend adjusted), 300 trading days back
   const daily = Object.fromEntries(syms.map((s) => [s, []]));
   for (let i = 0; i < syms.length; i += 100) {
-    const p = new URLSearchParams({ symbols: syms.slice(i, i + 100).join(','), timeframe: '1Day', start: days[Math.max(0, fi - 300)], end: today + 'T23:59:00Z', adjustment: 'all', feed: 'sip', limit: '10000' });
+    const p = new URLSearchParams({ symbols: syms.slice(i, i + 100).join(','), timeframe: '1Day', start: days[Math.max(0, fi - 300)], end: safeEnd(today + 'T23:59:00Z'), adjustment: 'all', feed: 'sip', limit: '10000' });
     for (;;) { const js = await api(DATA, '/v2/stocks/bars?' + p); for (const [s, bl] of Object.entries(js?.bars || {})) for (const b of bl) daily[s]?.push({ d: etOf(b.t).day, c: b.c, v: b.v }); if (!js?.next_page_token) break; p.set('page_token', js.next_page_token); }
   }
   // 5-minute bars for every live day (same adjustment, so they line up with the daily closes)
@@ -83,7 +84,7 @@ export async function audit({ home, api, members = null, wikiHtml = null, today 
   for (const d of liveDays) {
     bars[d] = {};
     for (let i = 0; i < syms.length; i += 100) {
-      const p = new URLSearchParams({ symbols: syms.slice(i, i + 100).join(','), timeframe: '5Min', start: d + 'T13:00:00Z', end: d + 'T21:30:00Z', adjustment: 'all', feed: 'sip', limit: '10000' });
+      const p = new URLSearchParams({ symbols: syms.slice(i, i + 100).join(','), timeframe: '5Min', start: d + 'T13:00:00Z', end: safeEnd(d + 'T21:30:00Z'), adjustment: 'all', feed: 'sip', limit: '10000' });
       for (;;) { const js = await api(DATA, '/v2/stocks/bars?' + p); for (const [s, bl] of Object.entries(js?.bars || {})) for (const b of bl) { const e = etOf(b.t); if (e.day === d) (bars[d][s] ||= []).push({ m: e.min, c: b.c, v: b.v }); } if (!js?.next_page_token) break; p.set('page_token', js.next_page_token); }
     }
   }
