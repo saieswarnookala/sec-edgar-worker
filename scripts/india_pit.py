@@ -67,6 +67,101 @@ def load():
     return mk(3), mk(4), mk(0), mk(1), mk(2), mk(5)
 if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "fetch": fetch(); sys.exit(0)
 
+IIMA = "https://faculty.iima.ac.in/iffm/Indian-Fama-French-Momentum/DATA/"
+def iima_check(dates, START, curves, nifty_daily):
+    """Dec 5 2026: is Indian VALUE worth buying company data for? Uses the free IIMA (Agarwalla, Jacob, Varma) factor library,
+    survivorship-bias adjusted, monthly. Rules fixed BEFORE running: value is worth pursuing only if
+      (a) HML (value factor) earned > 0 in BOTH 2009-2018 and 2019-latest,
+      (b) our realistic momentum basket's monthly excess return correlates < 0.2 with HML, and
+      (c) a 30% big-value / 70% basket blend (monthly rebalance, value leg charged 1%/yr for fund costs) has a better
+          return-to-worst-drop ratio than the basket alone in BOTH halves.
+    IIMA portfolios are paper portfolios (no costs, not directly investable)."""
+    import re
+    def fetch(kind):
+        if DRY:
+            rng = np.random.default_rng(len(kind)); ms = pd.period_range("1993-10", "2025-12", freq="M")
+            cols = {"FourFactors_and_Market_Returns": ["SMB %", "HML %", "WML %", "MF %", "RF %"], "Size_Value_Portfolio_Returns": ["SL %", "SM %", "SH %", "BL %", "BM %", "BH %"],
+                    "Size_Momentum_Portfolio_Returns": ["SL %", "SW %", "BL %", "BW %"]}[kind]
+            df = pd.DataFrame(rng.normal(1.0, 6.0, (len(ms), len(cols))), columns=cols); df.insert(0, "Month", [p.strftime("%Y%m") for p in ms])
+            return "dry", df.to_csv(index=False)
+        for rel in ("2026-12", "2026-09", "2026-06", "2026-03", "2025-12"):
+            b = get(f"{IIMA}{rel}_{kind}_Monthly_SurvivorshipBiasAdjusted.csv", tries=2)
+            if b and b[:400].count(b",") >= 2 and b"<html" not in b[:400].lower(): return rel, b.decode("utf-8", "replace")
+        return None, None
+    def parse(txt):
+        df = pd.read_csv(io.StringIO(txt)); c0 = df.columns[0]; s = df[c0].astype(str).str.strip()
+        idx = None
+        for fmt in ("%Y%m", "%Y-%m", "%b-%Y", "%b %Y", "%Y-%m-%d", "%d-%m-%Y", "%m/%d/%Y", "%d/%m/%Y"):
+            try: idx = pd.to_datetime(s, format=fmt); break
+            except Exception: pass
+        if idx is None: idx = pd.to_datetime(s, errors="coerce")
+        df.index = pd.PeriodIndex(idx, freq="M"); df = df.drop(columns=[c0]).apply(pd.to_numeric, errors="coerce")
+        df = df[df.index.notna()].dropna(how="all")
+        out = {}
+        for c in df.columns:
+            x = df[c]; nm = re.sub(r"\s*%\s*", "", str(c)).strip()
+            out[nm] = x / 100 if ("%" in str(c) or x.abs().median() > 0.25) else x
+        return pd.DataFrame(out)
+    R, raw = {}, {}
+    for kind in ("FourFactors_and_Market_Returns", "Size_Value_Portfolio_Returns", "Size_Momentum_Portfolio_Returns"):
+        rel, txt = fetch(kind)
+        if not txt: print("IIMA download failed:", kind, flush=True); continue
+        raw[kind] = {"release": rel, "first_lines": txt.splitlines()[:4]}; R[kind] = parse(txt)
+        print("IIMA", kind, rel, list(R[kind].columns), R[kind].index[0], "->", R[kind].index[-1], flush=True)
+    OUT = {"note": iima_check.__doc__, "built": str(pd.Timestamp.today().date()), "files": raw}
+    if "FourFactors_and_Market_Returns" not in R:
+        json.dump(OUT, open("data/india_iima.json" if not DRY else "/tmp/india_iima_dry.json", "w"), indent=1, default=str); return
+    F = R["FourFactors_and_Market_Returns"]
+    col = lambda df, *keys: next((c for c in df.columns if any(re.fullmatch(k, c, re.I) for k in keys)), None)
+    cS, cH, cW, cM, cR = col(F, "SMB.*"), col(F, "HML.*", "VMG.*"), col(F, "WML.*", "UMD.*", "MOM.*"), col(F, "MF.*", "RM.?RF.*", "MKT.*", "RMRF.*"), col(F, "RF.*")
+    OUT["columns_used"] = {"SMB": cS, "HML": cH, "WML": cW, "market_minus_rf": cM, "RF": cR}
+    rf = F[cR] if cR else pd.Series(1.06 ** (1 / 12) - 1, index=F.index)
+    SV, SM = R.get("Size_Value_Portfolio_Returns"), R.get("Size_Momentum_Portfolio_Returns")
+    bigval = col(SV, "BH", "B.?H", "BIG.*HIGH.*", "BV") if SV is not None else None
+    bigwin = col(SM, "BW", "B.?W", "BIG.*WIN.*") if SM is not None else None
+    OUT["columns_used"].update({"big_value": bigval, "big_winners": bigwin})
+    def mret(curve):
+        s = pd.Series(curve, index=dates).iloc[START - 1:]; m = s.resample("ME").last(); r = m.pct_change().dropna(); r.index = r.index.to_period("M"); return r
+    B = {k: mret(c) for k, c in curves.items()}
+    nif = mret(np.cumprod(1 + nifty_daily))
+    last = min(F.index[-1], max(b.index[-1] for b in B.values())); first = pd.Period("2009-01", "M")
+    win = lambda x, a=first, b=last: x[(x.index >= a) & (x.index <= b)]
+    def ann(x): x = x.dropna(); return round(100 * ((1 + x).prod() ** (12 / max(len(x), 1)) - 1), 1)
+    def dd(x): c = (1 + x.dropna()).cumprod(); return round(100 * float((c / c.cummax() - 1).min()), 1)
+    halves = {"2009_2018": (first, pd.Period("2018-12", "M")), "2019_latest": (pd.Period("2019-01", "M"), last)}
+    fac = {"SMB (small minus big)": F[cS], "HML (value minus growth)": F[cH], "WML (momentum)": F[cW], "market minus risk-free": F[cM], "risk-free": rf}
+    if bigval: fac["big value portfolio (long only)"] = SV[bigval]
+    if bigwin: fac["big winners portfolio (long only)"] = SM[bigwin]
+    OUT["window"] = f"{first} to {last}"
+    OUT["per_year_pct"] = {k: {"all_since_1993": ann(v), "2009_latest": ann(win(v)), **{h: ann(win(v, *ab)) for h, ab in halves.items()}} for k, v in fac.items() if v is not None}
+    key = "basket (liquid hide, realistic)"; b = win(B[key]); ex = b - rf.reindex(b.index)
+    OUT["our_basket_per_year_pct"] = {k: {"2009_latest": ann(win(v)), **{h: ann(win(v, *ab)) for h, ab in halves.items()}, "worst_drop_monthly": dd(win(v))} for k, v in B.items()}
+    OUT["nifty_per_year_pct"] = {"2009_latest": ann(win(nif)), **{h: ann(win(nif, *ab)) for h, ab in halves.items()}}
+    cm = pd.DataFrame({"basket excess": ex, "HML": F[cH], "WML": F[cW], "SMB": F[cS], "market": F[cM]}).dropna()
+    OUT["monthly_correlations"] = cm.corr().round(2).to_dict()
+    OUT["corr_basket_vs_hml_by_half"] = {h: round(float(win(cm["basket excess"], *ab).corr(win(cm["HML"], *ab))), 2) for h, ab in halves.items()}
+    OUT["corr_hml_vs_wml_by_half"] = {h: round(float(win(cm["WML"], *ab).corr(win(cm["HML"], *ab))), 2) for h, ab in halves.items()}
+    X = np.column_stack([np.ones(len(cm)), cm["market"], cm["SMB"], cm["HML"], cm["WML"]]); y = cm["basket excess"].values
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None); res = y - X @ beta; s2 = res @ res / (len(y) - X.shape[1]); se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    OUT["four_factor_regression_of_basket"] = {"months": int(len(y)), "alpha_per_year_pct": round(100 * ((1 + beta[0]) ** 12 - 1), 1), "alpha_t": round(float(beta[0] / se[0]), 2),
+                                               **{n: {"loading": round(float(beta[i]), 2), "t": round(float(beta[i] / se[i]), 2)} for i, n in enumerate(["market", "SMB", "HML", "WML"], 1)},
+                                               "r2": round(float(1 - res.var() / y.var()), 2)}
+    if bigval:
+        vleg = SV[bigval] - 0.01 / 12; bl = {}
+        for wv in (0.0, 0.2, 0.3, 0.5, 1.0):
+            r_ = (1 - wv) * b + wv * vleg.reindex(b.index); o = {"per_year": ann(r_), "worst_drop": dd(r_)}
+            for h, ab in halves.items(): x = win(r_, *ab); o[h] = {"per_year": ann(x), "worst_drop": dd(x), "return_per_unit_drop": round(ann(x) / max(abs(dd(x)), 0.1), 2)}
+            bl[f"{int(100 * wv)}% big value / {int(100 * (1 - wv))}% basket"] = o
+        OUT["blends_basket_liquid_hide_with_big_value"] = bl
+        b0, b3 = bl["0% big value / 100% basket"], bl["30% big value / 70% basket"]
+        better = all(b3[h]["return_per_unit_drop"] > b0[h]["return_per_unit_drop"] for h in halves)
+    else: better = None
+    hml_pos = all(ann(win(F[cH], *ab)) > 0 for ab in halves.values()); low_corr = float(cm["basket excess"].corr(cm["HML"])) < 0.2
+    OUT["verdict"] = {"hml_positive_both_halves": bool(hml_pos), "basket_hml_corr_below_0.2": bool(low_corr), "blend_30pct_better_ratio_both_halves": better,
+                      "value_worth_buying_data_for": bool(hml_pos and low_corr and bool(better))}
+    print("IIMA RESULT", json.dumps({k: OUT[k] for k in ("per_year_pct", "four_factor_regression_of_basket", "corr_basket_vs_hml_by_half", "verdict")}, default=float), flush=True)
+    os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_iima.json" if not DRY else "/tmp/india_iima_dry.json", "w"), indent=1, default=float); print("wrote", flush=True)
+
 ETF_RX = r"(BEES|ETF|IETF|NIFTY|SENSEX|GOLD|SILVER|LIQUID|^SETF|^MON100|^MAFANG|BHARAT22|^MID150|^MOM\d|^ALPHA|^LOWVOL|^QUAL|^NV20|^MAHKTECH|^MASPTOP|^MAKEINDIA|^CONSUM|^INFRA|^PSUBNK|^ESG|^EBBETF|^HDFCSML|^HDFCMID|^ICICIB22|^GILT|^LTGILT|^SDL|^CPSE|^MOREALTY|^MODEFENCE|^AXIS|^TATSILV|^TATAGOLD|^EQUAL)"
 def run():
     C, PC, O, H, L, V = load()
@@ -1022,7 +1117,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE == "search":
+    if MODE in ("search", "iima"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1128,6 +1223,9 @@ def run():
                "built": str(pd.Timestamp.today().date()), "rules_fixed_before_running": True}
         base, bcurve = ev({}); OUT["today_realistic"] = base
         print(f"TODAY (realistic): {base['per_year']}%/yr dd {base['worst_drop']} | train {base['train_2009_2018']} | test {base['test_2019_2026']} | sharpe {base['sharpe']}", flush=True)
+        if MODE == "iima":
+            _, lcurve = ev({"hide": "liquid fund"})
+            iima_check(dates, START, {"basket (gold/liquid hide, realistic)": bcurve, "basket (liquid hide, realistic)": lcurve}, nr + dv); return
         DIMS = {"score": [{"score": k} for k in SCS if k != BASE["score"]],
                 "universe": [{"uni": 300}, {"uni": 750}],
                 "stocks": [{"N": 15}, {"N": 25}, {"N": 30}],
