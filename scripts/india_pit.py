@@ -117,8 +117,8 @@ def iima_check(dates, START, curves, nifty_daily):
     OUT["columns_used"] = {"SMB": cS, "HML": cH, "WML": cW, "market_minus_rf": cM, "RF": cR}
     rf = F[cR] if cR else pd.Series(1.06 ** (1 / 12) - 1, index=F.index)
     SV, SM = R.get("Size_Value_Portfolio_Returns"), R.get("Size_Momentum_Portfolio_Returns")
-    bigval = col(SV, "BH", "B.?H", "BIG.*HIGH.*", "BV") if SV is not None else None
-    bigwin = col(SM, "BW", "B.?W", "BIG.*WIN.*") if SM is not None else None
+    bigval = col(SV, "BH", "BV", r".*\bBV\b.*", r".*\bBH\b.*", "BIG.*HIGH.*") if SV is not None else None
+    bigwin = col(SM, "BW", r".*\bBW\b.*", "BIG.*WIN.*") if SM is not None else None
     OUT["columns_used"].update({"big_value": bigval, "big_winners": bigwin})
     def mret(curve):
         s = pd.Series(curve, index=dates).iloc[START - 1:]; m = s.resample("ME").last(); r = m.pct_change().dropna(); r.index = r.index.to_period("M"); return r
