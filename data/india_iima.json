@@ -1,0 +1,167 @@
+{
+ "note": "Dec 5 2026: is Indian VALUE worth buying company data for? Uses the free IIMA (Agarwalla, Jacob, Varma) factor library,\n    survivorship-bias adjusted, monthly. Rules fixed BEFORE running: value is worth pursuing only if\n      (a) HML (value factor) earned > 0 in BOTH 2009-2018 and 2019-latest,\n      (b) our realistic momentum basket's monthly excess return correlates < 0.2 with HML, and\n      (c) a 30% big-value / 70% basket blend (monthly rebalance, value leg charged 1%/yr for fund costs) has a better\n          return-to-worst-drop ratio than the basket alone in BOTH halves.\n    IIMA portfolios are paper portfolios (no costs, not directly investable).",
+ "built": "2026-12-05",
+ "files": {
+  "FourFactors_and_Market_Returns": {
+   "release": "2025-12",
+   "first_lines": [
+    "Date,SMB,HML,WML,MF,RF",
+    "1993-10,2.98065961026328,2.58723510814853,3.01110382988408,NA,NA",
+    "1993-11,-9.42270542332044,-0.558586630116287,12.6212336899155,17.6218944309642,0.611432097208131",
+    "1993-12,-3.77400297106795,7.55343817247855,-3.30445039636852,8.29219217272565,0.613010054067908"
+   ]
+  },
+  "Size_Value_Portfolio_Returns": {
+   "release": "2025-12",
+   "first_lines": [
+    "Date,Portfolios BV returns (%),Portfolios BN returns (%),Portfolios BG returns (%),Portfolios SV returns (%),Portfolios SN returns (%),Portfolios SG returns (%)",
+    "1993-10,-2.22507255352135,-4.21534329861581,-1.58785156329073,3.23465710923971,0.208797175459052,-2.53918327965478",
+    "1993-11,21.3292133223337,19.3908621102543,20.9447612486376,9.18235082268257,8.53854457193335,10.9606008953002",
+    "1993-12,21.6386726901137,9.64943887900269,8.5964738349553,10.8335355210136,9.75257705715404,7.75626813715449"
+   ]
+  },
+  "Size_Momentum_Portfolio_Returns": {
+   "release": "2025-12",
+   "first_lines": [
+    "Date,Portfolio WB returns (%),Portfolio WS returns (%),Portfolio LB returns (%),Portfolio LS returns (%)",
+    "1993-10,-1.94985942079238,-0.552205539231188,-10.2299640572582,1.95442855504779",
+    "1993-11,21.1754785581508,11.4180625009071,2.92369483934181,3.33111008041709",
+    "1993-12,5.77986603242366,9.88693778879821,11.6700431164811,9.64728566830926"
+   ]
+  }
+ },
+ "columns_used": {
+  "SMB": "SMB",
+  "HML": "HML",
+  "WML": "WML",
+  "market_minus_rf": "MF",
+  "RF": "RF",
+  "big_value": null,
+  "big_winners": null
+ },
+ "window": "2009-01 to 2025-12",
+ "per_year_pct": {
+  "SMB (small minus big)": {
+   "all_since_1993": -4.1,
+   "2009_latest": 1.1,
+   "2009_2018": 3.2,
+   "2019_latest": -1.8
+  },
+  "HML (value minus growth)": {
+   "all_since_1993": 6.7,
+   "2009_latest": 6.1,
+   "2009_2018": 2.1,
+   "2019_latest": 12.2
+  },
+  "WML (momentum)": {
+   "all_since_1993": 10.9,
+   "2009_latest": 11.0,
+   "2009_2018": 10.8,
+   "2019_latest": 11.2
+  },
+  "market minus risk-free": {
+   "all_since_1993": 5.7,
+   "2009_latest": 9.3,
+   "2009_2018": 7.7,
+   "2019_latest": 11.6
+  },
+  "risk-free": {
+   "all_since_1993": 6.9,
+   "2009_latest": 6.3,
+   "2009_2018": 7.0,
+   "2019_latest": 5.3
+  }
+ },
+ "our_basket_per_year_pct": {
+  "basket (gold/liquid hide, realistic)": {
+   "2009_latest": 26.0,
+   "2009_2018": 22.3,
+   "2019_latest": 31.4,
+   "worst_drop_monthly": -31.6
+  },
+  "basket (liquid hide, realistic)": {
+   "2009_latest": 21.4,
+   "2009_2018": 20.0,
+   "2019_latest": 23.4,
+   "worst_drop_monthly": -31.0
+  }
+ },
+ "nifty_per_year_pct": {
+  "2009_latest": 15.1,
+  "2009_2018": 15.3,
+  "2019_latest": 14.8
+ },
+ "monthly_correlations": {
+  "basket excess": {
+   "basket excess": 1.0,
+   "HML": 0.38,
+   "WML": -0.17,
+   "SMB": 0.42,
+   "market": 0.6
+  },
+  "HML": {
+   "basket excess": 0.38,
+   "HML": 1.0,
+   "WML": -0.44,
+   "SMB": 0.14,
+   "market": 0.47
+  },
+  "WML": {
+   "basket excess": -0.17,
+   "HML": -0.44,
+   "WML": 1.0,
+   "SMB": -0.21,
+   "market": -0.52
+  },
+  "SMB": {
+   "basket excess": 0.42,
+   "HML": 0.14,
+   "WML": -0.21,
+   "SMB": 1.0,
+   "market": 0.33
+  },
+  "market": {
+   "basket excess": 0.6,
+   "HML": 0.47,
+   "WML": -0.52,
+   "SMB": 0.33,
+   "market": 1.0
+  }
+ },
+ "corr_basket_vs_hml_by_half": {
+  "2009_2018": 0.33,
+  "2019_latest": 0.45
+ },
+ "corr_hml_vs_wml_by_half": {
+  "2009_2018": -0.42,
+  "2019_latest": -0.47
+ },
+ "four_factor_regression_of_basket": {
+  "months": 204,
+  "alpha_per_year_pct": 4.0,
+  "alpha_t": 1.15,
+  "market": {
+   "loading": 0.54,
+   "t": 8.31
+  },
+  "SMB": {
+   "loading": 0.33,
+   "t": 4.75
+  },
+  "HML": {
+   "loading": 0.22,
+   "t": 3.3
+  },
+  "WML": {
+   "loading": 0.25,
+   "t": 4.08
+  },
+  "r2": 0.47
+ },
+ "verdict": {
+  "hml_positive_both_halves": true,
+  "basket_hml_corr_below_0.2": false,
+  "blend_30pct_better_ratio_both_halves": null,
+  "value_worth_buying_data_for": false
+ }
+}
