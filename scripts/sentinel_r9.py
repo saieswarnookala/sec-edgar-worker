@@ -9,11 +9,11 @@ realistic (yesterday's signal bought at today's open, 0.15%/0.05% costs). GROUP 
   engine - second engine: trend-following ETF engines (time-series momentum, dual momentum, Clear Leader) and mixes with the dip bot
 Luck check: every filter is compared with 6 random filters that skip the same share of signals (placebo).
 Output: data/r9_<group>.json (+ data/r9_series.csv.gz for engine). DRY=1: fake data."""
-import os, sys, json, time
+import os, io, sys, json, time
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 G = os.environ.get("GROUP", "park")
-if G in ("attr", "connors"): os.environ.setdefault("HL", "1")   # daily highs/lows for the v3.2 approximation
+if G in ("attr", "connors", "newideas"): os.environ.setdefault("HL", "1")   # daily highs/lows for the v3.2 approximation
 import stack_and_rebound as S
 OUT = f"data/r9_{G}.json" if not S.DRY else f"/tmp/r9_{G}_dry.json"
 LIVE = dict(fill="close", park="cl", cs=0.0008, ce=0.0003, etf=True, bond=True)
@@ -555,6 +555,135 @@ if G == "cooldown":   # Nov 29: full check of "don't re-buy a stock for N days a
     mr, earn, sector = strength_parts(); WF, WL = combo_b(mr, sector), np.where(sector, 1.5, 1.0); lite = S.SIG & ~earn
     row("v3.3", sig=lite, wmul=WF); row("v3.3 + no re-buy 31 days after a loss", sig=lite, wmul=WF, cool=31)
     row("v3.3-lite", sig=lite, wmul=WL); row("v3.3-lite + no re-buy 31 days after a loss", sig=lite, wmul=WL, cool=31)
+
+if G == "newideas":   # Dec 5: new ideas from the 'untested strategies' research, 1999-2026 daily, strict checks (early vs late halves, placebos, realistic costs)
+    import urllib.request
+    RES["variants"] = {}; dnI = pd.DatetimeIndex(S.dates); t0 = S.t0; D = S.D
+    base_live, c_live = run(LIVE); base_real, c_real = run(REAL)
+    RES["variants"]["dip bot v3.0 (today) | live-like"] = base_live; RES["variants"]["dip bot v3.0 (today) | realistic"] = base_real
+    # ---- 1) credit-spread gate on the stock parking (park in stock ETFs only when credit spreads are calm) ----
+    def fred(sid):
+        if S.DRY:
+            rng = np.random.default_rng(len(sid)); return pd.Series(3 + np.cumsum(rng.normal(0, 0.03, D)), index=S.dates).clip(0.5, 20)
+        for a in range(4):
+            try:
+                txt = urllib.request.urlopen(urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read().decode()
+                df = pd.read_csv(io.StringIO(txt)); df.columns = ["d", "v"]; df["v"] = pd.to_numeric(df.v, errors="coerce"); s_ = pd.Series(df.v.values, index=pd.to_datetime(df.d)).dropna()
+                print(f"FRED {sid}: {len(s_)} rows from {s_.index[0].date()}", flush=True); return s_
+            except Exception as e: print("FRED retry", sid, e, flush=True); time.sleep(5 * (a + 1))
+        return None
+    GATES = {}; RES["credit_data"] = {}
+    for sid in ("BAMLH0A0HYM2", "BAA10Y"):
+        s_ = fred(sid)
+        if s_ is None or len(s_) < 500: RES["credit_data"][sid] = "unavailable"; continue
+        s_ = s_.reindex(s_.index.union(S.dates)).ffill(limit=10).reindex(S.dates); RES["credit_data"][sid] = {"from": str(s_.first_valid_index().date()), "rows": int(s_.notna().sum())}
+        calm = (s_.rolling(70, min_periods=60).mean() < s_.rolling(125, min_periods=110).mean()) | s_.isna()          # 14-week avg below 25-week avg (no data -> no change)
+        GATES[f"{sid}: 14wk avg < 25wk avg"] = np.r_[True, calm.values[:-1]]
+        lowish = (s_ < s_.rolling(252, min_periods=200).median()) | s_.isna()
+        GATES[f"{sid}: below its 1-year median"] = np.r_[True, lowish.values[:-1]]
+    for lab, kw in (("live-like", LIVE), ("realistic", REAL)):
+        for g_, arr in GATES.items():
+            o, _ = run(kw, parkx=arr); RES["variants"][f"dip bot + park in stocks only if credit calm ({g_}) | {lab}"] = o; log(f"{lab} | credit gate {g_}", o)
+        o, _ = run(kw, cash_interest=True); RES["variants"][f"dip bot, idle cash earns T-bills | {lab}"] = o; log(f"{lab} | T-bill cash", o)
+    # ---- 2) all-time-high breakout, very wide ATR trailing stop (Zarattini-Pagani-Wilcox style), S&P 500 members as of each date ----
+    Cd = S.Cs; Cv = Cd.values; Ov = S.S_O; Hd = S.AH[S.tick].reindex(Cd.index).values; Ld = S.AL[S.tick].reindex(Cd.index).values
+    Mv = S.M.values; pc = np.vstack([np.full((1, Cv.shape[1]), np.nan), Cv[:-1]])
+    tr_ = np.nanmax(np.stack([Hd - Ld, np.abs(Hd - pc), np.abs(Ld - pc)]), axis=0); ATR = pd.DataFrame(tr_).rolling(42, min_periods=30).mean().values
+    hist = Cd.notna().cumsum().values; ATH = (Cv >= Cd.cummax().shift(1).values) & (hist >= 252)
+    r12 = (Cd / Cd.shift(252) - 1).values; atrp = ATR / Cv; spy = S.spy.values; spy200 = np.r_[True, (S.spy > S.spy.rolling(200).mean()).values[:-1]]
+    TB = S.TBILL_R
+    def ath(N=20, k=10.0, rank="r12", real=True, mkt=False, cost=None, seed=None, randsig=False):
+        rng = np.random.default_rng(seed) if seed is not None else None; cs_ = cost if cost is not None else (0.0015 if real else 0.0008)
+        pos = {}; cash = 1.0; curve = np.ones(D); trades = []; pend_buy = []; pend_sell = []; holds = []
+        for t in range(t0, D):
+            # value update: open fills first (realistic), then close-to-close
+            for j in pend_sell:
+                if j in pos:
+                    v, e0, d0, hi = pos.pop(j); px = Ov[t, j] if np.isfinite(Ov[t, j]) and np.isfinite(Cv[t - 1, j]) else Cv[t - 1, j]
+                    v = v * (px / Cv[t - 1, j] if np.isfinite(px) and np.isfinite(Cv[t - 1, j]) and Cv[t - 1, j] > 0 else 1.0); cash += v * (1 - cs_); trades.append((d0, "S", v * (1 - cs_) / e0 - 1)); holds.append(t - d0)
+            eq = cash + sum(p[0] for p in pos.values())
+            for j in pend_buy:
+                if j in pos or len(pos) >= N: continue
+                px = Ov[t, j] if real else Cv[t - 1, j]
+                if not (np.isfinite(px) and px > 0): continue
+                a = min(eq / N, cash)
+                if a < 0.2 * eq / N: break
+                cash -= a; v = a * (1 - cs_) * (Cv[t, j] / px if np.isfinite(Cv[t, j]) else 1.0); pos[j] = [v, a, t, Cv[t, j] if np.isfinite(Cv[t, j]) else px]
+            pend_buy, pend_sell = [], []
+            cash *= 1 + TB[t]
+            for j, p in pos.items():
+                if p[2] == t: continue
+                if np.isfinite(Cv[t, j]) and np.isfinite(Cv[t - 1, j]) and Cv[t - 1, j] > 0: p[0] *= Cv[t, j] / Cv[t - 1, j]
+                elif not np.isfinite(Cv[t, j]): pend_sell.append(j)                          # stopped trading: out
+            # exits: close below (highest close since entry - k x ATR)
+            for j, p in pos.items():
+                if np.isfinite(Cv[t, j]):
+                    p[3] = max(p[3], Cv[t, j])
+                    if np.isfinite(ATR[t, j]) and Cv[t, j] < p[3] - k * ATR[t, j]: pend_sell.append(j)
+            # entries for tomorrow's open
+            if len(pos) - len(pend_sell) < N and (not mkt or spy200[t + 1 if t + 1 < D else t]):
+                ok = Mv[t] & np.isfinite(Cv[t]) & (Cv[t] > 5) & np.isfinite(ATR[t])
+                sig = ok & (ATH[t] if not randsig else (rng.random(Cv.shape[1]) < 0.02))
+                cand = [j for j in np.flatnonzero(sig) if j not in pos]
+                if cand:
+                    if rng is not None and not randsig: rng.shuffle(cand)
+                    elif rank == "r12": cand.sort(key=lambda j: -(r12[t, j] if np.isfinite(r12[t, j]) else -9))
+                    elif rank == "calm": cand.sort(key=lambda j: atrp[t, j] if np.isfinite(atrp[t, j]) else 9)
+                    pend_buy = cand[: N - (len(pos) - len(pend_sell))]
+                if not real:                                                                 # live-like: fill at today's close
+                    pass
+            curve[t] = cash + sum(p[0] for p in pos.values())
+        return curve, trades, holds
+    def athrun(name, **kw):
+        c, tr, hd = ath(**kw); s_ = S.summ(c, tr); rs = np.array([x[2] for x in tr]) if tr else np.zeros(1)
+        o = {k: s_[k] for k in ("1999-2026", "1999-2012", "2013-2026", "dot-com 2000-02", "2008 crash", "2020 covid", "2022 bear") if k in s_}
+        m1 = pd.Series(c[t0:], index=dnI[t0:]).resample("ME").last().pct_change().dropna(); m2 = pd.Series(c_real[t0:], index=dnI[t0:]).resample("ME").last().pct_change().dropna()
+        o.update({"sharpe": sharpe(c), "trades": len(tr), "win_pct": round(float((rs > 0).mean()) * 100, 1), "avg_trade_pct": round(float(rs.mean()) * 100, 2),
+                  "median_hold_days": int(np.median(hd)) if hd else None, "corr_with_dip_bot_monthly": round(float(m1.corr(m2)), 2)})
+        RES["variants"][name] = o; log(name, o); return c
+    athrun("ATH breakout | 20 slots | 10x ATR stop | rank by 12m return | realistic")
+    athrun("ATH breakout | 20 slots | 10x ATR stop | rank calmest first | realistic", rank="calm")
+    athrun("ATH breakout | 20 slots | 5x ATR stop | realistic", k=5.0)
+    athrun("ATH breakout | 10 slots | 10x ATR stop | realistic", N=10)
+    athrun("ATH breakout | 20 slots | 10x ATR | new buys only if SPY > 200-day | realistic", mkt=True)
+    athrun("ATH breakout | 20 slots | 10x ATR | 2x costs", cost=0.003)
+    for sd in (1, 2, 3): athrun(f"PLACEBO: random member stocks (not ATH), same exits (seed {sd})", randsig=True, seed=sd)
+    for sd in (1, 2): athrun(f"PLACEBO: ATH stocks picked at random order (seed {sd})", seed=100 + sd)
+    spyc = np.r_[np.ones(t0), np.cumprod(1 + np.nan_to_num(S.spyr[t0:]))]; o = {k: S.summ(spyc, [])[k] for k in ("1999-2026", "1999-2012", "2013-2026", "2008 crash", "2022 bear") if k in S.summ(spyc, [])}; o["sharpe"] = sharpe(spyc)
+    RES["variants"]["SPY buy and hold"] = o; log("SPY buy and hold", {**o, "trades": 0})
+    # ---- 3) multi-asset trend following (time-series momentum), stacked on / carved from the dip bot ----
+    TA = {"US stocks": ("SPY",), "Intl stocks": ("EFA", "VDMIX"), "EM stocks": ("EEM", "VEIEX"), "Long Treasuries": ("TLT", "VUSTX"), "10y Treasuries": ("IEF", "VFITX"),
+          "Gold": ("GLD", "GC=F"), "Commodities": ("DBC", "^SPGSCI"), "US dollar": ("UUP", "DX-Y.NYB")}
+    TR = {k: S.chain(*v) for k, v in TA.items()}; TRd = pd.DataFrame(TR).reindex(S.dates)
+    RES["trend_assets_from"] = {k: (str(v.first_valid_index().date()) if v.first_valid_index() is not None else None) for k, v in TR.items()}
+    lv = (1 + TRd.fillna(0)).cumprod().where(TRd.notna().cumsum() > 0); tb = pd.Series(TB, index=S.dates)
+    r12a = lv / lv.shift(252) - 1; tb12 = (1 + tb).rolling(252).apply(np.prod, raw=True) - 1; vol63 = TRd.rolling(63, min_periods=40).std() * np.sqrt(252)
+    ms = set(i for i in range(1, D) if S.dates[i].month != S.dates[i - 1].month); W = np.zeros(TRd.shape); w_ = np.zeros(TRd.shape[1])
+    for t in range(1, D):
+        if t in ms:
+            on = (r12a.values[t - 1] > tb12.values[t - 1]) & np.isfinite(vol63.values[t - 1])
+            iv = np.where(on, 1 / np.maximum(vol63.values[t - 1], 0.03), 0.0); n_av = np.isfinite(vol63.values[t - 1]).sum()
+            w_ = iv / max(1, n_av) * 0.10 if n_av else np.zeros_like(iv)                      # each asset ~ (10% / n) vol budget -> ~10% portfolio vol when all on
+        W[t] = w_
+    ex = np.nansum(W * (np.nan_to_num(TRd.values) - TB[:, None]), axis=1); ex -= 0.0005 / 21 * (np.abs(np.diff(np.vstack([W[:1], W]), axis=0)).sum(1) > 0)
+    trend_c = np.r_[np.ones(t0), np.cumprod(1 + TB[t0:] + ex[t0:])]
+    def stats_of(c, name, base=None):
+        s_ = S.summ(c, []); o = {k: s_[k] for k in ("1999-2026", "1999-2012", "2013-2026", "dot-com 2000-02", "2008 crash", "2020 covid", "2022 bear") if k in s_}; o["sharpe"] = sharpe(c)
+        if base is not None:
+            m1 = pd.Series(c[t0:], index=dnI[t0:]).resample("ME").last().pct_change().dropna(); m2 = pd.Series(base[t0:], index=dnI[t0:]).resample("ME").last().pct_change().dropna(); o["corr_with_dip_bot_monthly"] = round(float(m1.corr(m2)), 2)
+        RES["variants"][name] = o; log(name, {**o, "trades": 0}); return o
+    stats_of(trend_c, "Trend following alone (8 assets, long or cash, ~10% vol, monthly)", c_real)
+    dr = np.r_[0, c_real[1:] / c_real[:-1] - 1]
+    for k_ in (0.5, 1.0):
+        st = np.r_[np.ones(t0), np.cumprod(1 + dr[t0:] + k_ * ex[t0:])]; stats_of(st, f"Dip bot (realistic) + trend STACKED at {k_:.0%} (needs futures/return-stacked ETF)")
+    tr_r = np.r_[0, trend_c[1:] / trend_c[:-1] - 1]
+    for w0 in (0.2, 0.3):
+        cv = np.ones(D); a_, b_ = 1 - w0, w0
+        for t in range(t0, D):
+            a_ *= 1 + dr[t]; b_ *= 1 + tr_r[t]; cv[t] = a_ + b_
+            if t in ms: tot = a_ + b_; a_, b_ = tot * (1 - w0), tot * w0
+        stats_of(cv, f"Dip bot (realistic) {int(100-w0*100)}% + trend {int(w0*100)}% (carved out, rebalanced monthly)")
+    stats_of(c_real, "Dip bot (realistic) alone - reference")
 
 if G == "connors":   # Dec 4: Connors-style entry filters on the dip signal, 1999-2026 daily (v3.0 rules: decide at the close), live-like + realistic
     Cd = S.Cs; Hd = S.AH[S.tick].reindex(Cd.index).values; Ld = S.AL[S.tick].reindex(Cd.index).values; Cv = Cd.values
