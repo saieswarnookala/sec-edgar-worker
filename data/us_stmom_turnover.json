@@ -1,0 +1,292 @@
+{
+ "note": "US short-term momentum with the paper's turnover (volume / shares outstanding from SEC filings), point-in-time S&P 500, 2010-2026. Choose on 2010-2017, check once on 2018-2026. Research only, not financial advice.",
+ "built": "2026-12-05",
+ "dry_run": false,
+ "turnover_coverage_min": 0.688,
+ "variants": {
+  "turnover top 20% | best 10 last month": {
+   "train_2010_2017": {
+    "per_year": 9.9,
+    "worst_drop": -37.6,
+    "sharpe": 0.53,
+    "worst_year": -22.7,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 14.6,
+    "worst_drop": -41.8,
+    "sharpe": 0.59,
+    "worst_year": -16.7,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 12.5,
+    "worst_drop": -41.8,
+    "sharpe": 0.57,
+    "worst_year": -22.7,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "turnover top 20% | best 20 last month": {
+   "train_2010_2017": {
+    "per_year": 12.2,
+    "worst_drop": -33.5,
+    "sharpe": 0.65,
+    "worst_year": -18.9,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 12.1,
+    "worst_drop": -38.8,
+    "sharpe": 0.55,
+    "worst_year": -14.3,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 12.3,
+    "worst_drop": -38.8,
+    "sharpe": 0.59,
+    "worst_year": -18.9,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "turnover top 30% | best 10 last month": {
+   "train_2010_2017": {
+    "per_year": 8.8,
+    "worst_drop": -32.3,
+    "sharpe": 0.5,
+    "worst_year": -23.7,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 13.3,
+    "worst_drop": -47.1,
+    "sharpe": 0.56,
+    "worst_year": -20.9,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 11.3,
+    "worst_drop": -47.1,
+    "sharpe": 0.53,
+    "worst_year": -23.7,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "turnover top 30% | best 20 last month": {
+   "train_2010_2017": {
+    "per_year": 9.8,
+    "worst_drop": -31.0,
+    "sharpe": 0.56,
+    "worst_year": -20.7,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 10.8,
+    "worst_drop": -39.3,
+    "sharpe": 0.52,
+    "worst_year": -15.8,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 10.5,
+    "worst_drop": -39.3,
+    "sharpe": 0.54,
+    "worst_year": -20.7,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "Nov 24 proxy: 60-day dollar volume top 30% | best 10": {
+   "train_2010_2017": {
+    "per_year": 11.8,
+    "worst_drop": -26.3,
+    "sharpe": 0.66,
+    "worst_year": -13.2,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 12.0,
+    "worst_drop": -40.2,
+    "sharpe": 0.54,
+    "worst_year": -24.2,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 12.1,
+    "worst_drop": -40.2,
+    "sharpe": 0.58,
+    "worst_year": -24.2,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "all members | best 10 last month": {
+   "train_2010_2017": {
+    "per_year": 10.0,
+    "worst_drop": -30.6,
+    "sharpe": 0.56,
+    "worst_year": -20.9,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 11.5,
+    "worst_drop": -50.0,
+    "sharpe": 0.52,
+    "worst_year": -18.3,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 11.0,
+    "worst_drop": -50.0,
+    "sharpe": 0.54,
+    "worst_year": -20.9,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "LOW turnover bottom 30% | best 10 (paper says these reverse)": {
+   "train_2010_2017": {
+    "per_year": 10.6,
+    "worst_drop": -23.7,
+    "sharpe": 0.71,
+    "worst_year": -2.3,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 8.8,
+    "worst_drop": -30.8,
+    "sharpe": 0.54,
+    "worst_year": -14.7,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 9.7,
+    "worst_drop": -30.8,
+    "sharpe": 0.61,
+    "worst_year": -14.7,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  },
+  "equal weight, all members (monthly)": {
+   "train_2010_2017": {
+    "per_year": 15.2,
+    "worst_drop": -22.7,
+    "sharpe": 0.96,
+    "worst_year": -2.6,
+    "from": "2010-01-29",
+    "to": "2017-12-29"
+   },
+   "test_2018_2026": {
+    "per_year": 11.0,
+    "worst_drop": -39.7,
+    "sharpe": 0.63,
+    "worst_year": -11.2,
+    "from": "2018-01-02",
+    "to": "2026-10-30"
+   },
+   "all": {
+    "per_year": 13.0,
+    "worst_drop": -39.7,
+    "sharpe": 0.77,
+    "worst_year": -11.2,
+    "from": "2010-01-29",
+    "to": "2026-10-30"
+   }
+  }
+ },
+ "chosen_on_2010_2017": "turnover top 20% | best 20 last month",
+ "chosen_2x_costs": {
+  "train_2010_2017": {
+   "per_year": 10.0,
+   "worst_drop": -34.9,
+   "sharpe": 0.55,
+   "worst_year": -20.6,
+   "from": "2010-01-29",
+   "to": "2017-12-29"
+  },
+  "test_2018_2026": {
+   "per_year": 10.0,
+   "worst_drop": -40.8,
+   "sharpe": 0.48,
+   "worst_year": -16.0,
+   "from": "2018-01-02",
+   "to": "2026-10-30"
+  },
+  "all": {
+   "per_year": 10.1,
+   "worst_drop": -40.8,
+   "sharpe": 0.51,
+   "worst_year": -20.6,
+   "from": "2010-01-29",
+   "to": "2026-10-30"
+  }
+ },
+ "spy": {
+  "train_2010_2017": {
+   "per_year": 14.5,
+   "worst_drop": -18.6,
+   "sharpe": 1.0,
+   "worst_year": 1.3,
+   "from": "2010-01-29",
+   "to": "2017-12-29"
+  },
+  "test_2018_2026": {
+   "per_year": 14.1,
+   "worst_drop": -33.7,
+   "sharpe": 0.79,
+   "worst_year": -18.2,
+   "from": "2018-01-02",
+   "to": "2026-10-30"
+  },
+  "all": {
+   "per_year": 14.4,
+   "worst_drop": -33.7,
+   "sharpe": 0.87,
+   "worst_year": -18.2,
+   "from": "2010-01-29",
+   "to": "2026-10-30"
+  }
+ },
+ "random_same_bucket_test": {
+  "n": 1000,
+  "p10": 6.9,
+  "median": 10.6,
+  "p90": 14.4,
+  "p95": 15.4,
+  "chosen_beats_pct": 69.3
+ },
+ "monthly_corr_with_dip_bot": {
+  "all": 0.47,
+  "test_2018_2026": 0.47
+ },
+ "verdict": {
+  "chosen": "turnover top 20% | best 20 last month",
+  "test_per_year": 12.1,
+  "equal_weight_test": 11.0,
+  "beats_equal_weight_by_2pts": false,
+  "beats_95pct_random": false,
+  "worst_drop_ok": true,
+  "corr_with_dip_bot_ok": false,
+  "still_wins_2x_costs": false,
+  "worth_paper_trading": false
+ }
+}
