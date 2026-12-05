@@ -13,7 +13,7 @@ import os, sys, json, time
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 G = os.environ.get("GROUP", "park")
-if G == "attr": os.environ.setdefault("HL", "1")   # daily highs/lows for the v3.2 approximation
+if G in ("attr", "connors"): os.environ.setdefault("HL", "1")   # daily highs/lows for the v3.2 approximation
 import stack_and_rebound as S
 OUT = f"data/r9_{G}.json" if not S.DRY else f"/tmp/r9_{G}_dry.json"
 LIVE = dict(fill="close", park="cl", cs=0.0008, ce=0.0003, etf=True, bond=True)
@@ -555,6 +555,41 @@ if G == "cooldown":   # Nov 29: full check of "don't re-buy a stock for N days a
     mr, earn, sector = strength_parts(); WF, WL = combo_b(mr, sector), np.where(sector, 1.5, 1.0); lite = S.SIG & ~earn
     row("v3.3", sig=lite, wmul=WF); row("v3.3 + no re-buy 31 days after a loss", sig=lite, wmul=WF, cool=31)
     row("v3.3-lite", sig=lite, wmul=WL); row("v3.3-lite + no re-buy 31 days after a loss", sig=lite, wmul=WL, cool=31)
+
+if G == "connors":   # Dec 4: Connors-style entry filters on the dip signal, 1999-2026 daily (v3.0 rules: decide at the close), live-like + realistic
+    Cd = S.Cs; Hd = S.AH[S.tick].reindex(Cd.index).values; Ld = S.AL[S.tick].reindex(Cd.index).values; Cv = Cd.values
+    dl = Cd.diff(); up_, dn_ = dl.clip(lower=0), (-dl).clip(lower=0)
+    def rsi(n_):
+        a_ = up_.ewm(alpha=1 / n_, adjust=False).mean(); b_ = dn_.ewm(alpha=1 / n_, adjust=False).mean(); r_ = 100 - 100 / (1 + a_ / b_.where(b_ > 0)); return r_.fillna(100).values
+    R2, R3 = rsi(2), rsi(3)
+    sg = np.sign(np.nan_to_num(dl.values)); STK = np.zeros_like(sg)
+    for t_ in range(1, len(sg)):
+        st_ = STK[t_ - 1]; STK[t_] = np.where(sg[t_] > 0, np.where(st_ > 0, st_ + 1, 1), np.where(sg[t_] < 0, np.where(st_ < 0, st_ - 1, -1), 0))
+    sd_ = pd.DataFrame(STK).diff(); su = sd_.clip(lower=0).ewm(alpha=0.5, adjust=False).mean(); sdn = (-sd_).clip(lower=0).ewm(alpha=0.5, adjust=False).mean()
+    SR = (100 - 100 / (1 + su / sdn.where(sdn > 0))).fillna(100).values
+    r1 = Cd.pct_change(); PR = r1.rolling(101, min_periods=60).apply(lambda x: 100 * np.mean(x[:-1] < x[-1]), raw=True).values
+    CRSI = (R3 + SR + PR) / 3
+    IBS = np.where(Hd > Ld, (Cv - Ld) / np.where(Hd > Ld, Hd - Ld, 1), 0.5)
+    ma20 = Cd.rolling(20).mean().values; sd20 = Cd.rolling(20).std(ddof=0).values
+    dd3 = ((Cd < Cd.shift(1)) & (Cd.shift(1) < Cd.shift(2)) & (Cd.shift(2) < Cd.shift(3))).values
+    FM = {"RSI(2) < 5": R2 < 5, "RSI(2) < 10": R2 < 10, "RSI(2) < 20": R2 < 20, "IBS < 0.2": IBS < 0.2, "IBS < 0.3": IBS < 0.3, "IBS < 0.5": IBS < 0.5,
+          "RSI(2) < 10 and IBS < 0.3": (R2 < 10) & (IBS < 0.3), "ConnorsRSI < 15": CRSI < 15, "ConnorsRSI < 25": CRSI < 25,
+          "2-day cumulative RSI(2) < 35": (R2 + np.r_[np.full((1, R2.shape[1]), 100.0), R2[:-1]]) < 35, "below lower Bollinger (20, 2)": Cv < ma20 - 2 * sd20,
+          "3+ down days": dd3, "opposite: IBS > 0.5": IBS > 0.5}
+    RES["variants"] = {}; base_sig = S.SIG
+    hit = {k_: float((base_sig & m_).sum() / max(1, base_sig.sum())) for k_, m_ in FM.items()}
+    for lab, kw in (("live-like", LIVE), ("realistic", REAL)):
+        rows = {"v3.0 (today's daily rules)": run(kw)[0]}; log(lab + " | v3.0", rows["v3.0 (today's daily rules)"])
+        for k_, m_ in FM.items(): rows[f"only buy if {k_}"] = run(kw, sig=base_sig & m_)[0]; log(f"{lab} | {k_}", rows[f"only buy if {k_}"])
+        for p_ in (0.3, 0.5, 0.7):
+            for sd in (1, 2):
+                rng = np.random.default_rng(100 * sd + int(p_ * 10)); rows[f"PLACEBO keep {int(p_*100)}% at random (seed {sd})"] = run(kw, sig=base_sig & (rng.random(base_sig.shape) < p_))[0]; log(f"{lab} | placebo keep {p_} ({sd})", rows[f"PLACEBO keep {int(p_*100)}% at random (seed {sd})"])
+        RES["variants"][lab] = rows
+    X2 = {**REAL, "cs": 0.003, "ce": 0.001, "cp": 0.001}
+    RES["variants"]["realistic 2x costs"] = {"v3.0": run(X2)[0],
+        **{f"only buy if {k_}": run(X2, sig=base_sig & FM[k_])[0] for k_ in ("RSI(2) < 10", "IBS < 0.3", "ConnorsRSI < 25", "RSI(2) < 10 and IBS < 0.3")}}
+    RES["share_of_dip_signals_that_pass"] = {k_: round(100 * v_, 1) for k_, v_ in hit.items()}
+    print("pass rates", RES["share_of_dip_signals_that_pass"], flush=True)
 
 if G == "attr":   # Dec 3: who makes the money - dip trades or the parking (Clear Leader stock ETFs / IEF bonds / cash)? + daily v3.2 approximation
     dnI = pd.DatetimeIndex(dn); RES["variants"] = {}
