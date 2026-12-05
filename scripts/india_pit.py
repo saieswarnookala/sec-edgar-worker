@@ -1118,7 +1118,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima"):
+    if MODE in ("search", "iima", "filtcheck"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1155,7 +1155,8 @@ def run():
         for t in range(1, D):
             m_ = MEM[500][t - 1] & traded[t]; ewr[t] = float(np.nanmean(Rt[t, m_])) if m_.any() else 0.0
         ewi = pd.Series(np.cumprod(1 + ewr), index=dates)
-        ewmaS = {m: (ewi > ewi.rolling(m).mean()).shift(1, fill_value=False).values for m in (100, 200)}
+        ewmaS = {m: (ewi > ewi.rolling(m).mean()).shift(1, fill_value=False).values for m in (60, 80, 100, 120, 150, 200)}
+        MI = np.array([d_.year * 12 + d_.month for d_ in dates]); RS = {}; CMUL = [1.0]   # Dec 5: random-timing placebos, cost multiplier
         abv = np.where(MEM[500], above, False); br = pd.Series(abv.sum(1) / np.maximum(MEM[500].sum(1), 1), index=dates)
         brS = {x: (br > x).shift(1, fill_value=False).values for x in (0.4, 0.5)}
         def fstate(f, t):
@@ -1165,6 +1166,8 @@ def run():
             if kind == "breadth": return bool(brS[x][t])
             if kind == "nifty+ew": return bool(nmaS[x][t]) and bool(ewmaS[100][t])
             if kind == "nifty|ew": return bool(nmaS[x][t]) or bool(ewmaS[100][t])
+            if kind == "both": return bool(nmaS[x][t]) and bool(ewmaS[x][t])
+            if kind == "rand": return bool(RS[x][MI[t]])
             return True
         HID = {"gold if trending, else liquid (today)": np.where(gtr, gr, liq), "liquid fund": liq, "half gold, half liquid": 0.5 * gr + 0.5 * liq}
         mstarts = [i for i in range(1, D) if dates[i].month != dates[i - 1].month]
@@ -1185,7 +1188,7 @@ def run():
                 w = {j: wi * (1 + Rt[t, j]) / (1 + day_r) for j, wi in w.items()}
                 for j in [j for j in w if not traded[t, j]]: w.pop(j); pend.discard(j)
                 for j in [j for j in pend if j in w and not lockdn[t, j]]:
-                    eq *= 1 - tiered(tvr[t, j]) * w[j]; turn += w[j]; w.pop(j); pend.discard(j)
+                    eq *= 1 - CMUL[0] * tiered(tvr[t, j]) * w[j]; turn += w[j]; w.pop(j); pend.discard(j)
                 if t in P:
                     s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_)
                     if inside:
@@ -1206,7 +1209,7 @@ def run():
                     for j in set(tgt) | set(w):
                         d_ = tgt.get(j, 0) - w.get(j, 0)
                         if real and d_ < 0 and j in w and lockdn[t, j]: tgt[j] = w[j]; pend.add(j); continue
-                        eq *= 1 - (tiered(tvr[t, j]) if real else 0.003) * abs(d_); turn += abs(d_)
+                        eq *= 1 - CMUL[0] * (tiered(tvr[t, j]) if real else 0.003) * abs(d_); turn += abs(d_)
                     w = dict(tgt)
                 curve[t] = eq
             return curve, turn / ((D - START) / 248)
@@ -1224,6 +1227,59 @@ def run():
                "built": str(pd.Timestamp.today().date()), "rules_fixed_before_running": True}
         base, bcurve = ev({}); OUT["today_realistic"] = base
         print(f"TODAY (realistic): {base['per_year']}%/yr dd {base['worst_drop']} | train {base['train_2009_2018']} | test {base['test_2019_2026']} | sharpe {base['sharpe']}", flush=True)
+        if MODE == "filtcheck":
+            # Dec 5 2026: should paper bot 13 switch to the stricter crash filter (invested only when BOTH the Nifty and the equal-weight top-500
+            # index are above their 100-day averages)? It looked good in BOTH halves of the Dec 4 search, but it was not the pick of that search's
+            # rule, so choosing it now uses hindsight -> extra checks. Rules fixed BEFORE running: switch only if ALL hold:
+            #  (1) realistic (4 days, next-day fills, slippage, circuits, gold parking): per year >= today's and worst drop >= 3 pts smaller;
+            #  (2) all 18 single start days: higher average per year AND smaller median worst drop;
+            #  (3) neighbours (both indices at 80 / 120 / 150 days) also beat today's per year with a worst drop no worse (not a lucky 100);
+            #  (4) with 2x trading costs it still beats today (also at 2x);
+            #  (5) its return per unit of worst drop beats >= 90% of 300 random in/out timings with the same share of months invested.
+            # Data starts 2009, so there is no 2008-style crash in the sample. Research only, not financial advice.
+            A_, B_ = {}, {"filt": ("nifty+ew", 100)}
+            def yearly(curve):
+                c = pd.Series(curve[START - 1:], index=dates[START - 1:]); yr = c.resample("YE").last(); prev = np.r_[c.iloc[0], yr.values[:-1]]
+                return {str(k.year): round(100 * (v / p - 1), 1) for k, v, p in zip(yr.index, yr.values, prev)}
+            def inout(f):
+                ms = [m for m in mstarts if m >= START]; st = [fstate(f, m) for m in ms]
+                return round(float(np.mean(st)), 3), round(sum(1 for a, b in zip(st, st[1:]) if a != b) / max(1, len(st) / 12), 2)
+            R_ = {}
+            for nm, cfg in (("today: Nifty 100-day", A_), ("strict: Nifty AND equal-weight 100-day", B_)):
+                o, c = ev(cfg); o["years"] = yearly(c); o["months_invested_share"], o["switches_per_year"] = inout(cfg.get("filt", ("nifty", 100))); R_[nm] = (o, c)
+                print("FILTCHECK", nm, {k: o[k] for k in ("per_year", "worst_drop", "train_2009_2018", "test_2019_2026", "after_tax_rough", "months_invested_share", "switches_per_year")}, flush=True)
+            a, b = R_["today: Nifty 100-day"][0], R_["strict: Nifty AND equal-weight 100-day"][0]
+            OUT["realistic"] = {k: v[0] for k, v in R_.items()}
+            OUT["share_of_days_above_100d"] = {"nifty": round(float(nmaS[100][START:].mean()), 3), "equal_weight_500": round(float(ewmaS[100][START:].mean()), 3), "both": round(float((nmaS[100] & ewmaS[100])[START:].mean()), 3)}; print("FILTCHECK share above", OUT["share_of_days_above_100d"], flush=True)
+            OUT["realistic_liquid_parking"] = {"today": ev({"hide": "liquid fund"})[0], "strict": ev({**B_, "hide": "liquid fund"})[0]}
+            def d18(cfg):
+                cs_, ds_ = [], []
+                for k in (range(1, 19) if not DRY else (1, 5, 10)):
+                    c, _ = sleeve(k, 1, cfg); o = summ(c); cs_.append(o["cagr"]); ds_.append(o["dd"])
+                return {"per_year_mean": round(float(np.mean(cs_)), 1), "per_year_min": float(min(cs_)), "per_year_max": float(max(cs_)), "worst_drop_median": round(float(np.median(ds_)), 1), "worst_drop_worst": float(min(ds_))}
+            OUT["all_18_days"] = {"today": d18(A_), "strict": d18(B_)}; print("FILTCHECK 18 days", OUT["all_18_days"], flush=True)
+            OUT["neighbours_both_indices"] = {str(m): ev({"filt": ("both", m)})[0] for m in (80, 100, 120, 150)}
+            for m, o in OUT["neighbours_both_indices"].items(): print("FILTCHECK both", m, o["per_year"], o["worst_drop"], flush=True)
+            CMUL[0] = 2.0; OUT["double_costs"] = {"today": ev(A_)[0], "strict": ev(B_)[0]}; CMUL[0] = 1.0
+            p_in = b["months_invested_share"]; rng_ = np.random.default_rng(11); pl = []
+            mids = sorted(set(MI.tolist()))
+            for i in range(300 if not DRY else 6):
+                RS[i] = dict(zip(mids, (rng_.random(len(mids)) < p_in).tolist())); RS[i] = np.array([RS[i].get(k, True) for k in range(max(mids) + 1)])
+                o, _ = ev({"filt": ("rand", i)}); pl.append((o["per_year"], o["worst_drop"]))
+            ratio = lambda o: o["per_year"] / max(abs(o["worst_drop"]), 0.1); pr = [py / max(abs(dd), 0.1) for py, dd in pl]
+            OUT["random_timing_placebo"] = {"n": len(pl), "months_invested_share": p_in, "per_year_median": round(float(np.median([x for x, _ in pl])), 1), "worst_drop_median": round(float(np.median([y for _, y in pl])), 1),
+                                            "ratio_p90": round(float(np.percentile(pr, 90)), 2), "strict_ratio": round(ratio(b), 2), "strict_beats_pct": round(100 * float(np.mean(np.array(pr) < ratio(b))), 1), "today_ratio": round(ratio(a), 2)}
+            print("FILTCHECK placebo", OUT["random_timing_placebo"], flush=True)
+            d18a, d18b_ = OUT["all_18_days"]["today"], OUT["all_18_days"]["strict"]; dc = OUT["double_costs"]
+            v = {"1_realistic": bool(b["per_year"] >= a["per_year"] and b["worst_drop"] >= a["worst_drop"] + 3),
+                 "2_all_18_days": bool(d18b_["per_year_mean"] > d18a["per_year_mean"] and d18b_["worst_drop_median"] > d18a["worst_drop_median"]),
+                 "3_neighbours": bool(all(o["per_year"] > a["per_year"] and o["worst_drop"] >= a["worst_drop"] for m, o in OUT["neighbours_both_indices"].items() if m != "100")),
+                 "4_double_costs": bool(dc["strict"]["per_year"] > dc["today"]["per_year"]), "5_beats_90pct_random_timing": bool(OUT["random_timing_placebo"]["strict_beats_pct"] >= 90)}
+            v["switch_paper_bot"] = all(v.values()); OUT["verdict"] = v
+            OUT["note"] = "Stricter India crash filter check (Dec 5 2026): Nifty AND equal-weight top-500 both above their 100-day averages vs today's Nifty-only filter. Realistic engine. Research only, not financial advice."
+            OUT["rules"] = "switch only if: realistic per year >= today and worst drop >= 3 pts smaller; 18 start days better on average and median worst drop; 80/120/150-day neighbours beat today; still wins at 2x costs; return per unit of worst drop beats 90% of 300 random timings. Data from 2009 only (no 2008 crash)."
+            print("FILTCHECK VERDICT", v, flush=True)
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_filtcheck.json" if not DRY else "/tmp/india_filtcheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "iima":
             _, lcurve = ev({"hide": "liquid fund"})
             iima_check(dates, START, {"basket (gold/liquid hide, realistic)": bcurve, "basket (liquid hide, realistic)": lcurve}, nr + dv); return
