@@ -36,7 +36,7 @@ def dnum(s): return int((np.datetime64(str(s)[:10]) - EPOCH).astype(int))
 def dstr(n): return str(EPOCH + np.timedelta64(int(n), "D"))
 
 # ---------------------------------------------------------------- prices and membership
-px = pd.read_parquet("/tmp/prices.parquet", columns=["date", "ticker", "close", "adj_close", "stock_splits", "source"])
+px = pd.read_parquet("/tmp/prices.parquet", columns=["date", "ticker", "close", "adj_close", "stock_splits", "source", "volume"])
 px["date"] = pd.to_datetime(px.date); px = px[px.date >= "2008-06-01"]
 mem = pd.read_parquet("/tmp/membership_intervals.parquet"); mem["start"] = pd.to_datetime(mem.start); mem["end"] = pd.to_datetime(mem.end)
 mem = mem[(mem.end.isna() | (mem.end > "2010-04-01")) & (mem.start < "2026-11-01")].copy()
@@ -50,7 +50,8 @@ px["raw"] = px.close * np.where(px.source == "yahoo", suffix, 1.0)
 dates = pd.DatetimeIndex(sorted(px[px.ticker == "SPY"].date.unique())); D = len(dates)
 T = sorted(px.ticker.unique()); TI = {t: i for i, t in enumerate(T)}
 piv = lambda col: px.pivot(index="date", columns="ticker", values=col).reindex(index=dates, columns=T)
-A = piv("adj_close"); RAW = piv("raw"); SPL = piv("sp").fillna(1.0)
+px["dv"] = px.volume * px.close                       # dollar volume (volume and close share the same split basis in every source)
+A = piv("adj_close"); RAW = piv("raw"); SPL = piv("sp").fillna(1.0); DVv = piv("dv").values
 del px
 V = A.notna().values; Af = A.ffill().values; RAWv = RAW.values
 CS = np.cumprod(SPL.values, axis=0)                     # cumulative split product (to move share counts between dates)
@@ -399,6 +400,105 @@ def stats(c, a=None, b=None):
 TR = ("2010-05-01", "2018-05-01"); TE = ("2018-05-01", "2026-12-31")
 def three(c): return {"train_2010_2018": stats(c, *TR), "test_2018_2026": stats(c, *TE), "all": stats(c)}
 
+STM_NOTE = "US short-term momentum with the paper's turnover (volume / shares outstanding from SEC filings), point-in-time S&P 500, 2010-2026. Choose on 2010-2017, check once on 2018-2026. Research only, not financial advice."
+if os.environ.get("MODE") == "stmom":
+    # Dec 5 2026: SHORT-TERM MOMENTUM with the paper's own turnover (Medhat & Schmeling 2022): turnover = traded shares / shares outstanding
+    # (here: 21-day average dollar volume / market cap, shares from SEC filings known at the time). The Nov 24 test used a 60-day dollar-volume
+    # proxy (it picks mega caps) and failed; this is the proper definition. Research only, not financial advice.
+    # Rules fixed BEFORE running: month-end; signal on the day BEFORE the last trading day; buy at the last day's close; hold one month.
+    # Universe: point-in-time S&P 500, price >= $5, SEC shares known. Choose (turnover cut 20%/30%) x (10/20 stocks) on 2010-2017 formations,
+    # check ONCE on 2018-2026. Pass (report's pre-set bar): beats equal-weight S&P by >= 2 pts/yr net, beats >= 95% of 1000 random baskets
+    # from the same turnover bucket, worst drop <= 1.2x equal weight's, and monthly correlation with the dip bot <= 0.2 (as stated; also shown).
+    def shares_at(t, j, tk):
+        c = CIK.get(tk)
+        if c is None: return np.nan
+        A_ = dnum(dates[t].date())
+        sh, she = inst(c, ["EntityCommonStockSharesOutstanding"], A_, maxage=220); sh2, she2 = inst(c, ["CommonStockSharesOutstanding"], A_, maxage=220)
+        sh3, she3 = lastdur(c, "WeightedAverageNumberOfDilutedSharesOutstanding", A_)
+        alt = sh3 if np.isfinite(sh3) and A_ - she3 < 220 else sh2
+        if not np.isfinite(sh) or (np.isfinite(alt) and sh < 0.6 * alt): sh, she = (sh3, she3) if np.isfinite(sh3) and A_ - she3 < 220 else (sh2, she2)
+        if not (np.isfinite(sh) and sh > 0): return np.nan
+        ke = int(np.searchsorted(dates.values, EPOCH + np.timedelta64(int(she), "D"), "right")) - 1
+        return sh * (CS[t, j] / CS[max(ke, 0), j])
+    ME = [t for t in range(fday(2010, 1), D - 1) if dates[t].month != dates[t + 1].month]
+    COST = float(os.environ.get("COST", "0.001"))
+    TURN, R21, ELIG, DV60 = {}, {}, {}, {}
+    seen_cik = {}
+    for t in ME:
+        s_ = t - 1; members = [j for j in np.where(MEMB[t] & V[t])[0] if T[j] != "SPY"]
+        tu, rr, dv6 = {}, {}, {}
+        for j in members:
+            tk = T[j]; raw = RAWv[s_, j]
+            if not (np.isfinite(raw) and raw >= 5 and np.isfinite(Af[s_ - 21, j]) and Af[s_ - 21, j] > 0): continue
+            c = CIK.get(tk)
+            if c is not None and seen_cik.get((t, c)) is not None: continue          # one share class per company
+            if c is not None: seen_cik[(t, c)] = tk
+            rr[j] = Af[s_, j] / Af[s_ - 21, j] - 1
+            dv = np.nanmean(DVv[s_ - 20:s_ + 1, j]); dv6[j] = np.nanmean(DVv[max(0, s_ - 59):s_ + 1, j])
+            sh = shares_at(s_, j, tk)
+            if np.isfinite(sh) and sh > 0 and np.isfinite(dv): tu[j] = dv / (sh * raw)
+        TURN[t], R21[t], ELIG[t], DV60[t] = tu, rr, members, dv6
+    cov = [len(TURN[t]) / max(1, len(R21[t])) for t in ME]
+    log("short-term momentum: months", len(ME), "| share of names with SEC turnover: min", round(min(cov), 3), "median", round(float(np.median(cov)), 3))
+    def pick(t, cut=0.3, N=10, how="turnover"):
+        if how == "turnover": base = TURN[t]
+        elif how == "dollar volume (Nov 24 proxy)": base = {j: v for j, v in DV60[t].items() if np.isfinite(v)}
+        else: base = {j: 1.0 for j in R21[t]}
+        if not base: return [], []
+        ks = sorted(base, key=lambda j: -base[j]); bucket = ks[: max(1, int(round(cut * len(ks))))] if how != "all" else ks
+        top = sorted([j for j in bucket if j in R21[t] and np.isfinite(R21[t][j])], key=lambda j: -R21[t][j])[:N]
+        return top, bucket
+    def simm(choose, cost=COST):
+        curve = np.full(D, np.nan); eq = 1.0; w_old = {}; nm = 0
+        for k, t0 in enumerate(ME):
+            t1 = ME[k + 1] if k + 1 < len(ME) else D - 1
+            names = choose(t0)
+            if not names: names = [TI["SPY"]]
+            tgt = {j: 1 / len(names) for j in names}
+            eq *= 1 - cost * sum(abs(tgt.get(j, 0) - w_old.get(j, 0)) for j in set(tgt) | set(w_old))
+            idx = list(names); base = Af[t0, idx]; path = (Af[t0:t1 + 1, idx] / base).mean(1)
+            curve[t0:t1 + 1] = eq * path; endv = Af[t1, idx] / base; eq *= path[-1]; w_old = {j: endv[i] / endv.sum() for i, j in enumerate(idx)}
+        return pd.Series(curve, index=dates).dropna()
+    TR2, TE2 = ("2010-01-01", "2018-01-01"), ("2018-01-01", "2026-12-31")
+    def three2(c): return {"train_2010_2017": stats(c, *TR2), "test_2018_2026": stats(c, *TE2), "all": stats(c)}
+    OUTS = {"note": STM_NOTE, "built": str(pd.Timestamp.today().date()), "dry_run": DRY, "turnover_coverage_min": round(min(cov), 3), "variants": {}}
+    CURV = {}
+    for cut in (0.2, 0.3):
+        for N in (10, 20):
+            nm = f"turnover top {int(cut*100)}% | best 10 last month" if N == 10 else f"turnover top {int(cut*100)}% | best 20 last month"
+            c = simm(lambda t, cut=cut, N=N: pick(t, cut, N)[0]); CURV[nm] = c; OUTS["variants"][nm] = three2(c)
+            log(f"{nm:44s} train {OUTS['variants'][nm]['train_2010_2017']} | test {OUTS['variants'][nm]['test_2018_2026']}")
+    best = max(OUTS["variants"], key=lambda k: OUTS["variants"][k]["train_2010_2017"]["per_year"]); OUTS["chosen_on_2010_2017"] = best
+    bcut = 0.2 if "20%" in best else 0.3; bN = 20 if "best 20" in best else 10
+    refs = {"Nov 24 proxy: 60-day dollar volume top 30% | best 10": lambda t: pick(t, 0.3, 10, "dollar volume (Nov 24 proxy)")[0],
+            "all members | best 10 last month": lambda t: pick(t, 1.0, 10, "all")[0],
+            "LOW turnover bottom 30% | best 10 (paper says these reverse)": lambda t: sorted([j for j in sorted(TURN[t], key=lambda j: TURN[t][j])[: max(1, int(0.3 * len(TURN[t])))] if j in R21[t]], key=lambda j: -R21[t][j])[:10],
+            "equal weight, all members (monthly)": lambda t: list(R21[t].keys())}
+    for nm, f in refs.items(): c = simm(f); CURV[nm] = c; OUTS["variants"][nm] = three2(c); log(f"{nm:44s} test {OUTS['variants'][nm]['test_2018_2026']}")
+    c2 = simm(lambda t: pick(t, bcut, bN)[0], cost=2 * COST); OUTS["chosen_2x_costs"] = three2(c2)
+    spy_ = pd.Series(Af[:, TI["SPY"]], index=dates); OUTS["spy"] = three2(spy_[spy_.index >= dates[ME[0]]])
+    rng = np.random.default_rng(5); NR = 1000 if not DRY else 50; rt = []
+    for _ in range(NR):
+        c = simm(lambda t: list(rng.choice(pick(t, bcut, bN)[1], size=min(bN, len(pick(t, bcut, bN)[1])), replace=False)) if pick(t, bcut, bN)[1] else [])
+        rt.append(stats(c, *TE2)["per_year"])
+    ch = OUTS["variants"][best]["test_2018_2026"]; ew = OUTS["variants"]["equal weight, all members (monthly)"]["test_2018_2026"]
+    OUTS["random_same_bucket_test"] = {"n": NR, "p10": round(float(np.percentile(rt, 10)), 1), "median": round(float(np.median(rt)), 1), "p90": round(float(np.percentile(rt, 90)), 1),
+                                       "p95": round(float(np.percentile(rt, 95)), 1), "chosen_beats_pct": round(100 * float(np.mean(np.array(rt) < ch["per_year"])), 1)}
+    try:
+        dipr = pd.read_csv("data/r9_series.csv.gz", index_col=0, parse_dates=True)["dip_live"]
+        m1 = CURV[best].resample("ME").last().pct_change().dropna(); m2 = (1 + dipr).cumprod().resample("ME").last().pct_change().dropna()
+        cc = pd.concat([m1, m2], axis=1).dropna(); cct = cc[cc.index >= TE2[0]]
+        OUTS["monthly_corr_with_dip_bot"] = {"all": round(float(cc.corr().iloc[0, 1]), 2), "test_2018_2026": round(float(cct.corr().iloc[0, 1]), 2)}
+    except Exception as e: OUTS["monthly_corr_with_dip_bot"] = {"error": str(e)[:120]}
+    corr_ok = (OUTS["monthly_corr_with_dip_bot"].get("test_2018_2026") is not None and OUTS["monthly_corr_with_dip_bot"]["test_2018_2026"] <= 0.2)
+    v = {"chosen": best, "test_per_year": ch["per_year"], "equal_weight_test": ew["per_year"], "beats_equal_weight_by_2pts": bool(ch["per_year"] >= ew["per_year"] + 2),
+         "beats_95pct_random": bool(OUTS["random_same_bucket_test"]["chosen_beats_pct"] >= 95), "worst_drop_ok": bool(ch["worst_drop"] >= 1.2 * ew["worst_drop"]),
+         "corr_with_dip_bot_ok": bool(corr_ok), "still_wins_2x_costs": bool(OUTS["chosen_2x_costs"]["test_2018_2026"]["per_year"] >= ew["per_year"] + 2)}
+    v["worth_paper_trading"] = all(v[k] for k in ("beats_equal_weight_by_2pts", "beats_95pct_random", "worst_drop_ok", "corr_with_dip_bot_ok", "still_wins_2x_costs")); OUTS["verdict"] = v
+    log("STMOM VERDICT", v, "| random", OUTS["random_same_bucket_test"], "| corr", OUTS["monthly_corr_with_dip_bot"])
+    OUTF = "/tmp/us_stmom_turnover_dry.json" if DRY else "data/us_stmom_turnover.json"
+    json.dump(OUTS, open(OUTF, "w"), indent=1, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else (bool(o) if isinstance(o, np.bool_) else str(o)))
+    log("wrote", OUTF); sys.exit(0)
 OUTJ = {"note": "US value + quality on point-in-time S&P 500 (incl. delisted), SEC filings known at each date. Research only, not financial advice.",
         "rules": __doc__, "built": str(pd.Timestamp.today().date()), "dry_run": DRY}
 spy = pd.Series(Af[:, TI["SPY"]], index=dates)
