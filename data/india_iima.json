@@ -36,7 +36,7 @@
   "WML": "WML",
   "market_minus_rf": "MF",
   "RF": "RF",
-  "big_value": null,
+  "big_value": "Portfolios BV returns ()",
   "big_winners": null
  },
  "window": "2009-01 to 2025-12",
@@ -70,6 +70,12 @@
    "2009_latest": 6.3,
    "2009_2018": 7.0,
    "2019_latest": 5.3
+  },
+  "big value portfolio (long only)": {
+   "all_since_1993": 11.9,
+   "2009_latest": 21.6,
+   "2009_2018": 11.9,
+   "2019_latest": 29.6
   }
  },
  "our_basket_per_year_pct": {
@@ -158,10 +164,82 @@
   },
   "r2": 0.47
  },
+ "blends_basket_liquid_hide_with_big_value": {
+  "0% big value / 100% basket": {
+   "per_year": 17.2,
+   "worst_drop": -31.0,
+   "2009_2018": {
+    "per_year": 9.6,
+    "worst_drop": -21.6,
+    "return_per_unit_drop": 0.44
+   },
+   "2019_latest": {
+    "per_year": 23.4,
+    "worst_drop": -18.5,
+    "return_per_unit_drop": 1.26
+   }
+  },
+  "20% big value / 80% basket": {
+   "per_year": 18.7,
+   "worst_drop": -36.3,
+   "2009_2018": {
+    "per_year": 10.9,
+    "worst_drop": -20.3,
+    "return_per_unit_drop": 0.54
+   },
+   "2019_latest": {
+    "per_year": 25.0,
+    "worst_drop": -18.5,
+    "return_per_unit_drop": 1.35
+   }
+  },
+  "30% big value / 70% basket": {
+   "per_year": 19.3,
+   "worst_drop": -40.4,
+   "2009_2018": {
+    "per_year": 11.3,
+    "worst_drop": -21.4,
+    "return_per_unit_drop": 0.53
+   },
+   "2019_latest": {
+    "per_year": 25.7,
+    "worst_drop": -22.8,
+    "return_per_unit_drop": 1.13
+   }
+  },
+  "50% big value / 50% basket": {
+   "per_year": 20.1,
+   "worst_drop": -48.0,
+   "2009_2018": {
+    "per_year": 11.8,
+    "worst_drop": -23.7,
+    "return_per_unit_drop": 0.5
+   },
+   "2019_latest": {
+    "per_year": 26.9,
+    "worst_drop": -31.7,
+    "return_per_unit_drop": 0.85
+   }
+  },
+  "100% big value / 0% basket": {
+   "per_year": 20.4,
+   "worst_drop": -64.3,
+   "2009_2018": {
+    "per_year": 10.8,
+    "worst_drop": -35.8,
+    "return_per_unit_drop": 0.3
+   },
+   "2019_latest": {
+    "per_year": 28.3,
+    "worst_drop": -51.0,
+    "return_per_unit_drop": 0.55
+   }
+  }
+ },
  "verdict": {
   "hml_positive_both_halves": true,
   "basket_hml_corr_below_0.2": false,
-  "blend_30pct_better_ratio_both_halves": null,
+  "blend_30pct_better_ratio_both_halves": false,
   "value_worth_buying_data_for": false
  }
 }
