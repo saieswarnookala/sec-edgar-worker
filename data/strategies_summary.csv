@@ -1,0 +1,105 @@
+file,title,market,status,status_label,date,result,verdict
+us_dip_v3_2_intraday_target5,Dip bot v3.2 = v3.0 + intraday dip buys every 15 min + 5% profit target (paper bot 12),US,LIVE,Live,2026-11-19,"30.3%/yr, worst -16.8% (5-minute replay 2016-2026); ~25%/yr without 2026; double costs 27.7%.",Live since Nov 25 2026 (Robinhood). Plan on 20-25%/yr.
+us_confidential_sleeve,Confidential momentum sleeve,US,LIVE,Live,2026-12-01,(kept confidential),Live with $200.
+us_dip_earnings_filter,Skip dips around earnings (live bot),US,LIVE,Live,2026-12-03,"Skip-earnings-dips alone: 31.2%/yr, worst -15.6% vs v3.2 30.5% / -16.8% (replay).",Live since Dec 3 (calendar + SEC check).
+in_momentum_bot13,"India momentum basket (paper bot 13, 'this month's 20')",India,KEEP,"Paper, keep",2026-11-20,"Realistic 2009-2026 (4 buy days, next-day fills, slippage, circuits, gold parking): 24.9%/yr, worst -34.6% with the Nifty-only filter.",Paper bot 13; moves to the strict crash filter at the January reshuffle.
+in_momentum_strict_filter,India momentum: strict crash filter (Nifty AND equal-weight 500 above 100-day),India,KEEP,"Paper, keep",2026-12-05,"Realistic 2009-2026: 29.7%/yr, worst -26.2% vs 24.9% / -34.6%; passed all 18 start days, 80/120/150-day versions, double costs and 300 random timings.","Paper bot 13 from the January reshuffle; hindsight risk, expect a few points over the old rule."
+us_earnings_drift,"Earnings drift, blend of 9 (paper bot 3, Alpaca $100k)",US,WATCH,Watching,2026-11-08,"~13%/yr before tax, worst -51%; out-of-sample 2004-2015 ok, faded since 2021.",Watch on paper.
+us_net_buybacks,Net buybacks (top 10 share shrinkers),US,WATCH,Watching,2026-11-12,"17.8%/yr vs SPY 13.9%, worst -43%; but one stock (WDC) added ~30 pts and it beat SPY in only 8 of 16 years.",Maybe later as a small sleeve.
+us_dip_short_interest_filter,Skip dips in heavily shorted stocks (paper bot 8),US,WATCH,Watching,2026-11-15,"Small, noisy gain on 2018-2026 only.",Watch on paper.
+us_dip_vol_sizing,Volatility-sized dip buys (paper bot 2),US,WATCH,Watching,2026-11-16,"16.1%/yr, worst -25% vs 14.9% / -26% (gain mostly 2008-09); 4 of 4 versions better.",Watch on paper.
+us_dip_tuned_etf,Tuned dip settings + ETF dips (paper bot 6),US,WATCH,Watching,2026-11-16,"Nov 15 combination test 1999-2026 (ideal fills): 20.9%/yr, worst -19%.",Watch on paper.
+us_dip_v3_1_drift2,Dip bot v3.1 = v3.0 + 2 earnings-drift slots (paper bot 11),US,WATCH,Watching,2026-11-20,"Adds ~0.5-1%/yr over v3.0 in 1999-2026 but the drift edge has faded since 2021 (v3.2 + 2 drift: 31.0% vs 30.5%, worse 2021-26).",Watch on paper; not adopted.
+us_dip_v3_0_lev2x,v3.0 with 1.5x / 2x leverage on dip stocks (2x ETF or margin),US,WATCH,Watching,2026-11-22,"1999-2026 realistic: 1x 16.6%/yr (worst -27%), 1.5x 20.2% (-34%), 2x 23.7% (-41%); margin costs ~same; 2x only in uptrends 19.7% (-41%). Return and drops scale together.",Watch: a 1.5x margin version is possible later (needs $2k+ margin equity); not before v3.0 is live.
+us_spy_2x_trend200_band2,2x S&P 500 with a 200-day trend filter (2% band),US,WATCH,Watching,2026-11-22,"SPY 1994-2026: 14.4%/yr, worst -42% vs SPY 10.4% / -55%. Robustness: 16 nearby settings 7.7-15.4% (median 12.5); 10% of random schedules beat it; works on Nasdaq/intl, fails on small caps/EM/Dow; helps in slow bears (2000-02, 2008), hurts in fast ones (2020 -40%, 2018 -27%); 21 of 23 start years beat SPY.",Watch: real but fragile; at most a small Roth sleeve.
+us_dip_v3_3_lite,v3.3-lite: skip earnings + sector-wide 1.5x,US,WATCH,Watching,2026-11-28,"31.6%/yr, worst -15.6% (replay).",Twin inside paper bot 19.
+us_dip_v3_3,Dip bot v3.3: strength sizing + skip earnings + sector-wide 1.5x (paper bot 19),US,WATCH,Watching,2026-11-30,"33.9%/yr, worst -16.9% (replay); long test 2013-2026 ~even with v3.2 (18.0 vs 17.8%); strength sizing alone deepens the worst drop to -19.7%.",Paper since Nov 30; decide late January.
+us_tbill_cash,Earn T-bill interest on idle cash,US,WATCH,Watching,2026-12-05,+0.2 pt/yr.,Switch on in Robinhood (to do).
+in_alpha50_bot14,"India Alpha 50, our version (paper bot 14)",India,WATCH,Watching,2026-11-22,"2009-2026 22.0%/yr, worst -47% (no trading costs); plan 17-20%; after tax barely above Nifty.",Watch on paper.
+in_nifty_gold_ratio,Nifty vs gold ratio rule,India,WATCH,Watching,2026-11-22,"2009-2026 15.3%/yr, worst -26% vs Nifty 14.1% / -38%; after tax 12.2% vs 13.3% (switching taxed yearly).",Better for tax-free money; maybe later.
+in_buyback_tenders,India buyback tender offers,India,WATCH,Watching,2026-12-05,Not tested yet (needs hand-collected NSE/BSE data).,Fits an India resident as a small shareholder.
+gl_bitcoin_10month_trend,Bitcoin 10-month trend,Global,WATCH,Watching,2026-11-20,"2014-2026 ~60%/yr vs hold 49%; worst -72% vs -83%; 2022 +2% vs -65%. Robust for crash protection, not for extra return (only 2.8% of random schedules beat it).",Maybe later: a 5% slice (10% max).
+us_clear_leader_v2,Clear Leader v2.0 (monthly ETF leader),US,TOOL,Tool,2026-11-04,"13.6%/yr, worst -43%.",Kept only to choose where idle dip money parks.
+us_quality_screener,Quality at a fair price screener,US,TOOL,Tool,2026-11-14,2013-2026 15.8%/yr vs SPY 14.0%; 9 of 11 nearby versions beat SPY.,Kept as the dashboard screener.
+us_fill_cost_tracking,Live fill-cost tracking,US,TOOL,Tool,2026-12-03,+0.03% round trip over 24 fills vs 0.16% assumed.,Verdict at 100 trades (~late January).
+us_live_audit,Live audit (decisions vs rules and replay),US,TOOL,Tool,2026-12-05,"Nov 19-Dec 5: every buy a real dip, no real misses, 15/16 sells on time.",Run monthly: node live-dip.mjs audit.
+us_dip_stress_test,"Stress test: beta, alpha, kill switch",US,REF,Reference,2026-11-20,"Beta 0.45, alpha ~17%/yr but ~0 in 2013-2019; kill switch set at -40%.",Reference (kill switch adopted).
+in_momentum_realistic,"India momentum: realistic version for a US person (rupee cash / T-bills, no PFIC funds)",India,REF,Reference,2026-12-04,"21.5%/yr, worst -35.6% (liquid parking) vs 24.9% with gold.",For your own money; an India resident can use gold.
+us_dip_live_robinhood,"Original live dip rules (Robinhood, Nov 9-23)",US,MERGED,Merged / replaced,2026-11-09,"1998-2026 realistic 14.9%/yr (ideal fills 22.0%), after tax ~11.9%, worst drop -25 to -28%. Live since Nov 2026 with ~$100; halts at -40% from peak.","Replaced by v3.0 (Nov 23), then v3.2 (Nov 25)."
+us_dip_drift_6_4_mix,6 dip slots + 4 earnings-drift slots (paper bot 7),US,MERGED,Merged / replaced,2026-11-11,"2004-2026 realistic 15.8%/yr (ideal 19.1%), after tax 12.3%, worst -24%; 45 nearby versions beat SPY.",Replaced by v3.1.
+us_dip_etf_sleeve,ETF dips in free slots (paper bot 5),US,MERGED,Merged / replaced,2026-11-14,"Combined 17.1%/yr, worst -22.4% vs 14.9% / -26.7%; better in both halves.",Merged into v3.0.
+us_dip_v3_0_etf_dips_bonds,Dip bot v3.0 = live rules + ETF dips + bonds when weak (paper bot 10),US,MERGED,Merged / replaced,2026-11-19,1999-2026 realistic 16.6%/yr vs 13.4% for live rules (same test); ideal 22.8 vs 18.5. Better in both halves and with doubled costs. Worst drop ~ -27%.,Was live Nov 23-25; replaced by v3.2.
+us_dip_bonds_parking,Bonds instead of cash when stocks are weak (paper bot 9),US,MERGED,Merged / replaced,2026-11-19,Adds ~0.5-1%/yr with the same worst drop.,Merged into v3.0.
+in_momentum_100day_filter,Momentum crash filter: 100-day vs 200-day,India,MERGED,Merged / replaced,2026-11-21,100-day 32.6% / -23.8 vs 200-day 30.6% / -37.5; 100-day wins in all split tests.,"Superseded by the strict filter (Nifty AND equal-weight top 500), Dec 5."
+us_rsi2_dip,RSI(2) dip,US,DROPPED,Dropped,2026-11-03,Below the dip strategy.,Dropped.
+us_intraday_orb,Opening-range breakout and intraday rules,US,DROPPED,Dropped,2026-11-08,ORB ~ -8%/yr even at zero cost; SPY momentum ~0% since May 2024.,Dropped.
+us_dip_stop_loss,Stop-losses / trailing stops,US,DROPPED,Dropped,2026-11-10,Cuts the winners; lower return.,Dropped.
+us_atr_swing,ATR swing trading,US,DROPPED,Dropped,2026-11-12,Loses; an earlier 134%/yr was a data artifact.,Dropped.
+us_short_selling,Short selling (all kinds),US,DROPPED,Dropped,2026-11-12,-4% to -25%/yr.,Dropped.
+us_options_buying,"Buying options (calls, protective puts)",US,DROPPED,Dropped,2026-11-12,-1% to -14%/yr.,Dropped.
+us_options_putwrite,Selling puts (Cboe PutWrite index),US,DROPPED,Dropped,2026-11-12,"8.6%/yr, -37% vs SPY 10.3%, -55% (1996-2026).",Dropped.
+us_future_leaders,Future leaders (let winners run momentum),US,DROPPED,Dropped,2026-11-12,Picked on 1998-2011 -> 12.8% in 2012-26 vs SPY 14.7%.,Dropped.
+us_intraday_rhythms,Single-stock intraday rhythms,US,DROPPED,Dropped,2026-11-14,Nothing beat costs.,Dropped.
+us_pattern_matching,Pattern matching / lookalikes,US,DROPPED,Dropped,2026-11-14,Nothing real.,Dropped.
+us_volatile_bounce,Volatile-stock bounce,US,DROPPED,Dropped,2026-11-14,Filters help a little; no tradable edge.,Dropped.
+us_dip_insider_filter,Insider buying as a dip filter,US,DROPPED,Dropped,2026-11-15,No gain.,Dropped.
+us_dip_52w_high_rank,Rank dips by distance from the 52-week high,US,DROPPED,Dropped,2026-11-15,14.4 vs 14.9%/yr (noise).,Dropped.
+us_dip_close_at_low_filter,Candles: dips that closed at the low,US,DROPPED,Dropped,2026-11-15,17.4 vs 17.1%/yr with a deeper worst drop.,Dropped.
+us_insider_clusters,Insider buying clusters,US,DROPPED,Dropped,2026-11-15,Failed unseen years (12.3% vs SPY 14.9% in 2016-26).,Dropped.
+us_index_changes,S&P 500 additions / removals,US,DROPPED,Dropped,2026-11-15,Joiners lag; removal bounce only worked 1999-2012.,Dropped.
+us_52w_high_momentum,52-week-high momentum,US,DROPPED,Dropped,2026-11-15,6-11%/yr vs SPY 9.2%.,Dropped.
+us_spinoffs,Spin-offs,US,DROPPED,Dropped,2026-11-15,Median -2.4% vs SPY; a few huge winners.,Dropped.
+us_chart_patterns,Chart patterns,US,DROPPED,Dropped,2026-11-15,~0 after costs.,Dropped.
+us_overnight_effect,Overnight-only SPY,US,DROPPED,Dropped,2026-11-16,9.9%/yr before costs; ~0 after 0.02%/side.,Dropped.
+us_pre_fomc,Pre-FOMC drift,US,DROPPED,Dropped,2026-11-16,Faded after 2011.,Dropped.
+us_13f_best_ideas,13F best ideas,US,DROPPED,Dropped,2026-11-16,No edge after the 45-day filing lag.,Dropped.
+us_nr7_breakout,Crabel NR7 / NR4 breakout,US,DROPPED,Dropped,2026-11-17,All 12 versions lose.,Dropped.
+us_dip_sector_relative,Sector-relative dips,US,DROPPED,Dropped,2026-11-20,Worse than vs-SPY dips.,Dropped.
+us_dip_blend_spy_trend,Blend: SPY + dip bot + Faber trend sleeve,US,DROPPED,Dropped,2026-11-20,No mix beat the dip bot alone after tax.,Dropped.
+us_dip_same_day_sell5,Same-day sell at +5%,US,DROPPED,Dropped,2026-11-20,31.1%/yr but better in only 3 of 11 years.,Dropped.
+us_dip_slots_and_size,Slot count and dip size,US,DROPPED,Dropped,2026-11-20,"10 slots and a 10% dip are the peak; 3 slots 7.8%/yr, -57% worst.","Keep 10 slots, 10% dip."
+us_dip_wash_sale_cooldown,Wash-sale cooldown (no re-buy within 31 days of a loss),US,DROPPED,Dropped,2026-11-20,After tax unchanged (19.5% live-like).,Not needed.
+us_dip_news_proxies,"News proxies (gaps, 8-K filings, shocks)",US,DROPPED,Dropped,2026-11-20,All inside the random-skip range.,Keep all signals.
+us_dip_vix_gate,VIX gate on the dip bot,US,DROPPED,Dropped,2026-11-21,Did not fix the weak 2013-2019 stretch (best ~9.3%/yr).,Dropped.
+us_dip_managed_futures_slice,Managed-futures slice next to v3.0 (Roth),US,DROPPED,Dropped,2026-11-22,"Return falls in proportion (20.2 -> 17.2%/yr with 20% AQMIX since 2010), Sharpe +0.03. Next to SPY it helps a lot (worst -24 -> -13 to -16%).",Not beside the dip bot; maybe beside an SPY core.
+us_single_stock_2x_trend,2x single stocks (Oracle-style ETFs) with a trend filter,US,DROPPED,Dropped,2026-11-22,"Fair test (317 stocks from 2000): 2x + trend 4.8%/yr = 1x hold 4.8%, 43 stocks wiped out (-90%+); beat 1x hold in only 25% of stocks. Oracle since 2000: 2x trend -3.7%/yr vs hold 6.6%. Hindsight list looks great (39%) only because those stocks won. Real 2x ETFs did worse than the simulation (NVDL +830% vs +1,799% simulated).",Dropped.
+us_covered_call_etfs,"Covered-call ETFs (JEPI, QYLD)",US,DROPPED,Dropped,2026-11-22,"Since 2020: JEPI 10.2%, QYLD 8.5% vs SPY 15.5%.",Dropped.
+us_dip_v3_4_quality,v3.4: v3.3-lite + dip quality score,US,DROPPED,Dropped,2026-11-28,31.0-31.2%/yr; skipping the same share at random gave 30.1-31.3%.,Score adds nothing.
+us_dip_earnings_beat,Buy earnings-beat dips / skip misses,US,DROPPED,Dropped,2026-12-03,31.0% vs 31.8%; random placebos 29.9-32.7%.,Noise.
+us_dip_connors_filters,Connors RSI(2) / IBS / ConnorsRSI entry filters,US,DROPPED,Dropped,2026-12-04,Best (IBS < 0.3) 29.1% vs random skips 27.6-30.0%; none beat v3.2.,Noise.
+us_dip_next_day_limits,Next-day limit-price entries,US,DROPPED,Dropped,2026-12-04,25.7-26.8%/yr; only 6-24% of limits fill.,Worse.
+us_dip_afternoon_buys,Afternoon-only daytime buys,US,DROPPED,Dropped,2026-12-04,27.8-29.3%/yr vs 30.3%.,Worse.
+us_dip_smaller_dips,Smaller dips (3/5/7%) with +2/3/5% targets,US,DROPPED,Dropped,2026-12-05,7%: 20-21%/yr; 5%: 15-16%; 3%: 10-15%; double costs 0-15%. Random buy order worse still.,Deeper dips bounce harder; 10% stays.
+us_dip_overnight_only,"Overnight-only holds (buy 3:45, sell 9:35)",US,DROPPED,Dropped,2026-12-05,19.9%/yr; v3.2 buys + sell all at 9:35 26.1%; sell at 9:35 if up 30.6% but worse in 2016-2020.,Hold until the bounce.
+us_ath_breakout,All-time-high breakout,US,DROPPED,Dropped,2026-12-05,6.9-7.8%/yr vs random 7.2-7.9%.,No edge.
+us_credit_gate,Credit-spread (HY vs Treasury) risk gate,US,DROPPED,Dropped,2026-12-05,"Best 16.2%/yr, worst -20.3% but lagged 2013-2026 by 2.8 pts.",Not robust.
+us_trend_stack_daily,"Trend-following stacked 50% on the dip bot (home-made, daily test)",US,DROPPED,Dropped,2026-12-05,"16.6 -> 18.3%/yr, worst -27.3 -> -28.2% (1999-2026); real trend funds fall 17-27%, the home-made one 7%.",Too small.
+us_trend_stack_replay,Trend stacked 50% on the v3.2 replay (home-made),US,DROPPED,Dropped,2026-12-05,+0.7 pt after a 1% cost; Sharpe 1.55 -> 1.49; beat only 69% of random overlays.,Luck-sized.
+us_trend_stack_real_funds,Real managed-futures funds stacked 50% on v3.2,US,DROPPED,Dropped,2026-12-05,"2016-2026: AQMIX +0.8 pt, ASFYX -0.3 pt (worst -22.7%); DBMF +3.5 (2019+), KMLM +1.9 (2021+) only because 2022 is in their short history.","Insurance for 2022-type years, not extra return."
+us_value_quality,"US value + quality (cheap EBIT/TEV, high return on capital)",US,DROPPED,Dropped,2026-12-05,"Checked once on 2018-2026: 13.3%/yr vs SPY 14.9%, equal weight 12.9%; 65th percentile of random baskets. QVAL 11.5%.",Value lagged; no edge.
+us_short_term_momentum,Short-term momentum in high-turnover stocks (proper turnover),US,DROPPED,Dropped,2026-12-05,"2018-2026: 12.1%/yr vs equal weight 11.0%, SPY 14.1%; lost to equal weight even 2010-2017; 0.47 correlation with the dip bot.",No edge in the S&P 500 after costs.
+in_dip_bot,India dip bot (virtual Rs 10 lakh),India,DROPPED,Dropped,2026-11-18,14.0%/yr (worst -19.5%) = Nifty 14.5%; loses after tax.,Weak; paper only.
+in_intraday,India intraday (60-day test),India,DROPPED,Dropped,2026-11-19,No edge.,Dropped.
+in_momentum_weekly_reshuffle,Momentum: weekly reshuffle,India,DROPPED,Dropped,2026-11-21,Worse; worst drop -58.8%.,Dropped.
+in_momentum_stops_voltarget,"Momentum: stops, daily checks, vol targets",India,DROPPED,Dropped,2026-11-21,None helped.,Dropped.
+in_momentum_split_reshuffle,Momentum: split the reshuffle across days,India,DROPPED,Dropped,2026-11-21,"Averages day luck (26.7-29.2%), no smaller drops, double the orders.",Dropped.
+in_dual_momentum_nifty_gold_liquid,Nifty / gold / liquid switch,India,DROPPED,Dropped,2026-11-21,7.9%/yr.,Dropped.
+in_momentum_junk_filters,Momentum: junk filters,India,DROPPED,Dropped,2026-11-22,All within +-0.5 pt.,Dropped.
+in_momentum_slot_check,Momentum: per-stock check (12m > liquid and above own 200-day),India,DROPPED,Dropped,2026-11-22,+0.6 pt (27.3%); without the Nifty filter worst drop -45%.,Dropped.
+in_lowvol_basket,Low-volatility basket and blends,India,DROPPED,Dropped,2026-11-22,13-15.6%/yr (~Nifty); blends cost return without cutting drops.,Dropped.
+in_momentum_every2_3months,Momentum: reshuffle every 2 or 3 months (after tax),India,DROPPED,Dropped,2026-11-22,After tax 20.7-22.7% vs 22.6% monthly; quarterly = half the trading but worst drop -41%.,Dropped.
+in_momentum_let_winners_run,Momentum: let winners run (no trims),India,DROPPED,Dropped,2026-11-22,"+0-0.2 pt after tax, deeper drops.",Dropped.
+in_momentum_skip_month,Momentum score: skip the last month,India,DROPPED,Dropped,2026-11-22,21.7% vs 22.6% after tax (honest).,Dropped.
+in_momentum_6m_weight,Momentum score: more weight on 6 months,India,DROPPED,Dropped,2026-11-22,21.3% after tax.,Dropped.
+in_momentum_no_vol_divisor,Momentum score: no volatility divisor,India,DROPPED,Dropped,2026-11-22,20.0% after tax.,Dropped.
+in_momentum_residual,Momentum score: residual momentum,India,DROPPED,Dropped,2026-11-22,"19.6% after tax, worst drop -26% (smaller).",Dropped.
+in_momentum_clenow,Momentum score: Clenow 90-day slope x R-squared,India,DROPPED,Dropped,2026-11-22,14.8% after tax.,Dropped.
+in_momentum_smooth_trend,Momentum: smooth-trend filter (frog in the pan),India,DROPPED,Dropped,2026-11-22,"21.6% after tax, worst drop -27%.",Dropped.
+in_factor_rotation,Factor index rotation (Momentum / Alpha / Low Vol),India,DROPPED,Dropped,2026-11-22,Adds 0-1 pt over holding one; factors move together.,Dropped.
+in_size_switch,Large vs mid vs small switch,India,DROPPED,Dropped,2026-11-22,5-9%/yr.,Dropped.
+in_momentum_combination,"India momentum 'combination' (top 750, quarterly, score-weighted, breadth filter)",India,DROPPED,Dropped,2026-12-04,33.5%/yr but worst -41.6% (unlucky start day -53.5%).,Drops too deep.
+in_momentum_combo_strict,Combination + strict crash filter,India,DROPPED,Dropped,2026-12-05,"31.8%/yr, worst -28.2%; typical start-day worst drop -36% vs -30% for the strict filter alone; behind it in 2019-2026 (30.2 vs 33.1%).",+2 pts not worth the deeper drops.
+in_value_iima,India value vs momentum (IIMA factor data),India,DROPPED,Dropped,2026-12-05,"Value works (+2.1%/yr 2009-2018, +12.2% 2019-2025) but correlates 0.38 with the basket; a 30% value mix deepens the worst drop -31 -> -40%.",Don't buy India company data.
+gl_ether_trend,Ether trend rules,Global,DROPPED,Dropped,2026-11-20,Inconsistent.,Dropped.
+gl_usd_inr_timing,When to send USD -> INR,Global,DROPPED,Dropped,2026-11-22,Every rule within -0.25..0% of converting on the 1st (2004-2026); rupee weakened 3.2%/yr.,Send on schedule.
+gl_india_via_us_etfs,India via US-listed ETFs for the Roth (INDA / SMIN),Global,DROPPED,Dropped,2026-11-22,INDA 6.7%/yr vs SPY 13.4% (2013-2026); no rotation beat SPY.,Dropped.
