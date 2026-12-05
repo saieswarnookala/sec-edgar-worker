@@ -1,0 +1,827 @@
+{
+ "note": "Checking during the day (Nov 19 2026): sell when a dip bounces intraday, profit targets, lock-ins, and buying dips during the\nday instead of only at 3:45 pm. Research only, not financial advice.\nReplays 2016-2026 on Alpaca SIP 5-minute bars (9:30-16:00 ET) for every stock/ETF near a signal and every held position.\nBase = the live bot: decide with the 15:45 price, fill at the 15:45-15:50 bar's close; 0.05% per side (also 0.10%).\nExit variants (a stock must have been held at least 1 trading day; the normal 3:45 check always runs too):\n  CHECK n   - every n minutes (5/15/30): sell as soon as the price is above the 5-day average (4 prior closes + current price)\n  TARGET x  - every 5 minutes: sell as soon as the price is x% above the buy price (2/3/5%)\n  LOCK      - every 5 minutes: once above the 5-day average, sell if it falls back below it, or y% below the day's high since (1/2%)\nEntry variant: INTRADAY BUY - every 15 minutes from 10:00, buy a stock/ETF the moment it meets the dip rules (else wait for 3:45).\nA stock sold during the day frees its slot for that day's 3:45 buys. Idle money (Clear Leader / IEF / cash) uses daily closes.\nPrices: 5-minute raw bars scaled to the adjusted daily series with the stock's own move to its last bar of the day; minute data\nmore than 3% away from the S&P data's raw close is treated as bad and that day uses the daily close (counted).\nBars cached in R2 (alpaca/m5day/<YYYY-MM>.json.gz). DRY=1: fake intraday paths (no network): a code test only - fake paths pinned to the real close are NOT a fair null test\n(an intraday rule can 'see' noise around a known close); the real-data check is the PLACEBO version (sell at a random time).\nNov 19 final-run fixes: (a) idle money is valued at the time of day it is spent or comes back (the parked ETF's own 5-minute\nbars; IEF/SPY fallback), not at the close; (b) ETFs that dipped only during the day are included (Yahoo daily lows);\n(c) the stock list is a strict superset of every possible intraday dip: day's LOW vs SPY's day HIGH (no SPY-close shortcut);\n(d) half-days: the 3:45 decision moves to 15 minutes before the early close; (e) calendar-year returns for every version.",
+ "walk_forward": null,
+ "beat_info": null,
+ "connors_block_rates": {
+  "RSI(2) < 5": {
+   "dips_seen": 32294,
+   "blocked_pct": 83.5
+  },
+  "RSI(2) < 10": {
+   "dips_seen": 24984,
+   "blocked_pct": 63.2
+  },
+  "RSI(2) < 20": {
+   "dips_seen": 20221,
+   "blocked_pct": 36.8
+  },
+  "IBS < 0.2 (near the day's low)": {
+   "dips_seen": 21035,
+   "blocked_pct": 62.7
+  },
+  "IBS < 0.3": {
+   "dips_seen": 20208,
+   "blocked_pct": 53.8
+  },
+  "IBS < 0.5": {
+   "dips_seen": 18967,
+   "blocked_pct": 38.6
+  },
+  "RSI(2) < 10 and IBS < 0.3": {
+   "dips_seen": 26896,
+   "blocked_pct": 78.0
+  },
+  "ConnorsRSI < 15": {
+   "dips_seen": 30059,
+   "blocked_pct": 79.6
+  },
+  "ConnorsRSI < 25": {
+   "dips_seen": 21200,
+   "blocked_pct": 46.4
+  },
+  "2-day cumulative RSI(2) < 35": {
+   "dips_seen": 24398,
+   "blocked_pct": 57.1
+  },
+  "below the lower Bollinger band (20, 2)": {
+   "dips_seen": 35438,
+   "blocked_pct": 90.1
+  },
+  "3+ down days in a row": {
+   "dips_seen": 32213,
+   "blocked_pct": 82.1
+  },
+  "NOT near the day's low (IBS > 0.5) - opposite check": {
+   "dips_seen": 29797,
+   "blocked_pct": 77.3
+  },
+  "placebo 0.3/1": {
+   "dips_seen": 18185,
+   "blocked_pct": 30.7
+  },
+  "placebo 0.3/2": {
+   "dips_seen": 17983,
+   "blocked_pct": 29.6
+  },
+  "placebo 0.5/1": {
+   "dips_seen": 18646,
+   "blocked_pct": 50.8
+  },
+  "placebo 0.5/2": {
+   "dips_seen": 18659,
+   "blocked_pct": 50.0
+  },
+  "placebo 0.7/1": {
+   "dips_seen": 20847,
+   "blocked_pct": 70.3
+  },
+  "placebo 0.7/2": {
+   "dips_seen": 20357,
+   "blocked_pct": 69.9
+  }
+ },
+ "built": "2026-12-05",
+ "dry": null,
+ "period_start": "2016-01-04",
+ "fallbacks": [
+  6572,
+  85000
+ ],
+ "park_value_lookups": [
+  1509456,
+  0,
+  0
+ ],
+ "half_days": 0,
+ "fair_volume": true,
+ "fair_volume_stats": [
+  44725200,
+  38525162,
+  696384
+ ],
+ "alpaca_calls": 0,
+ "results": {
+  "LIVE v3.2": {
+   "per_year_pct": 30.3,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.76,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 21.8,
+   "2021-2026": 38.1,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.0,
+    "2019": 4.2,
+    "2020": 72.2,
+    "2021": 33.3,
+    "2022": 13.7,
+    "2023": 28.5,
+    "2024": 24.7,
+    "2025": 39.5,
+    "2026": 92.2
+   }
+  },
+  "v3.2 + only buy if RSI(2) < 5": {
+   "per_year_pct": 22.9,
+   "worst_drop_pct": -15.8,
+   "trades_per_month": 12.2,
+   "avg_trade_pct": 0.68,
+   "win_pct": 66,
+   "sold_during_day_per_month": 2.1,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 10.9,
+   "2016-2020": 16.5,
+   "2021-2026": 28.7,
+   "years": {
+    "2016": 12.8,
+    "2017": 22.2,
+    "2018": 7.3,
+    "2019": 6.3,
+    "2020": 36.2,
+    "2021": 30.4,
+    "2022": -3.5,
+    "2023": 26.3,
+    "2024": 25.9,
+    "2025": 43.2,
+    "2026": 51.2
+   }
+  },
+  "v3.2 + only buy if RSI(2) < 10": {
+   "per_year_pct": 25.9,
+   "worst_drop_pct": -16.3,
+   "trades_per_month": 14.5,
+   "avg_trade_pct": 0.73,
+   "win_pct": 65,
+   "sold_during_day_per_month": 2.8,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 12.7,
+   "2016-2020": 18.2,
+   "2021-2026": 32.9,
+   "years": {
+    "2016": 11.0,
+    "2017": 20.6,
+    "2018": 10.3,
+    "2019": 4.8,
+    "2020": 48.8,
+    "2021": 34.4,
+    "2022": 3.8,
+    "2023": 25.8,
+    "2024": 28.8,
+    "2025": 39.6,
+    "2026": 65.6
+   }
+  },
+  "v3.2 + only buy if RSI(2) < 20": {
+   "per_year_pct": 28.4,
+   "worst_drop_pct": -16.6,
+   "trades_per_month": 16.2,
+   "avg_trade_pct": 0.78,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.3,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.0,
+   "2016-2020": 19.6,
+   "2021-2026": 36.5,
+   "years": {
+    "2016": 10.8,
+    "2017": 20.3,
+    "2018": 9.7,
+    "2019": 4.8,
+    "2020": 59.8,
+    "2021": 39.3,
+    "2022": 10.0,
+    "2023": 28.7,
+    "2024": 26.7,
+    "2025": 38.7,
+    "2026": 76.3
+   }
+  },
+  "v3.2 + only buy if IBS < 0.2 (near the day's low)": {
+   "per_year_pct": 28.4,
+   "worst_drop_pct": -16.3,
+   "trades_per_month": 16.6,
+   "avg_trade_pct": 0.78,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.2,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.3,
+   "2016-2020": 20.7,
+   "2021-2026": 35.4,
+   "years": {
+    "2016": 11.2,
+    "2017": 19.6,
+    "2018": 11.0,
+    "2019": 5.0,
+    "2020": 64.9,
+    "2021": 35.7,
+    "2022": 9.1,
+    "2023": 27.8,
+    "2024": 30.8,
+    "2025": 36.7,
+    "2026": 72.4
+   }
+  },
+  "v3.2 + only buy if IBS < 0.3": {
+   "per_year_pct": 29.1,
+   "worst_drop_pct": -16.0,
+   "trades_per_month": 16.9,
+   "avg_trade_pct": 0.79,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.3,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.5,
+   "2016-2020": 21.7,
+   "2021-2026": 35.7,
+   "years": {
+    "2016": 11.8,
+    "2017": 20.6,
+    "2018": 11.4,
+    "2019": 5.4,
+    "2020": 68.6,
+    "2021": 37.2,
+    "2022": 8.9,
+    "2023": 27.4,
+    "2024": 30.8,
+    "2025": 36.0,
+    "2026": 74.2
+   }
+  },
+  "v3.2 + only buy if IBS < 0.5": {
+   "per_year_pct": 30.2,
+   "worst_drop_pct": -16.1,
+   "trades_per_month": 17.4,
+   "avg_trade_pct": 0.8,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.4,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.9,
+   "2016-2020": 22.1,
+   "2021-2026": 37.5,
+   "years": {
+    "2016": 11.5,
+    "2017": 20.3,
+    "2018": 10.6,
+    "2019": 5.9,
+    "2020": 72.8,
+    "2021": 35.5,
+    "2022": 12.9,
+    "2023": 27.7,
+    "2024": 28.3,
+    "2025": 36.5,
+    "2026": 86.2
+   }
+  },
+  "v3.2 + only buy if RSI(2) < 10 and IBS < 0.3": {
+   "per_year_pct": 27.3,
+   "worst_drop_pct": -15.4,
+   "trades_per_month": 14.0,
+   "avg_trade_pct": 0.81,
+   "win_pct": 66,
+   "sold_during_day_per_month": 2.7,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 12.3,
+   "2016-2020": 18.7,
+   "2021-2026": 35.1,
+   "years": {
+    "2016": 11.4,
+    "2017": 20.8,
+    "2018": 12.4,
+    "2019": 6.7,
+    "2020": 45.9,
+    "2021": 35.2,
+    "2022": 4.0,
+    "2023": 25.6,
+    "2024": 30.3,
+    "2025": 43.1,
+    "2026": 74.4
+   }
+  },
+  "v3.2 + only buy if ConnorsRSI < 15": {
+   "per_year_pct": 25.1,
+   "worst_drop_pct": -16.1,
+   "trades_per_month": 12.6,
+   "avg_trade_pct": 0.76,
+   "win_pct": 67,
+   "sold_during_day_per_month": 2.4,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 11.3,
+   "2016-2020": 17.3,
+   "2021-2026": 32.2,
+   "years": {
+    "2016": 8.6,
+    "2017": 21.2,
+    "2018": 8.9,
+    "2019": 5.9,
+    "2020": 46.3,
+    "2021": 27.8,
+    "2022": -1.8,
+    "2023": 21.9,
+    "2024": 29.9,
+    "2025": 45.8,
+    "2026": 74.5
+   }
+  },
+  "v3.2 + only buy if ConnorsRSI < 25": {
+   "per_year_pct": 27.4,
+   "worst_drop_pct": -16.6,
+   "trades_per_month": 15.7,
+   "avg_trade_pct": 0.74,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.2,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 13.9,
+   "2016-2020": 19.9,
+   "2021-2026": 34.1,
+   "years": {
+    "2016": 11.6,
+    "2017": 20.7,
+    "2018": 9.3,
+    "2019": 4.8,
+    "2020": 60.6,
+    "2021": 34.8,
+    "2022": 5.8,
+    "2023": 27.5,
+    "2024": 27.7,
+    "2025": 41.7,
+    "2026": 67.4
+   }
+  },
+  "v3.2 + only buy if 2-day cumulative RSI(2) < 35": {
+   "per_year_pct": 27.0,
+   "worst_drop_pct": -15.4,
+   "trades_per_month": 14.7,
+   "avg_trade_pct": 0.77,
+   "win_pct": 66,
+   "sold_during_day_per_month": 2.7,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 12.7,
+   "2016-2020": 19.0,
+   "2021-2026": 34.3,
+   "years": {
+    "2016": 10.1,
+    "2017": 22.8,
+    "2018": 10.6,
+    "2019": 5.2,
+    "2020": 51.7,
+    "2021": 38.5,
+    "2022": 9.8,
+    "2023": 27.2,
+    "2024": 24.9,
+    "2025": 39.9,
+    "2026": 63.9
+   }
+  },
+  "v3.2 + only buy if below the lower Bollinger band (20, 2)": {
+   "per_year_pct": 24.2,
+   "worst_drop_pct": -15.8,
+   "trades_per_month": 11.7,
+   "avg_trade_pct": 0.72,
+   "win_pct": 67,
+   "sold_during_day_per_month": 2.0,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 10.7,
+   "2016-2020": 16.0,
+   "2021-2026": 31.7,
+   "years": {
+    "2016": 8.4,
+    "2017": 21.4,
+    "2018": 10.3,
+    "2019": 4.5,
+    "2020": 38.5,
+    "2021": 41.3,
+    "2022": -5.1,
+    "2023": 26.1,
+    "2024": 35.2,
+    "2025": 36.9,
+    "2026": 58.1
+   }
+  },
+  "v3.2 + only buy if 3+ down days in a row": {
+   "per_year_pct": 23.5,
+   "worst_drop_pct": -15.5,
+   "trades_per_month": 12.0,
+   "avg_trade_pct": 0.71,
+   "win_pct": 67,
+   "sold_during_day_per_month": 2.0,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 10.8,
+   "2016-2020": 18.5,
+   "2021-2026": 28.0,
+   "years": {
+    "2016": 13.0,
+    "2017": 21.2,
+    "2018": 9.1,
+    "2019": 4.4,
+    "2020": 49.5,
+    "2021": 29.3,
+    "2022": -4.6,
+    "2023": 25.1,
+    "2024": 25.9,
+    "2025": 33.5,
+    "2026": 61.8
+   }
+  },
+  "v3.2 + only buy if NOT near the day's low (IBS > 0.5) - opposite check": {
+   "per_year_pct": 26.4,
+   "worst_drop_pct": -15.5,
+   "trades_per_month": 14.4,
+   "avg_trade_pct": 0.7,
+   "win_pct": 67,
+   "sold_during_day_per_month": 2.2,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 12.0,
+   "2016-2020": 17.0,
+   "2021-2026": 35.1,
+   "years": {
+    "2016": 7.1,
+    "2017": 20.9,
+    "2018": 5.8,
+    "2019": 3.5,
+    "2020": 54.8,
+    "2021": 23.3,
+    "2022": 4.7,
+    "2023": 24.5,
+    "2024": 22.9,
+    "2025": 44.2,
+    "2026": 101.2
+   }
+  },
+  "v3.2 + rank by RSI(2), lowest first": {
+   "per_year_pct": 29.1,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.72,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.5,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.0,
+   "2016-2020": 21.6,
+   "2021-2026": 35.8,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.0,
+    "2019": 4.2,
+    "2020": 70.8,
+    "2021": 31.6,
+    "2022": 15.2,
+    "2023": 28.4,
+    "2024": 24.5,
+    "2025": 40.4,
+    "2026": 74.1
+   }
+  },
+  "v3.2 + rank by IBS, lowest first": {
+   "per_year_pct": 29.2,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.7,
+   "avg_trade_pct": 0.72,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.0,
+   "2016-2020": 21.8,
+   "2021-2026": 36.0,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.0,
+    "2019": 4.2,
+    "2020": 72.2,
+    "2021": 31.7,
+    "2022": 14.6,
+    "2023": 28.1,
+    "2024": 25.8,
+    "2025": 40.1,
+    "2026": 74.8
+   }
+  },
+  "v3.2 + rank by ConnorsRSI, lowest first": {
+   "per_year_pct": 29.7,
+   "worst_drop_pct": -16.8,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.74,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 21.8,
+   "2021-2026": 37.0,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.3,
+    "2018": 12.0,
+    "2019": 4.2,
+    "2020": 71.6,
+    "2021": 31.4,
+    "2022": 14.3,
+    "2023": 28.4,
+    "2024": 25.2,
+    "2025": 40.5,
+    "2026": 83.4
+   }
+  },
+  "PLACEBO: skip 30% of dips at random (seed 1)": {
+   "per_year_pct": 30.0,
+   "worst_drop_pct": -16.6,
+   "trades_per_month": 17.9,
+   "avg_trade_pct": 0.77,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.4,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 20.8,
+   "2021-2026": 38.5,
+   "years": {
+    "2016": 10.9,
+    "2017": 20.9,
+    "2018": 10.3,
+    "2019": 4.1,
+    "2020": 66.9,
+    "2021": 32.7,
+    "2022": 11.6,
+    "2023": 30.6,
+    "2024": 23.3,
+    "2025": 43.2,
+    "2026": 94.0
+   }
+  },
+  "PLACEBO: skip 30% of dips at random (seed 2)": {
+   "per_year_pct": 29.9,
+   "worst_drop_pct": -17.3,
+   "trades_per_month": 18.0,
+   "avg_trade_pct": 0.78,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.5,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.0,
+   "2016-2020": 22.2,
+   "2021-2026": 37.0,
+   "years": {
+    "2016": 9.2,
+    "2017": 20.3,
+    "2018": 11.4,
+    "2019": 6.7,
+    "2020": 74.2,
+    "2021": 31.2,
+    "2022": 11.4,
+    "2023": 27.7,
+    "2024": 24.5,
+    "2025": 41.4,
+    "2026": 89.3
+   }
+  },
+  "PLACEBO: skip 50% of dips at random (seed 1)": {
+   "per_year_pct": 28.8,
+   "worst_drop_pct": -16.9,
+   "trades_per_month": 17.3,
+   "avg_trade_pct": 0.74,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.3,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.7,
+   "2016-2020": 20.5,
+   "2021-2026": 36.3,
+   "years": {
+    "2016": 11.7,
+    "2017": 20.2,
+    "2018": 10.2,
+    "2019": 3.4,
+    "2020": 66.2,
+    "2021": 31.8,
+    "2022": 13.3,
+    "2023": 25.4,
+    "2024": 27.7,
+    "2025": 41.0,
+    "2026": 79.5
+   }
+  },
+  "PLACEBO: skip 50% of dips at random (seed 2)": {
+   "per_year_pct": 28.9,
+   "worst_drop_pct": -16.5,
+   "trades_per_month": 17.2,
+   "avg_trade_pct": 0.75,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.3,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.7,
+   "2016-2020": 20.6,
+   "2021-2026": 36.5,
+   "years": {
+    "2016": 9.0,
+    "2017": 20.9,
+    "2018": 13.0,
+    "2019": 4.5,
+    "2020": 63.5,
+    "2021": 26.3,
+    "2022": 11.6,
+    "2023": 24.1,
+    "2024": 28.4,
+    "2025": 42.1,
+    "2026": 91.4
+   }
+  },
+  "PLACEBO: skip 70% of dips at random (seed 1)": {
+   "per_year_pct": 28.8,
+   "worst_drop_pct": -16.7,
+   "trades_per_month": 16.3,
+   "avg_trade_pct": 0.78,
+   "win_pct": 67,
+   "sold_during_day_per_month": 2.9,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.5,
+   "2016-2020": 21.3,
+   "2021-2026": 35.7,
+   "years": {
+    "2016": 13.7,
+    "2017": 22.0,
+    "2018": 10.0,
+    "2019": 3.9,
+    "2020": 65.4,
+    "2021": 34.6,
+    "2022": 13.4,
+    "2023": 25.9,
+    "2024": 24.6,
+    "2025": 47.0,
+    "2026": 67.6
+   }
+  },
+  "PLACEBO: skip 70% of dips at random (seed 2)": {
+   "per_year_pct": 27.6,
+   "worst_drop_pct": -15.8,
+   "trades_per_month": 16.3,
+   "avg_trade_pct": 0.72,
+   "win_pct": 67,
+   "sold_during_day_per_month": 3.1,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.6,
+   "2016-2020": 19.4,
+   "2021-2026": 35.0,
+   "years": {
+    "2016": 6.8,
+    "2017": 20.4,
+    "2018": 10.9,
+    "2019": 4.6,
+    "2020": 62.9,
+    "2021": 30.0,
+    "2022": 6.0,
+    "2023": 23.9,
+    "2024": 24.9,
+    "2025": 43.2,
+    "2026": 87.1
+   }
+  },
+  "LIVE v3.2 | 2x costs": {
+   "per_year_pct": 27.7,
+   "worst_drop_pct": -17.1,
+   "trades_per_month": 18.6,
+   "avg_trade_pct": 0.67,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.6,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 15.1,
+   "2016-2020": 20.3,
+   "2021-2026": 34.4,
+   "years": {
+    "2016": 9.8,
+    "2017": 19.7,
+    "2018": 10.7,
+    "2019": 3.3,
+    "2020": 67.7,
+    "2021": 29.3,
+    "2022": 11.7,
+    "2023": 26.8,
+    "2024": 22.2,
+    "2025": 35.9,
+    "2026": 83.4
+   }
+  },
+  "v3.2 + RSI(2) < 10 | 2x costs": {
+   "per_year_pct": 24.0,
+   "worst_drop_pct": -16.5,
+   "trades_per_month": 14.5,
+   "avg_trade_pct": 0.65,
+   "win_pct": 65,
+   "sold_during_day_per_month": 2.8,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 12.7,
+   "2016-2020": 17.1,
+   "2021-2026": 30.2,
+   "years": {
+    "2016": 10.1,
+    "2017": 20.0,
+    "2018": 9.2,
+    "2019": 4.0,
+    "2020": 46.5,
+    "2021": 31.2,
+    "2022": 2.5,
+    "2023": 24.4,
+    "2024": 26.7,
+    "2025": 36.8,
+    "2026": 60.1
+   }
+  },
+  "v3.2 + IBS < 0.3 | 2x costs": {
+   "per_year_pct": 26.7,
+   "worst_drop_pct": -16.2,
+   "trades_per_month": 16.9,
+   "avg_trade_pct": 0.7,
+   "win_pct": 66,
+   "sold_during_day_per_month": 3.3,
+   "same_day_sells_per_month": 0.0,
+   "bought_during_day_per_month": 14.5,
+   "2016-2020": 20.4,
+   "2021-2026": 32.5,
+   "years": {
+    "2016": 10.8,
+    "2017": 19.9,
+    "2018": 10.1,
+    "2019": 4.6,
+    "2020": 64.9,
+    "2021": 33.3,
+    "2022": 7.3,
+    "2023": 25.8,
+    "2024": 28.3,
+    "2025": 32.9,
+    "2026": 67.1
+   }
+  },
+  "YEARS: v3.2 + only buy if RSI(2) < 10 minus base": {
+   "by_year": {
+    "2016": 0.1,
+    "2017": 0.3,
+    "2018": -1.7,
+    "2019": 0.6,
+    "2020": -23.4,
+    "2021": 1.1,
+    "2022": -9.9,
+    "2023": -2.7,
+    "2024": 4.1,
+    "2025": 0.1,
+    "2026": -26.6
+   },
+   "years_better": 6.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 65
+  },
+  "YEARS: v3.2 + only buy if IBS < 0.3 minus base": {
+   "by_year": {
+    "2016": 0.9,
+    "2017": 0.3,
+    "2018": -0.6,
+    "2019": 1.2,
+    "2020": -3.6,
+    "2021": 3.9,
+    "2022": -4.8,
+    "2023": -1.1,
+    "2024": 6.1,
+    "2025": -3.5,
+    "2026": -18.0
+   },
+   "years_better": 5.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 49
+  },
+  "YEARS: v3.2 + only buy if ConnorsRSI < 25 minus base": {
+   "by_year": {
+    "2016": 0.7,
+    "2017": 0.4,
+    "2018": -2.7,
+    "2019": 0.6,
+    "2020": -11.6,
+    "2021": 1.5,
+    "2022": -7.9,
+    "2023": -1.0,
+    "2024": 3.0,
+    "2025": 2.2,
+    "2026": -24.8
+   },
+   "years_better": 6.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 36
+  },
+  "YEARS: v3.2 + IBS < 0.3 | 2x costs minus base": {
+   "by_year": {
+    "2016": 1.0,
+    "2017": 0.2,
+    "2018": -0.6,
+    "2019": 1.3,
+    "2020": -2.8,
+    "2021": 4.0,
+    "2022": -4.4,
+    "2023": -1.0,
+    "2024": 6.1,
+    "2025": -3.0,
+    "2026": -16.3
+   },
+   "years_better": 5.0,
+   "years": 11,
+   "best_year_share_of_gain_pct": 48
+  }
+ }
+}
