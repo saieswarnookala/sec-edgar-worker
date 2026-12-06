@@ -1,0 +1,560 @@
+{
+ "bhav": {
+  "1994-11-14": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 94,
+   "eq": 94,
+   "parsed": 94,
+   "sample": [
+    {
+     "SYMBOL": "ACC",
+     "SERIES": "EQ",
+     "OPEN": 4250.0,
+     "HIGH": 4250.0,
+     "LOW": 4250.0,
+     "CLOSE": 4250.0,
+     "LAST": 4250.0,
+     "PREVCLOSE": 4250.0,
+     "TOTTRDQTY": 70,
+     "TOTTRDVAL": 297500.0,
+     "TIMESTAMP": "14-NOV-1994",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "APPLEIND",
+     "SERIES": "EQ",
+     "OPEN": 83.0,
+     "HIGH": 83.0,
+     "LOW": 83.0,
+     "CLOSE": 83.0,
+     "LAST": 83.0,
+     "PREVCLOSE": 88.5,
+     "TOTTRDQTY": 300,
+     "TOTTRDVAL": 24900.0,
+     "TIMESTAMP": "14-NOV-1994",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "1995-06-01": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 712,
+   "eq": 712,
+   "parsed": 712,
+   "sample": [
+    {
+     "SYMBOL": "20THCENFIN",
+     "SERIES": "EQ",
+     "OPEN": 88.0,
+     "HIGH": 88.0,
+     "LOW": 85.0,
+     "CLOSE": 85.0,
+     "LAST": 85.0,
+     "PREVCLOSE": 92.2,
+     "TOTTRDQTY": 250,
+     "TOTTRDVAL": 21850.0,
+     "TIMESTAMP": "1-JUN-1995",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "AARTIIND",
+     "SERIES": "EQ",
+     "OPEN": 75.0,
+     "HIGH": 75.0,
+     "LOW": 75.0,
+     "CLOSE": 75.0,
+     "LAST": 75.0,
+     "PREVCLOSE": 74.0,
+     "TOTTRDQTY": 200,
+     "TOTTRDVAL": 15000.0,
+     "TIMESTAMP": "1-JUN-1995",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "1998-06-01": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 1136,
+   "eq": 1103,
+   "parsed": 1098,
+   "sample": [
+    {
+     "SYMBOL": "20THCENFIN",
+     "SERIES": "EQ",
+     "OPEN": 16.55,
+     "HIGH": 16.7,
+     "LOW": 15.75,
+     "CLOSE": 15.85,
+     "LAST": 15.8,
+     "PREVCLOSE": 16.45,
+     "TOTTRDQTY": 4950,
+     "TOTTRDVAL": 80222.5,
+     "TIMESTAMP": "1-JUN-1998",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "AARTIDRUGS",
+     "SERIES": "EQ",
+     "OPEN": 20.5,
+     "HIGH": 21.5,
+     "LOW": 20.0,
+     "CLOSE": 20.1,
+     "LAST": 20.1,
+     "PREVCLOSE": 20.75,
+     "TOTTRDQTY": 10000,
+     "TOTTRDVAL": 209315.0,
+     "TIMESTAMP": "1-JUN-1998",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2000-01-03": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 1188,
+   "eq": 1156,
+   "parsed": 1114,
+   "sample": [
+    {
+     "SYMBOL": "21STCENMGM",
+     "SERIES": "EQ",
+     "OPEN": 20.0,
+     "HIGH": 24.6,
+     "LOW": 20.0,
+     "CLOSE": 24.55,
+     "LAST": 24.6,
+     "PREVCLOSE": 19.65,
+     "TOTTRDQTY": 54000,
+     "TOTTRDVAL": 1271385.0,
+     "TIMESTAMP": "3-JAN-2000",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "AARTIDRUGS",
+     "SERIES": "EQ",
+     "OPEN": 33.95,
+     "HIGH": 34.35,
+     "LOW": 32.05,
+     "CLOSE": 34.35,
+     "LAST": 34.35,
+     "PREVCLOSE": 31.8,
+     "TOTTRDQTY": 8800,
+     "TOTTRDVAL": 299230.0,
+     "TIMESTAMP": "3-JAN-2000",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2001-06-01": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 888,
+   "eq": 884,
+   "parsed": 874,
+   "sample": [
+    {
+     "SYMBOL": "AARTIDRUGS",
+     "SERIES": "EQ",
+     "OPEN": 21.0,
+     "HIGH": 21.9,
+     "LOW": 20.3,
+     "CLOSE": 20.6,
+     "LAST": 20.6,
+     "PREVCLOSE": 21.7,
+     "TOTTRDQTY": 4758,
+     "TOTTRDVAL": 100517.35,
+     "TIMESTAMP": "1-JUN-2001",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "AARTIIND",
+     "SERIES": "EQ",
+     "OPEN": 31.0,
+     "HIGH": 33.5,
+     "LOW": 31.0,
+     "CLOSE": 33.5,
+     "LAST": 33.5,
+     "PREVCLOSE": 32.1,
+     "TOTTRDQTY": 109,
+     "TOTTRDVAL": 3401.5,
+     "TIMESTAMP": "1-JUN-2001",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2003-01-02": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 731,
+   "eq": 724,
+   "parsed": 724,
+   "sample": [
+    {
+     "SYMBOL": "AARTIIND",
+     "SERIES": "EQ",
+     "OPEN": 63.05,
+     "HIGH": 65.0,
+     "LOW": 63.05,
+     "CLOSE": 64.45,
+     "LAST": 64.0,
+     "PREVCLOSE": 64.2,
+     "TOTTRDQTY": 1317,
+     "TOTTRDVAL": 84823.85,
+     "TIMESTAMP": "2-JAN-2003",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "ABANLLOYD",
+     "SERIES": "EQ",
+     "OPEN": 149.3,
+     "HIGH": 149.3,
+     "LOW": 146.2,
+     "CLOSE": 146.6,
+     "LAST": 147.0,
+     "PREVCLOSE": 148.7,
+     "TOTTRDQTY": 6054,
+     "TOTTRDVAL": 895715.95,
+     "TIMESTAMP": "2-JAN-2003",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2005-06-01": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 827,
+   "eq": 823,
+   "parsed": 823,
+   "sample": [
+    {
+     "SYMBOL": "3IINFOTECH",
+     "SERIES": "EQ",
+     "OPEN": 95.5,
+     "HIGH": 97.4,
+     "LOW": 95.35,
+     "CLOSE": 95.9,
+     "LAST": 95.8,
+     "PREVCLOSE": 95.25,
+     "TOTTRDQTY": 167369,
+     "TOTTRDVAL": 16077807.9,
+     "TIMESTAMP": "1-JUN-2005",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "3MINDIA",
+     "SERIES": "EQ",
+     "OPEN": 681.0,
+     "HIGH": 702.0,
+     "LOW": 681.0,
+     "CLOSE": 698.3,
+     "LAST": 697.0,
+     "PREVCLOSE": 707.2,
+     "TOTTRDQTY": 439,
+     "TOTTRDVAL": 305673.5,
+     "TIMESTAMP": "1-JUN-2005",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2006-01-02": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 876,
+   "eq": 872,
+   "parsed": 872,
+   "sample": [
+    {
+     "SYMBOL": "3IINFOTECH",
+     "SERIES": "EQ",
+     "OPEN": 191.95,
+     "HIGH": 200.95,
+     "LOW": 191.8,
+     "CLOSE": 194.95,
+     "LAST": 194.55,
+     "PREVCLOSE": 191.25,
+     "TOTTRDQTY": 1916139,
+     "TOTTRDVAL": 377220026.5,
+     "TIMESTAMP": "2-JAN-2006",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "3MINDIA",
+     "SERIES": "EQ",
+     "OPEN": 862.0,
+     "HIGH": 865.0,
+     "LOW": 851.0,
+     "CLOSE": 857.7,
+     "LAST": 865.0,
+     "PREVCLOSE": 856.5,
+     "TOTTRDQTY": 200,
+     "TOTTRDVAL": 171462.25,
+     "TIMESTAMP": "2-JAN-2006",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2007-06-01": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 1111,
+   "eq": 1101,
+   "parsed": 1101,
+   "sample": [
+    {
+     "SYMBOL": "3IINFOTECH",
+     "SERIES": "EQ",
+     "OPEN": 311.1,
+     "HIGH": 316.9,
+     "LOW": 307.1,
+     "CLOSE": 310.75,
+     "LAST": 311.35,
+     "PREVCLOSE": 310.1,
+     "TOTTRDQTY": 725933,
+     "TOTTRDVAL": 226847092.35,
+     "TIMESTAMP": "1-JUN-2007",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "3MINDIA",
+     "SERIES": "EQ",
+     "OPEN": 1989.0,
+     "HIGH": 1989.0,
+     "LOW": 1890.0,
+     "CLOSE": 1905.15,
+     "LAST": 1915.0,
+     "PREVCLOSE": 1924.35,
+     "TOTTRDQTY": 523,
+     "TOTTRDVAL": 1007802.75,
+     "TIMESTAMP": "1-JUN-2007",
+     "Unnamed: 11": NaN
+    }
+   ]
+  },
+  "2007-09-03": {
+   "ok": true,
+   "cols": [
+    "SYMBOL",
+    "SERIES",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "LAST",
+    "PREVCLOSE",
+    "TOTTRDQTY",
+    "TOTTRDVAL",
+    "TIMESTAMP",
+    "Unnamed: 11"
+   ],
+   "rows": 1160,
+   "eq": 1147,
+   "parsed": 1147,
+   "sample": [
+    {
+     "SYMBOL": "3IINFOTECH",
+     "SERIES": "EQ",
+     "OPEN": 148.0,
+     "HIGH": 153.0,
+     "LOW": 146.75,
+     "CLOSE": 149.4,
+     "LAST": 149.5,
+     "PREVCLOSE": 147.25,
+     "TOTTRDQTY": 1020981,
+     "TOTTRDVAL": 153369195.5,
+     "TIMESTAMP": "3-SEP-2007",
+     "Unnamed: 11": NaN
+    },
+    {
+     "SYMBOL": "3MINDIA",
+     "SERIES": "EQ",
+     "OPEN": 1780.0,
+     "HIGH": 1780.0,
+     "LOW": 1735.0,
+     "CLOSE": 1736.5,
+     "LAST": 1735.0,
+     "PREVCLOSE": 1734.85,
+     "TOTTRDQTY": 1787,
+     "TOTTRDVAL": 3120705.95,
+     "TIMESTAMP": "3-SEP-2007",
+     "Unnamed: 11": NaN
+    }
+   ]
+  }
+ },
+ "yahoo_first_day": {
+  "^NSEI": [
+   "2007-09-17",
+   4714
+  ],
+  "^BSESN": [
+   "1997-07-01",
+   7249
+  ],
+  "^CRSLDX": [
+   "2005-09-26",
+   5211
+  ],
+  "NIFTYBEES.NS": [
+   "2009-01-02",
+   4417
+  ],
+  "GOLDBEES.NS": [
+   "2009-01-02",
+   4416
+  ],
+  "GC=F": [
+   "2000-08-30",
+   6592
+  ],
+  "INR=X": [
+   "2003-12-01",
+   5969
+  ]
+ },
+ "other": {
+  "nse_index_close_2005": {
+   "ok": false,
+   "bytes": 0,
+   "head": "",
+   "lines": 0
+  },
+  "nse_index_close_2008": {
+   "ok": false,
+   "bytes": 0,
+   "head": "",
+   "lines": 0
+  },
+  "fred_usdinr": {
+   "ok": false,
+   "bytes": 0,
+   "head": "",
+   "lines": 0
+  },
+  "fred_gold_lbma": {
+   "ok": false,
+   "bytes": 0,
+   "head": "",
+   "lines": 0
+  }
+ }
+}
