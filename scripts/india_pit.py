@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1189,7 +1189,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1342,6 +1342,90 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+        if MODE == "etffilter":
+            # Dec 6 2026: the crash filter on ONE fund, for accounts too small for the 20-stock basket. Funds:
+            #  (a) Nifty 50 ETF = index daily moves (Sensex before 2007-09-17) + ~1.3%/yr dividends - 0.05%/yr fee;
+            #  (b) momentum-index fund (proxy for Nifty200 Momentum 30): top 30 of the 200 most-traded stocks by (6m+12m)/vol, equal weight,
+            #      re-picked every 6 months, trading costs in, - 0.4%/yr fee.
+            # Filter checked monthly on the previous close, switch next day, 0.25% per switch: none (buy & hold), Nifty-only 100-day, strict
+            # (Nifty AND equal-weight 500 above 100-day). 1 check a month (1st trading day) or 4 (days 1/6/11/16, a quarter of the money each).
+            # Out of stocks: GOLDBEES if gold is above its 100-day average, else the liquid fund.
+            # Rules fixed BEFORE running - the filter is worth using on a fund if, 1998-2026 (4 checks):
+            #  (1) worst drop at least 15 pts smaller than buy & hold; (2) per year no more than 2 pts below buy & hold;
+            #  (3) in BOTH 1998-2008 and 2009-2026, per year no more than 3 pts below buy & hold;
+            #  (4) return / worst-drop beats 90% of 200 random in/out timings with the same share of time invested.
+            hrv = HID["gold if trending, else liquid (today)"]
+            def wst(curve, a, b):
+                c = pd.Series(curve, index=dates); q = c[(c.index >= a) & (c.index <= b)]
+                if len(q) < 20: return {"per_year": float("nan"), "worst_drop": float("nan"), "total_pct": float("nan")}
+                yrs = len(q) / 248; return {"per_year": round(100 * ((q.iloc[-1] / q.iloc[0]) ** (1 / yrs) - 1), 1), "worst_drop": round(100 * float((q / q.cummax() - 1).min()), 1), "total_pct": round(100 * (q.iloc[-1] / q.iloc[0] - 1), 1)}
+            WE = {"1998-2026": ("1998-01-01", "2100-01-01"), "1998-2008": ("1998-01-01", "2008-12-31"), "2009-2026": ("2009-01-01", "2100-01-01"), "2008 calendar year": ("2008-01-01", "2008-12-31"),
+                  "2000-2003 tech bust": ("2000-01-01", "2003-04-30"), "2020 covid crash (Feb-Mar)": ("2020-02-01", "2020-03-31")}
+            def etf_curve(ra, filt, days, cost=0.0025):
+                parts = []
+                for k in days:
+                    P = plan(k, 1, 1); state = True; eq = 1.0; cur = np.ones(D); sw = 0; ins = []
+                    for t in range(START, D):
+                        eq *= 1 + (ra[t] if state else hrv[t])
+                        if filt is not None and t in P:
+                            s_ = P[t]; new = fstate(filt, s_ + 1 if t > s_ else s_)
+                            if new != state: eq *= 1 - cost; sw += 1; state = new
+                            ins.append(state)
+                        cur[t] = eq
+                    parts.append((cur, sw, float(np.mean(ins)) if ins else 1.0))
+                yrs = (D - START) / 248
+                return sum(c for c, _, _ in parts) / len(parts), round(float(np.mean([s for _, s, _ in parts])) / yrs, 2), round(float(np.mean([i for _, _, i in parts])), 3)
+            MEM[200] = members(200)
+            cm, _ = sleeve(1, 1, {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0)})
+            ra_mom = np.r_[0.0, cm[1:] / cm[:-1] - 1] - 0.004 / 248; ra_mom[:START + 1] = 0.0
+            ra_nif = nr + dv - 0.0005 / 248
+            FUNDS = {"Nifty 50 ETF": ra_nif, "Momentum-index fund (proxy)": ra_mom}
+            FILTS = {"buy and hold": None, "Nifty-only filter": ("nifty", 100), "strict filter": ("nifty+ew", 100)}
+            R_ = {}
+            for fn, ra in FUNDS.items():
+                R_[fn] = {}
+                for ftn, fl in FILTS.items():
+                    for dn, dd_ in (("4 checks a month", (1, 6, 11, 16)), ("1 check a month", (1,))):
+                        if fl is None and dn == "1 check a month": continue
+                        c, sw, ins = etf_curve(ra, fl, dd_); s_, _ = sharpe(c)
+                        nm = ftn if fl is None else f"{ftn}, {dn}"
+                        R_[fn][nm] = {"windows": {k: wst(c, a, b) for k, (a, b) in WE.items()}, "sharpe": round(s_, 2), "switches_per_year": sw, "share_invested": ins}
+                        print("ETF", fn, "|", nm, json.dumps(R_[fn][nm]["windows"]["1998-2026"]), "sharpe", round(s_, 2), "switches/yr", sw, "invested", ins, flush=True)
+            OUT["results"] = R_
+            mids = sorted(set(MI.tolist())); rng_ = np.random.default_rng(21); V = {}
+            for fn, ra in FUNDS.items():
+                st = R_[fn]["strict filter, 4 checks a month"]; bh = R_[fn]["buy and hold"]; p_in = st["share_invested"]; pl = []
+                for i in range(200 if not DRY else 5):
+                    RS[3000 + i] = np.array([True] * (max(mids) + 1)); RS[3000 + i][mids] = rng_.random(len(mids)) < p_in
+                    c, _, _ = etf_curve(ra, ("rand", 3000 + i), (1, 6, 11, 16)); w_ = wst(c, *WE["1998-2026"]); pl.append(w_["per_year"] / max(abs(w_["worst_drop"]), 0.1))
+                a_, b_ = st["windows"], bh["windows"]; r_ = a_["1998-2026"]["per_year"] / max(abs(a_["1998-2026"]["worst_drop"]), 0.1)
+                v = {"1_drop_15pts_smaller": bool(a_["1998-2026"]["worst_drop"] - b_["1998-2026"]["worst_drop"] >= 15),
+                     "2_per_year_within_2pts": bool(a_["1998-2026"]["per_year"] >= b_["1998-2026"]["per_year"] - 2),
+                     "3_both_halves_within_3pts": bool(all(a_[h]["per_year"] >= b_[h]["per_year"] - 3 for h in ("1998-2008", "2009-2026"))),
+                     "4_beats_90pct_random_timings": bool(np.mean(np.array(pl) < r_) >= 0.9)}
+                v["worth_using"] = all(v.values()); v["random_beaten_pct"] = round(100 * float(np.mean(np.array(pl) < r_)), 1); V[fn] = v
+                print("ETF VERDICT", fn, v, flush=True)
+            OUT["verdict_strict_4_checks"] = V
+            # sanity: the real Nifty200 Momentum 30 index / ETFs on Yahoo, if any, vs our proxy
+            chk = {}
+            for q in ("Nifty200 Momentum 30", "Momentum 30 ETF", "Nifty 500 Momentum 50"):
+                try:
+                    j = json.loads(get("https://query2.finance.yahoo.com/v1/finance/search?q=" + urllib.parse.quote(q) + "&quotesCount=10&newsCount=0", tries=2))
+                    for qq in j.get("quotes", []):
+                        sym = qq.get("symbol", "")
+                        if sym in chk or not (sym.endswith(".NS") or sym.startswith("^")): continue
+                        try:
+                            ys = yahoo_live(sym, "2000-01-01"); r_y = ys.pct_change().dropna(); pm = pd.Series(ra_mom, index=dates).reindex(r_y.index).dropna(); r_y = r_y.reindex(pm.index)
+                            chk[sym] = {"name": qq.get("longname") or qq.get("shortname"), "first_day": str(ys.index[0].date()), "days": len(ys),
+                                        "corr_with_proxy": round(float(np.corrcoef(r_y.values, pm.values)[0, 1]), 2) if len(pm) > 60 else None,
+                                        "per_year_real": round(100 * float((1 + r_y).prod() ** (248 / max(len(r_y), 1)) - 1), 1) if len(r_y) > 60 else None,
+                                        "per_year_proxy_same_days": round(100 * float((1 + pm).prod() ** (248 / max(len(pm), 1)) - 1), 1) if len(pm) > 60 else None}
+                        except Exception as e: chk[sym] = {"error": str(e)[:80]}
+                except Exception as e: chk[q] = {"search_error": str(e)[:80]}
+            OUT["real_momentum_index_check"] = chk; print("ETF REAL CHECK", json.dumps(chk)[:1500], flush=True)
+            OUT["rules"] = "Fixed before running: the filter is worth using on a fund if, over 1998-2026 with 4 checks a month, its worst drop is at least 15 pts smaller than buy & hold, its per-year return is no more than 2 pts below, it is no more than 3 pts below in BOTH 1998-2008 and 2009-2026, and its return/worst-drop beats 90% of 200 random timings."
+            OUT["note"] = "Crash filter on a single fund (Dec 6 2026), NSE data 1998-2026; index = Sensex before 2007-09-17. Research only, not financial advice."
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_etffilter.json" if not DRY else "/tmp/india_etffilter_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "smallacct":
             # Dec 6 2026: can a SMALL account (Rs 3 lakh) run the basket? Two parts.
             # A) fewer stocks / fewer parts, ideal fractional shares, 1998-2026: N = 10, 15, 20 with 4 parts, 2 parts (days 1 & 11), 1 part (all 18 days).
