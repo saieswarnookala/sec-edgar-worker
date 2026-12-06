@@ -7,6 +7,8 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
+DEEP = os.environ.get("MODE") == "deep"                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
 MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -48,6 +50,17 @@ def fetch():
             if n % 60 == 0: r2cache.save(key, cache); print(" ", y, n, "of", len(miss), flush=True)
         if miss: r2cache.save(key, cache)
         print(y, "done:", sum(1 for v in cache.values() if v), "days with data", flush=True)
+def fetch_deep(a="1995-01-02", z="2007-09-14"):
+    """every weekday a..z from NSE's archive (holidays come back 404 and are stored empty). Our old calendar came from Yahoo's Nifty (from 2007-09-17)."""
+    days = pd.bdate_range(a, z)
+    for y in sorted({d.year for d in days}):
+        key = f"nse/bhav/{y}.json.gz"; cache = r2cache.load(key) or {}; miss = [d for d in days if d.year == y and str(d.date()) not in cache]
+        print("DEEP FETCH", y, "cached", len(cache), "missing", len(miss), flush=True); n = 0
+        for d in miss:
+            x = bhav(d); cache[str(d.date())] = x or {}; n += 1; time.sleep(0.35)
+            if n % 80 == 0: r2cache.save(key, cache)
+        if miss: r2cache.save(key, cache)
+        print("DEEP FETCH", y, "done:", sum(1 for v in cache.values() if v), "days with data", flush=True)
 def load():
     """daily DataFrames (dates x symbols): close, prevclose, open, high, low, traded value"""
     if DRY:
@@ -57,7 +70,7 @@ def load():
         PC = C.shift(1); O = PC * (1 + rng.normal(0, 0.006, C.shape)); V = pd.DataFrame(rng.lognormal(18, 1.0, C.shape), index=ix, columns=syms).where(C.notna())
         return C, PC, O, C * 1.01, C * 0.99, V
     rows = {}
-    for y in range(2006, pd.Timestamp.today().year + 1):
+    for y in range(1995 if DEEP else 2006, pd.Timestamp.today().year + 1):
         c = r2cache.load(f"nse/bhav/{y}.json.gz") or {}; rows.update({d: v for d, v in c.items() if v})
     dates = sorted(rows); ix = pd.to_datetime(dates); syms = sorted({s for d in dates for s in rows[d]}); si = {s: i for i, s in enumerate(syms)}
     A = np.full((6, len(dates), len(syms)), np.nan, dtype=np.float32)
@@ -191,11 +204,23 @@ def iima_check(dates, START, curves, nifty_daily):
 
 ETF_RX = r"(BEES|ETF|IETF|NIFTY|SENSEX|GOLD|SILVER|LIQUID|^SETF|^MON100|^MAFANG|BHARAT22|^MID150|^MOM\d|^ALPHA|^LOWVOL|^QUAL|^NV20|^MAHKTECH|^MASPTOP|^MAKEINDIA|^CONSUM|^INFRA|^PSUBNK|^ESG|^EBBETF|^HDFCSML|^HDFCMID|^ICICIB22|^GILT|^LTGILT|^SDL|^CPSE|^MOREALTY|^MODEFENCE|^AXIS|^TATSILV|^TATAGOLD|^EQUAL)"
 def run():
+    if DEEP and not DRY: fetch_deep()
     C, PC, O, H, L, V = load()
     keep = [s for s in C.columns if not pd.Series([s]).str.contains(ETF_RX, regex=True).iloc[0]]
     C, PC, O, H, L, V = (x[keep] for x in (C, PC, O, H, L, V))
     dates = C.index; D = len(dates); tick = list(C.columns)
     if DRY: n = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(3).normal(0.0003, 0.011, D))), index=dates); gold = n * 0 + 100 * np.exp(np.cumsum(np.random.default_rng(4).normal(0.0003, 0.009, D)))
+    elif DEEP:
+        # index: Nifty 50 from Yahoo's first day (2007-09-17); before that the Sensex's daily moves (Yahoo from 1997-07-01), chained
+        ni, se = yahoo("^NSEI", "1990-01-01"), yahoo("^BSESN", "1990-01-01"); f0 = ni.index[0]
+        r_ = pd.Series(np.where(dates >= f0, ni.reindex(dates).ffill().pct_change().values, se.reindex(dates).ffill().pct_change().values), index=dates).fillna(0)
+        n = 100 * (1 + r_).cumprod()
+        # gold in rupees: GOLDBEES from 2009; Dec 2003 - 2008 gold futures x USD/INR less 1%/yr; before Dec 2003 no gold (money parks in the liquid fund)
+        gb, gc, fx = yahoo("GOLDBEES.NS", "1990-01-01"), yahoo("GC=F", "1990-01-01"), yahoo("INR=X", "1990-01-01")
+        gi = (gc.reindex(dates).ffill() * fx.reindex(dates).ffill()).pct_change() - 0.01 / 248
+        gr0 = pd.Series(np.where(dates >= gb.index[0], gb.reindex(dates).ffill().pct_change().values, np.where(dates >= fx.index[0], gi.values, 0.0)), index=dates).fillna(0)
+        gold = 100 * (1 + gr0).cumprod()
+        print("DEEP index: Sensex until", f0.date(), "then Nifty | gold: none until", fx.index[0].date(), "proxy until", gb.index[0].date(), "then GOLDBEES", flush=True)
     else: n = yahoo("^NSEI").reindex(dates).ffill(); gold = yahoo("GOLDBEES.NS").reindex(dates).ffill()
     print("stocks (ex ETFs):", len(tick), "| days", D, dates[0].date(), "->", dates[-1].date(), flush=True)
     R = (C / PC - 1).where(C.notna() & PC.notna() & (PC > 0))
@@ -216,7 +241,7 @@ def run():
             except Exception as e: print("CHECK", s, "failed", e)
     tv = V.rolling(120, min_periods=60).median(); RC = C
     halves = [i for i in range(1, D) if dates[i].month in (1, 7) and dates[i - 1].month not in (1, 7)]
-    START = int(np.searchsorted(dates.values, np.datetime64("2009-01-01")))   # NSE archive has only ~72 days of 2007 -> start once 12-month look-backs exist
+    START = int(np.searchsorted(dates.values, np.datetime64(DEEP_START if DEEP else "2009-01-01")))   # NSE archive has only ~72 days of 2007 -> start once 12-month look-backs exist
     traded = C.notna().values
     def members(k):
         M = np.zeros((D, len(tick)), bool); b = halves + [D]
@@ -1144,7 +1169,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1297,6 +1322,58 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+        if MODE == "deep":
+            # Dec 6 2026: the rules were chosen on 2009-2026 data. NSE's archive goes back to Nov 1994, so 1998-2008 is UNSEEN data with the
+            # 2000 tech bust, the May 2004 and May 2006 crashes and 2008. Index = Sensex before 2007-09-17 (Nifty after); gold proxy from Dec 2003.
+            # Rules fixed BEFORE running - the strict-filter basket 'holds up' on 1998-2008 only if ALL hold:
+            #  (1) per year 1998-2008 above the index (+1.3% dividends) over the same years;
+            #  (2) worst drop 1998-2008 no worse than -40%;
+            #  (3) strict filter's worst drop 1998-2008 smaller than the old Nifty-only filter's;
+            #  (4) calendar 2008: loses less than half of what the index lost.
+            def wstats(curve, a, b):
+                c = pd.Series(curve, index=dates); q = c[(c.index >= a) & (c.index <= b)]
+                if len(q) < 30: return None
+                yrs = len(q) / 248; return {"per_year": round(100 * ((q.iloc[-1] / q.iloc[0]) ** (1 / yrs) - 1), 1), "worst_drop": round(100 * float((q / q.cummax() - 1).min()), 1), "total_pct": round(100 * (q.iloc[-1] / q.iloc[0] - 1), 1)}
+            def yearly(curve):
+                c = pd.Series(curve[START - 1:], index=dates[START - 1:]); yr = c.resample("YE").last(); prev = np.r_[c.iloc[0], yr.values[:-1]]
+                return {str(k.year): round(100 * (v / p - 1), 1) for k, v, p in zip(yr.index, yr.values, prev)}
+            W = {"1998-2008 (unseen)": ("1998-01-01", "2008-12-31"), "2009-2026 (used to pick rules)": ("2009-01-01", "2100-01-01"), "whole 1998-2026": ("1998-01-01", "2100-01-01"),
+                 "2000-2003 tech bust": ("2000-01-01", "2003-04-30"), "2008 calendar year": ("2008-01-01", "2008-12-31"), "Jan 2008 - Mar 2009 crash": ("2008-01-01", "2009-03-31"),
+                 "May-Jun 2006 crash": ("2006-05-01", "2006-06-30")}
+            ncurve = np.cumprod(1 + nr + dv)
+            CF = {"strict (gold or liquid)": {"filt": ("nifty+ew", 100)}, "strict, liquid only": {"filt": ("nifty+ew", 100), "hide": "liquid fund"},
+                  "old Nifty-only filter": {}, "no crash filter": {"filt": ("none", 0)}}
+            OUT["data"] = {"first_day": str(dates[0].date()), "test_start": str(dates[START].date()), "last_day": str(dates[-1].date()),
+                           "stocks_per_year": {str(y): int(C.loc[str(y)].notna().any().sum()) for y in range(1995, dates[-1].year + 1) if str(y) in C.index.year.astype(str)},
+                           "index_note": "Sensex daily moves before 2007-09-17, Nifty 50 after; +1.3%/yr dividends for the benchmark", "gold_note": "no gold before Dec 2003 (liquid); Dec 2003-2008 gold futures x USD/INR less 1%/yr; GOLDBEES from 2009"}
+            OUT["index"] = {"windows": {k: wstats(ncurve, a, b) for k, (a, b) in W.items()}, "years": yearly(ncurve)}
+            curves = {}
+            for nm, cfg in CF.items():
+                o, c = ev(cfg); curves[nm] = c
+                OUT[nm] = {"summary": o, "windows": {k: wstats(c, a, b) for k, (a, b) in W.items()}, "years": yearly(c)}
+                print("DEEP", nm, json.dumps(OUT[nm]["windows"], default=float), flush=True)
+            ms = [m for m in mstarts if m >= START]
+            OUT["strict_in_or_out_by_month_2007_2009"] = {str(dates[m].date())[:7]: bool(fstate(("nifty+ew", 100), m)) for m in ms if "2007-06-01" <= str(dates[m].date()) <= "2009-12-31"}
+            OUT["strict_months_invested_share_1998_2008"] = round(float(np.mean([fstate(("nifty+ew", 100), m) for m in ms if str(dates[m].date()) < "2009-01-01"])), 3)
+            def d18w(cfg):
+                rows = []
+                for k in (range(1, 19) if not DRY else (1, 5)):
+                    c, _ = sleeve(k, 1, cfg); rows.append((wstats(c, *W["1998-2008 (unseen)"]), wstats(c, *W["whole 1998-2026"])))
+                return {"1998-2008 per_year min / mean / max": [min(r[0]["per_year"] for r in rows), round(float(np.mean([r[0]["per_year"] for r in rows])), 1), max(r[0]["per_year"] for r in rows)],
+                        "1998-2008 worst_drop median / worst": [float(np.median([r[0]["worst_drop"] for r in rows])), min(r[0]["worst_drop"] for r in rows)],
+                        "whole period worst_drop median / worst": [float(np.median([r[1]["worst_drop"] for r in rows])), min(r[1]["worst_drop"] for r in rows)]}
+            OUT["strict_all_18_days"] = d18w(CF["strict (gold or liquid)"]); print("DEEP 18 days", OUT["strict_all_18_days"], flush=True)
+            CMUL[0] = 2.0; o2, c2 = ev(CF["strict (gold or liquid)"]); CMUL[0] = 1.0
+            OUT["strict_double_costs"] = {k: wstats(c2, a, b) for k, (a, b) in W.items()}
+            s_, t_, x_ = OUT["strict (gold or liquid)"]["windows"], OUT["index"]["windows"], OUT["old Nifty-only filter"]["windows"]
+            u = "1998-2008 (unseen)"; y8 = "2008 calendar year"
+            v = {"1_beats_index_1998_2008": bool(s_[u]["per_year"] > t_[u]["per_year"]), "2_worst_drop_1998_2008_not_below_-40": bool(s_[u]["worst_drop"] >= -40),
+                 "3_strict_drop_smaller_than_nifty_only": bool(s_[u]["worst_drop"] > x_[u]["worst_drop"]), "4_2008_loss_under_half_of_index": bool(s_[y8]["total_pct"] > 0.5 * t_[y8]["total_pct"])}
+            v["holds_up_on_unseen_years"] = all(v.values()); OUT["verdict"] = v
+            OUT["rules"] = "Fixed before running: holds up only if 1998-2008 per year beats the index, worst drop 1998-2008 >= -40%, strict's 1998-2008 worst drop smaller than the Nifty-only filter's, and 2008 loss less than half the index's."
+            OUT["note"] = "India momentum basket on NSE's archive back to 1995 (Dec 6 2026). Realistic engine (4 parts, next-day fills, size-based slippage, circuits). Research only, not financial advice."
+            print("DEEP VERDICT", v, flush=True)
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_deep.json" if not DRY else "/tmp/india_deep_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "guidestats":
             # Dec 6 2026: plain-language numbers for the India bot guide (strict filter, realistic engine): monthly returns, losing streaks,
             # drawdowns and recovery times, holdings per month, vs Nifty 50 with ~1.3% dividends. Nothing is chosen here. Research only.
