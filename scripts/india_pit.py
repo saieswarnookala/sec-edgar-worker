@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") == "deep"                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1189,7 +1189,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1394,7 +1394,7 @@ def run():
             OUT["note"] = "India momentum basket on NSE's archive back to 1995 (Dec 6 2026). Realistic engine (4 parts, next-day fills, size-based slippage, circuits). Research only, not financial advice."
             print("DEEP VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_deep.json" if not DRY else "/tmp/india_deep_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE == "guidestats":
+        if MODE in ("guidestats", "deepguide"):
             # Dec 6 2026: plain-language numbers for the India bot guide (strict filter, realistic engine): monthly returns, losing streaks,
             # drawdowns and recovery times, holdings per month, vs Nifty 50 with ~1.3% dividends. Nothing is chosen here. Research only.
             B_ = {"filt": ("nifty+ew", 100)}; o, c = ev(B_)
@@ -1459,7 +1459,7 @@ def run():
                                "note": "4 parts of the money, each holding 20 stocks and reshuffled on its own trading day (1st, 6th, 11th, 16th); parts often share stocks."}
             OUT["note"] = "Numbers for the India bot guide (Dec 6 2026): strict crash filter, realistic engine (4 parts, next-day fills, size-based slippage, circuits, gold-or-liquid parking). Sharpe is above the ~6% liquid-fund rate. Research only, not financial advice."
             print("GUIDE", json.dumps({"summary": o, "monthly": OUT["strict"]["monthly"], "nifty": OUT["nifty_with_dividends"]["monthly"], "holdings": OUT["holdings"]}, default=float)[:6000], flush=True)
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_guidestats.json" if not DRY else "/tmp/india_guidestats_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_guidestats_deep.json" if MODE == "deepguide" else "data/india_guidestats.json") if not DRY else "/tmp/india_guidestats_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "filtcheck":
             # Dec 5 2026: should paper bot 13 switch to the stricter crash filter (invested only when BOTH the Nifty and the equal-weight top-500
             # index are above their 100-day averages)? It looked good in BOTH halves of the Dec 4 search, but it was not the pick of that search's
