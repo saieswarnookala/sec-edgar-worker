@@ -1118,7 +1118,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1211,8 +1211,10 @@ def run():
                         if real and d_ < 0 and j in w and lockdn[t, j]: tgt[j] = w[j]; pend.add(j); continue
                         eq *= 1 - CMUL[0] * (tiered(tvr[t, j]) if real else 0.003) * abs(d_); turn += abs(d_)
                     w = dict(tgt)
+                    if REC[0] is not None: REC[0].append((t, tuple(sorted(w))))
                 curve[t] = eq
             return curve, turn / ((D - START) / 248)
+        REC = [None]   # Dec 6: guidestats records each sleeve's holdings after every reshuffle
         def sharpe(curve):
             r = curve[START + 1:] / curve[START:-1] - 1; x = r - liq[START + 1:]; return float(x.mean() / x.std() * np.sqrt(248)), x
         NTR = [0]; SH = []
@@ -1269,6 +1271,72 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+        if MODE == "guidestats":
+            # Dec 6 2026: plain-language numbers for the India bot guide (strict filter, realistic engine): monthly returns, losing streaks,
+            # drawdowns and recovery times, holdings per month, vs Nifty 50 with ~1.3% dividends. Nothing is chosen here. Research only.
+            B_ = {"filt": ("nifty+ew", 100)}; o, c = ev(B_)
+            def mstats(curve):
+                s = pd.Series(curve[START - 1:], index=dates[START - 1:]); m = s.resample("ME").last(); r = m.pct_change().dropna()
+                r = r[r.index <= dates[-1]]
+                y12 = m.pct_change(12).dropna(); y36 = (m.pct_change(36).dropna() + 1) ** (1 / 3) - 1
+                lose = (r < 0).astype(int).values; run_, best_run = 0, 0
+                for v in lose: run_ = run_ + 1 if v else 0; best_run = max(best_run, run_)
+                dd = s / s.cummax() - 1; spells = []; i = 0; vals = s.values; idx = s.index; peak_i = 0
+                while i < len(vals):
+                    if vals[i] >= vals[peak_i]: peak_i = i; i += 1; continue
+                    j = i; trough = i
+                    while j < len(vals) and vals[j] < vals[peak_i]:
+                        if vals[j] < vals[trough]: trough = j
+                        j += 1
+                    spells.append({"peak": str(idx[peak_i].date()), "bottom": str(idx[trough].date()), "drop_pct": round(100 * (vals[trough] / vals[peak_i] - 1), 1),
+                                   "recovered": str(idx[j].date()) if j < len(vals) else None,
+                                   "months_down": round((idx[trough] - idx[peak_i]).days / 30.44, 1), "months_to_recover_from_bottom": round(((idx[j] if j < len(vals) else idx[-1]) - idx[trough]).days / 30.44, 1),
+                                   "months_peak_to_recovery": round(((idx[j] if j < len(vals) else idx[-1]) - idx[peak_i]).days / 30.44, 1)})
+                    i = j; peak_i = j if j < len(vals) else peak_i
+                big = sorted([x for x in spells if x["drop_pct"] <= -10], key=lambda x: x["drop_pct"])
+                return {"months": int(len(r)), "avg_month_pct": round(100 * float(r.mean()), 2), "median_month_pct": round(100 * float(r.median()), 2),
+                        "compound_month_pct": round(100 * float((m.iloc[-1] / m.iloc[0]) ** (1 / len(r)) - 1), 2), "positive_months_pct": round(100 * float((r > 0).mean()), 1),
+                        "best_month": [str(r.idxmax().date())[:7], round(100 * float(r.max()), 1)], "worst_month": [str(r.idxmin().date())[:7], round(100 * float(r.min()), 1)],
+                        "months_down_5pct_or_more": int((r <= -0.05).sum()), "longest_losing_streak_months": int(best_run),
+                        "worst_12_months": [str(y12.idxmin().date())[:7], round(100 * float(y12.min()), 1)], "best_12_months": [str(y12.idxmax().date())[:7], round(100 * float(y12.max()), 1)],
+                        "share_of_12_month_windows_losing_pct": round(100 * float((y12 < 0).mean()), 1), "worst_3_year_per_year_pct": round(100 * float(y36.min()), 1),
+                        "drops_10pct_or_more": big, "years_with_new_high_pct": None}
+            OUT["strict"] = {"summary": o, "monthly": mstats(c)}
+            ncurve = np.cumprod(1 + nr + dv); OUT["nifty_with_dividends"] = {"summary": summ(ncurve), "monthly": mstats(ncurve)}
+            def yearly(curve):
+                s = pd.Series(curve[START - 1:], index=dates[START - 1:]); yr = s.resample("YE").last(); prev = np.r_[s.iloc[0], yr.values[:-1]]
+                return {str(k.year): round(100 * (v / p - 1), 1) for k, v, p in zip(yr.index, yr.values, prev)}
+            OUT["years"] = {"strict": yearly(c), "nifty_with_dividends": yearly(ncurve)}
+            hold = {}
+            for k in (1, 6, 11, 16):
+                REC[0] = []; sleeve(k, 1, B_); hold[k] = REC[0]
+            REC[0] = None
+            new_names, held_months, inside_n = [], {}, 0
+            for k, recs in hold.items():
+                prev = set(); start_t = {}
+                for t, names in recs:
+                    cur = set(names)
+                    if cur: new_names.append(len(cur - prev)); inside_n += 1
+                    for j in cur - prev: start_t[j] = t
+                    for j in prev - cur:
+                        if j in start_t: held_months.setdefault(k, []).append((t - start_t.pop(j)) / 21.0)
+                    prev = cur
+            hm = [x for v in held_months.values() for x in v]
+            mends = [i for i in range(START, D - 1) if dates[i].month != dates[i + 1].month]
+            distinct = []
+            for i in mends:
+                u = set()
+                for k, recs in hold.items():
+                    last = [names for t, names in recs if t <= i]
+                    if last: u |= set(last[-1])
+                if u: distinct.append(len(u))
+            OUT["holdings"] = {"new_buys_per_part_per_reshuffle_avg": round(float(np.mean(new_names)), 1) if new_names else None,
+                               "holding_months_median": round(float(np.median(hm)), 1) if hm else None, "holding_months_avg": round(float(np.mean(hm)), 1) if hm else None,
+                               "distinct_stocks_when_invested_avg": round(float(np.mean(distinct)), 1) if distinct else None, "distinct_stocks_max": int(max(distinct)) if distinct else None,
+                               "note": "4 parts of the money, each holding 20 stocks and reshuffled on its own trading day (1st, 6th, 11th, 16th); parts often share stocks."}
+            OUT["note"] = "Numbers for the India bot guide (Dec 6 2026): strict crash filter, realistic engine (4 parts, next-day fills, size-based slippage, circuits, gold-or-liquid parking). Sharpe is above the ~6% liquid-fund rate. Research only, not financial advice."
+            print("GUIDE", json.dumps({"summary": o, "monthly": OUT["strict"]["monthly"], "nifty": OUT["nifty_with_dividends"]["monthly"], "holdings": OUT["holdings"]}, default=float)[:6000], flush=True)
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_guidestats.json" if not DRY else "/tmp/india_guidestats_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "filtcheck":
             # Dec 5 2026: should paper bot 13 switch to the stricter crash filter (invested only when BOTH the Nifty and the equal-weight top-500
             # index are above their 100-day averages)? It looked good in BOTH halves of the Dec 4 search, but it was not the pick of that search's
