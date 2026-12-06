@@ -1,0 +1,328 @@
+{
+ "note": "Small-account check for the India momentum basket, strict crash filter (Dec 6 2026). Part A: NSE data 1998-2026, ideal fractional shares. Part B: whole shares at the close, Rs 18 per sale, capital in today's money. Research only, not financial advice.",
+ "built": "2026-12-06",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 28.2,
+  "worst_drop": -64.6,
+  "train_2009_2018": {
+   "cagr": 23.0,
+   "dd": -25.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.5,
+   "dd": -22.5
+  },
+  "sharpe": 1.0,
+  "after_tax_rough": 22.9,
+  "turnover_per_year": 5.8
+ },
+ "A_fewer_stocks_and_parts_ideal_shares": {
+  "10 stocks": {
+   "4 parts": {
+    "1998-2008": {
+     "per_year": 37.9,
+     "worst_drop": -42.4
+    },
+    "2009-2026": {
+     "per_year": 28.8,
+     "worst_drop": -33.3
+    },
+    "1998-2026": {
+     "per_year": 32.2,
+     "worst_drop": -42.4
+    }
+   },
+   "2 parts": {
+    "1998-2008": {
+     "per_year": 34.1,
+     "worst_drop": -57.1
+    },
+    "2009-2026": {
+     "per_year": 30.5,
+     "worst_drop": -36.7
+    },
+    "1998-2026": {
+     "per_year": 31.9,
+     "worst_drop": -57.1
+    }
+   },
+   "1 part (18 days tried), 1998-2026": {
+    "per_year_avg": 31.5,
+    "per_year_min": 25.2,
+    "worst_drop_median": -47.85,
+    "worst_drop_worst": -74.9
+   }
+  },
+  "15 stocks": {
+   "4 parts": {
+    "1998-2008": {
+     "per_year": 34.7,
+     "worst_drop": -44.7
+    },
+    "2009-2026": {
+     "per_year": 29.0,
+     "worst_drop": -26.5
+    },
+    "1998-2026": {
+     "per_year": 31.2,
+     "worst_drop": -44.7
+    }
+   },
+   "2 parts": {
+    "1998-2008": {
+     "per_year": 34.0,
+     "worst_drop": -48.7
+    },
+    "2009-2026": {
+     "per_year": 30.3,
+     "worst_drop": -26.3
+    },
+    "1998-2026": {
+     "per_year": 31.7,
+     "worst_drop": -48.7
+    }
+   },
+   "1 part (18 days tried), 1998-2026": {
+    "per_year_avg": 30.7,
+    "per_year_min": 25.5,
+    "worst_drop_median": -47.65,
+    "worst_drop_worst": -67.5
+   }
+  },
+  "20 stocks": {
+   "4 parts": {
+    "1998-2008": {
+     "per_year": 33.8,
+     "worst_drop": -43.7
+    },
+    "2009-2026": {
+     "per_year": 29.4,
+     "worst_drop": -26.5
+    },
+    "1998-2026": {
+     "per_year": 31.1,
+     "worst_drop": -43.7
+    }
+   },
+   "2 parts": {
+    "1998-2008": {
+     "per_year": 33.6,
+     "worst_drop": -48.5
+    },
+    "2009-2026": {
+     "per_year": 31.5,
+     "worst_drop": -26.2
+    },
+    "1998-2026": {
+     "per_year": 32.3,
+     "worst_drop": -48.5
+    }
+   },
+   "1 part (18 days tried), 1998-2026": {
+    "per_year_avg": 30.9,
+    "per_year_min": 26.2,
+    "worst_drop_median": -45.4,
+    "worst_drop_worst": -64.4
+   }
+  }
+ },
+ "B_real_rupees_3yr_windows_2010_2024": {
+  "Rs 3 lakh | 20 stocks, 4 parts": {
+   "windows": 15,
+   "real_per_year_median": 18.0,
+   "ideal_per_year_median": 21.8,
+   "cost_of_rounding_and_fees_pts_median": 4.36,
+   "cost_pts_worst_window": 11.92,
+   "fees_pct_per_year_avg": 2.9,
+   "unspent_cash_avg_pct": 19.1,
+   "share_of_buys_too_expensive_pct": 28.3,
+   "worst_drop_median_window": -18.1,
+   "worst_drop_worst_window": -27.3,
+   "fine_for_this_size": false
+  },
+  "Rs 3 lakh | 20 stocks, 2 parts": {
+   "windows": 15,
+   "real_per_year_median": 22.5,
+   "ideal_per_year_median": 23.9,
+   "cost_of_rounding_and_fees_pts_median": 2.1,
+   "cost_pts_worst_window": 6.3,
+   "fees_pct_per_year_avg": 1.57,
+   "unspent_cash_avg_pct": 8.7,
+   "share_of_buys_too_expensive_pct": 12.1,
+   "worst_drop_median_window": -18.4,
+   "worst_drop_worst_window": -25.5,
+   "fine_for_this_size": false
+  },
+  "Rs 3 lakh | 20 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 24.5,
+   "ideal_per_year_median": 25.9,
+   "cost_of_rounding_and_fees_pts_median": 1.21,
+   "cost_pts_worst_window": 4.38,
+   "fees_pct_per_year_avg": 0.83,
+   "unspent_cash_avg_pct": 4.0,
+   "share_of_buys_too_expensive_pct": 5.5,
+   "worst_drop_median_window": -22.5,
+   "worst_drop_worst_window": -33.7,
+   "fine_for_this_size": false
+  },
+  "Rs 3 lakh | 15 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 22.7,
+   "ideal_per_year_median": 23.6,
+   "cost_of_rounding_and_fees_pts_median": 0.95,
+   "cost_pts_worst_window": 4.14,
+   "fees_pct_per_year_avg": 0.66,
+   "unspent_cash_avg_pct": 3.0,
+   "share_of_buys_too_expensive_pct": 3.6,
+   "worst_drop_median_window": -24.45,
+   "worst_drop_worst_window": -36.7,
+   "fine_for_this_size": true
+  },
+  "Rs 3 lakh | 10 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 25.0,
+   "ideal_per_year_median": 24.6,
+   "cost_of_rounding_and_fees_pts_median": 0.4,
+   "cost_pts_worst_window": 2.88,
+   "fees_pct_per_year_avg": 0.47,
+   "unspent_cash_avg_pct": 1.7,
+   "share_of_buys_too_expensive_pct": 1.3,
+   "worst_drop_median_window": -25.35,
+   "worst_drop_worst_window": -42.9,
+   "fine_for_this_size": true
+  },
+  "Rs 5 lakh | 20 stocks, 4 parts": {
+   "windows": 15,
+   "real_per_year_median": 20.3,
+   "ideal_per_year_median": 21.8,
+   "cost_of_rounding_and_fees_pts_median": 2.81,
+   "cost_pts_worst_window": 6.9,
+   "fees_pct_per_year_avg": 1.9,
+   "unspent_cash_avg_pct": 11.0,
+   "share_of_buys_too_expensive_pct": 14.6,
+   "worst_drop_median_window": -18.7,
+   "worst_drop_worst_window": -27.3,
+   "fine_for_this_size": false
+  },
+  "Rs 5 lakh | 20 stocks, 2 parts": {
+   "windows": 15,
+   "real_per_year_median": 22.7,
+   "ideal_per_year_median": 23.9,
+   "cost_of_rounding_and_fees_pts_median": 1.06,
+   "cost_pts_worst_window": 4.0,
+   "fees_pct_per_year_avg": 0.97,
+   "unspent_cash_avg_pct": 4.7,
+   "share_of_buys_too_expensive_pct": 7.0,
+   "worst_drop_median_window": -18.8,
+   "worst_drop_worst_window": -26.1,
+   "fine_for_this_size": false
+  },
+  "Rs 5 lakh | 20 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 25.3,
+   "ideal_per_year_median": 25.9,
+   "cost_of_rounding_and_fees_pts_median": 0.68,
+   "cost_pts_worst_window": 2.8,
+   "fees_pct_per_year_avg": 0.51,
+   "unspent_cash_avg_pct": 2.2,
+   "share_of_buys_too_expensive_pct": 4.0,
+   "worst_drop_median_window": -22.700000000000003,
+   "worst_drop_worst_window": -33.9,
+   "fine_for_this_size": true
+  },
+  "Rs 5 lakh | 15 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 23.3,
+   "ideal_per_year_median": 23.6,
+   "cost_of_rounding_and_fees_pts_median": 0.69,
+   "cost_pts_worst_window": 2.78,
+   "fees_pct_per_year_avg": 0.39,
+   "unspent_cash_avg_pct": 1.5,
+   "share_of_buys_too_expensive_pct": 2.6,
+   "worst_drop_median_window": -24.5,
+   "worst_drop_worst_window": -36.6,
+   "fine_for_this_size": true
+  },
+  "Rs 5 lakh | 10 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 24.9,
+   "ideal_per_year_median": 24.6,
+   "cost_of_rounding_and_fees_pts_median": 0.18,
+   "cost_pts_worst_window": 1.85,
+   "fees_pct_per_year_avg": 0.28,
+   "unspent_cash_avg_pct": 1.0,
+   "share_of_buys_too_expensive_pct": 0.9,
+   "worst_drop_median_window": -25.6,
+   "worst_drop_worst_window": -43.0,
+   "fine_for_this_size": true
+  },
+  "Rs 10 lakh | 20 stocks, 4 parts": {
+   "windows": 15,
+   "real_per_year_median": 20.4,
+   "ideal_per_year_median": 21.8,
+   "cost_of_rounding_and_fees_pts_median": 1.28,
+   "cost_pts_worst_window": 4.02,
+   "fees_pct_per_year_avg": 0.99,
+   "unspent_cash_avg_pct": 5.0,
+   "share_of_buys_too_expensive_pct": 7.1,
+   "worst_drop_median_window": -18.7,
+   "worst_drop_worst_window": -27.4,
+   "fine_for_this_size": false
+  },
+  "Rs 10 lakh | 20 stocks, 2 parts": {
+   "windows": 15,
+   "real_per_year_median": 23.5,
+   "ideal_per_year_median": 23.9,
+   "cost_of_rounding_and_fees_pts_median": 0.42,
+   "cost_pts_worst_window": 2.5,
+   "fees_pct_per_year_avg": 0.49,
+   "unspent_cash_avg_pct": 2.2,
+   "share_of_buys_too_expensive_pct": 4.0,
+   "worst_drop_median_window": -19.1,
+   "worst_drop_worst_window": -26.4,
+   "fine_for_this_size": true
+  },
+  "Rs 10 lakh | 20 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 25.7,
+   "ideal_per_year_median": 25.9,
+   "cost_of_rounding_and_fees_pts_median": 0.37,
+   "cost_pts_worst_window": 3.05,
+   "fees_pct_per_year_avg": 0.25,
+   "unspent_cash_avg_pct": 0.9,
+   "share_of_buys_too_expensive_pct": 2.9,
+   "worst_drop_median_window": -23.0,
+   "worst_drop_worst_window": -34.5,
+   "fine_for_this_size": true
+  },
+  "Rs 10 lakh | 15 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 23.4,
+   "ideal_per_year_median": 23.6,
+   "cost_of_rounding_and_fees_pts_median": 0.32,
+   "cost_pts_worst_window": 3.01,
+   "fees_pct_per_year_avg": 0.2,
+   "unspent_cash_avg_pct": 0.7,
+   "share_of_buys_too_expensive_pct": 2.1,
+   "worst_drop_median_window": -24.7,
+   "worst_drop_worst_window": -36.8,
+   "fine_for_this_size": true
+  },
+  "Rs 10 lakh | 10 stocks, 1 part": {
+   "windows": 60,
+   "real_per_year_median": 24.9,
+   "ideal_per_year_median": 24.6,
+   "cost_of_rounding_and_fees_pts_median": 0.1,
+   "cost_pts_worst_window": 1.48,
+   "fees_pct_per_year_avg": 0.14,
+   "unspent_cash_avg_pct": 0.4,
+   "share_of_buys_too_expensive_pct": 0.7,
+   "worst_drop_median_window": -25.45,
+   "worst_drop_worst_window": -43.2,
+   "fine_for_this_size": true
+  }
+ },
+ "rules": "Fixed before running: a setup is fine for an account size if whole shares + Rs 18 per sale cost <= 1 pt/yr (median over 3-year windows) and <= 10% of the money sits unspent on average while invested."
+}
