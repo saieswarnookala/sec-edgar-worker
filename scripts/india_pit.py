@@ -65,6 +65,32 @@ def load():
         for s, v in rows[d].items(): A[:, t, si[s]] = v
     mk = lambda k: pd.DataFrame(A[k], index=ix, columns=syms)
     return mk(3), mk(4), mk(0), mk(1), mk(2), mk(5)
+def probe():
+    """Dec 6 2026: what NSE / free sources serve BEFORE Sep 2007 (our calendar came from Yahoo's Nifty, which starts 2007-09-17)."""
+    out = {"bhav": {}, "yahoo_first_day": {}, "other": {}}
+    for d in ["1994-11-14", "1995-06-01", "1998-06-01", "2000-01-03", "2001-06-01", "2003-01-02", "2005-06-01", "2006-01-02", "2007-06-01", "2007-09-03"]:
+        dd = pd.Timestamp(d); u = f"https://nsearchives.nseindia.com/content/historical/EQUITIES/{dd.year}/{MON[dd.month-1]}/cm{dd.day:02d}{MON[dd.month-1]}{dd.year}bhav.csv.zip"
+        b = get(u, tries=2); r = {"ok": bool(b)}
+        if b:
+            try:
+                z = zipfile.ZipFile(io.BytesIO(b)); df = pd.read_csv(io.BytesIO(z.read(z.namelist()[0]))); df.columns = [c.strip() for c in df.columns]
+                r.update(cols=list(df.columns), rows=len(df), eq=int(df.SERIES.astype(str).str.strip().isin(SERIES).sum()),
+                         parsed=len(bhav(dd) or {}), sample=df[df.SERIES.astype(str).str.strip() == "EQ"].head(2).to_dict("records"))
+            except Exception as e: r["err"] = str(e)[:200]
+        out["bhav"][d] = r; print("BHAV", d, json.dumps(r, default=str)[:700], flush=True); time.sleep(1)
+    for sym in ("^NSEI", "^BSESN", "^CRSLDX", "NIFTYBEES.NS", "GOLDBEES.NS", "GC=F", "INR=X"):
+        try: s = yahoo(sym, "1990-01-01"); out["yahoo_first_day"][sym] = [str(s.index[0].date()), len(s)]
+        except Exception as e: out["yahoo_first_day"][sym] = "fail " + str(e)[:80]
+        print("YAHOO", sym, out["yahoo_first_day"][sym], flush=True)
+    for nm, u in (("nse_index_close_2005", "https://nsearchives.nseindia.com/content/indices/ind_close_all_03012005.csv"),
+                  ("nse_index_close_2008", "https://nsearchives.nseindia.com/content/indices/ind_close_all_02012008.csv"),
+                  ("fred_usdinr", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXINUS"),
+                  ("fred_gold_lbma", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GOLDPMGBD228NLBM")):
+        b = get(u, tries=2); txt = b.decode("utf-8", "ignore") if b else ""
+        out["other"][nm] = {"ok": bool(b), "bytes": len(b or b""), "head": txt[:300], "lines": txt.count("\n")}
+        print("OTHER", nm, json.dumps(out["other"][nm])[:500], flush=True)
+    os.makedirs("data", exist_ok=True); json.dump(out, open("data/india_probe.json", "w"), indent=1, default=str)
+if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "probe": probe(); sys.exit(0)
 if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "fetch": fetch(); sys.exit(0)
 
 IIMA = "https://faculty.iima.ac.in/iffm/Indian-Fama-French-Momentum/DATA/"
