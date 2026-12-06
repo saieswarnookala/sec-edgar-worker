@@ -21,12 +21,31 @@ def get(u, tries=4):
             time.sleep(3 * (a + 1))
         except Exception: time.sleep(3 * (a + 1))
     return None
-def yahoo(sym, start="2006-01-01"):
+KEEP_YAHOO = ("^NSEI", "^BSESN", "^CRSLDX", "GOLDBEES.NS", "NIFTYBEES.NS", "LIQUIDBEES.NS", "GC=F", "INR=X")   # Dec 6 2026: saved in R2 (yahoo/<sym>.json.gz)
+def yahoo_live(sym, start="2006-01-01"):
     p1 = int(pd.Timestamp(start).timestamp())
     b = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?period1={p1}&period2={int(time.time())}&interval=1d")
     j = json.loads(b)["chart"]["result"][0]; q = j["indicators"]["quote"][0]
     adj = (j["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q["close"]
     s = pd.Series(adj, index=pd.to_datetime(j["timestamp"], unit="s").normalize()).dropna(); return s[~s.index.duplicated(keep="last")]
+def yahoo(sym, start="2006-01-01"):
+    """Yahoo daily series. For the index / gold / FX series in KEEP_YAHOO a copy lives in R2: refreshed on each good fetch
+    (old days Yahoo no longer returns are kept), used instead when Yahoo fails."""
+    if DRY or sym not in KEEP_YAHOO: return yahoo_live(sym, start)
+    key = "yahoo/" + sym.replace("^", "IDX_").replace("=", "_") + ".json.gz"
+    try: live = yahoo_live(sym, "1990-01-01")
+    except Exception as e: live = None; print("yahoo live failed for", sym, str(e)[:80], "- using the R2 copy", flush=True)
+    old = r2cache.load(key) or {}
+    if live is not None and len(live):
+        merged = {**old, **{str(k.date()): float(v) for k, v in live.items()}}
+        if len(merged) != len(old) or str(live.index[-1].date()) not in old: r2cache.save(key, merged)
+    else: merged = old
+    if not merged: raise RuntimeError(f"no Yahoo data and no R2 copy for {sym}")
+    s = pd.Series(merged); s.index = pd.to_datetime(s.index); s = s.sort_index()
+    return s[s.index >= pd.Timestamp(start)]
+def cache_yahoo():
+    for sym in KEEP_YAHOO:
+        s = yahoo(sym, "1990-01-01"); print("YAHOO SAVED", sym, s.index[0].date(), "->", s.index[-1].date(), len(s), "days", flush=True)
 def bhav(d):
     """{symbol: [open, high, low, close, prevclose, traded value Rs]} for EQ/BE/BZ series on date d"""
     if d < pd.Timestamp("2024-07-08"):
@@ -104,6 +123,7 @@ def probe():
         print("OTHER", nm, json.dumps(out["other"][nm])[:500], flush=True)
     os.makedirs("data", exist_ok=True); json.dump(out, open("data/india_probe.json", "w"), indent=1, default=str)
 if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "probe": probe(); sys.exit(0)
+if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "cacheyahoo": cache_yahoo(); sys.exit(0)
 if __name__ == "__main__" and (sys.argv[1:2] or ["run"])[0] == "fetch": fetch(); sys.exit(0)
 
 IIMA = "https://faculty.iima.ac.in/iffm/Indian-Fama-French-Momentum/DATA/"
