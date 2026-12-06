@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1189,7 +1189,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1342,6 +1342,96 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+        if MODE == "smallacct":
+            # Dec 6 2026: can a SMALL account (Rs 3 lakh) run the basket? Two parts.
+            # A) fewer stocks / fewer parts, ideal fractional shares, 1998-2026: N = 10, 15, 20 with 4 parts, 2 parts (days 1 & 11), 1 part (all 18 days).
+            # B) real rupees: whole shares at the raw close, Rs 18 per stock sold (DP Rs 15.34 + GST), kept stocks not topped up, leftover cash in the
+            #    liquid fund. Capital in TODAY's money (scaled by the index level, so capital vs share prices matches today). 3-year windows starting
+            #    every January 2010-2024; each compared with the same setup using fractional shares and no fixed fee (isolates rounding + fees).
+            # Rule fixed before running: a setup is fine for Rs 3 lakh if rounding + fees cost <= 1 pt/yr (median over windows) AND <= 10% of the
+            # money sits unspent on average while invested.
+            S_ = {"filt": ("nifty+ew", 100)}
+            def wst(curve, a, b):
+                c = pd.Series(curve, index=dates); q = c[(c.index >= a) & (c.index <= b)]
+                yrs = len(q) / 248; return {"per_year": round(100 * ((q.iloc[-1] / q.iloc[0]) ** (1 / yrs) - 1), 1), "worst_drop": round(100 * float((q / q.cummax() - 1).min()), 1)}
+            WA = {"1998-2008": ("1998-01-01", "2008-12-31"), "2009-2026": ("2009-01-01", "2100-01-01"), "1998-2026": ("1998-01-01", "2100-01-01")}
+            A = {}
+            for N in (10, 15, 20):
+                cfg = {**S_, "N": N}; _, c4 = ev(cfg); _, c2 = ev(cfg, days=(1, 11))
+                one = [wst(sleeve(k, 1, cfg)[0], *WA["1998-2026"]) for k in (range(1, 19) if not DRY else (1, 6))]
+                A[f"{N} stocks"] = {"4 parts": {k: wst(c4, *v) for k, v in WA.items()}, "2 parts": {k: wst(c2, *v) for k, v in WA.items()},
+                                    "1 part (18 days tried), 1998-2026": {"per_year_avg": round(float(np.mean([o["per_year"] for o in one])), 1), "per_year_min": min(o["per_year"] for o in one),
+                                                                          "worst_drop_median": float(np.median([o["worst_drop"] for o in one])), "worst_drop_worst": min(o["worst_drop"] for o in one)}}
+                print("SMALL A", N, json.dumps(A[f"{N} stocks"], default=float), flush=True)
+            OUT["A_fewer_stocks_and_parts_ideal_shares"] = A
+            Cv_ = C.values; nlev = n.values; fee_ = 18.0
+            def cash_sleeve(k, cfg, a_i, b_i, cap, integer=True):
+                c_ = {**BASE, **cfg}; P = plan(k, 1, 1); sc = SCV[c_["score"]]; Mk = MEM[c_["uni"]]; N = c_["N"]; hr = HID[c_["hide"]]
+                ok = Mk & ~glitch & np.isfinite(sc); pos = {}; cash = float(cap); inside = False; fees = 0.0; uns = []; skipped = 0; buys = 0
+                curve = np.empty(b_i - a_i)
+                for t in range(a_i, b_i):
+                    cash *= 1 + (liq[t] if inside else hr[t]); pos = {j: v * (1 + Rt[t, j]) for j, v in pos.items()}
+                    for j in [j for j in pos if not traded[t, j]]: cash += pos.pop(j)
+                    if t in P:
+                        s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_); new = []
+                        if inside:
+                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            kept = [j for j in pos if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
+                            new = kept + fresh[: N - len(kept)]
+                        for j in [j for j in pos if j not in new]:
+                            if lockdn[t, j]: continue
+                            v = pos.pop(j); cash += v * (1 - CMUL[0] * tiered(tvr[t, j])) - (fee_ if integer else 0.0); fees += fee_ if integer else 0.0
+                        eqv = cash + sum(pos.values()); tv_ = eqv / N
+                        for j in new:
+                            if j in pos: continue
+                            cst = CMUL[0] * tiered(tvr[t, j]); room = min(tv_, cash / (1 + cst))
+                            if integer:
+                                px = Cv_[t, j]
+                                if not np.isfinite(px) or px <= 0: continue
+                                sh = int(room // px); v = sh * px
+                                if sh == 0: skipped += 1
+                            else: v = room
+                            if v <= 0: continue
+                            cash -= v * (1 + cst); pos[j] = v; buys += 1
+                        if inside: uns.append(cash / max(cash + sum(pos.values()), 1e-9))
+                    curve[t - a_i] = cash + sum(pos.values())
+                return curve, fees, (float(np.mean(uns)) if uns else 0.0), skipped, buys
+            SET = {"20 stocks, 4 parts": (20, (1, 6, 11, 16), True), "20 stocks, 2 parts": (20, (1, 11), True), "20 stocks, 1 part": (20, (1, 6, 11, 16), False),
+                   "15 stocks, 1 part": (15, (1, 6, 11, 16), False), "10 stocks, 1 part": (10, (1, 6, 11, 16), False)}
+            wins = []
+            for y in range(2010, 2025):
+                a_i = int(np.searchsorted(dates.values, np.datetime64(f"{y}-01-01"))); b_i = min(int(np.searchsorted(dates.values, np.datetime64(f"{y + 3}-01-01"))), D)
+                if b_i - a_i > 300: wins.append((y, a_i, b_i))
+            if DRY: wins = wins[-3:]
+            B = {}
+            for capR in (300000, 500000, 1000000):
+                for nm, (N, days, split) in SET.items():
+                    rows = []
+                    for (y, a_i, b_i) in wins:
+                        cap = capR * nlev[a_i] / nlev[-1]
+                        accts = [days] if split else [(d,) for d in days]
+                        for dd_ in accts:
+                            res = [cash_sleeve(k, {**S_, "N": N}, a_i, b_i, cap / len(dd_), True) for k in dd_]
+                            rc = sum(r_[0] for r_ in res); info = [r_[1:] for r_ in res]
+                            ic = sum(cash_sleeve(k, {**S_, "N": N}, a_i, b_i, cap / len(dd_), False)[0] for k in dd_)
+                            yrs = (b_i - a_i) / 248; py = lambda c: 100 * ((c[-1] / c[0]) ** (1 / yrs) - 1) if c[0] > 0 else float("nan")
+                            rows.append({"start": y, "real": py(rc), "ideal": py(ic), "fees_pct_per_year": 100 * sum(i[0] for i in info) / cap / yrs,
+                                         "unspent": float(np.mean([i[1] for i in info])), "skipped_per_buy": sum(i[2] for i in info) / max(sum(i[3] + i[2] for i in info), 1),
+                                         "worst_drop": round(100 * float((rc / np.maximum.accumulate(rc) - 1).min()), 1)})
+                    gap = [r["ideal"] - r["real"] for r in rows]
+                    o = {"windows": len(rows), "real_per_year_median": round(float(np.median([r["real"] for r in rows])), 1),
+                         "ideal_per_year_median": round(float(np.median([r["ideal"] for r in rows])), 1),
+                         "cost_of_rounding_and_fees_pts_median": round(float(np.median(gap)), 2), "cost_pts_worst_window": round(float(max(gap)), 2),
+                         "fees_pct_per_year_avg": round(float(np.mean([r["fees_pct_per_year"] for r in rows])), 2),
+                         "unspent_cash_avg_pct": round(100 * float(np.mean([r["unspent"] for r in rows])), 1),
+                         "share_of_buys_too_expensive_pct": round(100 * float(np.mean([r["skipped_per_buy"] for r in rows])), 1),
+                         "worst_drop_median_window": float(np.median([r["worst_drop"] for r in rows])), "worst_drop_worst_window": float(min(r["worst_drop"] for r in rows))}
+                    o["fine_for_this_size"] = bool(o["cost_of_rounding_and_fees_pts_median"] <= 1.0 and o["unspent_cash_avg_pct"] <= 10.0)
+                    B[f"Rs {capR // 100000} lakh | {nm}"] = o; print("SMALL B", capR, nm, json.dumps(o, default=float), flush=True)
+            OUT["B_real_rupees_3yr_windows_2010_2024"] = B
+            OUT["rules"] = "Fixed before running: a setup is fine for an account size if whole shares + Rs 18 per sale cost <= 1 pt/yr (median over 3-year windows) and <= 10% of the money sits unspent on average while invested."
+            OUT["note"] = "Small-account check for the India momentum basket, strict crash filter (Dec 6 2026). Part A: NSE data 1998-2026, ideal fractional shares. Part B: whole shares at the close, Rs 18 per sale, capital in today's money. Research only, not financial advice."
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_smallacct.json" if not DRY else "/tmp/india_smallacct_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "deep":
             # Dec 6 2026: the rules were chosen on 2009-2026 data. NSE's archive goes back to Nov 1994, so 1998-2008 is UNSEEN data with the
             # 2000 tech bust, the May 2004 and May 2006 crashes and 2008. Index = Sensex before 2007-09-17 (Nifty after); gold proxy from Dec 2003.
