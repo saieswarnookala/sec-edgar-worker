@@ -1,0 +1,543 @@
+{
+ "note": "US test of the India Rs 2-10 lakh pick (top 5 of the 200 most-traded, (6m+12m)/vol, strict filter, daily exit), same rules, point-in-time S&P 500 1998-2026 (Dec 7 2026). Research only, not financial advice.",
+ "built": "2026-12-07 13:29:09.874847+00:00",
+ "results": {
+  "t_bill_source": "approximate yearly table (The read operation timed out)",
+  "data_through": "2026-10-30",
+  "stocks_in_data": 1305,
+  "base": {
+   "per_year": 9.0,
+   "worst_typical": -39.4,
+   "worst_worst": -46.9
+  },
+  "spy_filter": {
+   "per_year": 7.4,
+   "worst_drop": -32.2
+  },
+  "spy_hold": {
+   "per_year": 9.2,
+   "worst_drop": -55.2
+  },
+  "years": {
+   "strategy": {
+    "1997": 0.0,
+    "1998": 20.8,
+    "1999": 9.4,
+    "2000": -15.5,
+    "2001": 3.2,
+    "2002": -3.0,
+    "2003": 23.7,
+    "2004": 5.5,
+    "2005": 19.5,
+    "2006": -14.0,
+    "2007": 16.7,
+    "2008": -1.5,
+    "2009": 25.6,
+    "2010": -9.8,
+    "2011": -4.7,
+    "2012": 3.2,
+    "2013": 25.3,
+    "2014": -13.6,
+    "2015": -1.4,
+    "2016": 14.8,
+    "2017": 17.8,
+    "2018": -13.7,
+    "2019": 17.2,
+    "2020": 20.1,
+    "2021": 3.7,
+    "2022": -1.6,
+    "2023": 17.7,
+    "2024": 41.6,
+    "2025": 46.0,
+    "2026": 49.1
+   },
+   "spy_filter": {
+    "1997": 0.0,
+    "1998": 15.5,
+    "1999": 9.3,
+    "2000": -6.7,
+    "2001": -7.1,
+    "2002": -8.1,
+    "2003": 20.5,
+    "2004": 0.6,
+    "2005": -0.9,
+    "2006": 3.0,
+    "2007": 11.7,
+    "2008": -13.5,
+    "2009": 26.7,
+    "2010": 8.8,
+    "2011": -11.7,
+    "2012": 4.6,
+    "2013": 32.3,
+    "2014": 5.6,
+    "2015": -1.7,
+    "2016": 19.5,
+    "2017": 21.7,
+    "2018": -0.1,
+    "2019": 16.5,
+    "2020": 13.9,
+    "2021": 27.5,
+    "2022": -16.0,
+    "2023": 8.4,
+    "2024": 25.6,
+    "2025": 31.5,
+    "2026": 0.8
+   },
+   "spy_hold": {
+    "1997": 0.0,
+    "1998": 28.7,
+    "1999": 20.4,
+    "2000": -9.7,
+    "2001": -11.8,
+    "2002": -21.6,
+    "2003": 28.2,
+    "2004": 10.7,
+    "2005": 4.8,
+    "2006": 15.8,
+    "2007": 5.1,
+    "2008": -36.8,
+    "2009": 26.4,
+    "2010": 15.1,
+    "2011": 1.9,
+    "2012": 16.0,
+    "2013": 32.3,
+    "2014": 13.5,
+    "2015": 1.3,
+    "2016": 12.0,
+    "2017": 21.7,
+    "2018": -4.6,
+    "2019": 31.2,
+    "2020": 18.4,
+    "2021": 28.7,
+    "2022": -18.2,
+    "2023": 26.2,
+    "2024": 24.9,
+    "2025": 17.7,
+    "2026": 11.7
+   }
+  },
+  "periods": [
+   {
+    "period": "1998-2002",
+    "strategy": {
+     "per_year": 2.0,
+     "worst_typical": -39.4,
+     "worst_worst": -46.9
+    },
+    "spy_filter": {
+     "per_year": 0.0,
+     "worst_drop": -25.4
+    },
+    "spy_hold": {
+     "per_year": -0.8,
+     "worst_drop": -47.5
+    },
+    "beats": true
+   },
+   {
+    "period": "2003-2007",
+    "strategy": {
+     "per_year": 9.1,
+     "worst_typical": -30.6,
+     "worst_worst": -32.4
+    },
+    "spy_filter": {
+     "per_year": 6.0,
+     "worst_drop": -11.8
+    },
+    "spy_hold": {
+     "per_year": 11.9,
+     "worst_drop": -13.7
+    },
+    "beats": true
+   },
+   {
+    "period": "2008-2012",
+    "strategy": {
+     "per_year": 1.6,
+     "worst_typical": -27.8,
+     "worst_worst": -31.5
+    },
+    "spy_filter": {
+     "per_year": 1.5,
+     "worst_drop": -32.2
+    },
+    "spy_hold": {
+     "per_year": 1.8,
+     "worst_drop": -51.9
+    },
+    "beats": true
+   },
+   {
+    "period": "2013-2017",
+    "strategy": {
+     "per_year": 7.3,
+     "worst_typical": -21.5,
+     "worst_worst": -23.5
+    },
+    "spy_filter": {
+     "per_year": 14.3,
+     "worst_drop": -7.7
+    },
+    "spy_hold": {
+     "per_year": 15.1,
+     "worst_drop": -13.0
+    },
+    "beats": false
+   },
+   {
+    "period": "2018-2022",
+    "strategy": {
+     "per_year": 4.4,
+     "worst_typical": -26.2,
+     "worst_worst": -27.5
+    },
+    "spy_filter": {
+     "per_year": 7.1,
+     "worst_drop": -21.1
+    },
+    "spy_hold": {
+     "per_year": 9.2,
+     "worst_drop": -33.7
+    },
+    "beats": false
+   },
+   {
+    "period": "2023-2026",
+    "strategy": {
+     "per_year": 39.4,
+     "worst_typical": -34.3,
+     "worst_worst": -34.4
+    },
+    "spy_filter": {
+     "per_year": 16.6,
+     "worst_drop": -10.3
+    },
+    "spy_hold": {
+     "per_year": 21.2,
+     "worst_drop": -18.8
+    },
+    "beats": true
+   }
+  ],
+  "halves": {
+   "1998-2008": {
+    "strategy": {
+     "per_year": 4.9,
+     "worst_typical": -39.4,
+     "worst_worst": -46.9
+    },
+    "spy_filter": {
+     "per_year": 1.7,
+     "worst_drop": -31.7
+    },
+    "spy_hold": {
+     "per_year": 0.9,
+     "worst_drop": -50.8
+    }
+   },
+   "2009-2026": {
+    "strategy": {
+     "per_year": 11.7,
+     "worst_typical": -34.3,
+     "worst_worst": -34.4
+    },
+    "spy_filter": {
+     "per_year": 11.1,
+     "worst_drop": -22.8
+    },
+    "spy_hold": {
+     "per_year": 14.5,
+     "worst_drop": -33.7
+    }
+   }
+  },
+  "18_days": {
+   "per_year_min": 6.9,
+   "per_year_mean": 8.9,
+   "per_year_max": 14.2,
+   "worst_median": -41.45,
+   "worst_worst": -55.2
+  },
+  "neighbours": {
+   "top 3": {
+    "per_year": 9.5,
+    "worst_typical": -44.5,
+    "worst_worst": -52.4
+   },
+   "top 4": {
+    "per_year": 9.1,
+    "worst_typical": -42.8,
+    "worst_worst": -50.2
+   },
+   "top 6": {
+    "per_year": 8.9,
+    "worst_typical": -38.3,
+    "worst_worst": -45.7
+   },
+   "top 7": {
+    "per_year": 8.9,
+    "worst_typical": -39.8,
+    "worst_worst": -45.2
+   },
+   "150 most-traded": {
+    "per_year": 10.1,
+    "worst_typical": -39.2,
+    "worst_worst": -44.9
+   },
+   "250 most-traded": {
+    "per_year": 8.7,
+    "worst_typical": -41.0,
+    "worst_worst": -47.2
+   },
+   "300 most-traded": {
+    "per_year": 8.0,
+    "worst_typical": -39.8,
+    "worst_worst": -46.9
+   },
+   "keep while in top 5": {
+    "per_year": 8.9,
+    "worst_typical": -42.0,
+    "worst_worst": -45.7
+   },
+   "keep while in top 10": {
+    "per_year": 9.3,
+    "worst_typical": -38.6,
+    "worst_worst": -47.0
+   },
+   "filter 80 days": {
+    "per_year": 8.3,
+    "worst_typical": -37.9,
+    "worst_worst": -48.5
+   },
+   "filter 120 days": {
+    "per_year": 8.8,
+    "worst_typical": -42.2,
+    "worst_worst": -47.1
+   },
+   "filter 150 days": {
+    "per_year": 10.2,
+    "worst_typical": -50.5,
+    "worst_worst": -53.1
+   },
+   "score (3m+6m+12m)/vol": {
+    "per_year": 9.0,
+    "worst_typical": -41.6,
+    "worst_worst": -50.8
+   },
+   "score (6m+12m)/60-day vol": {
+    "per_year": 9.9,
+    "worst_typical": -41.0,
+    "worst_worst": -50.3
+   },
+   "score skipping last month": {
+    "per_year": 8.0,
+    "worst_typical": -45.7,
+    "worst_worst": -59.5
+   },
+   "score 12-1 month/vol": {
+    "per_year": 8.6,
+    "worst_typical": -38.2,
+    "worst_worst": -45.6
+   }
+  },
+  "neighbours_close": 16,
+  "double_costs": {
+   "per_year": 8.0,
+   "worst_typical": -40.9,
+   "worst_worst": -47.5
+  },
+  "triple_costs": {
+   "per_year": 7.0,
+   "worst_typical": -42.8,
+   "worst_worst": -48.9
+  },
+  "fills_2_days_late": {
+   "per_year": 8.6,
+   "worst_typical": -43.0,
+   "worst_worst": -48.7
+  },
+  "exit_2_days_late": {
+   "per_year": 9.5,
+   "worst_typical": -46.5,
+   "worst_worst": -49.1
+  },
+  "random_stock_pickers": {
+   "n": 100,
+   "median": 4.0,
+   "p95": 5.6,
+   "best": 6.2,
+   "beats_pct": 100.0
+  },
+  "weakest_5_instead": {
+   "per_year": 1.8,
+   "worst_typical": -70.8,
+   "worst_worst": -74.0
+  },
+  "daily_exits_per_year": 2.78,
+  "random_exit_days": {
+   "n": 100,
+   "exit_chance_per_day": 0.0207,
+   "real_ratio": 0.193,
+   "placebo_p90": 0.39,
+   "beats_pct": 8.0
+  },
+  "random_filter_timing": {
+   "n": 100,
+   "share_of_months_in": 0.676,
+   "real_ratio": 0.193,
+   "placebo_p90": 0.291,
+   "beats_pct": 59.0
+  },
+  "random_20pct_stocks_deleted": {
+   "n": 100,
+   "per_year_p5": 7.2,
+   "per_year_median": 8.8,
+   "share_worst_ok": 1.0
+  },
+  "without_10_biggest_winners": {
+   "per_year": 4.2,
+   "worst_typical": -40.3,
+   "worst_worst": -48.3,
+   "removed": [
+    "NVDA",
+    "MU",
+    "AAPL",
+    "SNDK",
+    "DELL-201310",
+    "F",
+    "NFLX",
+    "AABA",
+    "SCHW",
+    "NTAP"
+   ]
+  },
+  "chaos_failed_buys_missed_exits": {
+   "n": 50,
+   "per_year_median": 8.6,
+   "per_year_min": 8.0,
+   "share_worst_ok": 1.0
+  },
+  "crash_windows": {
+   "1998 LTCM": {
+    "strategy_typical": -7.2,
+    "strategy_worst": -7.4,
+    "spy": -19.0
+   },
+   "2000-02 dot-com": {
+    "strategy_typical": -27.1,
+    "strategy_worst": -32.9,
+    "spy": -47.5
+   },
+   "2007-09 financial crisis": {
+    "strategy_typical": -24.4,
+    "strategy_worst": -27.3,
+    "spy": -55.2
+   },
+   "2010 flash crash": {
+    "strategy_typical": -19.5,
+    "strategy_worst": -21.5,
+    "spy": -15.7
+   },
+   "2011 debt ceiling": {
+    "strategy_typical": -17.0,
+    "strategy_worst": -17.0,
+    "spy": -18.6
+   },
+   "2015-16 slide": {
+    "strategy_typical": -5.7,
+    "strategy_worst": -7.8,
+    "spy": -13.0
+   },
+   "2018 Q4": {
+    "strategy_typical": -15.9,
+    "strategy_worst": -17.0,
+    "spy": -19.3
+   },
+   "2020 Covid": {
+    "strategy_typical": -13.3,
+    "strategy_worst": -15.0,
+    "spy": -33.7
+   },
+   "2022 bear market": {
+    "strategy_typical": -9.7,
+    "strategy_worst": -12.4,
+    "spy": -24.5
+   },
+   "2025 tariff drop": {
+    "strategy_typical": -13.2,
+    "strategy_worst": -14.6,
+    "spy": -18.8
+   }
+  },
+  "after_tax": {
+   "strategy_24pct_each_year": 7.1,
+   "spy_filter_24pct_each_year": 5.7,
+   "spy_hold_15pct_at_end": 8.7
+  },
+  "last_10_years": {
+   "strategy": {
+    "per_year": 17.8,
+    "worst_typical": -34.3,
+    "worst_worst": -34.4
+   },
+   "spy_hold": {
+    "per_year": 14.9,
+    "worst_drop": -33.7
+   },
+   "spy_filter": {
+    "per_year": 13.0,
+    "worst_drop": -21.1
+   }
+  },
+  "edge_over_spy_filter": {
+   "months": 345,
+   "avg_extra_per_month_pct": 0.22,
+   "t_stat": 0.97,
+   "months_ahead_pct": 51.0
+  },
+  "sharpe": {
+   "strategy": 0.43,
+   "spy_filter": 0.45,
+   "prob_beats_spy_filter_sharpe": 0.464,
+   "deflated_if_counting_500_india_tries": 0.646
+  },
+  "three_year_stretches": {
+   "n": 416,
+   "median_per_year": 5.5,
+   "spy_filter_median": 6.9,
+   "p10_per_year": -2.1,
+   "beats_spy_filter_pct": 47.6,
+   "lost_money_pct": 17.8
+  }
+ },
+ "checks": {
+  "K1_beats_spy_filter_in_5_of_6_periods": false,
+  "K2_both_halves": false,
+  "K3_all_18_days": false,
+  "K4_neighbours": true,
+  "K5_double_costs": false,
+  "S11_triple_costs": false,
+  "S1_fills_2_days_late": true,
+  "S2_exit_2_days_late": true,
+  "K6_beats_random_stock_pickers": true,
+  "S9_weakest_5_do_worse": true,
+  "S3_beats_random_exit_days": false,
+  "S4_beats_random_filter_timing": false,
+  "S5_random_stocks_deleted": false,
+  "S6_without_10_biggest_winners": false,
+  "S7_chaos_orders": true,
+  "S8_crash_windows": true,
+  "S10_after_tax_beats_spy": false,
+  "S12_last_10_years_beats_spy": true,
+  "K7_t_stat": false,
+  "K8_probabilistic_sharpe": false,
+  "K9_three_year_stretches": false
+ },
+ "verdict": {
+  "core_passed": "2 of 9",
+  "supporting_passed": "6 of 12",
+  "trust": "LOW"
+ },
+ "rules": "Fixed before running: see the docstring of scripts/us_top5.py (HIGH = all 9 core + >= 10 of 12 supporting; GOOD = <= 1 core fail + >= 8 supporting; LOW = >= 3 core fail; else MEDIUM)."
+}
