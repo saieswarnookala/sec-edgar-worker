@@ -92,7 +92,8 @@ S2CARD = """<div class="sx-card" id="ip-s2"><h3>Top 5 of 200 + daily exit: full 
 <div><h4>Missed high trust</h4><ul class="sx-notes">
 <li><b>Luck from searching:</b> after counting the ~500 setups tried, the deflated Sharpe is 0.52 (0.95 needed; 0.81 counting 100 tries).</li>
 <li><b>Ahead of the ETF + filter too rarely:</b> 67% of 3-year stretches at ₹2 lakh (75% needed), 68–70% at ₹3–10 lakh. It trails mostly in broad bull runs (2005–06, 2017, 2025).</li>
-<li>Losing years: 2006 −4%, 2008 −25%, 2015 −20%, 2018 −18%, 2022 −7%.</li></ul>
+<li>Losing years: 2006 −4%, 2008 −25%, 2015 −20%, 2018 −18%, 2022 −7%.</li>
+<li><b>No outside confirmation:</b> the same rules on US stocks (S&amp;P 500, 1998–2026) made 9.0% a year vs 9.2% for SPY and passed 2 of 9 core checks. US large caps lack India's mid caps and momentum has been weaker there, so this doesn't prove luck, but it doesn't help either.</li></ul>
 <h4>After a daily exit</h4><ul class="sx-notes"><li>Holding a Nifty 50 ETF (25.0%, −58%) or an Alpha 50 ETF (26.2%, −66%) instead of gold or a liquid fund, or buying back as soon as the filter turns on (30.2%, but all of the gain came before 2009), all failed the rules. The real Kotak Alpha 50 ETF made 9.8% a year from Dec 2021 vs 17.5% for the test's version.</li></ul></div></div>
 <p class="sx-cap">Rules fixed before the test: high trust needed all 9 core checks and 10 of 12 supporting ones. Paper bot 20 tracks it from December 2026 (₹3 lakh, whole shares, no alerts); plan on about 20% a year live. Research only, not financial advice.</p></div>"""
 PANEL = f"""<!-- INDIA-PIT START -->
