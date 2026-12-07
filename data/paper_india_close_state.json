@@ -167,6 +167,21 @@
    "dips": 0,
    "filled": [],
    "orders": 0
+  },
+  {
+   "day": "2026-12-07",
+   "equity": 1014977.1,
+   "nifty": 25786.4,
+   "cash": 20926.71,
+   "liquid": 0.0,
+   "stocks": 1,
+   "park": {
+    "NIFTYBEES": 3043
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 0,
+   "filled": [],
+   "orders": 0
   }
  ],
  "started": "2026-11-23",
@@ -177,7 +192,6 @@
   "CMPDI",
   "EMMVEE",
   "FRACTAL",
-  "HEGRAPHITE",
   "ICICIAMC",
   "MEESHO",
   "PWL",
