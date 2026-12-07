@@ -220,24 +220,37 @@
     "SELL MDT (bounced above 5-day average)",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "today": "2026-12-07",
+   "equity": 10579.84,
+   "twin_equity": 10144.27,
+   "spy": 720.54,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "intraday_checks": 31,
+   "intraday_orders": [
+    "10:00 BUY $1051 IP (dip -167.61%, during the day)"
+   ],
+   "orders": [
+    "SELL WST (held 5 days (max 5))",
+    "SELL HRL (held 5 days (max 5))",
+    "SELL EBAY (held 5 days (max 5))",
+    "SELL UHS (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ],
+   "twin_orders": [
+    "SELL HRL (held 5 days (max 5))",
+    "SELL WST (held 5 days (max 5))",
+    "SELL EBAY (held 5 days (max 5))",
+    "SELL UHS (bounced above 5-day average)",
+    "SELL GDDY (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-11-30T15:50:49.536Z",
-   "ny_time": "10:50",
-   "phase": "intraday",
-   "stock_signals": [
-    "EBAY",
-    "HRL",
-    "MDT",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10296.43,
-   "orders": []
-  },
   {
    "at": "2026-11-30T15:55:37.621Z",
    "ny_time": "10:55",
@@ -2731,47 +2744,28 @@
    "park": "IEF",
    "equity": 10577.05,
    "orders": []
+  },
+  {
+   "at": "2026-12-07T20:45:37.407Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10579.84,
+   "twin_equity": 10144.27,
+   "orders": [
+    "SELL WST (held 5 days (max 5))",
+    "SELL HRL (held 5 days (max 5))",
+    "SELL EBAY (held 5 days (max 5))",
+    "SELL UHS (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 0.000006269658570090542,
+  "cash": 211.5968125346585,
   "positions": [
-   {
-    "symbol": "WST",
-    "entry_date": "2026-11-30",
-    "qty": 2.804773,
-    "entry_px": 366.37,
-    "dip_pct": -12.08,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "HRL",
-    "entry_date": "2026-11-30",
-    "qty": 46.049068,
-    "entry_px": 22.315,
-    "dip_pct": -11.15,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "EBAY",
-    "entry_date": "2026-11-30",
-    "qty": 9.299411,
-    "entry_px": 110.5,
-    "dip_pct": -10.35,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "UHS",
-    "entry_date": "2026-12-03",
-    "qty": 5.834195,
-    "entry_px": 175.33,
-    "dip_pct": -10.61,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
    {
     "symbol": "TSCO",
     "entry_date": "2026-12-03",
@@ -2801,7 +2795,7 @@
    }
   ],
   "park": {
-   "IEF": 37.800211
+   "IEF": 79.782645
   },
   "trades": [
    {
@@ -2947,37 +2941,45 @@
     "exit_date": "2026-12-04",
     "ret_pct": 3.38,
     "reason": "bounced above 5-day average"
-   }
-  ]
- },
- "updated": "2026-12-07T20:30:36.099Z",
- "twin": {
-  "cash": 201.38428252499853,
-  "positions": [
-   {
-    "symbol": "HRL",
-    "entry_date": "2026-11-30",
-    "qty": 45.940757,
-    "entry_px": 22.235,
-    "dip_pct": -12,
-    "size_pct": 10
    },
    {
     "symbol": "WST",
+    "kind": "stock",
     "entry_date": "2026-11-30",
-    "qty": 2.769774,
-    "entry_px": 368.8,
-    "dip_pct": -12,
-    "size_pct": 10
+    "exit_date": "2026-12-07",
+    "ret_pct": 2.12,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "HRL",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": -11.45,
+    "reason": "held 5 days (max 5)"
    },
    {
     "symbol": "EBAY",
+    "kind": "stock",
     "entry_date": "2026-11-30",
-    "qty": 9.291365,
-    "entry_px": 109.94,
-    "dip_pct": -11.4,
-    "size_pct": 10
+    "exit_date": "2026-12-07",
+    "ret_pct": -1.07,
+    "reason": "held 5 days (max 5)"
    },
+   {
+    "symbol": "UHS",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 3.08,
+    "reason": "bounced above 5-day average"
+   }
+  ]
+ },
+ "updated": "2026-12-07T20:45:37.407Z",
+ "twin": {
+  "cash": 202.8855219549987,
+  "positions": [
    {
     "symbol": "FISV",
     "entry_date": "2026-12-03",
@@ -2985,26 +2987,10 @@
     "entry_px": 54.84,
     "dip_pct": -11.3,
     "size_pct": 10
-   },
-   {
-    "symbol": "UHS",
-    "entry_date": "2026-12-03",
-    "qty": 5.713524,
-    "entry_px": 174.8,
-    "dip_pct": -11.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "GDDY",
-    "entry_date": "2026-12-03",
-    "qty": 10.245951,
-    "entry_px": 97.475,
-    "dip_pct": -10.3,
-    "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 43.060829
+   "IEF": 98.333257
   },
   "trades": [
    {
@@ -3061,6 +3047,46 @@
     "entry_date": "2026-11-30",
     "exit_date": "2026-12-04",
     "ret_pct": -0.93,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "HRL",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": -11.13,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "WST",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.45,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "EBAY",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": -0.56,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "UHS",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 3.39,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 3.8,
     "reason": "bounced above 5-day average"
    }
   ]
