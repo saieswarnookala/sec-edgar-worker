@@ -70,6 +70,26 @@ if (!mode) {
     const c = parseConfig('LIVE_MODE=live                 # dry = plan\nMAX_DRAWDOWN=0.35   # stop\nRH_ACCOUNT=   # number\nNTFY_TOPIC="a#b"\n# X=1\nBAD line');
     assert.deepEqual(c, { LIVE_MODE: 'live', MAX_DRAWDOWN: '0.35', RH_ACCOUNT: '', NTFY_TOPIC: 'a#b' });
   });
+  const { exitOrders } = await import('./live-dip.mjs');
+  ok('exit SYM: sells an older position once, never one bought today, never twice', () => {
+    const st = { exit_now: ['IP', 'NEW', 'GONE'], positions: [{ symbol: 'IP', entry_date: '2026-12-07' }, { symbol: 'NEW', entry_date: '2026-12-08' }, { symbol: 'KEEP', entry_date: '2026-12-01' }] };
+    assert.deepEqual(exitOrders(st, '2026-12-07', { IP: 0.3, NEW: 1, KEEP: 1 }), [], 'day of purchase: nothing (no same-day round trip)');
+    assert.deepEqual(exitOrders(st, '2026-12-08', { IP: 0.3, NEW: 1, KEEP: 1 }), [{ symbol: 'IP', side: 'sell', shares: 0.3, why: 'exit by hand' }]);
+    assert.deepEqual(exitOrders(st, '2026-12-08', { IP: 0.3 }, [{ symbol: 'IP', side: 'sell' }]), [], 'already being sold by the rules: no second order');
+    assert.deepEqual(exitOrders(st, '2026-12-08', { NEW: 1 }), [], 'not held at Robinhood: nothing');
+  });
+  {
+    const home = mkdtempSync(join(tmpdir(), 'live-')), env = { ...process.env, SENTINEL_HOME: home, LIVE_MODE: 'live', NTFY_TOPIC: '' };
+    writeFileSync(join(home, 'dip-state.json'), JSON.stringify({ positions: [{ symbol: 'IP', entry_date: '2026-12-07' }], history: [] }));
+    const cli = (...a) => spawnSync(process.execPath, [new URL('./live-dip.mjs', import.meta.url).pathname, 'exit', ...a], { encoding: 'utf8', env });
+    const st = () => JSON.parse(readFileSync(join(home, 'dip-state.json'), 'utf8'));
+    ok('exit command: marks, refuses unknown symbols, cancels; places nothing itself', () => {
+      let r = cli('ip'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /IP: will be sold/); assert.deepEqual(st().exit_now, ['IP']);
+      r = cli('ZZZ'); assert.equal(r.status, 1); assert.match(r.stdout, /not one of the bot's dip positions/); assert.deepEqual(st().exit_now, ['IP']);
+      r = cli('IP', 'cancel'); assert.equal(r.status, 0); assert.deepEqual(st().exit_now, []);
+      assert.ok(!existsSync(join(home, 'HALT')));
+    });
+  }
   ok('trade window follows the real close (normal and half days)', () => {
     assert.deepEqual(tradeWindow(960), { start: 947, end: 958, cutoff: 958.75 });   // 3:47-3:58, last order 3:58:45
     assert.deepEqual(tradeWindow(780), { start: 767, end: 778, cutoff: 778.75 });   // half day: 12:47-12:58
@@ -146,7 +166,7 @@ if (!mode) {
   await new Promise((r) => srv.on('listening', r));
   const home = mkdtempSync(join(tmpdir(), 'live-'));
   writeFileSync(join(home, 'rh-auth.json'), JSON.stringify({ tokens: { access_token: 'x', token_type: 'Bearer', expires_in: 86400 }, saved_at: Date.now() }));
-  writeFileSync(join(home, 'dip-state.json'), JSON.stringify({ positions: [{ symbol: 'AAA', entry_date: '2026-10-01', qty: 0.25 }, ...(V32 ? [{ symbol: 'BBB', entry_date: today, qty: 5, dollars: 50, entry_px: 10, bought_intraday: true }] : [])], history: [] }));
+  writeFileSync(join(home, 'dip-state.json'), JSON.stringify({ positions: [{ symbol: 'AAA', entry_date: '2026-10-01', qty: 0.25 }, ...(V32 ? [{ symbol: 'BBB', entry_date: today, qty: 5, dollars: 50, entry_px: 10, bought_intraday: true }] : [])], history: [], ...(V32 ? { exit_now: ['AAA', 'BBB'] } : {}) }));
   Object.assign(process.env, { SENTINEL_HOME: home, RH_MCP_URL: `http://localhost:${srv.address().port}/mcp`, LIVE_MODE: ['livev3', 'preview'].includes(mode) || V32 ? 'live' : mode, LIVE_STRATEGY: V32 ? 'v32' : ['livev3', 'preview'].includes(mode) ? 'v3' : '', RH_ACCOUNT: '5RH000111', NTFY_TOPIC: '' });
   const { cmdTrade, cmdIntraday, intradayPlan } = await import('./live-dip.mjs');
   const days = ['2026-10-01', '2026-10-02', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', today];
@@ -173,7 +193,8 @@ if (!mode) {
     }
     await cmdIntraday({ gather: g32, getDays, nowMin: 700 });
     let st = JSON.parse(readFileSync(path, 'utf8')), r1 = st.intraday.at(-1);
-    assert.ok(!r1.error, 'intraday error: ' + r1.error); assert.equal(st.guard_alerted, today + ':IPX', 'bad-price-data alert sent once a day'); assert.equal(r1.data_guard?.broken?.[0]?.symbol, 'IPX', 'guard result saved in the run log'); assert.ok(!existsSync(join(home, 'HALT')), 'intraday must not halt');
+    assert.ok(!r1.error, 'intraday error: ' + r1.error); assert.equal(st.guard_alerted, today + ':IPX', 'bad-price-data alert sent once a day'); assert.equal(r1.data_guard?.broken?.[0]?.symbol, 'IPX', 'guard result saved in the run log');
+    assert.equal(r1.placed.filter((p) => p.side === 'sell' && p.symbol === 'AAA').length, 1, 'exit request + +5% target = one AAA sell, not two'); assert.deepEqual(st.exit_now, ['BBB'], 'sold AAA leaves the exit list; BBB (bought today) stays for tomorrow'); assert.ok(!existsSync(join(home, 'HALT')), 'intraday must not halt');
     const sd = r1.placed.map((p) => p.side + ' ' + p.symbol);
     assert.ok(sd.includes('sell AAA'), 'inherited v3.0 position sold at +5% using Robinhood avg price: ' + sd);
     assert.ok(!sd.includes('sell BBB'), 'same-day buy BBB not sold: ' + sd);
