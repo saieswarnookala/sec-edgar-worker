@@ -224,16 +224,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-25T19:00:35.482Z",
-   "ny_time": "14:00",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10199.64,
-   "orders": []
-  },
-  {
    "at": "2026-11-25T19:15:34.753Z",
    "ny_time": "14:15",
    "phase": "intraday",
@@ -2795,6 +2785,18 @@
    "orders": [
     "BUY $1051 IP (dip -167.61%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-07T15:15:41.370Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": [
+    "IP"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10506.28,
+   "orders": []
   }
  ],
  "vs": {
@@ -3014,7 +3016,7 @@
    }
   ]
  },
- "updated": "2026-12-07T15:00:40.562Z",
+ "updated": "2026-12-07T15:15:41.370Z",
  "twin": {
   "cash": 201.38428252499853,
   "positions": [

@@ -5329,6 +5329,33 @@
     "BUY $1014 IP (dip -167.61%, during the day, 1x)"
    ],
    "cool_blocked": []
+  },
+  {
+   "at": "2026-12-07T15:15:41.385Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "IP": "strength rank 50% -> 1x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10128.36,
+   "lite_equity": 10126.19,
+   "twin_equity": 10201.13,
+   "cool_equity": 10128.36,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": []
   }
  ],
  "start_day": "2026-11-30",
@@ -6098,5 +6125,5 @@
    }
   ]
  },
- "updated": "2026-12-07T15:00:41.379Z"
+ "updated": "2026-12-07T15:15:41.385Z"
 }
