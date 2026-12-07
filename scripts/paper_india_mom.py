@@ -12,6 +12,11 @@ worst -37.5%; 2019-2026 unseen check 28.4%; expect less live):
     more than the Nifty-only filter, not the full gap. CRASH_FILTER=nifty = the old Nifty-only rule.
     Twins (no alerts): data/paper_india_mom_nifty_state.json (old Nifty-only rule), data/paper_india_mom200_state.json (200-day Nifty).
   * Costs 0.30% per buy and per sell. Prices from NSE's daily archive (bhavcopy, cached in R2), splits/bonuses fixed as in the backtest.
+Paper bot 20 (Dec 6 2026, silent twin, data/paper_india_top5_state.json) = the Rs 2-10 lakh pick from the guide: TOP_N=5 of UNIVERSE=200
+most-traded, KEEP_RANK=7.5 (kept while ranked in the top 8, the backtest's 1.5x buffer), strict filter, DAILY_EXIT=1 (between reshuffles,
+the first evening the filter is off, sell everything at that close and wait in gold/liquid until the next monthly reshuffle),
+START_EQ=300000 with WHOLE_SHARES=1 (whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale). Dec 6 robustness
+battery (scripts/india_pit.py s2check): 27.0%/yr 1998-2026, worst -47.8%, 18 of 21 checks passed (trust: medium). Defaults = bot 13.
 Runs every weekday evening IST; catches up any missed days. Paper fills at the rebalance day's close (friends would place orders next day).
 State: data/paper_india_mom_state.json. DRY=1: fake data (tests)."""
 import os, sys, json, urllib.request
@@ -20,7 +25,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 import india_pit as IP
 STATE = os.environ.get("STATE", "data/paper_india_mom_state.json")
-N, BUF, K, COST, START_EQ = 20, 30, 500, 0.003, 1_000_000.0
+N, BUF, K, COST = int(os.environ.get("TOP_N", "20")), float(os.environ.get("KEEP_RANK", "30")), int(os.environ.get("UNIVERSE", "500")), 0.003
+START_EQ = float(os.environ.get("START_EQ", "1000000")); EW_K = 500   # the strict filter's equal-weight index always uses the 500 most-traded
+DAILY_EXIT = os.environ.get("DAILY_EXIT") == "1"; WHOLE = os.environ.get("WHOLE_SHARES") == "1"; SALE_FEE = 18.0 if WHOLE else 0.0
 FILTER_MA = int(os.environ.get("FILTER_MA", "100"))
 CRASH_FILTER = os.environ.get("CRASH_FILTER", "strict")   # "strict" = Nifty AND equal-weight top-500; "nifty" = Nifty only
 LIQ = (1.06) ** (1 / 248) - 1
@@ -72,7 +79,7 @@ def ew_index(M):
     mem = np.zeros(C.shape, bool); b = halves + [len(dates)]
     for a, z in zip(b[:-1], b[1:]):
         row = tv.iloc[a - 1]; row = row[(C.iloc[a - 1] > 20)].dropna().sort_values(ascending=False)
-        mem[a:z, C.columns.get_indexer(row.index[:K])] = True
+        mem[a:z, C.columns.get_indexer(row.index[:EW_K])] = True
     mem = mem & C.notna().values
     prev = np.vstack([np.zeros((1, C.shape[1]), bool), mem[:-1]]) & C.notna().values   # members known the day before, traded today
     r = np.where(prev, np.nan_to_num(R.values, nan=0.0), np.nan); cnt = prev.sum(1)
@@ -110,6 +117,22 @@ def rebalance(st, M, t, day, nifty_ok, gold_ok):
         kept = [x for x in st["holdings"] if rank.get(x, 1e9) < BUF][:N]
         new = kept + [x for x in ok.index if x not in kept][: N - len(kept)]
     else: new = []
+    if WHOLE:   # bot 20: whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale
+        sells = sorted(x for x in st["holdings"] if x not in new); cost = 0.0; traded = 0.0
+        for x in sells:
+            v = st["holdings"].pop(x); st["cash"] += v * (1 - COST) - SALE_FEE; cost += v * COST + SALE_FEE; traded += v
+        slot = equity(st) / N; buys = []; nsh = {}
+        for x in new:
+            if x in st["holdings"]: continue
+            px_ = float(C.iloc[t][x]); room = min(slot, st["cash"] / (1 + COST)); k_ = int(room // px_) if px_ > 0 else 0
+            if k_ <= 0: continue
+            v = k_ * px_; st["cash"] -= v * (1 + COST); cost += v * COST; traded += v; st["holdings"][x] = v; nsh[x] = k_; buys.append(x)
+        tgt = st["holdings"]; px = {x: round(float(C.iloc[t][x]), 2) for x in tgt}
+        rec = {"day": str(day.date()), "inside": st["inside"], "hide": None if st["inside"] else st["hide"], "sells": sells, "buys": sorted(buys), "hold": sorted(tgt),
+               "turnover_pct": round(100 * traded / eq0, 1), "cost": round(cost, 0), "equity": round(equity(st), 0), "cash_left": round(st["cash"], 0),
+               "shares_bought": nsh, "shares_per_1_lakh": {x: max(1, int(round((1e5 / N) / px[x]))) for x in buys}, "price": px}
+        if WHY: rec.update(nifty_ok=bool(WHY["nifty"].iloc[t]), ew_ok=bool(WHY["ew"].iloc[t]), crash_filter=CRASH_FILTER)
+        st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
     tgt = {x: eq0 / N for x in new}
     traded = sum(abs(tgt.get(x, 0) - st["holdings"].get(x, 0)) for x in set(tgt) | set(st["holdings"]))
     sells = sorted(x for x in st["holdings"] if x not in tgt); buys = sorted(x for x in tgt if x not in st["holdings"])
@@ -121,17 +144,25 @@ def rebalance(st, M, t, day, nifty_ok, gold_ok):
            "shares_per_1_lakh": {x: max(1, int(round((1e5 / N) / px[x]))) for x in buys}, "price": {x: px[x] for x in tgt}}
     if WHY: rec.update(nifty_ok=bool(WHY["nifty"].iloc[t]), ew_ok=bool(WHY["ew"].iloc[t]), crash_filter=CRASH_FILTER)
     st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
+def daily_exit(st, M, t, day, gold_ok):
+    """bot 20: between reshuffles, the first evening the crash filter is off, sell everything at that close; back in only at the next monthly reshuffle"""
+    eq0 = equity(st); sells = sorted(st["holdings"]); traded = sum(st["holdings"].values())
+    st["cash"] += traded * (1 - COST) - SALE_FEE * len(sells); st["holdings"] = {}; st["inside"] = False; st["hide"] = "GOLDBEES" if gold_ok else "LIQUID"
+    rec = {"day": str(day.date()), "inside": False, "daily_exit": True, "hide": st["hide"], "sells": sells, "buys": [], "hold": [],
+           "turnover_pct": round(100 * traded / eq0, 1), "cost": round(COST * traded + SALE_FEE * len(sells), 0), "equity": round(equity(st), 0)}
+    if WHY: rec.update(nifty_ok=bool(WHY["nifty"].iloc[t]), ew_ok=bool(WHY["ew"].iloc[t]), crash_filter=CRASH_FILTER)
+    st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
 def alert(rec, st):
     if rec["inside"]:
-        lines = [f"Monthly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, equal amounts (5% each).",
+        lines = [f"Monthly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, equal amounts ({100 / N:g}% each).",
                  "SELL: " + (", ".join(rec["sells"]) or "none"),
                  "BUY:" + ("".join(f"\n  {x}: ~{rec['shares_per_1_lakh'][x]} shares per Rs 1 lakh (Rs {rec['price'][x]})" for x in rec["buys"]) or " none"),
                  "KEEP: " + (", ".join(x for x in rec["hold"] if x not in rec["buys"]) or "none"),
-                 "Then top up / trim so each is ~5% of the momentum money."]
+                 f"Then top up / trim so each is ~{100 / N:g}% of the momentum money."]
     else:
         lo = [x for x, k in (("Nifty 50", "nifty_ok"), ("the equal-weight top-500 average", "ew_ok")) if rec.get(k) is False] or ["Nifty 50"]
         back = "both are back above" if CRASH_FILTER == "strict" else "Nifty is back above"
-        lines = [f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
+        lines = [("DAILY EXIT. " if rec.get("daily_exit") else "") + f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
                  f"Park the money in {'GOLDBEES (gold is trending up)' if rec['hide'] == 'GOLDBEES' else 'a liquid fund'} until {back} their {FILTER_MA}-day averages."]
     h = st.get("history") or []; base = h[0] if h else None
     if base: lines.append(f"Paper account: Rs {rec['equity']:,.0f} (start Rs {START_EQ:,.0f} on {st['start']}); Nifty {h[-1]['nifty'] / base['nifty'] * 100 - 100:+.1f}% since start.")
@@ -164,6 +195,8 @@ def run():
             st["cash"] *= 1 + hide_r
             if day.month != pd.Timestamp(st["last_day"]).month:
                 rec = rebalance(st, M, t, day, nifty_ok.iloc[t], gold_ok.iloc[t]); print("reshuffle:", json.dumps(rec)[:600]); alert(rec, st)
+            elif DAILY_EXIT and st.get("inside", True) and st["holdings"] and not bool(nifty_ok.iloc[t]):
+                rec = daily_exit(st, M, t, day, gold_ok.iloc[t]); print("daily exit:", json.dumps(rec)[:400]); alert(rec, st)
             st["last_day"] = str(day.date()); st["history"] = (st.get("history") or [])[-800:] + [{"day": str(day.date()), "equity": round(equity(st), 2), "nifty": float(n.iloc[t])}]
         print("processed", len(todo), "new day(s); equity", round(equity(st)), "holdings", len(st["holdings"]))
     st["crash_filter"] = CRASH_FILTER; st["updated"] = str(pd.Timestamp.now("UTC"))
