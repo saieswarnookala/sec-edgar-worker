@@ -52,7 +52,7 @@ RULES = f"""
 <li>Rank by <b>{e(pick['score'])}</b>{' (6-month + 12-month gain, divided by volatility, like NSE\'s momentum indices)' if 'volatility' in pick['score'] else ''}.</li>
 <li>Hold the top <b>{pick['stocks']}</b>, equal amounts; reshuffle <b>{e(pick['rebalance'])}</b>. A held stock stays while it ranks within the top {int(pick['stocks'] * 1.5)} (fewer trades).</li>
 <li>Crash filter ({e(pick['crash_filter'])}): if Nifty is below its 200-day average at a reshuffle, sell everything and hold <b>{e(pick['hide_in'])}</b> (gold only while gold is above its 100-day average).</li>
-<li><b>Since Nov 21 the live rules are different:</b> 20 stocks, reshuffled monthly, with a 100-day crash filter (see "Rules we use now" below).</li>
+<li><b>The live rules are different:</b> 20 stocks, reshuffled monthly, with the strict 100-day crash filter: Nifty 50 and the average stock (see "Rules we use now" below).</li>
 <li>Simpler alternative with a real track record: a <b>Nifty200 Momentum 30 index fund</b> (≈ the {pct(idx['cagr'])} row).</li></ul></div>
 <div><h4>Mix</h4><ul>
 <li>Split money between the momentum basket and the dip bot (30/70 or 50/50); top back up to the split about once a month.</li>
@@ -65,9 +65,41 @@ RULES = f"""
 <li>The best momentum version was picked from 96 using 2009–2018 only; 2019–2026 is the unseen check. Expect a bit less live.</li>
 <li>For Sai (US tax resident): Indian funds/ETFs (NIFTYBEES, GOLDBEES, index funds) are PFICs — avoid; this tab is for friends in India.</li></ul></div>
 </div>"""
+MONEY = """<div class="sx-card" id="ip-money" style="border-left:4px solid var(--color-ok)"><h3>Which strategy for your money (NSE data 1998–2026, tested Dec 2026)</h3>
+<p class="sx-cap">How much you start with decides the strategy. Below ₹2 lakh, whole shares and fees eat too much of a stock basket; from ₹2 lakh a 5-stock basket works; from ₹10 lakh the 20-stock basket works best.</p>
+<div class="sx-tablewrap"><table class="sx-scr sx-wrap"><thead><tr><th>Money to invest</th><th>Strategy</th><th>Per year</th><th>Usual bad patch (3 years)</th><th>Worst fall since 1998</th><th>Typical value after 3 years</th><th>Trust</th></tr></thead><tbody>
+<tr><td>₹50,000 to ₹2 lakh</td><td><b>Nifty 50 ETF + crash filter</b>: hold a Nifty 50 ETF (such as NIFTYBEES) while the Nifty 50 and the average stock are above their 100-day averages, else gold or a liquid fund</td><td>14%</td><td>−19%</td><td>−30%</td><td>₹1 lakh → ₹1,46,400</td><td>High: the index plus one rule</td></tr>
+<tr><td>₹2 lakh to ₹10 lakh</td><td><b>Top 5 of the 200 most-traded + daily exit</b> (paper bot 20, "India top 5" tab)</td><td>23–25%</td><td>−23%</td><td>−49%</td><td>₹3 lakh → ₹5,64,300</td><td>Medium: passed 18 of 21 checks; paper-trade first</td></tr>
+<tr><td>₹10 lakh and up</td><td><b>20-stock basket, money in 4 parts</b> (paper bot 13, "this month's 20" tab)</td><td>about 28%</td><td>−26%</td><td>−44%</td><td>₹10 lakh → ₹20,78,600</td><td>Good: the most-tested</td></tr></tbody></table></div>
+<p class="sx-cap">Returns: middle result of 3-year stretches starting every January 1998–2024, whole shares, ₹18 per sale, before tax; after the 20% short-term tax expect roughly a fifth less. Worst fall = biggest drop from a peak; it isn't a floor, and a future crash can go deeper. For the 20-stock basket the 3-year figures come from single accounts; −44% is the 4-part basket over 1998–2026.</p>
+<details style="margin-top:8px"><summary><b>Every setup by account size</b> (per year, typical 3-year stretch, real rupees)</summary><div class="sx-tablewrap"><table class="sx-scr"><thead><tr><th>Setup</th><th>₹50k</th><th>₹1L</th><th>₹2L</th><th>₹3L</th><th>₹5L</th><th>₹10L</th><th>₹20L</th><th>Worst fall since 1998</th></tr></thead><tbody>
+<tr><td>Nifty 50 ETF + filter</td><td>14.0</td><td>14.0</td><td>14.0</td><td>14.0</td><td>14.0</td><td>14.0</td><td>14.0</td><td>−30.5%</td></tr>
+<tr><td>Top 5, daily exit</td><td>16.8</td><td>23.0</td><td>25.6</td><td>27.5</td><td>29.3</td><td>29.6</td><td>29.9</td><td>−62%</td></tr>
+<tr><td><b>Top 5 of 200, daily exit</b></td><td>15.3</td><td>22.3</td><td>23.0</td><td>23.7</td><td>24.6</td><td>24.6</td><td>24.6</td><td>−48%</td></tr>
+<tr><td>Top 10, daily exit</td><td>10.8</td><td>16.7</td><td>23.6</td><td>24.9</td><td>25.9</td><td>26.0</td><td>26.1</td><td>−55%</td></tr>
+<tr><td>20 stocks, daily exit</td><td>7.1</td><td>10.6</td><td>20.3</td><td>22.4</td><td>24.7</td><td>25.6</td><td>26.1</td><td>−41%</td></tr>
+<tr><td>20 stocks, daily exit, 4 parts</td><td>2.9</td><td>3.9</td><td>8.4</td><td>9.8</td><td>14.8</td><td>21.6</td><td>24.4</td><td>−34%</td></tr>
+<tr><td><b>20 stocks (current plan)</b></td><td>13.6</td><td>18.0</td><td>23.2</td><td>25.2</td><td>26.9</td><td>28.2</td><td>28.4</td><td>−64% one account; −44% in 4 parts</td></tr></tbody></table></div>
+<p class="sx-cap">Small accounts lose to rounding: at ₹1 lakh the top 5 of 200 gives up 2.3 points a year and the 20-stock basket 7 points. Also tested and dropped: top 3 (typical worst fall −69%), top 1 (−89%), half ETF / half top 5 (18.7–19.4%, −65%), and the real Nifty 200 Momentum 30 ETFs (7–10% a year vs 19–26% for the test's version on the same days).</p></details></div>"""
+S2CARD = """<div class="sx-card" id="ip-s2"><h3>Top 5 of 200 + daily exit: full test (Dec 6 2026)</h3>
+<div class="sx-stats"><div class="sx-stat"><span>Per year, 1998–2026</span><b>27.0%</b></div><div class="sx-stat"><span>After tax (est.)</span><b>~21.7%</b></div><div class="sx-stat"><span>Worst drop</span><b>−47.8%</b></div><div class="sx-stat"><span>Checks passed</span><b>18 of 21</b></div><div class="sx-stat"><span>Trust</span><b>Medium</b></div></div>
+<div class="sx-pb-cols"><div><h4>Passed</h4><ul class="sx-notes">
+<li>Beat all 100 versions picking 5 random stocks (they averaged 11.7%, best 14.3%). The 5 weakest stocks instead made 5.0%.</li>
+<li>Both halves: 31.1% vs 12.1% for the ETF + filter in 1998–2008, 24.6% vs 14.9% in 2009–2026. Ahead in 5 of 6 five-year periods.</li>
+<li>All 18 start days: 25.0–30.5% a year, worst fall −50%. All 16 rule changes stayed within 5 points (24.2–32.2%).</li>
+<li>Double costs 23.7%, triple 20.5%; trades 2 days late 27.4%; 10% of orders failing 26.2%; a random 20% of stocks deleted: 25.8%+ in 95 of 100 runs; without its 10 biggest winners 23.3%.</li>
+<li>Fell less than the Nifty in 8 of 10 crashes: 2000–01 −20% vs −55%, 2008–09 −35% vs −59%, Covid −12% vs −38%. It fell more in 2006 (−32% vs −29%) and in the 2018 midcap crash (−28% vs −14%).</li></ul></div>
+<div><h4>Missed high trust</h4><ul class="sx-notes">
+<li><b>Luck from searching:</b> after counting the ~500 setups tried, the deflated Sharpe is 0.52 (0.95 needed; 0.81 counting 100 tries).</li>
+<li><b>Ahead of the ETF + filter too rarely:</b> 67% of 3-year stretches at ₹2 lakh (75% needed), 68–70% at ₹3–10 lakh. It trails mostly in broad bull runs (2005–06, 2017, 2025).</li>
+<li>Losing years: 2006 −4%, 2008 −25%, 2015 −20%, 2018 −18%, 2022 −7%.</li></ul>
+<h4>After a daily exit</h4><ul class="sx-notes"><li>Holding a Nifty 50 ETF (25.0%, −58%) or an Alpha 50 ETF (26.2%, −66%) instead of gold or a liquid fund, or buying back as soon as the filter turns on (30.2%, but all of the gain came before 2009), all failed the rules. The real Kotak Alpha 50 ETF made 9.8% a year from Dec 2021 vs 17.5% for the test's version.</li></ul></div></div>
+<p class="sx-cap">Rules fixed before the test: high trust needed all 9 core checks and 10 of 12 supporting ones. Paper bot 20 tracks it from December 2026 (₹3 lakh, whole shares, no alerts); plan on about 20% a year live. Research only, not financial advice.</p></div>"""
 PANEL = f"""<!-- INDIA-PIT START -->
     <div class="sx-tr-panel" data-panel="indiapit" id="trading-indiapit" hidden>
     <div class="sx-card im-discipline" style="border-left:4px solid var(--color-ok)"><h3>Discipline beats emotion</h3><ul class="sx-notes"><li><b>Follow the rules every month, even when it feels wrong.</b> The returns come from a handful of big winners and from staying in through dull or scary months. Consistency is the strategy.</li><li><b>Don't act on feelings:</b> don't sell a stock because it fell this week, don't buy extra because it jumped, don't skip a reshuffle, and don't swap in your own favorites.</li><li><b>Bad stretches will come.</b> Drops of 30–40% happened in the tests, and some years trail the Nifty. People who quit after a bad year usually miss the recovery.</li><li><b>The crash filter is the only exit.</b> Let it decide when to step aside; don't override it by guessing the market.</li><li><b>Use money you won't need for 5+ years</b>, so a bad year never forces you to sell.</li></ul></div>
+    {MONEY}
+    {S2CARD}
     <div class="sx-card ip-wrap" data-tax="bt"><div class="sx-ch"><h3>India: real numbers on survivorship-free NSE data (2009–2026)</h3></div>
     <p class="sx-cap">Every strategy tested on NSE's own daily archive of all stocks, including ones later delisted. Built {e(D.get('built', ''))} from data/india_pit.json. Research only, not financial or tax advice.</p>
     <div class="ip-ctl"><div class="sx-seg ip-tax" role="group" aria-label="Tax"><button type="button" data-v="bt" aria-pressed="true">Before tax</button><button type="button" data-v="at" aria-pressed="false">After tax (est.)</button></div>
@@ -86,7 +118,7 @@ PANEL = f"""<!-- INDIA-PIT START -->
 <li><b>Crash filter (checked at each reshuffle, stricter from Dec 5 2026):</b> stay in only while <i>both</i> the Nifty 50 and the equal-weight average of the 500 most-traded stocks are above their 100-day averages. If either is below, sell all 20 and hold GOLDBEES if gold is above its own 100-day average, else a liquid fund. Buy the basket again at the first reshuffle where both are back above.</li>
 <li><b>Nothing in between:</b> no trades between reshuffles and no stop-losses (both made results worse in tests). Exception: if a stock is suspended or delisted, it's sold.</li>
 <li><b>Orders:</b> delivery (CNC), not intraday. Assume about 0.3% per buy and per sell for charges and slippage. Usually 4–6 swaps a month (8–12 orders).</li></ol>
-    <p class="sx-cap">Realistic backtest 2009–2026 (money split over 4 buy days, next-day fills, slippage, circuit limits): 29.7%/yr before tax, worst drop −26.2%, vs 24.9% / −34.6% with the old Nifty-only filter. The strict filter was picked partly with hindsight and the data has no 2008-style crash: plan on a few points more than the old rule, and drops of −30% or worse in bad years.</p></div>
+    <p class="sx-cap">Realistic backtest on NSE data 1998–2026 (money split over 4 buy days, next-day fills, slippage, circuit limits): 31.1%/yr before tax (~25.1% after tax), worst drop −43.7% in 2000–01; in 2008 it lost 24.9% while the index lost 51.2%. Plan on low-to-mid 20s a year live and a fall of 40–45% at some point. Needs about ₹10 lakh or more; for smaller accounts see "Which strategy for your money" above.</p></div>
     <style>.ip-ctl{{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}} .ip-wrap[data-tax="bt"] .ip-at,.ip-wrap[data-tax="at"] .ip-bt{{display:none}}</style>
     <script>(function(){{const w=document.querySelector('#trading-indiapit .ip-wrap');if(!w)return;
       w.querySelectorAll('.ip-tax button').forEach(b=>b.addEventListener('click',()=>{{w.dataset.tax=b.dataset.v;w.querySelectorAll('.ip-tax button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));}}));
