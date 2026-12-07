@@ -263,6 +263,18 @@ async function cmdHealth() {
   }
 }
 
+// Dec 7 2026: one alert per day when the price-data guard (scripts/paper-dip.mjs brokenHistory) skips a stock, e.g. IP's broken spin-off prices
+async function guardAlert(state, today, g, log, preview) {
+  try {   // never lets an alert problem touch the run
+    const b = g?.data_guard?.broken || []; if (g?.data_guard) log.data_guard = g.data_guard;
+    if (!b.length) return;
+    const key = today + ':' + b.map((x) => x.symbol).sort().join(',');
+    if (preview) { console.log('data guard skipped: ' + b.map((x) => `${x.symbol} (${x.why})`).join('; ')); return; }   // preview: print, no alert
+    if (state.guard_alerted === key) return;
+    state.guard_alerted = key;
+    await notify('Dip bot: bad price data, stock(s) skipped', b.map((x) => `${x.symbol}: ${x.why}`).join('\n') + '\nNot bought today; sells use clean prices where available.', { priority: 3, tags: 'warning' });
+  } catch (e) { console.error('data guard alert:', e.message); }
+}
 export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals, getDays = tradingDays, preview = false } = {}) {
   if (preview) { MODE = 'dry'; force = true; }   // preview: today's plan on real data, nothing placed, nothing saved, never halts
   const now = ny(), today = now.date, state = loadState();
@@ -287,6 +299,7 @@ export async function cmdTrade({ force = E.FORCE === '1', gather = gatherSignals
     const held = before.held, etfs = [...POOL, 'BIL'];
     state.positions = state.positions.filter((p) => held[p.symbol] > 0).map((p) => ({ ...p, qty: held[p.symbol] }));
     const g = await gather({ api, today, days });
+    await guardAlert(state, today, g, log, preview);
     const parkHeld = Object.fromEntries(Object.entries(held).filter(([s]) => etfs.includes(s) && !state.positions.some((p) => p.symbol === s)));
     // v3 (LIVE_STRATEGY=v3): bonds instead of cash when SPY is weak + ETF dips in free slots, exactly like paper bot 10.
     // One holding can't be both parking and an ETF-dip position, so ETF dips skip today's parking ETF and any ETF held as parking.
@@ -417,6 +430,7 @@ export async function cmdIntraday({ gather = gatherSignals, getDays = tradingDay
     const avgPx = readAvgPrices(before.raw.pos);   // positions from before v3.2 have no entry_px: use Robinhood's average buy price
     const positions = state.positions.filter((p) => held[p.symbol] > 0).map((p) => ({ ...p, qty: held[p.symbol], entry_px: p.entry_px ?? avgPx[p.symbol] ?? (p.dollars && p.qty ? p.dollars / p.qty : undefined) }));
     const g = await gather({ api, today, days, closeMin });
+    await guardAlert(state, today, g, log, preview);
     const park = bondParkSymbol({ park: g.park, bondCloses: g.closes?.[BOND], bondPx: g.prices?.[BOND] });
     const parkHeld = Object.fromEntries(Object.entries(held).filter(([s]) => etfs.includes(s) && !positions.some((p) => p.symbol === s)));
     const heldVal = Object.entries(held).reduce((a, [s, q]) => a + q * (g.prices[s] || 0), 0);

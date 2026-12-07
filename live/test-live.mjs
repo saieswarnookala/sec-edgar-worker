@@ -156,7 +156,7 @@ if (!mode) {
     : async () => ({ members: ['AAA', 'CCC', 'NOFR'], etfs: ['SPY', 'QQQ', 'BIL'], prices: { AAA: 40, CCC: 250, NOFR: 20, SPY: 600, QQQ: 500 }, closes: { AAA: [40, 40, 40, 40, 40] }, scores: { CCC: -0.15, NOFR: -0.12 }, park: 'SPY', volInfo: {} });
   if (V32) {
     // AAA: bought by v3.0 weeks ago (no entry_px; Robinhood avg $30, now $40 = +33%) -> target sell. BBB: bought today at $10, now $11 (+10%) -> must NOT sell (no same-day round trips).
-    const g32 = async () => ({ members: ['AAA', 'BBB', 'CCC', 'NOFR'], etfs: ['SPY', 'QQQ', 'BIL'], prices: { ...PX }, closes: { AAA: [40, 40, 40, 40, 40], BBB: [10, 10, 10, 10, 10] }, scores: { CCC: -0.15, NOFR: -0.12 }, etfScores: { SPY: -0.06, EWZ: -0.07 }, park: 'SPY', volInfo: {} });
+    const g32 = async () => ({ data_guard: { checked: 4, broken: [{ symbol: 'IPX', why: 'zero or negative adjusted prices' }] }, members: ['AAA', 'BBB', 'CCC', 'NOFR'], etfs: ['SPY', 'QQQ', 'BIL'], prices: { ...PX }, closes: { AAA: [40, 40, 40, 40, 40], BBB: [10, 10, 10, 10, 10] }, scores: { CCC: -0.15, NOFR: -0.12 }, etfScores: { SPY: -0.06, EWZ: -0.07 }, park: 'SPY', volInfo: {} });
     const getDays = async () => days, path = join(home, 'dip-state.json');
     const pp = { today, days, equity: 1000, cash: 0, prices: { X: 105, Y: 106 }, park: 'SPY', parkHeld: {} };
     assert.equal(intradayPlan({ ...pp, positions: [{ symbol: 'X', entry_date: today, entry_px: 100 }], held: { X: 1 } }).sells.length, 0, 'never sells a same-day buy, even at +5%');
@@ -173,7 +173,7 @@ if (!mode) {
     }
     await cmdIntraday({ gather: g32, getDays, nowMin: 700 });
     let st = JSON.parse(readFileSync(path, 'utf8')), r1 = st.intraday.at(-1);
-    assert.ok(!r1.error, 'intraday error: ' + r1.error); assert.ok(!existsSync(join(home, 'HALT')), 'intraday must not halt');
+    assert.ok(!r1.error, 'intraday error: ' + r1.error); assert.equal(st.guard_alerted, today + ':IPX', 'bad-price-data alert sent once a day'); assert.equal(r1.data_guard?.broken?.[0]?.symbol, 'IPX', 'guard result saved in the run log'); assert.ok(!existsSync(join(home, 'HALT')), 'intraday must not halt');
     const sd = r1.placed.map((p) => p.side + ' ' + p.symbol);
     assert.ok(sd.includes('sell AAA'), 'inherited v3.0 position sold at +5% using Robinhood avg price: ' + sd);
     assert.ok(!sd.includes('sell BBB'), 'same-day buy BBB not sold: ' + sd);

@@ -266,11 +266,27 @@ export function decide({ today, days, state, held, equity, prices, closes, score
 
 // Market data + signals (shared by the Alpaca paper bot and the live Robinhood runner in live/).
 // api(base, path) must be an authenticated Alpaca fetcher (data only is used here).
-export async function gatherSignals({ api, today, days, closeMin = 960 }) {
+// Dec 7 2026 data guard. Alpaca's fully adjusted history for IP turned negative on its DS Smith spin-off day (every close x -1.31), so
+// IP looked like a -167.6% dip above a -$45.75 200-day average and was bought. A symbol's adjusted history is BROKEN when it has a zero or
+// negative close, or when it disagrees with the split-only history about the 5-day move by more than 5 points or about the 200-day average
+// by more than 15% (dividends move these by ~2 points / ~8% at most). Broken symbols are never bought.
+export function brokenHistory(all = [], split = [], px, { lookback = LOOKBACK, trend = TREND } = {}) {
+  if (all.some((c) => !(c > 0))) return 'zero or negative adjusted prices';
+  if (!split.length || !(px > 0) || split.some((c) => !(c > 0))) return null;
+  if (all.length >= lookback && split.length >= lookback) {
+    const ea = px / all.at(-lookback) - 1, es = px / split.at(-lookback) - 1;
+    if (Math.abs(ea - es) > 0.05) return `5-day move ${(ea * 100).toFixed(1)}% on adjusted prices vs ${(es * 100).toFixed(1)}% split-only`;
+  }
+  if (all.length >= trend - 1 && split.length >= trend - 1) {
+    const ma = (a) => avg([...a.slice(-(trend - 1)), px]), r = ma(all) / ma(split) - 1;
+    if (!(Math.abs(r) <= 0.15)) return `200-day average ${(r * 100).toFixed(0)}% off the split-only one`;
+  }
+  return null;
+}
+export async function gatherSignals({ api, today, days, closeMin = 960, members: memberList = null }) {
   const out = {};
   // universe
-  const wiki = await (await fetch('https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', { headers: { 'User-Agent': 'sec-edgar-worker paper-dip/1.0' } })).text();
-  const members = [...new Set(parseSp500Html(wiki).map((m) => m.symbol))];
+  const members = memberList || [...new Set(parseSp500Html(await (await fetch('https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', { headers: { 'User-Agent': 'sec-edgar-worker paper-dip/1.0' } })).text()).map((m) => m.symbol))];
   const etfs = [...POOL, 'BIL'];
   const syms = [...new Set([...members, ...etfs, ...ETF_DIP_LIST])];
   // prior daily closes (exclude today)
@@ -291,14 +307,42 @@ export async function gatherSignals({ api, today, days, closeMin = 960 }) {
   for (;;) { const js = await api(DATA, '/v2/stocks/bars?' + p); for (const [s, bl] of Object.entries(js.bars || {})) for (const b of bl) etfBars[s].push({ d: b.t.slice(0, 10), c: b.c }); if (!js.next_page_token) break; p.set('page_token', js.next_page_token); }
   const rows = monthRows(etfBars, prevDay).filter((r) => r.date.slice(0, 7) < today.slice(0, 7));
   const cl = clRun(rows, {}), clPos = cl?.now?.pos || 'SPY';
+  // data guard, part 1: zero/negative adjusted closes -> never buy; sells (and SPY) use the split-only history when it is clean
+  const guard = { broken: [] }, noBuy = new Set();
+  const splitOf = async (list) => {
+    const m = Object.fromEntries(list.map((s) => [s, []]));
+    for (let i = 0; i < list.length; i += 100) {
+      const q = new URLSearchParams({ symbols: list.slice(i, i + 100).join(','), timeframe: '1Day', start: days.at(-300) ?? days[0], end: prevDay + 'T23:59:00Z', adjustment: 'split', feed: 'sip', limit: '10000' });
+      for (;;) { const js = await api(DATA, '/v2/stocks/bars?' + q); for (const [s, bl] of Object.entries(js.bars || {})) if (m[s]) for (const b of bl) m[s].push(b.c); if (!js.next_page_token) break; q.set('page_token', js.next_page_token); }
+    }
+    return m;
+  };
+  const nonpos = syms.filter((s) => (closes[s] || []).some((c) => !(c > 0)));
+  if (nonpos.length) {
+    let sp = {}; try { sp = await splitOf(nonpos); } catch (e) { guard.error = String(e.message || e).slice(0, 200); }
+    for (const s of nonpos) {
+      const clean = (sp[s] || []).length >= (closes[s] || []).length - 2 && (sp[s] || []).every((c) => c > 0);
+      if (clean) closes[s] = sp[s];
+      guard.broken.push({ symbol: s, why: 'zero or negative adjusted prices' + (clean ? '; using split-only prices' : '') }); noBuy.add(s);
+    }
+  }
   const park = parkSymbol({ clPos, spyCloses: closes.SPY, spyPx: prices.SPY });
   // signals
   const scores = {}, scoresTuned = {};
   for (const s of members) {
-    if (etfs.includes(s)) continue;
+    if (etfs.includes(s) || noBuy.has(s)) continue;
     const sc = dipScore(closes[s] || [], prices[s], closes.SPY, prices.SPY); if (sc != null) scores[s] = sc;
     const st = dipScore(closes[s] || [], prices[s], closes.SPY, prices.SPY, TUNED); if (st != null) scoresTuned[s] = st;
   }
+  // data guard, part 2: every buy candidate's adjusted history must agree with its split-only history (else skip it, keep the old closes)
+  const cand = [...new Set([...Object.keys(scores), ...Object.keys(scoresTuned)])];
+  if (cand.length) {
+    try {
+      const sp = await splitOf(cand);
+      for (const s of cand) { const why = brokenHistory(closes[s] || [], sp[s] || [], prices[s]); if (why) { guard.broken.push({ symbol: s, why }); noBuy.add(s); delete scores[s]; delete scoresTuned[s]; } }
+    } catch (e) { guard.error = String(e.message || e).slice(0, 200); }   // check unavailable: candidates stay (same as before the guard)
+  }
+  out.data_guard = { checked: cand.length + nonpos.length, ...guard };
   // volume filter: today's SIP volume so far (free plan allows SIP data older than 15 min), scaled to a full day
   const cut = new Date(Date.now() - 16 * 60e3), cutMin = (() => { const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(cut); return +f.find((x) => x.type === 'hour').value * 60 + +f.find((x) => x.type === 'minute').value; })();
   const cands0 = [...new Set([...Object.keys(scores), ...Object.keys(scoresTuned)])], partial = {}, volInfo = {};
@@ -315,7 +359,7 @@ export async function gatherSignals({ api, today, days, closeMin = 960 }) {
     if (r != null && r > VOL_MAX) { if (s in scores) out.skipped_heavy_volume = [...(out.skipped_heavy_volume || []), `${s} (${r.toFixed(1)}x)`]; delete scores[s]; delete scoresTuned[s]; }
   }
   const etfScores = {};
-  for (const s of ETF_DIP_LIST) { const sc = etfDipScore(closes[s] || [], prices[s]); if (sc != null) etfScores[s] = sc; }
+  for (const s of ETF_DIP_LIST) { if (noBuy.has(s)) continue; const sc = etfDipScore(closes[s] || [], prices[s]); if (sc != null) etfScores[s] = sc; }
   return { ...out, members, etfs, closes, prices, scores, scoresTuned, etfScores, park, clPos, clWhy: cl?.now?.why, volInfo };
 }
 
