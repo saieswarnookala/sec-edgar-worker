@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1189,7 +1189,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1257,6 +1257,8 @@ def run():
             w = {}; eq = 1.0; curve = np.ones(D); turn = 0.0; inside = True; pend = set()
             for t in range(START, D):
                 cash = 1 - sum(w.values()); day_r = sum(wi * Rt[t, j] for j, wi in w.items()) + cash * (hr[t] if not inside else liq[t]); eq *= 1 + day_r
+                if CTR[0] is not None:
+                    for j, wi in w.items(): CTR[0][j] = CTR[0].get(j, 0.0) + wi * Rt[t, j]
                 w = {j: wi * (1 + Rt[t, j]) / (1 + day_r) for j, wi in w.items()}
                 for j in [j for j in w if not traded[t, j]]: w.pop(j); pend.discard(j)
                 for j in [j for j in pend if j in w and not lockdn[t, j]]:
@@ -1269,6 +1271,7 @@ def run():
                     elif dx_ == "weekly": trig = dates[t].weekday() == 0 and not fstate(c_["filt"], t)
                     else: trig = bool(RX[dx_[1]][t])
                 else: trig = False
+                if trig and CH[0] is not None and CH[0]["rng"].random() < CH[0]["exit"]: trig = False   # chaos: bot missed this exit day
                 if trig:
                     DXC[0] += 1
                     for j in list(w):
@@ -1286,6 +1289,7 @@ def run():
                         kept = [j for j in w if rank.get(j, 1e9) < c_["buf"] * N][:N]
                         fresh = [j for j in order if j not in kept and not (real and lockup[t, j])]
                         new = kept + fresh[: N - len(kept)]
+                        if CH[0] is not None: new = kept + [j for j in new[len(kept):] if CH[0]["rng"].random() >= CH[0]["buy"]]   # chaos: failed buys stay cash
                         if c_["weight"] == "inverse vol":
                             iv = {j: invv[s_, j] if np.isfinite(invv[s_, j]) else 0.0 for j in new}; z = sum(iv.values()) or 1.0; tgt = {j: v / z for j, v in iv.items()}
                         elif c_["weight"] == "score":
@@ -1301,7 +1305,7 @@ def run():
                     if REC[0] is not None: REC[0].append((t, tuple(sorted(w))))
                 curve[t] = eq
             return curve, turn / ((D - START) / 248)
-        DXC = [0, 0]; RX = {}   # Dec 6: daily-exit counters (exits, invested non-reshuffle days) and random-exit placebo days
+        DXC = [0, 0]; RX = {}; CTR = [None]; CH = [None]   # CTR: per-stock return contribution; CH: chaos (failed buys, missed exits)   # Dec 6: daily-exit counters (exits, invested non-reshuffle days) and random-exit placebo days
         REC = [None]   # Dec 6: guidestats records each sleeve's holdings after every reshuffle
         def sharpe(curve):
             r = curve[START + 1:] / curve[START:-1] - 1; x = r - liq[START + 1:]; return float(x.mean() / x.std() * np.sqrt(248)), x
@@ -1359,7 +1363,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1418,6 +1422,176 @@ def run():
                         if inside: uns.append(cash / max(cash + sum(pos.values()), 1e-9))
                     curve[t - a_i] = cash + sum(pos.values())
                 return curve, (float(np.mean(uns)) if uns else 0.0)
+        if MODE == "s2check":
+            # Dec 6 2026: full robustness battery for STRATEGY 2 (Rs 2-10 lakh accounts): top 5 of the 200 most-traded stocks by (6m+12m)/vol,
+            # keep while in the top 7, strict filter (Nifty 50 AND the average stock above their 100-day averages), daily exit, gold/liquid when out.
+            # One account, one fixed trading day a month; measured on 4 single accounts (days 1/6/11/16) unless said.
+            # ETF+filter = Nifty 50 ETF with the same strict filter (the Rs <2 lakh pick). Rules fixed BEFORE running:
+            # TRUST = HIGH if all 9 CORE checks pass AND >= 10 of 12 SUPPORTING pass; GOOD if <= 1 core fails AND >= 8 supporting pass;
+            #         LOW if >= 3 core fail; otherwise MEDIUM.
+            # CORE K1 beats ETF+filter per year in >= 5 of 6 periods (1998-02, 2003-07, 2008-12, 2013-17, 2018-22, 2023-26)
+            #      K2 both halves (1998-2008, 2009-2026): per year >= ETF+filter + 5 pts, worst fall (worst of the 4 accounts) >= -50%
+            #      K3 all 18 start days: every per year >= 18%, every worst fall >= -55%, median worst fall >= -50%
+            #      K4 16 neighbours (top 3/4/6/7; 150/250/300 stocks; keep while top 5 / top 10; filter 80/120/150 days; 4 other momentum scores):
+            #         >= 13 within 5 pts of base per year with typical worst fall >= -55%, and all 16 beat ETF+filter per year
+            #      K5 double trading costs: per year >= ETF+filter + 5 pts
+            #      K6 beats >= 95% of 100 random-stock pickers (5 random stocks of the 200 each month, same filter, exit and costs) on per year
+            #      K7 monthly return over ETF+filter, 1998-2026: t-stat >= 3.0
+            #      K8 deflated Sharpe >= 0.95, counting 500 tries
+            #      K9 Rs 2 lakh in real rupees, 3-year windows starting every quarter 1998-2023: median >= 18%/yr, beats ETF+filter in >= 75%, loses money in <= 10%
+            # SUPPORTING S1 all fills 2 days late; S2 daily exit 2 days late (each: per year >= base - 4, typical worst fall >= -55%)
+            #      S3 beats >= 90% of 100 random-exit-day placebos; S4 beats >= 90% of 100 random-filter-timing placebos (per year / |worst fall|, day-1 account)
+            #      S5 100 runs with a random 20% of stocks deleted: 5th percentile per year >= ETF+filter + 5, >= 90% of runs typical worst >= -55%
+            #      S6 without its 10 biggest winners ever: per year >= ETF+filter + 3
+            #      S7 50 chaos runs, 10% of buys fail (cash stays idle) and 10% of exit days missed: median per year >= base - 3, >= 90% typical worst >= -55%
+            #      S8 10 crash windows: typical fall no deeper than the Nifty's in >= 7, and never deeper by more than 15 pts
+            #      S9 the 5 WEAKEST stocks instead: per year <= ETF+filter (the ranking must matter)
+            #      S10 regression: base matches the Dec 6 size test (27.0%, typical -44.4%, worst -47.8%) and the main bot 31.1% / -43.7%, within 0.3
+            #      S11 triple trading costs: per year >= ETF+filter
+            #      S12 Rs 3 / 5 / 10 lakh real rupees: each median >= 18%/yr and beats ETF+filter in >= 75% of windows
+            S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; D4 = (1, 6, 11, 16) if not DRY else (1, 6)
+            nif = np.cumprod(1 + nr + dv); etf = np.r_[np.ones(START), etf_path(START, D, (1, 6, 11, 16))]
+            avg = lambda cs: sum(cs) / len(cs); SHS = []; RES = {}; V = {}; rng_ = np.random.default_rng(77)
+            def curves(cfg, days=None, lag=1): return [sleeve(k, lag, cfg)[0] for k in (days or D4)]
+            def st(cs, a="1998-01-01", b="2100-01-01"):
+                o = [wst(c, a, b) for c in cs]
+                return {"per_year": round(float(np.mean([x["per_year"] for x in o])), 1), "worst_typical": round(float(np.median([x["worst_drop"] for x in o])), 1), "worst_worst": round(float(np.min([x["worst_drop"] for x in o])), 1)}
+            def shp(cs): SHS.append(sharpe(avg(cs))[0])
+            ALL18 = list(range(1, 19)) if not DRY else [1, 6]
+            c18 = {k: sleeve(k, 1, S2)[0] for k in ALL18}; base_c = [c18[k] for k in D4]; B = st(base_c); E = wst(etf, "1998-01-01", "2100-01-01"); shp(base_c)
+            RES["base"] = B; RES["etf_filter"] = E; RES["nifty_hold"] = wst(nif, "1998-01-01", "2100-01-01"); print("S2 base", B, "etf", E, flush=True)
+            RES["years"] = {"strategy": yearly(avg(base_c)), "etf_filter": yearly(etf), "nifty_hold": yearly(nif)}
+            # K1 periods, K2 halves
+            pr = []
+            for a, b in (("1998-01-01", "2002-12-31"), ("2003-01-01", "2007-12-31"), ("2008-01-01", "2012-12-31"), ("2013-01-01", "2017-12-31"), ("2018-01-01", "2022-12-31"), ("2023-01-01", "2100-01-01")):
+                s2_ = st(base_c, a, b); e_ = wst(etf, a, b); pr.append({"period": a[:4] + "-" + (b[:4] if b < "2100" else "2026"), "strategy": s2_, "etf_filter": e_, "beats": bool(s2_["per_year"] > e_["per_year"])})
+            RES["periods"] = pr; V["K1_beats_etf_in_5_of_6_periods"] = sum(x["beats"] for x in pr) >= 5
+            hv = {nm: {"strategy": st(base_c, a, b), "etf_filter": wst(etf, a, b)} for nm, (a, b) in {"1998-2008": ("1998-01-01", "2008-12-31"), "2009-2026": ("2009-01-01", "2100-01-01")}.items()}
+            RES["halves"] = hv; V["K2_both_halves"] = all(h["strategy"]["per_year"] >= h["etf_filter"]["per_year"] + 5 and h["strategy"]["worst_worst"] >= -50 for h in hv.values())
+            # K3 all 18 start days
+            o18 = [wst(c18[k], "1998-01-01", "2100-01-01") for k in ALL18]; py18 = [x["per_year"] for x in o18]; dd18 = [x["worst_drop"] for x in o18]
+            RES["18_days"] = {"per_year_min": min(py18), "per_year_mean": round(float(np.mean(py18)), 1), "per_year_max": max(py18), "worst_median": float(np.median(dd18)), "worst_worst": min(dd18), "by_day": {str(k): x for k, x in zip(ALL18, o18)}}
+            V["K3_all_18_days"] = min(py18) >= 18 and min(dd18) >= -55 and float(np.median(dd18)) >= -50; print("S2 18 days", RES["18_days"]["per_year_min"], RES["18_days"]["worst_worst"], flush=True)
+            # K4 neighbours
+            MEM[150] = members(150); MEM[250] = members(250)
+            NB = {"top 3": {**S2, "N": 3}, "top 4": {**S2, "N": 4}, "top 6": {**S2, "N": 6}, "top 7": {**S2, "N": 7},
+                  "150 most-traded": {**S2, "uni": 150}, "250 most-traded": {**S2, "uni": 250}, "300 most-traded": {**S2, "uni": 300},
+                  "keep while in top 5": {**S2, "buf": 1.0}, "keep while in top 10": {**S2, "buf": 2.0},
+                  "filter 80 days": {**S2, "filt": ("both", 80)}, "filter 120 days": {**S2, "filt": ("both", 120)}, "filter 150 days": {**S2, "filt": ("both", 150)},
+                  "score (3m+6m+12m)/vol": {**S2, "score": "(3m+6m+12m)/vol"}, "score (6m+12m)/60-day vol": {**S2, "score": "(6m+12m)/60-day vol"},
+                  "score skipping last month": {**S2, "score": "(6m+12m) skip last month/vol"}, "score 12-1 month/vol": {**S2, "score": "12-1 month/vol (skip last month)"}}
+            nb = {}
+            for k_, cfg in NB.items():
+                cs = curves(cfg); nb[k_] = st(cs); shp(cs); print("S2 NB", k_, nb[k_], flush=True)
+            good = [k_ for k_, o in nb.items() if o["per_year"] >= B["per_year"] - 5 and o["worst_typical"] >= -55]
+            RES["neighbours"] = nb; RES["neighbours_close"] = len(good); V["K4_neighbours"] = len(good) >= 13 and all(o["per_year"] > E["per_year"] for o in nb.values())
+            # K5 / S11 costs
+            CMUL[0] = 2.0; dc = st(curves(S2)); CMUL[0] = 3.0; tc = st(curves(S2)); CMUL[0] = 1.0
+            RES["double_costs"] = dc; RES["triple_costs"] = tc; V["K5_double_costs"] = dc["per_year"] >= E["per_year"] + 5; V["S11_triple_costs"] = tc["per_year"] >= E["per_year"]
+            # S1 / S2 delays
+            l2 = st(curves(S2, lag=2)); x2 = st(curves({**S2, "dexit": "lag2"})); RES["fills_2_days_late"] = l2; RES["exit_2_days_late"] = x2
+            V["S1_fills_2_days_late"] = l2["per_year"] >= B["per_year"] - 4 and l2["worst_typical"] >= -55; V["S2_exit_2_days_late"] = x2["per_year"] >= B["per_year"] - 4 and x2["worst_typical"] >= -55
+            print("S2 costs/delays", dc, tc, l2, x2, flush=True)
+            # K6 random stock pickers
+            SC0 = SCV["(6m+12m)/vol (today)"]; fin0 = np.isfinite(SC0); pk = []
+            for i in range(100 if not DRY else 3):
+                rr = rng_.random(SC0.shape, dtype=np.float32); rr[~fin0] = np.nan; SCV["__rand"] = rr; cs = curves({**S2, "score": "__rand"}); pk.append(st(cs)["per_year"]); shp(cs)
+            SCV.pop("__rand", None); rr = None
+            RES["random_stock_pickers"] = {"n": len(pk), "median": round(float(np.median(pk)), 1), "p95": round(float(np.percentile(pk, 95)), 1), "best": max(pk), "beats_pct": round(100 * float(np.mean(np.array(pk) < B["per_year"])), 1)}
+            V["K6_beats_random_stock_pickers"] = RES["random_stock_pickers"]["beats_pct"] >= 95; print("S2 random stocks", RES["random_stock_pickers"], flush=True)
+            # S9 weakest 5
+            SCV["__neg"] = -SC0; rv = st(curves({**S2, "score": "__neg"})); SCV.pop("__neg", None); RES["weakest_5_instead"] = rv; V["S9_weakest_5_do_worse"] = rv["per_year"] <= E["per_year"]
+            # S3 random exit days, S4 random filter timing (day-1 account)
+            DXC[0] = DXC[1] = 0; c1 = sleeve(1, 1, S2)[0]; p_ex = DXC[0] / max(DXC[1], 1); o1 = wst(c1, "1998-01-01", "2100-01-01"); r1 = o1["per_year"] / max(abs(o1["worst_drop"]), 0.1)
+            px = []
+            for i in range(100 if not DRY else 3):
+                RX[500 + i] = rng_.random(D) < p_ex; o = wst(sleeve(1, 1, {**S2, "dexit": ("rand", 500 + i)})[0], "1998-01-01", "2100-01-01"); px.append(o["per_year"] / max(abs(o["worst_drop"]), 0.1))
+            mids = sorted(set(MI.tolist())); p_in = float(np.mean([fstate(S_["filt"], m) for m in mstarts if m >= START])); pf = []
+            for i in range(100 if not DRY else 3):
+                RS[5000 + i] = np.array([True] * (max(mids) + 1)); RS[5000 + i][mids] = rng_.random(len(mids)) < p_in
+                c_ = sleeve(1, 1, {**S2, "filt": ("rand", 5000 + i)})[0]; o = wst(c_, "1998-01-01", "2100-01-01"); pf.append(o["per_year"] / max(abs(o["worst_drop"]), 0.1)); SHS.append(sharpe(c_)[0])
+            RES["random_exit_days"] = {"n": len(px), "exit_chance_per_day": round(p_ex, 4), "real_ratio": round(r1, 3), "placebo_p90": round(float(np.percentile(px, 90)), 3), "beats_pct": round(100 * float(np.mean(np.array(px) < r1)), 1)}
+            RES["random_filter_timing"] = {"n": len(pf), "share_of_months_in": round(p_in, 3), "real_ratio": round(r1, 3), "placebo_p90": round(float(np.percentile(pf, 90)), 3), "beats_pct": round(100 * float(np.mean(np.array(pf) < r1)), 1)}
+            V["S3_beats_random_exit_days"] = RES["random_exit_days"]["beats_pct"] >= 90; V["S4_beats_random_filter_timing"] = RES["random_filter_timing"]["beats_pct"] >= 90
+            print("S2 placebos", RES["random_exit_days"], RES["random_filter_timing"], flush=True)
+            # S5 knock out a random 20% of stocks
+            Sn = MEM[200].shape[1]; ko = []
+            for i in range(100 if not DRY else 3):
+                keep = rng_.random(Sn) >= 0.2; MEM["__ko"] = MEM[200] & keep[None, :]; cs = curves({**S2, "uni": "__ko"}); ko.append(st(cs)); shp(cs)
+            MEM.pop("__ko", None); kpy = [x["per_year"] for x in ko]; kwt = [x["worst_typical"] for x in ko]
+            RES["random_20pct_stocks_deleted"] = {"n": len(ko), "per_year_p5": round(float(np.percentile(kpy, 5)), 1), "per_year_median": round(float(np.median(kpy)), 1), "worst_typical_p5": round(float(np.percentile(kwt, 5)), 1), "share_worst_ok": round(float(np.mean(np.array(kwt) >= -55)), 3)}
+            V["S5_random_stocks_deleted"] = RES["random_20pct_stocks_deleted"]["per_year_p5"] >= E["per_year"] + 5 and RES["random_20pct_stocks_deleted"]["share_worst_ok"] >= 0.9
+            # S6 without the 10 biggest winners
+            CTR[0] = {}; curves(S2); top = sorted(CTR[0].items(), key=lambda kv: -kv[1])[:10]; CTR[0] = None
+            mk_ = np.ones(Sn, bool); mk_[[j for j, _ in top]] = False; MEM["__no10"] = MEM[200] & mk_[None, :]; n10 = st(curves({**S2, "uni": "__no10"})); MEM.pop("__no10", None)
+            RES["without_10_biggest_winners"] = {**n10, "removed": [tick[j] for j, _ in top]}; V["S6_without_10_biggest_winners"] = n10["per_year"] >= E["per_year"] + 3
+            # S7 chaos: failed buys, missed exit days
+            chs = []
+            for i in range(50 if not DRY else 2):
+                CH[0] = {"rng": np.random.default_rng(900 + i), "buy": 0.10, "exit": 0.10}; chs.append(st(curves(S2)))
+            CH[0] = None; cpy = [x["per_year"] for x in chs]; cwt = [x["worst_typical"] for x in chs]
+            RES["chaos_failed_buys_missed_exits"] = {"n": len(chs), "per_year_median": round(float(np.median(cpy)), 1), "per_year_min": min(cpy), "worst_typical_min": min(cwt), "share_worst_ok": round(float(np.mean(np.array(cwt) >= -55)), 3)}
+            V["S7_chaos_orders"] = float(np.median(cpy)) >= B["per_year"] - 3 and RES["chaos_failed_buys_missed_exits"]["share_worst_ok"] >= 0.9
+            print("S2 chaos", RES["random_20pct_stocks_deleted"], RES["without_10_biggest_winners"], RES["chaos_failed_buys_missed_exits"], flush=True)
+            # S8 crash windows
+            CRW = {"2000-01 tech bust": ("2000-02-01", "2001-09-30"), "May 2004 election": ("2004-04-01", "2004-06-30"), "May-Jul 2006": ("2006-05-01", "2006-07-31"),
+                   "2008-09 crisis": ("2008-01-01", "2009-03-31"), "2010-11 slide": ("2010-11-01", "2011-12-31"), "2013 taper": ("2013-05-01", "2013-09-30"),
+                   "2015-16 slide": ("2015-03-01", "2016-02-29"), "2018 midcap crash": ("2018-01-01", "2018-12-31"), "2020 Covid": ("2020-01-15", "2020-04-30"),
+                   "2024-25 correction": ("2024-09-15", "2025-03-31")}
+            crs = {}
+            for k_, (a, b) in CRW.items():
+                s2_ = st(base_c, a, b); crs[k_] = {"strategy_typical": s2_["worst_typical"], "strategy_worst": s2_["worst_worst"], "nifty": wst(nif, a, b)["worst_drop"]}
+            RES["crash_windows"] = crs; nbt = sum(bool(c["strategy_typical"] >= c["nifty"]) for c in crs.values())
+            V["S8_crash_windows"] = nbt >= 7 and all(bool(c["strategy_typical"] >= c["nifty"] - 15) for c in crs.values())
+            # S10 regression
+            mb = ev({"filt": ("nifty+ew", 100)})[0]; RES["regression"] = {"base": B, "expected_base": {"per_year": 27.0, "worst_typical": -44.4, "worst_worst": -47.8}, "main_bot": {"per_year": mb["per_year"], "worst_drop": mb["worst_drop"]}, "expected_main_bot": {"per_year": 31.1, "worst_drop": -43.7}}
+            V["S10_regression"] = abs(B["per_year"] - 27.0) <= 0.3 and abs(B["worst_typical"] + 44.4) <= 0.3 and abs(B["worst_worst"] + 47.8) <= 0.3 and abs(mb["per_year"] - 31.1) <= 0.3 and abs(mb["worst_drop"] + 43.7) <= 0.3
+            # K7 t-stat over ETF+filter (monthly)
+            sel = dates >= pd.Timestamp("1998-01-01")
+            ms_ = pd.Series(avg(base_c)[sel], index=dates[sel]).resample("ME").last().pct_change().dropna(); me_ = pd.Series(etf[sel], index=dates[sel]).resample("ME").last().pct_change().dropna()
+            ex_ = (ms_ - me_).dropna(); t_ = float(ex_.mean() / ex_.std() * np.sqrt(len(ex_))) if len(ex_) > 2 else float("nan")
+            RES["edge_over_etf_filter"] = {"months": int(len(ex_)), "avg_extra_per_month_pct": round(100 * float(ex_.mean()), 2), "t_stat": round(t_, 2), "months_ahead_pct": round(100 * float((ex_ > 0).mean()), 1)}
+            V["K7_t_stat"] = bool(t_ >= 3.0)
+            # K9 / S12 real rupees, 3-year windows starting every quarter
+            wins = []
+            for y in range(1998, 2024):
+                for mth in (1, 4, 7, 10):
+                    a_i = int(np.searchsorted(dates.values, np.datetime64(f"{y}-{mth:02d}-01"))); b_i = min(int(np.searchsorted(dates.values, np.datetime64(f"{y + 3}-{mth:02d}-01"))), D)
+                    if b_i - a_i > 600 and a_i >= START: wins.append((f"{y}-{mth:02d}", a_i, b_i))
+            if DRY: wins = wins[-3:]
+            ew_ = {w_[0]: etf_path(w_[1], w_[2], (1, 6, 11, 16)) for w_ in wins}; RR = {}
+            for capR in (200000, 300000, 500000, 1000000):
+                rows = []
+                for (nm, a_i, b_i) in wins:
+                    cap = capR * NLEV[a_i] / NLEV[-1]; yrs = (b_i - a_i) / 248; ey = pyr(ew_[nm], yrs)
+                    for k in D4:
+                        rc, un = cash_sleeve(k, S2, a_i, b_i, cap, True); rl = pyr(rc, yrs)
+                        rows.append({"real": rl, "etf": ey, "mult": rc[-1] / rc[0], "dd": 100 * float((rc / np.maximum.accumulate(rc) - 1).min()), "un": un,
+                                     "ideal": pyr(cash_sleeve(k, S2, a_i, b_i, cap, False)[0], yrs) if capR == 200000 else float("nan")})
+                rl_ = np.array([r_["real"] for r_ in rows])
+                RR[f"Rs {capR:,}"] = {"windows": len(rows), "real_per_year_median": round(float(np.median(rl_)), 1), "real_per_year_p10": round(float(np.percentile(rl_, 10)), 1),
+                                      "value_after_3_years_median": int(round(capR * float(np.median([r_["mult"] for r_ in rows])), -2)), "beats_etf_filter_pct": round(100 * float(np.mean([r_["real"] > r_["etf"] for r_ in rows])), 1),
+                                      "lost_money_pct": round(100 * float(np.mean(rl_ < 0)), 1), "worst_drop_median": round(float(np.median([r_["dd"] for r_ in rows])), 1), "worst_drop_worst": round(float(min(r_["dd"] for r_ in rows)), 1),
+                                      "unspent_pct": round(100 * float(np.mean([r_["un"] for r_ in rows])), 1), "rounding_cost_pts_median": round(float(np.nanmedian([r_["ideal"] - r_["real"] for r_ in rows])), 2) if capR == 200000 else None}
+                print("S2 RUPEES", capR, RR[f"Rs {capR:,}"], flush=True)
+            RES["real_rupees_quarterly_windows"] = RR; r2 = RR["Rs 200,000"]
+            V["K9_rs2_lakh_real"] = r2["real_per_year_median"] >= 18 and r2["beats_etf_filter_pct"] >= 75 and r2["lost_money_pct"] <= 10
+            V["S12_rs3_5_10_lakh_real"] = all(RR[k]["real_per_year_median"] >= 18 and RR[k]["beats_etf_filter_pct"] >= 75 for k in ("Rs 300,000", "Rs 500,000", "Rs 1,000,000"))
+            # K8 deflated Sharpe (variance taken over every config run here, placebos included = harsher)
+            s0, x = sharpe(avg(base_c)); T = len(x); sk = float(pd.Series(x).skew()); ku = float(pd.Series(x).kurt()) + 3; srd = s0 / np.sqrt(248)
+            vs = float(np.var(np.array(SHS) / np.sqrt(248), ddof=1)); g_ = 0.5772156649
+            def dsr(ntr):
+                sr0 = math.sqrt(vs) * ((1 - g_) * ND.inv_cdf(1 - 1 / ntr) + g_ * ND.inv_cdf(1 - 1 / (ntr * math.e)))
+                z = (srd - sr0) * math.sqrt(T - 1) / math.sqrt(max(1e-9, 1 - sk * srd + (ku - 1) / 4 * srd ** 2)); return {"sharpe_luck_alone_would_reach": round(sr0 * math.sqrt(248), 2), "prob_real": round(ND.cdf(z), 3)}
+            RES["deflated_sharpe"] = {"sharpe": round(s0, 2), "configs_in_variance": len(SHS), **{str(n_): dsr(n_) for n_ in (100, 500, 1000)}}; V["K8_deflated_sharpe"] = RES["deflated_sharpe"]["500"]["prob_real"] >= 0.95
+            V = {k: bool(v) for k, v in V.items()}; core = [k for k in V if k.startswith("K")]; sup = [k for k in V if k.startswith("S")]
+            cf = sum(not V[k] for k in core); sp = sum(V[k] for k in sup)
+            trust = "HIGH" if cf == 0 and sp >= 10 else "GOOD" if cf <= 1 and sp >= 8 else "LOW" if cf >= 3 else "MEDIUM"
+            OUT["results"] = RES; OUT["checks"] = V; OUT["verdict"] = {"core_passed": f"{len(core) - cf} of {len(core)}", "supporting_passed": f"{sp} of {len(sup)}", "trust": trust}
+            print("S2 CHECKS", json.dumps(V), flush=True); print("S2 VERDICT", OUT["verdict"], flush=True)
+            OUT["rules"] = "Fixed before running: HIGH = all 9 core checks AND >= 10 of 12 supporting; GOOD = <= 1 core fail AND >= 8 supporting; LOW = >= 3 core fail; else MEDIUM. Checks as listed in scripts/india_pit.py (mode s2check)."
+            OUT["note"] = "Full robustness battery for the India Rs 2-10 lakh pick: top 5 of the 200 most-traded, strict filter, daily exit (Dec 6 2026). NSE data 1998-2026. Research only, not financial advice."
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_s2check.json" if not DRY else "/tmp/india_s2check_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "sizegrid":
             # Dec 6 2026: returns by ACCOUNT SIZE (Rs 50k - 20 lakh, today's rupees) for the best small-account ideas, all with the strict filter.
             # Real rupees: whole shares at the close, Rs 18 per sale, 3-year windows starting every January 1998-2024 (includes 2000, 2006, 2008).
