@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -248,8 +248,13 @@ def run():
     # -18% or worse (or +80% or more: reverse split) is treated as a corporate action: that day keeps only its open -> close move.
     gap = (O / PC - 1).where((O > 0) & (PC > 0))
     ca = ((gap <= -0.18) | (gap >= 0.8) | (R <= -0.30) | (R >= 0.8)).fillna(False)
+    rawR = R.copy()
     R = R.mask(ca, ((C / O - 1).where(O > 0)).clip(-0.2, 0.2))
     print("corporate-action days fixed:", int(ca.values.sum()), flush=True)
+    if os.environ.get("MODE", "").endswith("fix"):
+        # Dec 7 2026 data fix: a masked day whose close-to-close move is normal-sized (> -15% and < +80%) was not a split/bonus (those move
+        # the price by -17% or more); the open print was just far below the previous close. Keep the real close-to-close move, not open->close.
+        fixm = ca & (rawR > -0.15) & (rawR < 0.8); R = R.mask(fixm, rawR); print("corporate-action fix: real close-to-close moves restored on", int(fixm.values.sum()), "days", flush=True)
     R = R.where(R.abs() < 0.6)
     Rt = R.fillna(0).values
     # validation vs Yahoo adjusted prices (splits/bonuses) for big names
@@ -1189,7 +1194,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1377,7 +1382,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1436,7 +1441,7 @@ def run():
                         if inside: uns.append(cash / max(cash + sum(pos.values()), 1e-9))
                     curve[t - a_i] = cash + sum(pos.values())
                 return curve, (float(np.mean(uns)) if uns else 0.0)
-        if MODE == "s2more":
+        if MODE in ("s2more", "s2morefix"):
             # Dec 7 2026: four more real-world checks on STRATEGY 2 (top 5 of 200, strict filter, daily exit), after the US test failed.
             # Rules fixed BEFORE running:
             #  T1 DATA: every day a held stock's move was rewritten as a 'corporate action' (gap <= -18%, move <= -30% or >= +80%) or moved 20%+
@@ -1485,9 +1490,12 @@ def run():
                         i = y_.index.get_loc(dates[t])
                         if i > 0 and (dates[t] - y_.index[i - 1]).days <= 7: yr_ = float(y_.iloc[i] / y_.iloc[i - 1] - 1)
                     used = float(Rt[t, j]); rw = float(raw[t, j]) if np.isfinite(raw[t, j]) else None; gp = float(gapv[t, j]) if np.isfinite(gapv[t, j]) else None
-                    if yr_ is not None: CHY[(t, j)] = CHW[(t, j)] = max(-0.95, min(3.0, yr_))
-                    elif cav[t, j] and gp is not None and -0.35 <= gp <= -0.18 and rw is not None: CHW[(t, j)] = max(-0.95, rw)
-                    cl = "no Yahoo data" if yr_ is None else ("matches" if abs(yr_ - used) <= 0.05 else "real fall missed" if yr_ < used else "real rise missed")
+                    yok = yr_ is not None and abs(yr_) <= 0.30   # Yahoo's adjusted series is wrong around some old splits (e.g. +900%): use it only when plausible
+                    if cav[t, j] and rw is not None and -0.35 <= rw <= -0.15:   # ambiguous: a real lower-circuit fall or a small bonus
+                        if yok and abs(yr_ - rw) <= 0.03: CHY[(t, j)] = rw         # Yahoo confirms a real fall
+                        CHW[(t, j)] = rw                                           # worst case: treat as a real fall
+                    elif yok and not cav[t, j] and abs(yr_ - used) > 0.05: CHY[(t, j)] = CHW[(t, j)] = yr_
+                    cl = "no usable Yahoo data" if not yok else ("matches" if abs(yr_ - used) <= 0.05 else "real fall missed" if yr_ < used else "real rise missed")
                     rows[(t, j)] = {"day": str(dates[t].date()), "stock": s, "masked_as_corporate_action": bool(cav[t, j]), "used": round(used, 4), "raw_nse": None if rw is None else round(rw, 4),
                                     "gap": None if gp is None else round(gp, 4), "yahoo": None if yr_ is None else round(yr_, 4), "class": cl}
             def apply(ch):
@@ -1544,7 +1552,7 @@ def run():
             OUT["results"] = RES; OUT["checks"] = V; OUT["verdict"] = {"trust": trust, "passed": f"{sum(V.values())} of {len(V)}"}; print("S2M VERDICT", OUT["verdict"], json.dumps(V), flush=True)
             OUT["rules"] = "Fixed before running: T1 data (Yahoo-corrected >= ETF+filter+5 and worst >= -50%; worst case >= ETF+filter+3), T2 timing bracket (both >= ETF+filter+5, worst >= -50%), T3 walk-forward pick 2003-2026 (>= ETF+filter+5, worst >= -50%), T4 bootstrap (>= 80% chance to beat the ETF+filter over 10 years). T1 fails -> LOW; all pass -> GOOD; else MEDIUM."
             OUT["note"] = "More real-world checks on the India Rs 2-10 lakh pick (Dec 7 2026): data errors vs Yahoo, order timing, walk-forward picking, odds. Research only, not financial advice."
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_s2more.json" if not DRY else "/tmp/india_s2more_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_s2more_fix.json" if MODE.endswith("fix") else "data/india_s2more.json") if not DRY else "/tmp/india_s2more_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "s2exit":
             # Dec 6 2026: what to do AFTER the daily exit, to catch more of the rebounds (Sai's idea). Base = strategy 2 (top 5 of the 200
             # most-traded, strict filter, daily exit, gold/liquid when out, back in only at the monthly check). Variants fixed BEFORE running:
