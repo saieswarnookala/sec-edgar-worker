@@ -180,7 +180,7 @@ def run():
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if not st:
         t = len(dates) - 1; day = dates[t]
-        st = {"start": str(day.date()), "filter_ma": FILTER_MA, "cash": START_EQ, "holdings": {}, "history": [], "last_day": str(day.date())}
+        st = {"start": str(day.date()), "start_eq": START_EQ, "filter_ma": FILTER_MA, "cash": START_EQ, "holdings": {}, "history": [], "last_day": str(day.date())}
         rec = rebalance(st, M, t, day, nifty_ok.iloc[t], gold_ok.iloc[t]); st["history"].append({"day": str(day.date()), "equity": round(equity(st), 2), "nifty": float(n.iloc[t])})
         print("started:", json.dumps(rec)[:600]); alert(rec, st)
     else:
