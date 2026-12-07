@@ -1453,6 +1453,7 @@ def run():
             #     the ETF + filter over 10 years.
             #  Trust: T1 fails -> LOW; T1, T2, T3 and T4 all pass -> GOOD (up from MEDIUM); otherwise stays MEDIUM.
             import collections
+            Rt = np.array(Rt, dtype=np.float64, copy=True)   # newer pandas hands back read-only arrays; sleeve() reads this same name
             S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; M20 = dict(S_); D4 = (1, 6, 11, 16) if not DRY else (1, 6); avg = lambda cs: sum(cs) / len(cs)
             etf = np.r_[np.ones(START), etf_path(START, D, (1, 6, 11, 16))]; E = wst(etf, "1998-01-01", "2100-01-01"); RES = {"etf_filter": E}; V = {}
             def st(cs, a="1998-01-01", b="2100-01-01"):
