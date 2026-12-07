@@ -1628,7 +1628,15 @@ def run():
                       "G1": ("Nifty / gold / cash monthly switch (6-month)", switch(126))}
             if "mom_real" in A: STRATS["M1r"] = ("Momentum index fund, REAL index (from its start)", hold("mom_real")); STRATS["M2r"] = ("Momentum, REAL index + strict filter", with_filter("mom_real"))
             if "low_real" in A: STRATS["L1r"] = ("Low-volatility fund, REAL index (from its start)", hold("low_real")); STRATS["L2r"] = ("Low-vol, REAL index + strict filter", with_filter("low_real"))
+            # real fund NAVs (fees already inside): the same hold / filter paths, from the first full month of each fund
+            for fk, ak, lab in (("mf_mom30", "mom_fund", "Momentum"), ("etf_lowvolietf", "low_fund", "Low-volatility")):
+                if fk in REAL:
+                    A[ak] = np.nan_to_num(REAL[fk][0]); RATE[ak] = (0.208, 0.13)
+                    STRATS[ak + "_hold"] = (f"{lab}: REAL fund ({REAL[fk][2]}), buy and hold", hold(ak)); STRATS[ak + "_filt"] = (f"{lab}: REAL fund + strict filter", with_filter(ak))
             def start_of(key):
+                if key.startswith(("mom_fund", "low_fund")):
+                    fk = "mf_mom30" if key.startswith("mom") else "etf_lowvolietf"; first = REAL[fk][1]; d = dates[first]
+                    return int(np.searchsorted(dates.values, np.datetime64(f"{d.year + (d.month == 12)}-{d.month % 12 + 1:02d}-01")))
                 if key.endswith("r"): first = REAL["idx_mom30_tri" if key.startswith("M") else "idx_lowvol30_tri"][1]; y = dates[first].year + 1; return int(np.searchsorted(dates.values, np.datetime64(f"{y}-01-01")))
                 return START
             def threeyr(c, cb, a_i):
@@ -1637,12 +1645,13 @@ def run():
             RES = {}; CUR = {}
             for key, (label, ch) in STRATS.items():
                 a_i = start_of(key); c, swy = path(ch, a_i); ct, _ = path(ch, a_i, tax=True); nb, _ = path(STRATS["N1"][1], a_i); nbt, _ = path(STRATS["N1"][1], a_i, tax=True)
-                d0 = str(dates[a_i].date()); mid = "2009-01-01" if a_i == START else "2016-01-01"
+                d0 = str(dates[a_i].date()); mid = "2009-01-01" if a_i == START else "2016-01-01" if key.endswith("r") else str(dates[(a_i + D) // 2].date())
                 o = {"label": label, "from": d0, **wst(c, d0, "2100-01-01"), "switches_per_year": round(swy, 1),
                      "after_tax_sell_only": wst(ct, d0, "2100-01-01")["per_year"], "after_tax_every_year_rule": summ(c)["after_tax_rough_cagr"] if a_i == START else None,
                      "first_half": wst(c, d0, mid)["per_year"], "second_half": wst(c, mid, "2100-01-01")["per_year"],
                      "N1_same_years": {**wst(nb, d0, "2100-01-01"), "after_tax_sell_only": wst(nbt, d0, "2100-01-01")["per_year"], "first_half": wst(nb, d0, mid)["per_year"], "second_half": wst(nb, mid, "2100-01-01")["per_year"]},
                      "beats_N1_3yr_share": threeyr(c, nb, a_i), "yearly": yearly(c) if a_i == START else {k_: v_ for k_, v_ in yearly(c).items() if int(k_) >= dates[a_i].year}}
+                if a_i != START: o["N0_same_years"] = {**wst(path(STRATS["N0"][1], a_i)[0], d0, "2100-01-01"), "after_tax_sell_only": wst(path(STRATS["N0"][1], a_i, tax=True)[0], d0, "2100-01-01")["per_year"]}
                 if key not in ("N0", "N1"):
                     b = o["N1_same_years"]
                     o["checks"] = {"P1_return_and_worst": bool(o["per_year"] >= b["per_year"] + 2 and o["worst_drop"] >= -50), "P2_both_halves": bool(o["first_half"] > b["first_half"] and o["second_half"] > b["second_half"]),
