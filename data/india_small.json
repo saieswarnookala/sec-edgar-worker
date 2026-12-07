@@ -410,6 +410,168 @@
    },
    "pass": false
   },
+  "mom_fund_hold": {
+   "label": "Momentum: REAL fund (UTI Nifty 200 Momentum 30 Index Fund - Direct Plan - Growth), buy and hold",
+   "from": "2021-04-01",
+   "per_year": 13.6,
+   "worst_drop": -31.5,
+   "switches_per_year": 0.0,
+   "after_tax_sell_only": 12.2,
+   "after_tax_every_year_rule": null,
+   "first_half": 25.8,
+   "second_half": 2.5,
+   "N1_same_years": {
+    "per_year": 14.1,
+    "worst_drop": -28.5,
+    "after_tax_sell_only": 9.4,
+    "first_half": 13.7,
+    "second_half": 14.5
+   },
+   "beats_N1_3yr_share": 0.42,
+   "yearly": {
+    "2021": 38.9,
+    "2022": -5.5,
+    "2023": 41.4,
+    "2024": 21.3,
+    "2025": -5.1,
+    "2026": -1.8
+   },
+   "N0_same_years": {
+    "per_year": 11.5,
+    "worst_drop": -16.5,
+    "after_tax_sell_only": 10.3
+   },
+   "checks": {
+    "P1_return_and_worst": false,
+    "P2_both_halves": false,
+    "P3_3yr_stretches": false,
+    "P4_after_tax": true
+   },
+   "pass": false
+  },
+  "mom_fund_filt": {
+   "label": "Momentum: REAL fund + strict filter",
+   "from": "2021-04-01",
+   "per_year": 20.8,
+   "worst_drop": -27.1,
+   "switches_per_year": 2.6,
+   "after_tax_sell_only": 14.7,
+   "after_tax_every_year_rule": null,
+   "first_half": 24.0,
+   "second_half": 17.5,
+   "N1_same_years": {
+    "per_year": 14.1,
+    "worst_drop": -28.5,
+    "after_tax_sell_only": 9.4,
+    "first_half": 13.7,
+    "second_half": 14.5
+   },
+   "beats_N1_3yr_share": 1.0,
+   "yearly": {
+    "2021": 38.0,
+    "2022": -2.7,
+    "2023": 32.9,
+    "2024": 19.5,
+    "2025": 39.3,
+    "2026": 0.0
+   },
+   "N0_same_years": {
+    "per_year": 11.5,
+    "worst_drop": -16.5,
+    "after_tax_sell_only": 10.3
+   },
+   "checks": {
+    "P1_return_and_worst": true,
+    "P2_both_halves": true,
+    "P3_3yr_stretches": true,
+    "P4_after_tax": true
+   },
+   "pass": true
+  },
+  "low_fund_hold": {
+   "label": "Low-volatility: REAL fund (LOWVOLIETF.NS), buy and hold",
+   "from": "2018-06-01",
+   "per_year": 12.2,
+   "worst_drop": -28.1,
+   "switches_per_year": 0.0,
+   "after_tax_sell_only": 11.1,
+   "after_tax_every_year_rule": null,
+   "first_half": 12.5,
+   "second_half": 11.9,
+   "N1_same_years": {
+    "per_year": 15.8,
+    "worst_drop": -28.3,
+    "after_tax_sell_only": 11.2,
+    "first_half": 16.3,
+    "second_half": 15.4
+   },
+   "beats_N1_3yr_share": 0.27,
+   "yearly": {
+    "2018": 4.0,
+    "2019": 5.3,
+    "2020": 23.6,
+    "2021": 23.5,
+    "2022": 1.6,
+    "2023": 31.1,
+    "2024": 12.0,
+    "2025": 10.8,
+    "2026": -2.2
+   },
+   "N0_same_years": {
+    "per_year": 12.3,
+    "worst_drop": -38.3,
+    "after_tax_sell_only": 11.2
+   },
+   "checks": {
+    "P1_return_and_worst": false,
+    "P2_both_halves": false,
+    "P3_3yr_stretches": false,
+    "P4_after_tax": false
+   },
+   "pass": false
+  },
+  "low_fund_filt": {
+   "label": "Low-volatility: REAL fund + strict filter",
+   "from": "2018-06-01",
+   "per_year": 16.5,
+   "worst_drop": -28.4,
+   "switches_per_year": 2.5,
+   "after_tax_sell_only": 11.7,
+   "after_tax_every_year_rule": null,
+   "first_half": 15.1,
+   "second_half": 17.8,
+   "N1_same_years": {
+    "per_year": 15.8,
+    "worst_drop": -28.3,
+    "after_tax_sell_only": 11.2,
+    "first_half": 16.3,
+    "second_half": 15.4
+   },
+   "beats_N1_3yr_share": 0.57,
+   "yearly": {
+    "2018": -1.7,
+    "2019": 12.0,
+    "2020": 35.8,
+    "2021": 21.5,
+    "2022": -0.1,
+    "2023": 29.9,
+    "2024": 8.2,
+    "2025": 47.1,
+    "2026": -3.8
+   },
+   "N0_same_years": {
+    "per_year": 12.3,
+    "worst_drop": -38.3,
+    "after_tax_sell_only": 11.2
+   },
+   "checks": {
+    "P1_return_and_worst": false,
+    "P2_both_halves": false,
+    "P3_3yr_stretches": false,
+    "P4_after_tax": true
+   },
+   "pass": false
+  },
   "S2_reference": {
    "label": "Strategy 2 (top 5 of 200 + daily exit), needs Rs 1 lakh+ (whole shares)",
    "per_year": 27.0,
