@@ -288,3 +288,41 @@ console.log('ok   fractional sizing for small live account');
   ok(!st3.cool.positions.some((p) => p.symbol === 'AAA') && st3.vs.positions.some((p) => p.symbol === 'AAA') && st3.history[0].cool_blocked.includes('AAA'), 'run: no-rebuy twin skips AAA (lost 8% 5 days ago), v3.3 still buys it');
   console.log(`ok   bot 19 v3.3: momentum ranks, 8-K earnings window (after-${V33.earnCutMin / 60 | 0}:45 shift), sector-wide peers, 15/10/5% sizes, room cap, all-1x = v3.2, SEC outage safe`);
 }
+// ---- Dec 7 2026 data guard: Alpaca's adjusted IP history went negative on its spin-off day and the bot bought a "-167.6%" dip
+{
+  const { brokenHistory, gatherSignals } = await import('./scripts/paper-dip.mjs');
+  const up = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+  // pure rules
+  assert.equal(brokenHistory([...up(205, 30, 40)], [...up(205, 30, 40)], 36), null);
+  assert.match(brokenHistory(up(205, 30, 40).map((c) => -1.31 * c), up(205, 30, 40), 31), /negative/);
+  const split = up(205, 30, 40), adj = split.map((c, i) => (i >= 200 ? c * 0.8 : c));   // last 5 closes scaled: 5-day move disagrees by 20+ pts
+  assert.match(brokenHistory(adj, split, 36), /5-day move/);
+  assert.equal(brokenHistory(split.map((c) => c * 0.97), split, 36), null);                // a dividend-sized gap (3%) is fine
+  // end to end through gatherSignals with a fake Alpaca: GOOD = real 12% dip, BADIP = IP-like negative history, SPLITOFF = adjusted
+  // history disagreeing with split-only (skip), plus SPY and the ETFs. members passed in, so no Wikipedia fetch.
+  const days = []; for (let d = new Date('2025-06-02T12:00:00Z'); days.length < 320; d = new Date(d.getTime() + 864e5)) if (d.getUTCDay() % 6) days.push(d.toISOString().slice(0, 10));
+  const today = days.at(-1), hist = days.slice(-301, -1);
+  const series = (sym, adj) => {
+    if (sym === 'GOOD') return hist.map((_, i) => (i < 290 ? 60 + i * 0.1 : 100));
+    if (sym === 'BADIP') return hist.map((_, i) => (adj === 'all' ? -1.31 : 1) * (40 - i * 0.03));
+    if (sym === 'SPLITOFF') return hist.map((_, i) => (i < 290 ? 60 + i * 0.1 : 100) * (adj === 'all' && i >= 295 ? 1.25 : 1));
+    return hist.map((_, i) => 100 + i * 0.1);
+  };
+  const price = { GOOD: 88, BADIP: 30, SPLITOFF: 88 };
+  const reqs = [];
+  const api = async (base, path) => {
+    const u = new URL(base + path), q = u.searchParams, syms = (q.get('symbols') || '').split(',').filter(Boolean); reqs.push(q.get('adjustment') || u.pathname);
+    if (u.pathname.endsWith('/snapshots')) return Object.fromEntries(syms.map((s) => [s, { latestTrade: { p: price[s] ?? 130 } }]));
+    if (q.get('timeframe') === '30Min') return { bars: {} };
+    const monthly = q.get('start') === '2016-01-01';
+    return { bars: Object.fromEntries(syms.map((s) => [s, monthly ? Array.from({ length: 120 }, (_, i) => ({ t: new Date(Date.UTC(2016, i, 28)).toISOString(), c: 100 + i, v: 1e6 })) : series(s, q.get('adjustment')).map((c, i) => ({ t: hist[i] + 'T05:00:00Z', c, v: 1e6 }))])) };
+  };
+  const g = await gatherSignals({ api, today, days, members: ['GOOD', 'BADIP', 'SPLITOFF'] });
+  assert.ok('GOOD' in g.scores, 'a real dip with matching adjusted and split-only prices is still bought: ' + JSON.stringify(g.scores));
+  assert.ok(!('BADIP' in g.scores) && !('SPLITOFF' in g.scores), 'broken histories are never bought: ' + JSON.stringify(g.scores));
+  assert.ok(g.closes.BADIP.every((c) => c > 0), 'a held stock with negative adjusted prices gets the clean split-only history for its sell rules');
+  assert.deepEqual(g.data_guard.broken.map((b) => b.symbol).sort(), ['BADIP', 'SPLITOFF'], JSON.stringify(g.data_guard));
+  const g2 = await gatherSignals({ api: async (b, p) => { if (p.includes('adjustment=split')) throw new Error('down'); return api(b, p); }, today, days, members: ['GOOD', 'BADIP'] });
+  assert.ok(!('BADIP' in g2.scores) && 'GOOD' in g2.scores && g2.data_guard.error, 'split-only feed down: negative histories still skipped, normal dips unchanged');
+  console.log('ok   data guard: negative or mismatched adjusted prices are never bought, sells get clean prices, feed outage keeps normal dips (Dec 7 IP bug)');
+}

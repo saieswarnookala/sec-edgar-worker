@@ -72,7 +72,7 @@ Dry day first: also add `INTRADAY_MODE=dry` (3:47 run stays live with v3.0 rules
 Switch: `sed -i 's/^LIVE_STRATEGY=.*/LIVE_STRATEGY=v32/' ~/.sentinel-live/config.env`, re-run setup-vm.sh once (adds the timer). Logs: `journalctl --user -u dip-intraday -n 50`.
 
 ## Commands (on the VM, in ~/sec-edgar-worker/live)
-`node live-dip.mjs status` · `preview` · `preview-intraday` · `health` · `doctor` · `login` · `ntfy-test` (send a test alert) · `report-test` (sample images) · `weekly` / `monthly` (send the summary now; also sent automatically on the last trading day of the week / month) · `watch` (morning watch list; timer 10:15) · `verify force` (send the fill report now) · `halt` (kill switch) · `resume` · `node test-live.mjs` (fake broker)
+`node live-dip.mjs status` · `exit SYM` (the bot sells that position at its next run, never on the day it was bought; `exit SYM cancel` undoes; use this instead of selling in the app, which halts the bot) · `preview` · `preview-intraday` · `health` · `doctor` · `login` · `ntfy-test` (send a test alert) · `report-test` (sample images) · `weekly` / `monthly` (send the summary now; also sent automatically on the last trading day of the week / month) · `watch` (morning watch list; timer 10:15) · `verify force` (send the fill report now) · `halt` (kill switch) · `resume` · `node test-live.mjs` (fake broker)
 Instant stop from anywhere: disconnect the agent in the Robinhood app.
 Logs: `journalctl --user -u dip-trade -n 100`
 
