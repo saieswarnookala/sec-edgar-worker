@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1189,7 +1189,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1249,14 +1249,15 @@ def run():
                 s_ = m0 + k - 1
                 if s_ < D and dates[s_].month == dates[m0].month and s_ + lag < D: out[s_ + lag] = s_
             return out
-        BASE = dict(score="(6m+12m)/vol (today)", uni=500, N=20, buf=1.5, weight="equal", filt=("nifty", 100), hide="gold if trending, else liquid (today)", rev=None, lock=None, every=1, pcap=None, dexit=False)
+        BASE = dict(score="(6m+12m)/vol (today)", uni=500, N=20, buf=1.5, weight="equal", filt=("nifty", 100), hide="gold if trending, else liquid (today)", rev=None, lock=None, every=1, pcap=None, dexit=False, park=None, reent=None)
         NLEV = n.values   # Dec 6: price caps are in TODAY's rupees, scaled back by the index level
         def sleeve(k, lag, cfg, real=True):
             c_ = {**BASE, **cfg}; P = plan(k, lag, c_["every"]); sc = SCV[c_["score"]]; Mk = MEM[c_["uni"]]; N = c_["N"]; hr = HID[c_["hide"]]
             ok = Mk & ~glitch & np.isfinite(sc)
-            w = {}; eq = 1.0; curve = np.ones(D); turn = 0.0; inside = True; pend = set()
+            w = {}; eq = 1.0; curve = np.ones(D); turn = 0.0; inside = True; pend = set(); dxout = False; plab = None
             for t in range(START, D):
-                cash = 1 - sum(w.values()); day_r = sum(wi * Rt[t, j] for j, wi in w.items()) + cash * (hr[t] if not inside else liq[t]); eq *= 1 + day_r
+                cash = 1 - sum(w.values()); pr_ = hr[t] if plab is None else (nr[t] + dv if plab == "nifty" else ALR[0][t])
+                day_r = sum(wi * Rt[t, j] for j, wi in w.items()) + cash * (pr_ if not inside else liq[t]); eq *= 1 + day_r
                 if CTR[0] is not None:
                     for j, wi in w.items(): CTR[0][j] = CTR[0].get(j, 0.0) + wi * Rt[t, j]
                 w = {j: wi * (1 + Rt[t, j]) / (1 + day_r) for j, wi in w.items()}
@@ -1277,9 +1278,11 @@ def run():
                     for j in list(w):
                         if real and lockdn[t, j]: pend.add(j); continue
                         eq *= 1 - CMUL[0] * tiered(tvr[t, j]) * w[j]; turn += w[j]; w.pop(j)
-                    inside = False
-                if t in P:
-                    s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_)
+                    inside = False; dxout = True
+                ren = False
+                if c_["reent"] and not inside and t not in P and t - c_["reent"] >= START: ren = all(fstate(c_["filt"], t - i) for i in range(c_["reent"]))
+                if t in P or ren:
+                    s_ = P[t] if t in P else t - 1; dxout = False; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_)
                     if inside:
                         okk = ok[s_] & traded[t]
                         if c_["rev"] is not None: okk = okk & ~(r1m[s_] > c_["rev"])
@@ -1303,9 +1306,18 @@ def run():
                         eq *= 1 - CMUL[0] * (tiered(tvr[t, j]) if real else 0.003) * abs(d_); turn += abs(d_)
                     w = dict(tgt)
                     if REC[0] is not None: REC[0].append((t, tuple(sorted(w))))
+                if c_["park"] is not None:   # Dec 6: where idle money waits while out of stocks (Nifty / Alpha 50 ETF instead of gold/liquid)
+                    pk = c_["park"]
+                    if inside: nl = None
+                    elif pk == "nifty_after_exit": nl = "nifty" if dxout else None
+                    elif pk == "alpha_after_exit": nl = "alpha" if dxout else None
+                    elif pk == "nifty_if_up": nl = "nifty" if nmaS[100][t] else None
+                    else: nl = "alpha" if nmaS[100][t] else None
+                    if nl != plab:
+                        lc_ = {None: 0.0, "nifty": 0.0015, "alpha": 0.003}; eq *= 1 - CMUL[0] * (lc_[plab] + lc_[nl]) * max(cash, 1 - sum(w.values())); plab = nl
                 curve[t] = eq
             return curve, turn / ((D - START) / 248)
-        DXC = [0, 0]; RX = {}; CTR = [None]; CH = [None]   # CTR: per-stock return contribution; CH: chaos (failed buys, missed exits)   # Dec 6: daily-exit counters (exits, invested non-reshuffle days) and random-exit placebo days
+        DXC = [0, 0]; RX = {}; CTR = [None]; CH = [None]; ALR = [None]   # CTR: per-stock return contribution; CH: chaos (failed buys, missed exits)   # Dec 6: daily-exit counters (exits, invested non-reshuffle days) and random-exit placebo days
         REC = [None]   # Dec 6: guidestats records each sleeve's holdings after every reshuffle
         def sharpe(curve):
             r = curve[START + 1:] / curve[START:-1] - 1; x = r - liq[START + 1:]; return float(x.mean() / x.std() * np.sqrt(248)), x
@@ -1363,7 +1375,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1422,6 +1434,91 @@ def run():
                         if inside: uns.append(cash / max(cash + sum(pos.values()), 1e-9))
                     curve[t - a_i] = cash + sum(pos.values())
                 return curve, (float(np.mean(uns)) if uns else 0.0)
+        if MODE == "s2exit":
+            # Dec 6 2026: what to do AFTER the daily exit, to catch more of the rebounds (Sai's idea). Base = strategy 2 (top 5 of the 200
+            # most-traded, strict filter, daily exit, gold/liquid when out, back in only at the monthly check). Variants fixed BEFORE running:
+            #  P1 after a daily exit, hold the Nifty 50 ETF until the next monthly check (gold/liquid if that check is off)
+            #  P2 same with an Alpha 50 ETF (proxy: top 50 of the 300 most-traded by 1-year alpha vs the Nifty, quarterly, 0.30%/yr fee
+            #     + its own trading costs; the real Kotak Nifty Alpha 50 ETF, ALPHA.NS, swapped in from 2022 as a check)
+            #  P3 whenever out of stocks, hold the Nifty 50 ETF while the Nifty is above its 100-day average, else gold/liquid
+            #  P4 same with the Alpha 50 ETF
+            #  R1 buy the stocks back the day the filter turns back on (instead of waiting for the monthly check)
+            #  R2 buy back once the filter has been on 5 days in a row
+            #  C1 R2 + P3
+            # ETF switches cost 0.15% (Nifty) / 0.30% (Alpha 50) each way.
+            # A variant is a CANDIDATE only if ALL hold vs the current version: A1 per year (4 accounts, 1998-2026) >= +1.5 pts; A2 typical worst
+            # fall no more than 2 pts deeper; A3 better per year in BOTH 1998-2008 and 2009-2026; A4 18 start days: mean per year >= +1 pt and median
+            # worst fall no more than 2 pts deeper; A5 double costs: per year >= the current version's at double costs; A6 beats the Nifty ETF+filter
+            # in >= 5 pts more of the 3-year stretches (starting every quarter, 1998-2023). Several pass -> the pick = highest per year, which then
+            # gets the full s2check battery before anything changes.
+            S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; D4 = (1, 6, 11, 16) if not DRY else (1, 6); ALL18 = list(range(1, 19)) if not DRY else [1, 6]
+            etf = np.r_[np.ones(START), etf_path(START, D, (1, 6, 11, 16))]; avg = lambda cs: sum(cs) / len(cs); RES = {}
+            def st(cs, a="1998-01-01", b="2100-01-01"):
+                o = [wst(c, a, b) for c in cs]
+                return {"per_year": round(float(np.mean([x["per_year"] for x in o])), 1), "worst_typical": round(float(np.median([x["worst_drop"] for x in o])), 1), "worst_worst": round(float(np.min([x["worst_drop"] for x in o])), 1)}
+            ap, _ = sleeve(1, 1, {"N": 50, "uni": 300, "score": "residual momentum (vs Nifty)", "every": 3, "filt": ("none", 0), "dexit": False})
+            alr = np.r_[0.0, ap[1:] / ap[:-1] - 1] - 0.003 / 248; alr[:START + 1] = 0.0; ALR[0] = alr
+            RES["alpha50_proxy_alone"] = wst(np.cumprod(1 + alr), "1998-01-01", "2100-01-01"); RES["nifty_hold"] = wst(np.cumprod(1 + nr + dv), "1998-01-01", "2100-01-01")
+            alrh = None
+            try:
+                ys = yahoo_live("ALPHA.NS", "2021-12-01"); r_y = ys.pct_change().dropna(); r_y = r_y.where(r_y.abs() < 0.2, 0.0)
+                pm = pd.Series(alr, index=dates).reindex(r_y.index).dropna(); r_y = r_y.reindex(pm.index)
+                RES["real_alpha50_etf_check"] = {"symbol": "ALPHA.NS", "first_day": str(ys.index[0].date()), "days": int(len(r_y)),
+                    "corr_with_proxy": round(float(np.corrcoef(r_y.values, pm.values)[0, 1]), 2) if len(pm) > 60 else None,
+                    "per_year_real": round(100 * float((1 + r_y).prod() ** (248 / max(len(r_y), 1)) - 1), 1) if len(r_y) > 60 else None,
+                    "per_year_proxy_same_days": round(100 * float((1 + pm).prod() ** (248 / max(len(pm), 1)) - 1), 1) if len(pm) > 60 else None}
+                alrh = alr.copy(); pos_ = {d_: i for i, d_ in enumerate(dates)}
+                for d_, v_ in r_y.items():
+                    if d_ in pos_: alrh[pos_[d_]] = v_
+            except Exception as e: RES["real_alpha50_etf_check"] = {"error": str(e)[:120]}
+            print("S2X alpha", RES["alpha50_proxy_alone"], RES["real_alpha50_etf_check"], flush=True)
+            wins = []
+            for y in range(1998, 2024):
+                for mth in (1, 4, 7, 10):
+                    a_i = int(np.searchsorted(dates.values, np.datetime64(f"{y}-{mth:02d}-01"))); b_i = min(int(np.searchsorted(dates.values, np.datetime64(f"{y + 3}-{mth:02d}-01"))), D)
+                    if b_i - a_i > 600 and a_i >= START: wins.append((a_i, b_i))
+            def beat_share(cs):
+                hits = [c[b_i - 1] / c[a_i] > etf[b_i - 1] / etf[a_i] for (a_i, b_i) in wins for c in cs]; return round(100 * float(np.mean(hits)), 1) if hits else float("nan")
+            VAR = {"current (gold/liquid, back in at the monthly check)": S2,
+                   "P1 Nifty ETF after a daily exit": {**S2, "park": "nifty_after_exit"},
+                   "P2 Alpha 50 ETF after a daily exit": {**S2, "park": "alpha_after_exit"},
+                   "P3 Nifty ETF when out, if the Nifty is above its 100-day": {**S2, "park": "nifty_if_up"},
+                   "P4 Alpha 50 ETF when out, if the Nifty is above its 100-day": {**S2, "park": "alpha_if_up"},
+                   "R1 buy back the day the filter turns on": {**S2, "reent": 1},
+                   "R2 buy back after 5 days of filter on": {**S2, "reent": 5},
+                   "C1 R2 + P3": {**S2, "reent": 5, "park": "nifty_if_up"}}
+            for nm, cfg in VAR.items():
+                DXC[0] = DXC[1] = 0; c18 = {k: sleeve(k, 1, cfg)[0] for k in ALL18}; ex_yr = DXC[0] / len(ALL18) / ((D - START) / 248); cs = [c18[k] for k in D4]
+                o = st(cs); o18 = [wst(c18[k], "1998-01-01", "2100-01-01") for k in ALL18]
+                CMUL[0] = 2.0; dc = st([sleeve(k, 1, cfg)[0] for k in D4]); CMUL[0] = 1.0; yr = yearly(avg(cs))
+                RES[nm] = {**o, "1998-2008": st(cs, "1998-01-01", "2008-12-31")["per_year"], "2009-2026": st(cs, "2009-01-01", "2100-01-01")["per_year"],
+                           "d18_mean": round(float(np.mean([x["per_year"] for x in o18])), 1), "d18_worst_median": float(np.median([x["worst_drop"] for x in o18])),
+                           "double_costs_per_year": dc["per_year"], "beats_etf_3yr_pct": beat_share(cs), "daily_exits_per_year": round(ex_yr, 2),
+                           "crash_2008": st(cs, "2008-01-01", "2009-03-31")["worst_typical"], "covid_2020": st(cs, "2020-01-15", "2020-04-30")["worst_typical"], "years": yr}
+                print("S2X", nm, json.dumps({k: v for k, v in RES[nm].items() if k != "years"}), flush=True)
+            RES["etf_filter"] = {**wst(etf, "1998-01-01", "2100-01-01"), "years": yearly(etf)}
+            if alrh is not None:
+                ALR[0] = alrh; rh = {}
+                for nm in ("P2 Alpha 50 ETF after a daily exit", "P4 Alpha 50 ETF when out, if the Nifty is above its 100-day"):
+                    rh[nm] = {"real_etf_from_2022": st([sleeve(k, 1, VAR[nm])[0] for k in D4], "2022-01-01", "2100-01-01"), "proxy_same_years": None}
+                ALR[0] = alr
+                for nm in rh: rh[nm]["proxy_same_years"] = st([sleeve(k, 1, VAR[nm])[0] for k in D4], "2022-01-01", "2100-01-01")
+                rh["current, same years"] = st([sleeve(k, 1, S2)[0] for k in D4], "2022-01-01", "2100-01-01"); RES["alpha50_real_vs_proxy_2022_2026"] = rh
+            b0 = RES["current (gold/liquid, back in at the monthly check)"]; V = {}
+            for nm in VAR:
+                if nm.startswith("current"): continue
+                r = RES[nm]
+                a = {"A1_per_year_plus_1_5": r["per_year"] >= b0["per_year"] + 1.5, "A2_worst_fall_within_2": r["worst_typical"] >= b0["worst_typical"] - 2,
+                     "A3_both_halves_better": r["1998-2008"] > b0["1998-2008"] and r["2009-2026"] > b0["2009-2026"],
+                     "A4_18_days": r["d18_mean"] >= b0["d18_mean"] + 1 and r["d18_worst_median"] >= b0["d18_worst_median"] - 2,
+                     "A5_double_costs": r["double_costs_per_year"] >= b0["double_costs_per_year"], "A6_beats_etf_more_often": r["beats_etf_3yr_pct"] >= b0["beats_etf_3yr_pct"] + 5}
+                a = {k: bool(v) for k, v in a.items()}; a["candidate"] = all(a.values()); V[nm] = a
+            cands = [nm for nm, a in V.items() if a["candidate"]]; pick = max(cands, key=lambda nm: RES[nm]["per_year"]) if cands else None
+            OUT["results"] = RES; OUT["checks"] = V; OUT["verdict"] = {"candidates": cands, "pick": pick or "none: keep the current version"}
+            print("S2X VERDICT", OUT["verdict"], flush=True)
+            OUT["rules"] = "Fixed before running: a variant is a candidate only if A1-A6 all hold vs the current version (see scripts/india_pit.py, mode s2exit); several -> highest per year, which then gets the full s2check battery."
+            OUT["note"] = "What to hold after strategy 2's daily exit, and when to buy back (Dec 6 2026). NSE data 1998-2026; Alpha 50 = proxy, real ETF from 2022 as a check. Research only, not financial advice."
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_s2exit.json" if not DRY else "/tmp/india_s2exit_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "s2check":
             # Dec 6 2026: full robustness battery for STRATEGY 2 (Rs 2-10 lakh accounts): top 5 of the 200 most-traded stocks by (6m+12m)/vol,
             # keep while in the top 7, strict filter (Nifty 50 AND the average stock above their 100-day averages), daily exit, gold/liquid when out.
