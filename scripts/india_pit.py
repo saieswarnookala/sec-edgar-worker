@@ -1591,7 +1591,7 @@ def run():
                 RJ = json.load(open("data/india_small_real.json"))["series"]
                 for kk, s in RJ.items():
                     x = pd.Series(s["v"], index=pd.to_datetime(s["d"])); x = x[~x.index.duplicated()].sort_index()
-                    xr = x.reindex(dates).ffill(); r = xr.pct_change().values; first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
+                    xr = x.reindex(dates).ffill(); r = np.array(xr.pct_change().to_numpy(), dtype=np.float64, copy=True); first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
                     r[:first] = np.nan; r = np.where(np.abs(r) < 0.25, r, 0.0); REAL[kk] = (r, first, s["label"], s["source"])
             if "idx_mom30_tri" in REAL: A["mom_real"] = REAL["idx_mom30_tri"][0] - FEE
             if "idx_lowvol30_tri" in REAL: A["low_real"] = REAL["idx_lowvol30_tri"][0] - FEE
@@ -1676,7 +1676,15 @@ def run():
                 if kk in REAL:
                     r, first, lab, src = REAL[kk]; a_i = max(first + 5, START); d0 = str(dates[a_i].date())
                     CHK["real vs Nifty ETF, same years: " + lab] = {"from": d0, "real": wst(grow(np.nan_to_num(r), a_i), d0, "2100-01-01"), "nifty_etf": wst(grow(A["nifty"], a_i), d0, "2100-01-01"), "nifty_etf_with_filter": wst(path(STRATS["N1"][1], a_i)[0], d0, "2100-01-01")}
-            trust = {"M": CHK.get("momentum proxy vs official index", {}).get("trusted"), "L": CHK.get("low-vol proxy vs official index", {}).get("trusted")}
+            # official long-run numbers (NSE Indices' 2026 momentum whitepaper, Exhibits 05/06: Nifty200 Momentum 30 TRI 19.19%/yr from 1 Apr 2005 to
+            # 27 Feb 2026, worst fall -67.7% in Oct 2008). The proxy is compared before the fund fee, with the same dividend estimate.
+            a_i = int(np.searchsorted(dates.values, np.datetime64("2005-04-01"))); z_i = int(np.searchsorted(dates.values, np.datetime64("2026-02-28")))
+            pw = wst(grow(A["mom"] + FEE, a_i), "2005-04-01", "2026-02-27")
+            CHK["momentum proxy vs official index (NSE whitepaper 2026)"] = {"official": {"per_year": 19.19, "worst_drop": -67.7, "from": "2005-04-01", "to": "2026-02-27"}, "proxy": pw,
+                "gap_per_year": round(pw["per_year"] - 19.19, 1), "trusted": bool(abs(pw["per_year"] - 19.19) <= 4)}
+            print("CHECK official momentum", json.dumps(CHK["momentum proxy vs official index (NSE whitepaper 2026)"]), flush=True)
+            cmp("low-vol proxy vs real ETF (LOWVOLIETF)", A["low"], "etf_lowvolietf", 4)
+            trust = {"M": CHK["momentum proxy vs official index (NSE whitepaper 2026)"]["trusted"], "L": CHK.get("low-vol proxy vs real ETF (LOWVOLIETF)", {}).get("trusted")}
             VERD = {}
             for key in ("M1", "M2", "L1", "L2", "G1"):
                 fam = key[0]; real_key = key + "r"; ok = RES[key]["pass"]; why = []
