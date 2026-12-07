@@ -1,0 +1,651 @@
+{
+ "note": "Full robustness battery for the India Rs 2-10 lakh pick: top 5 of the 200 most-traded, strict filter, daily exit (Dec 6 2026). NSE data 1998-2026. Research only, not financial advice.",
+ "built": "2026-12-07",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 28.2,
+  "worst_drop": -64.6,
+  "train_2009_2018": {
+   "cagr": 23.0,
+   "dd": -25.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.5,
+   "dd": -22.5
+  },
+  "sharpe": 1.0,
+  "after_tax_rough": 22.9,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "base": {
+   "per_year": 27.0,
+   "worst_typical": -44.4,
+   "worst_worst": -47.8
+  },
+  "etf_filter": {
+   "per_year": 13.9,
+   "worst_drop": -30.5
+  },
+  "nifty_hold": {
+   "per_year": 13.2,
+   "worst_drop": -59.4
+  },
+  "years": {
+   "strategy": {
+    "1997": 0.0,
+    "1998": 115.0,
+    "1999": 72.6,
+    "2000": 25.6,
+    "2001": 3.3,
+    "2002": 72.2,
+    "2003": 75.8,
+    "2004": 18.5,
+    "2005": 19.4,
+    "2006": -4.4,
+    "2007": 41.9,
+    "2008": -25.0,
+    "2009": 73.3,
+    "2010": 12.3,
+    "2011": 17.6,
+    "2012": 27.0,
+    "2013": 19.0,
+    "2014": 63.6,
+    "2015": -19.8,
+    "2016": 24.7,
+    "2017": 20.4,
+    "2018": -18.2,
+    "2019": 14.6,
+    "2020": 113.0,
+    "2021": 53.4,
+    "2022": -7.2,
+    "2023": 52.0,
+    "2024": 6.9,
+    "2025": 36.6,
+    "2026": 8.9
+   },
+   "etf_filter": {
+    "1997": 0.0,
+    "1998": -14.0,
+    "1999": 38.2,
+    "2000": -8.2,
+    "2001": -10.9,
+    "2002": 9.6,
+    "2003": 66.3,
+    "2004": 16.1,
+    "2005": 33.2,
+    "2006": 12.0,
+    "2007": 36.3,
+    "2008": -14.7,
+    "2009": 68.7,
+    "2010": 0.0,
+    "2011": 6.9,
+    "2012": 5.2,
+    "2013": 11.5,
+    "2014": 24.9,
+    "2015": -11.1,
+    "2016": 20.0,
+    "2017": 21.3,
+    "2018": -3.0,
+    "2019": 17.6,
+    "2020": 35.4,
+    "2021": 25.1,
+    "2022": 0.0,
+    "2023": 19.7,
+    "2024": 6.2,
+    "2025": 46.3,
+    "2026": -3.7
+   },
+   "nifty_hold": {
+    "1997": 0.0,
+    "1998": -15.4,
+    "1999": 66.0,
+    "2000": -19.6,
+    "2001": -16.8,
+    "2002": 4.9,
+    "2003": 75.2,
+    "2004": 14.6,
+    "2005": 44.2,
+    "2006": 48.6,
+    "2007": 56.6,
+    "2008": -51.2,
+    "2009": 78.0,
+    "2010": 19.5,
+    "2011": -23.7,
+    "2012": 29.3,
+    "2013": 8.1,
+    "2014": 33.0,
+    "2015": -2.8,
+    "2016": 4.3,
+    "2017": 30.3,
+    "2018": 4.5,
+    "2019": 13.4,
+    "2020": 16.4,
+    "2021": 25.7,
+    "2022": 5.7,
+    "2023": 21.6,
+    "2024": 10.2,
+    "2025": 12.0,
+    "2026": -0.5
+   }
+  },
+  "periods": [
+   {
+    "period": "1998-2002",
+    "strategy": {
+     "per_year": 51.8,
+     "worst_typical": -44.4,
+     "worst_worst": -47.8
+    },
+    "etf_filter": {
+     "per_year": 1.1,
+     "worst_drop": -30.5
+    },
+    "beats": true
+   },
+   {
+    "period": "2003-2007",
+    "strategy": {
+     "per_year": 26.4,
+     "worst_typical": -38.4,
+     "worst_worst": -40.7
+    },
+    "etf_filter": {
+     "per_year": 31.3,
+     "worst_drop": -29.2
+    },
+    "beats": false
+   },
+   {
+    "period": "2008-2012",
+    "strategy": {
+     "per_year": 18.1,
+     "worst_typical": -35.2,
+     "worst_worst": -38.8
+    },
+    "etf_filter": {
+     "per_year": 10.3,
+     "worst_drop": -22.9
+    },
+    "beats": true
+   },
+   {
+    "period": "2013-2017",
+    "strategy": {
+     "per_year": 19.1,
+     "worst_typical": -31.1,
+     "worst_worst": -32.0
+    },
+    "etf_filter": {
+     "per_year": 12.3,
+     "worst_drop": -18.8
+    },
+    "beats": true
+   },
+   {
+    "period": "2018-2022",
+    "strategy": {
+     "per_year": 23.9,
+     "worst_typical": -27.9,
+     "worst_worst": -28.9
+    },
+    "etf_filter": {
+     "per_year": 14.4,
+     "worst_drop": -17.1
+    },
+    "beats": true
+   },
+   {
+    "period": "2023-2026",
+    "strategy": {
+     "per_year": 25.1,
+     "worst_typical": -25.5,
+     "worst_worst": -25.5
+    },
+    "etf_filter": {
+     "per_year": 15.9,
+     "worst_drop": -28.4
+    },
+    "beats": true
+   }
+  ],
+  "halves": {
+   "1998-2008": {
+    "strategy": {
+     "per_year": 31.1,
+     "worst_typical": -44.4,
+     "worst_worst": -47.8
+    },
+    "etf_filter": {
+     "per_year": 12.1,
+     "worst_drop": -30.5
+    }
+   },
+   "2009-2026": {
+    "strategy": {
+     "per_year": 24.6,
+     "worst_typical": -31.1,
+     "worst_worst": -34.5
+    },
+    "etf_filter": {
+     "per_year": 14.9,
+     "worst_drop": -28.4
+    }
+   }
+  },
+  "18_days": {
+   "per_year_min": 25.0,
+   "per_year_mean": 27.4,
+   "per_year_max": 30.5,
+   "worst_median": -44.1,
+   "worst_worst": -50.0,
+   "by_day": {
+    "1": {
+     "per_year": 26.3,
+     "worst_drop": -47.8
+    },
+    "2": {
+     "per_year": 28.0,
+     "worst_drop": -44.2
+    },
+    "3": {
+     "per_year": 30.2,
+     "worst_drop": -45.5
+    },
+    "4": {
+     "per_year": 30.5,
+     "worst_drop": -40.7
+    },
+    "5": {
+     "per_year": 27.9,
+     "worst_drop": -42.0
+    },
+    "6": {
+     "per_year": 27.0,
+     "worst_drop": -45.9
+    },
+    "7": {
+     "per_year": 25.7,
+     "worst_drop": -44.5
+    },
+    "8": {
+     "per_year": 25.1,
+     "worst_drop": -47.2
+    },
+    "9": {
+     "per_year": 25.8,
+     "worst_drop": -44.0
+    },
+    "10": {
+     "per_year": 28.3,
+     "worst_drop": -43.6
+    },
+    "11": {
+     "per_year": 26.8,
+     "worst_drop": -37.6
+    },
+    "12": {
+     "per_year": 26.0,
+     "worst_drop": -39.6
+    },
+    "13": {
+     "per_year": 25.0,
+     "worst_drop": -41.2
+    },
+    "14": {
+     "per_year": 25.1,
+     "worst_drop": -50.0
+    },
+    "15": {
+     "per_year": 28.7,
+     "worst_drop": -46.4
+    },
+    "16": {
+     "per_year": 27.9,
+     "worst_drop": -42.9
+    },
+    "17": {
+     "per_year": 29.6,
+     "worst_drop": -42.8
+    },
+    "18": {
+     "per_year": 28.5,
+     "worst_drop": -48.2
+    }
+   }
+  },
+  "neighbours": {
+   "top 3": {
+    "per_year": 25.5,
+    "worst_typical": -51.4,
+    "worst_worst": -55.0
+   },
+   "top 4": {
+    "per_year": 27.6,
+    "worst_typical": -47.1,
+    "worst_worst": -51.0
+   },
+   "top 6": {
+    "per_year": 27.6,
+    "worst_typical": -42.5,
+    "worst_worst": -44.6
+   },
+   "top 7": {
+    "per_year": 28.5,
+    "worst_typical": -39.9,
+    "worst_worst": -40.4
+   },
+   "150 most-traded": {
+    "per_year": 28.5,
+    "worst_typical": -44.5,
+    "worst_worst": -45.8
+   },
+   "250 most-traded": {
+    "per_year": 24.3,
+    "worst_typical": -47.1,
+    "worst_worst": -50.6
+   },
+   "300 most-traded": {
+    "per_year": 24.2,
+    "worst_typical": -45.0,
+    "worst_worst": -46.1
+   },
+   "keep while in top 5": {
+    "per_year": 26.0,
+    "worst_typical": -44.6,
+    "worst_worst": -49.1
+   },
+   "keep while in top 10": {
+    "per_year": 27.5,
+    "worst_typical": -42.0,
+    "worst_worst": -47.8
+   },
+   "filter 80 days": {
+    "per_year": 27.3,
+    "worst_typical": -43.0,
+    "worst_worst": -45.2
+   },
+   "filter 120 days": {
+    "per_year": 28.4,
+    "worst_typical": -44.4,
+    "worst_worst": -47.8
+   },
+   "filter 150 days": {
+    "per_year": 32.2,
+    "worst_typical": -40.4,
+    "worst_worst": -41.9
+   },
+   "score (3m+6m+12m)/vol": {
+    "per_year": 27.1,
+    "worst_typical": -44.3,
+    "worst_worst": -45.3
+   },
+   "score (6m+12m)/60-day vol": {
+    "per_year": 29.3,
+    "worst_typical": -44.2,
+    "worst_worst": -49.4
+   },
+   "score skipping last month": {
+    "per_year": 28.0,
+    "worst_typical": -43.9,
+    "worst_worst": -50.0
+   },
+   "score 12-1 month/vol": {
+    "per_year": 27.0,
+    "worst_typical": -44.2,
+    "worst_worst": -48.2
+   }
+  },
+  "neighbours_close": 16,
+  "double_costs": {
+   "per_year": 23.7,
+   "worst_typical": -45.0,
+   "worst_worst": -48.3
+  },
+  "triple_costs": {
+   "per_year": 20.5,
+   "worst_typical": -45.5,
+   "worst_worst": -48.8
+  },
+  "fills_2_days_late": {
+   "per_year": 27.4,
+   "worst_typical": -44.0,
+   "worst_worst": -46.3
+  },
+  "exit_2_days_late": {
+   "per_year": 28.6,
+   "worst_typical": -43.5,
+   "worst_worst": -45.9
+  },
+  "random_stock_pickers": {
+   "n": 100,
+   "median": 11.7,
+   "p95": 13.8,
+   "best": 14.3,
+   "beats_pct": 100.0
+  },
+  "weakest_5_instead": {
+   "per_year": 5.0,
+   "worst_typical": -67.2,
+   "worst_worst": -70.6
+  },
+  "random_exit_days": {
+   "n": 100,
+   "exit_chance_per_day": 0.0192,
+   "real_ratio": 0.55,
+   "placebo_p90": 0.457,
+   "beats_pct": 94.0
+  },
+  "random_filter_timing": {
+   "n": 100,
+   "share_of_months_in": 0.523,
+   "real_ratio": 0.55,
+   "placebo_p90": 0.287,
+   "beats_pct": 99.0
+  },
+  "random_20pct_stocks_deleted": {
+   "n": 100,
+   "per_year_p5": 25.8,
+   "per_year_median": 28.1,
+   "worst_typical_p5": -46.2,
+   "share_worst_ok": 1.0
+  },
+  "without_10_biggest_winners": {
+   "per_year": 23.3,
+   "worst_typical": -45.6,
+   "worst_worst": -46.6,
+   "removed": [
+    "DIXON",
+    "ADANIGREEN",
+    "CITICORSEC",
+    "AUROPHARMA",
+    "PENTSFWARE",
+    "WIPRO",
+    "TVSMOTOR",
+    "SHREECEM",
+    "IBP",
+    "ADANIENT"
+   ]
+  },
+  "chaos_failed_buys_missed_exits": {
+   "n": 50,
+   "per_year_median": 26.2,
+   "per_year_min": 25.2,
+   "worst_typical_min": -46.0,
+   "share_worst_ok": 1.0
+  },
+  "crash_windows": {
+   "2000-01 tech bust": {
+    "strategy_typical": -19.7,
+    "strategy_worst": -28.3,
+    "nifty": -55.2
+   },
+   "May 2004 election": {
+    "strategy_typical": -2.4,
+    "strategy_worst": -4.7,
+    "nifty": -23.9
+   },
+   "May-Jul 2006": {
+    "strategy_typical": -32.3,
+    "strategy_worst": -33.6,
+    "nifty": -29.1
+   },
+   "2008-09 crisis": {
+    "strategy_typical": -35.2,
+    "strategy_worst": -38.8,
+    "nifty": -59.4
+   },
+   "2010-11 slide": {
+    "strategy_typical": -8.9,
+    "strategy_worst": -9.0,
+    "nifty": -26.9
+   },
+   "2013 taper": {
+    "strategy_typical": -8.7,
+    "strategy_worst": -8.7,
+    "nifty": -14.3
+   },
+   "2015-16 slide": {
+    "strategy_typical": -17.4,
+    "strategy_worst": -18.8,
+    "nifty": -21.5
+   },
+   "2018 midcap crash": {
+    "strategy_typical": -27.9,
+    "strategy_worst": -28.9,
+    "nifty": -14.4
+   },
+   "2020 Covid": {
+    "strategy_typical": -11.8,
+    "strategy_worst": -12.4,
+    "nifty": -38.3
+   },
+   "2024-25 correction": {
+    "strategy_typical": -13.2,
+    "strategy_worst": -15.8,
+    "nifty": -15.3
+   }
+  },
+  "regression": {
+   "base": {
+    "per_year": 27.0,
+    "worst_typical": -44.4,
+    "worst_worst": -47.8
+   },
+   "expected_base": {
+    "per_year": 27.0,
+    "worst_typical": -44.4,
+    "worst_worst": -47.8
+   },
+   "main_bot": {
+    "per_year": 31.1,
+    "worst_drop": -43.7
+   },
+   "expected_main_bot": {
+    "per_year": 31.1,
+    "worst_drop": -43.7
+   }
+  },
+  "edge_over_etf_filter": {
+   "months": 347,
+   "avg_extra_per_month_pct": 1.06,
+   "t_stat": 3.06,
+   "months_ahead_pct": 49.6
+  },
+  "real_rupees_quarterly_windows": {
+   "Rs 200,000": {
+    "windows": 416,
+    "real_per_year_median": 21.6,
+    "real_per_year_p10": 5.2,
+    "value_after_3_years_median": 359700,
+    "beats_etf_filter_pct": 66.8,
+    "lost_money_pct": 2.2,
+    "worst_drop_median": -22.2,
+    "worst_drop_worst": -49.0,
+    "unspent_pct": 4.9,
+    "rounding_cost_pts_median": 1.1
+   },
+   "Rs 300,000": {
+    "windows": 416,
+    "real_per_year_median": 22.2,
+    "real_per_year_p10": 5.4,
+    "value_after_3_years_median": 544200,
+    "beats_etf_filter_pct": 68.5,
+    "lost_money_pct": 2.4,
+    "worst_drop_median": -22.7,
+    "worst_drop_worst": -48.7,
+    "unspent_pct": 3.3,
+    "rounding_cost_pts_median": null
+   },
+   "Rs 500,000": {
+    "windows": 416,
+    "real_per_year_median": 22.7,
+    "real_per_year_p10": 5.7,
+    "value_after_3_years_median": 924300,
+    "beats_etf_filter_pct": 69.2,
+    "lost_money_pct": 2.2,
+    "worst_drop_median": -22.9,
+    "worst_drop_worst": -49.2,
+    "unspent_pct": 1.8,
+    "rounding_cost_pts_median": null
+   },
+   "Rs 1,000,000": {
+    "windows": 416,
+    "real_per_year_median": 23.1,
+    "real_per_year_p10": 5.6,
+    "value_after_3_years_median": 1866100,
+    "beats_etf_filter_pct": 69.7,
+    "lost_money_pct": 2.2,
+    "worst_drop_median": -23.0,
+    "worst_drop_worst": -49.5,
+    "unspent_pct": 0.9,
+    "rounding_cost_pts_median": null
+   }
+  },
+  "deflated_sharpe": {
+   "sharpe": 0.92,
+   "configs_in_variance": 317,
+   "100": {
+    "sharpe_luck_alone_would_reach": 0.76,
+    "prob_real": 0.808
+   },
+   "500": {
+    "sharpe_luck_alone_would_reach": 0.92,
+    "prob_real": 0.516
+   },
+   "1000": {
+    "sharpe_luck_alone_would_reach": 0.98,
+    "prob_real": 0.389
+   }
+  }
+ },
+ "checks": {
+  "K1_beats_etf_in_5_of_6_periods": true,
+  "K2_both_halves": true,
+  "K3_all_18_days": true,
+  "K4_neighbours": true,
+  "K5_double_costs": true,
+  "S11_triple_costs": true,
+  "S1_fills_2_days_late": true,
+  "S2_exit_2_days_late": true,
+  "K6_beats_random_stock_pickers": true,
+  "S9_weakest_5_do_worse": true,
+  "S3_beats_random_exit_days": true,
+  "S4_beats_random_filter_timing": true,
+  "S5_random_stocks_deleted": true,
+  "S6_without_10_biggest_winners": true,
+  "S7_chaos_orders": true,
+  "S8_crash_windows": true,
+  "S10_regression": true,
+  "K7_t_stat": true,
+  "K9_rs2_lakh_real": false,
+  "S12_rs3_5_10_lakh_real": false,
+  "K8_deflated_sharpe": false
+ },
+ "verdict": {
+  "core_passed": "7 of 9",
+  "supporting_passed": "11 of 12",
+  "trust": "MEDIUM"
+ },
+ "rules": "Fixed before running: HIGH = all 9 core checks AND >= 10 of 12 supporting; GOOD = <= 1 core fail AND >= 8 supporting; LOW = >= 3 core fail; else MEDIUM. Checks as listed in scripts/india_pit.py (mode s2check)."
+}
