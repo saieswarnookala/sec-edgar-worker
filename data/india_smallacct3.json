@@ -1,0 +1,527 @@
+{
+ "note": "Small-account ideas for the India basket (Dec 6 2026): daily exit, bigger stocks, top 10, ETF/top-5 mix. Top N by the India basket's own score (not Frontrunner's rules). Research only, not financial advice.",
+ "built": "2026-12-07",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 28.2,
+  "worst_drop": -64.6,
+  "train_2009_2018": {
+   "cagr": 23.0,
+   "dd": -25.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.5,
+   "dd": -22.5
+  },
+  "sharpe": 1.0,
+  "after_tax_rough": 22.9,
+  "turnover_per_year": 5.8
+ },
+ "long_run_1998_2026": {
+  "top 5": {
+   "per_year_avg": 30.9,
+   "worst_drop_median": -60.75,
+   "worst_drop_worst": -79.8
+  },
+  "top 5, daily exit": {
+   "per_year_avg": 29.0,
+   "worst_drop_median": -46.8,
+   "worst_drop_worst": -62.4
+  },
+  "top 5 of the 200 most-traded": {
+   "per_year_avg": 28.4,
+   "worst_drop_median": -57.0,
+   "worst_drop_worst": -71.7
+  },
+  "top 5 of the 200 most-traded, daily exit": {
+   "per_year_avg": 27.0,
+   "worst_drop_median": -44.4,
+   "worst_drop_worst": -47.8
+  },
+  "top 10": {
+   "per_year_avg": 31.7,
+   "worst_drop_median": -47.85,
+   "worst_drop_worst": -74.9
+  },
+  "top 10, daily exit": {
+   "per_year_avg": 28.5,
+   "worst_drop_median": -35.150000000000006,
+   "worst_drop_worst": -55.1
+  },
+  "20 stocks under Rs 1,000, daily exit": {
+   "per_year_avg": 24.5,
+   "worst_drop_median": -40.6,
+   "worst_drop_worst": -42.0
+  },
+  "20 stocks, daily exit": {
+   "per_year_avg": 28.3,
+   "worst_drop_median": -34.35,
+   "worst_drop_worst": -40.7
+  },
+  "half Nifty ETF + filter, half top 5": {
+   "per_year_avg": 22.5,
+   "worst_drop_median": -43.7,
+   "worst_drop_worst": -65.1
+  },
+  "half Nifty ETF + filter, half top 5 with daily exit": {
+   "per_year_avg": 21.6,
+   "worst_drop_median": -33.2,
+   "worst_drop_worst": -51.9
+  },
+  "Nifty ETF + strict filter (4 checks)": {
+   "per_year": 13.9,
+   "worst_drop": -30.5,
+   "sharpe": 0.5
+  },
+  "Nifty ETF + strict filter (4 checks), daily exit": {
+   "per_year": 14.3,
+   "worst_drop": -31.6,
+   "sharpe": 0.54
+  }
+ },
+ "nifty_etf_filter_window_median": 14.0,
+ "nifty_etf_filter_daily_exit_window_median": 12.5,
+ "real_rupees_3yr_windows_1998_2024": {
+  "Rs 50,000 | top 5": {
+   "real_per_year_median": 20.3,
+   "cost_pts_median": 2.8,
+   "unspent_pct": 13.5,
+   "too_expensive_pct": 16.6,
+   "vs_nifty_etf_filter_pts_median": 3.7,
+   "worst_drop_median_window": -31.0,
+   "worst_drop_worst_window": -70.8,
+   "losing_windows_pct": 10.2,
+   "wins": false
+  },
+  "Rs 50,000 | top 5, daily exit": {
+   "real_per_year_median": 16.8,
+   "cost_pts_median": 4.53,
+   "unspent_pct": 14.8,
+   "too_expensive_pct": 15.2,
+   "vs_nifty_etf_filter_pts_median": -0.3,
+   "worst_drop_median_window": -26.0,
+   "worst_drop_worst_window": -60.9,
+   "losing_windows_pct": 13.0,
+   "wins": false
+  },
+  "Rs 50,000 | top 5 of the 200 most-traded": {
+   "real_per_year_median": 16.6,
+   "cost_pts_median": 5.48,
+   "unspent_pct": 21.0,
+   "too_expensive_pct": 24.7,
+   "vs_nifty_etf_filter_pts_median": 3.9,
+   "worst_drop_median_window": -25.9,
+   "worst_drop_worst_window": -53.6,
+   "losing_windows_pct": 11.1,
+   "wins": false
+  },
+  "Rs 50,000 | top 5 of the 200 most-traded, daily exit": {
+   "real_per_year_median": 15.3,
+   "cost_pts_median": 5.27,
+   "unspent_pct": 21.9,
+   "too_expensive_pct": 22.1,
+   "vs_nifty_etf_filter_pts_median": 3.8,
+   "worst_drop_median_window": -22.5,
+   "worst_drop_worst_window": -48.4,
+   "losing_windows_pct": 9.3,
+   "wins": false
+  },
+  "Rs 50,000 | top 10": {
+   "real_per_year_median": 17.4,
+   "cost_pts_median": 6.71,
+   "unspent_pct": 26.0,
+   "too_expensive_pct": 33.9,
+   "vs_nifty_etf_filter_pts_median": 3.3,
+   "worst_drop_median_window": -26.7,
+   "worst_drop_worst_window": -59.1,
+   "losing_windows_pct": 17.6,
+   "wins": false
+  },
+  "Rs 50,000 | top 10, daily exit": {
+   "real_per_year_median": 10.8,
+   "cost_pts_median": 7.23,
+   "unspent_pct": 28.9,
+   "too_expensive_pct": 32.8,
+   "vs_nifty_etf_filter_pts_median": -1.5,
+   "worst_drop_median_window": -23.8,
+   "worst_drop_worst_window": -52.7,
+   "losing_windows_pct": 14.8,
+   "wins": false
+  },
+  "Rs 50,000 | 20 stocks under Rs 1,000, daily exit": {
+   "real_per_year_median": 8.1,
+   "cost_pts_median": 11.26,
+   "unspent_pct": 17.3,
+   "too_expensive_pct": 12.8,
+   "vs_nifty_etf_filter_pts_median": -4.5,
+   "worst_drop_median_window": -30.3,
+   "worst_drop_worst_window": -86.1,
+   "losing_windows_pct": 40.7,
+   "wins": false
+  },
+  "Rs 50,000 | 20 stocks, daily exit": {
+   "real_per_year_median": 7.1,
+   "cost_pts_median": 13.89,
+   "unspent_pct": 47.2,
+   "too_expensive_pct": 55.1,
+   "vs_nifty_etf_filter_pts_median": -2.5,
+   "worst_drop_median_window": -22.4,
+   "worst_drop_worst_window": -47.6,
+   "losing_windows_pct": 29.6,
+   "wins": false
+  },
+  "Rs 50,000 | half Nifty ETF + filter, half top 5": {
+   "real_per_year_median": 13.3,
+   "cost_pts_median": 4.71,
+   "unspent_pct": 27.4,
+   "too_expensive_pct": 34.4,
+   "vs_nifty_etf_filter_pts_median": -0.5,
+   "worst_drop_median_window": -23.9,
+   "worst_drop_worst_window": -48.9,
+   "losing_windows_pct": 9.3,
+   "wins": false
+  },
+  "Rs 50,000 | half Nifty ETF + filter, half top 5 with daily exit": {
+   "real_per_year_median": 13.1,
+   "cost_pts_median": 4.36,
+   "unspent_pct": 29.2,
+   "too_expensive_pct": 32.9,
+   "vs_nifty_etf_filter_pts_median": -2.5,
+   "worst_drop_median_window": -19.5,
+   "worst_drop_worst_window": -47.9,
+   "losing_windows_pct": 5.6,
+   "wins": false
+  },
+  "Rs 100,000 | top 5": {
+   "real_per_year_median": 24.3,
+   "cost_pts_median": 1.43,
+   "unspent_pct": 6.2,
+   "too_expensive_pct": 6.0,
+   "vs_nifty_etf_filter_pts_median": 11.6,
+   "worst_drop_median_window": -30.7,
+   "worst_drop_worst_window": -76.6,
+   "losing_windows_pct": 5.6,
+   "wins": false
+  },
+  "Rs 100,000 | top 5, daily exit": {
+   "real_per_year_median": 23.0,
+   "cost_pts_median": 1.64,
+   "unspent_pct": 6.9,
+   "too_expensive_pct": 5.6,
+   "vs_nifty_etf_filter_pts_median": 8.9,
+   "worst_drop_median_window": -25.8,
+   "worst_drop_worst_window": -63.7,
+   "losing_windows_pct": 6.5,
+   "wins": false
+  },
+  "Rs 100,000 | top 5 of the 200 most-traded": {
+   "real_per_year_median": 21.8,
+   "cost_pts_median": 2.16,
+   "unspent_pct": 9.6,
+   "too_expensive_pct": 7.0,
+   "vs_nifty_etf_filter_pts_median": 7.0,
+   "worst_drop_median_window": -26.2,
+   "worst_drop_worst_window": -65.8,
+   "losing_windows_pct": 6.5,
+   "wins": false
+  },
+  "Rs 100,000 | top 5 of the 200 most-traded, daily exit": {
+   "real_per_year_median": 22.3,
+   "cost_pts_median": 2.27,
+   "unspent_pct": 10.2,
+   "too_expensive_pct": 6.9,
+   "vs_nifty_etf_filter_pts_median": 6.9,
+   "worst_drop_median_window": -22.9,
+   "worst_drop_worst_window": -47.9,
+   "losing_windows_pct": 2.8,
+   "wins": false
+  },
+  "Rs 100,000 | top 10": {
+   "real_per_year_median": 21.7,
+   "cost_pts_median": 4.37,
+   "unspent_pct": 13.0,
+   "too_expensive_pct": 16.3,
+   "vs_nifty_etf_filter_pts_median": 7.7,
+   "worst_drop_median_window": -27.2,
+   "worst_drop_worst_window": -68.6,
+   "losing_windows_pct": 9.3,
+   "wins": false
+  },
+  "Rs 100,000 | top 10, daily exit": {
+   "real_per_year_median": 16.7,
+   "cost_pts_median": 4.24,
+   "unspent_pct": 14.4,
+   "too_expensive_pct": 14.7,
+   "vs_nifty_etf_filter_pts_median": 1.5,
+   "worst_drop_median_window": -23.6,
+   "worst_drop_worst_window": -54.4,
+   "losing_windows_pct": 6.5,
+   "wins": false
+  },
+  "Rs 100,000 | 20 stocks under Rs 1,000, daily exit": {
+   "real_per_year_median": 14.0,
+   "cost_pts_median": 5.44,
+   "unspent_pct": 4.8,
+   "too_expensive_pct": 0.3,
+   "vs_nifty_etf_filter_pts_median": 1.1,
+   "worst_drop_median_window": -25.4,
+   "worst_drop_worst_window": -70.7,
+   "losing_windows_pct": 20.4,
+   "wins": false
+  },
+  "Rs 100,000 | 20 stocks, daily exit": {
+   "real_per_year_median": 10.6,
+   "cost_pts_median": 7.1,
+   "unspent_pct": 28.2,
+   "too_expensive_pct": 33.0,
+   "vs_nifty_etf_filter_pts_median": -0.3,
+   "worst_drop_median_window": -23.6,
+   "worst_drop_worst_window": -47.4,
+   "losing_windows_pct": 11.1,
+   "wins": false
+  },
+  "Rs 100,000 | half Nifty ETF + filter, half top 5": {
+   "real_per_year_median": 16.7,
+   "cost_pts_median": 1.46,
+   "unspent_pct": 13.5,
+   "too_expensive_pct": 16.6,
+   "vs_nifty_etf_filter_pts_median": 2.6,
+   "worst_drop_median_window": -25.3,
+   "worst_drop_worst_window": -58.2,
+   "losing_windows_pct": 6.5,
+   "wins": false
+  },
+  "Rs 100,000 | half Nifty ETF + filter, half top 5 with daily exit": {
+   "real_per_year_median": 16.1,
+   "cost_pts_median": 2.68,
+   "unspent_pct": 14.8,
+   "too_expensive_pct": 15.2,
+   "vs_nifty_etf_filter_pts_median": 0.4,
+   "worst_drop_median_window": -19.3,
+   "worst_drop_worst_window": -52.0,
+   "losing_windows_pct": 4.6,
+   "wins": false
+  },
+  "Rs 200,000 | top 5": {
+   "real_per_year_median": 25.8,
+   "cost_pts_median": 0.78,
+   "unspent_pct": 3.2,
+   "too_expensive_pct": 3.6,
+   "vs_nifty_etf_filter_pts_median": 13.8,
+   "worst_drop_median_window": -31.0,
+   "worst_drop_worst_window": -77.5,
+   "losing_windows_pct": 5.6,
+   "wins": false
+  },
+  "Rs 200,000 | top 5, daily exit": {
+   "real_per_year_median": 25.6,
+   "cost_pts_median": 0.83,
+   "unspent_pct": 3.3,
+   "too_expensive_pct": 2.5,
+   "vs_nifty_etf_filter_pts_median": 12.5,
+   "worst_drop_median_window": -25.7,
+   "worst_drop_worst_window": -64.0,
+   "losing_windows_pct": 7.4,
+   "wins": false
+  },
+  "Rs 200,000 | top 5 of the 200 most-traded": {
+   "real_per_year_median": 21.9,
+   "cost_pts_median": 1.0,
+   "unspent_pct": 4.7,
+   "too_expensive_pct": 2.5,
+   "vs_nifty_etf_filter_pts_median": 6.6,
+   "worst_drop_median_window": -28.9,
+   "worst_drop_worst_window": -70.1,
+   "losing_windows_pct": 3.7,
+   "wins": false
+  },
+  "Rs 200,000 | top 5 of the 200 most-traded, daily exit": {
+   "real_per_year_median": 23.0,
+   "cost_pts_median": 0.99,
+   "unspent_pct": 4.8,
+   "too_expensive_pct": 2.3,
+   "vs_nifty_etf_filter_pts_median": 7.6,
+   "worst_drop_median_window": -22.2,
+   "worst_drop_worst_window": -49.0,
+   "losing_windows_pct": 1.9,
+   "wins": true
+  },
+  "Rs 200,000 | top 10": {
+   "real_per_year_median": 25.6,
+   "cost_pts_median": 1.77,
+   "unspent_pct": 5.5,
+   "too_expensive_pct": 6.0,
+   "vs_nifty_etf_filter_pts_median": 11.2,
+   "worst_drop_median_window": -27.5,
+   "worst_drop_worst_window": -72.2,
+   "losing_windows_pct": 2.8,
+   "wins": false
+  },
+  "Rs 200,000 | top 10, daily exit": {
+   "real_per_year_median": 23.6,
+   "cost_pts_median": 1.72,
+   "unspent_pct": 6.4,
+   "too_expensive_pct": 5.5,
+   "vs_nifty_etf_filter_pts_median": 6.0,
+   "worst_drop_median_window": -23.0,
+   "worst_drop_worst_window": -54.7,
+   "losing_windows_pct": 0.0,
+   "wins": false
+  },
+  "Rs 200,000 | 20 stocks under Rs 1,000, daily exit": {
+   "real_per_year_median": 19.3,
+   "cost_pts_median": 2.67,
+   "unspent_pct": 2.1,
+   "too_expensive_pct": 0.4,
+   "vs_nifty_etf_filter_pts_median": 6.5,
+   "worst_drop_median_window": -23.4,
+   "worst_drop_worst_window": -52.2,
+   "losing_windows_pct": 7.4,
+   "wins": false
+  },
+  "Rs 200,000 | 20 stocks, daily exit": {
+   "real_per_year_median": 20.3,
+   "cost_pts_median": 3.98,
+   "unspent_pct": 13.9,
+   "too_expensive_pct": 14.5,
+   "vs_nifty_etf_filter_pts_median": 4.6,
+   "worst_drop_median_window": -21.4,
+   "worst_drop_worst_window": -45.8,
+   "losing_windows_pct": 4.6,
+   "wins": false
+  },
+  "Rs 200,000 | half Nifty ETF + filter, half top 5": {
+   "real_per_year_median": 18.7,
+   "cost_pts_median": 0.83,
+   "unspent_pct": 6.2,
+   "too_expensive_pct": 6.0,
+   "vs_nifty_etf_filter_pts_median": 5.6,
+   "worst_drop_median_window": -25.1,
+   "worst_drop_worst_window": -61.3,
+   "losing_windows_pct": 3.7,
+   "wins": true
+  },
+  "Rs 200,000 | half Nifty ETF + filter, half top 5 with daily exit": {
+   "real_per_year_median": 18.1,
+   "cost_pts_median": 0.92,
+   "unspent_pct": 6.9,
+   "too_expensive_pct": 5.6,
+   "vs_nifty_etf_filter_pts_median": 3.7,
+   "worst_drop_median_window": -19.0,
+   "worst_drop_worst_window": -54.3,
+   "losing_windows_pct": 2.8,
+   "wins": false
+  },
+  "Rs 300,000 | top 5": {
+   "real_per_year_median": 27.8,
+   "cost_pts_median": 0.54,
+   "unspent_pct": 2.2,
+   "too_expensive_pct": 2.5,
+   "vs_nifty_etf_filter_pts_median": 14.3,
+   "worst_drop_median_window": -31.1,
+   "worst_drop_worst_window": -77.8,
+   "losing_windows_pct": 5.6,
+   "wins": false
+  },
+  "Rs 300,000 | top 5, daily exit": {
+   "real_per_year_median": 27.5,
+   "cost_pts_median": 0.6,
+   "unspent_pct": 2.1,
+   "too_expensive_pct": 1.6,
+   "vs_nifty_etf_filter_pts_median": 13.3,
+   "worst_drop_median_window": -25.6,
+   "worst_drop_worst_window": -63.8,
+   "losing_windows_pct": 6.5,
+   "wins": false
+  },
+  "Rs 300,000 | top 5 of the 200 most-traded": {
+   "real_per_year_median": 22.8,
+   "cost_pts_median": 0.71,
+   "unspent_pct": 3.2,
+   "too_expensive_pct": 1.2,
+   "vs_nifty_etf_filter_pts_median": 6.6,
+   "worst_drop_median_window": -28.7,
+   "worst_drop_worst_window": -71.3,
+   "losing_windows_pct": 4.6,
+   "wins": false
+  },
+  "Rs 300,000 | top 5 of the 200 most-traded, daily exit": {
+   "real_per_year_median": 23.7,
+   "cost_pts_median": 0.62,
+   "unspent_pct": 3.2,
+   "too_expensive_pct": 1.2,
+   "vs_nifty_etf_filter_pts_median": 7.3,
+   "worst_drop_median_window": -22.6,
+   "worst_drop_worst_window": -48.7,
+   "losing_windows_pct": 2.8,
+   "wins": true
+  },
+  "Rs 300,000 | top 10": {
+   "real_per_year_median": 26.8,
+   "cost_pts_median": 0.84,
+   "unspent_pct": 3.3,
+   "too_expensive_pct": 4.1,
+   "vs_nifty_etf_filter_pts_median": 13.4,
+   "worst_drop_median_window": -27.3,
+   "worst_drop_worst_window": -72.2,
+   "losing_windows_pct": 2.8,
+   "wins": false
+  },
+  "Rs 300,000 | top 10, daily exit": {
+   "real_per_year_median": 24.9,
+   "cost_pts_median": 0.97,
+   "unspent_pct": 3.9,
+   "too_expensive_pct": 3.4,
+   "vs_nifty_etf_filter_pts_median": 8.4,
+   "worst_drop_median_window": -23.0,
+   "worst_drop_worst_window": -54.6,
+   "losing_windows_pct": 0.0,
+   "wins": true
+  },
+  "Rs 300,000 | 20 stocks under Rs 1,000, daily exit": {
+   "real_per_year_median": 20.2,
+   "cost_pts_median": 1.77,
+   "unspent_pct": 1.4,
+   "too_expensive_pct": 0.4,
+   "vs_nifty_etf_filter_pts_median": 8.1,
+   "worst_drop_median_window": -22.8,
+   "worst_drop_worst_window": -47.9,
+   "losing_windows_pct": 5.6,
+   "wins": false
+  },
+  "Rs 300,000 | 20 stocks, daily exit": {
+   "real_per_year_median": 22.4,
+   "cost_pts_median": 2.41,
+   "unspent_pct": 8.7,
+   "too_expensive_pct": 8.3,
+   "vs_nifty_etf_filter_pts_median": 6.9,
+   "worst_drop_median_window": -21.1,
+   "worst_drop_worst_window": -43.9,
+   "losing_windows_pct": 0.0,
+   "wins": false
+  },
+  "Rs 300,000 | half Nifty ETF + filter, half top 5": {
+   "real_per_year_median": 19.4,
+   "cost_pts_median": 0.55,
+   "unspent_pct": 4.3,
+   "too_expensive_pct": 4.3,
+   "vs_nifty_etf_filter_pts_median": 6.4,
+   "worst_drop_median_window": -25.3,
+   "worst_drop_worst_window": -60.6,
+   "losing_windows_pct": 3.7,
+   "wins": true
+  },
+  "Rs 300,000 | half Nifty ETF + filter, half top 5 with daily exit": {
+   "real_per_year_median": 18.9,
+   "cost_pts_median": 0.82,
+   "unspent_pct": 4.5,
+   "too_expensive_pct": 3.4,
+   "vs_nifty_etf_filter_pts_median": 4.7,
+   "worst_drop_median_window": -18.9,
+   "worst_drop_worst_window": -54.5,
+   "losing_windows_pct": 2.8,
+   "wins": false
+  }
+ },
+ "rules": "Fixed before running: an idea wins at an account size if its real-rupee median beats the Nifty 50 ETF + strict filter by >= 5 pts/yr, its long-run worst fall (median of 4 single-day accounts, 1998-2026) is no worse than -45%, and whole shares + Rs 18/sale cost <= 1.5 pts/yr with <= 10% unspent."
+}
