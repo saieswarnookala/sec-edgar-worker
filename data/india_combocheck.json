@@ -1,251 +1,251 @@
 {
  "note": "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice.",
- "built": "2026-12-05",
+ "built": "2026-12-07",
  "rules_fixed_before_running": true,
  "today_realistic": {
-  "per_year": 24.9,
-  "worst_drop": -34.6,
+  "per_year": 23.8,
+  "worst_drop": -34.9,
   "train_2009_2018": {
-   "cagr": 22.7,
-   "dd": -26.0
+   "cagr": 20.9,
+   "dd": -26.1
   },
   "test_2019_2026": {
-   "cagr": 27.5,
+   "cagr": 27.4,
    "dd": -21.9
   },
-  "sharpe": 0.97,
-  "after_tax_rough": 20.1,
+  "sharpe": 0.93,
+  "after_tax_rough": 19.2,
   "turnover_per_year": 6.3
  },
  "realistic": {
   "today": {
-   "per_year": 24.9,
-   "worst_drop": -34.6,
+   "per_year": 23.8,
+   "worst_drop": -34.9,
    "train_2009_2018": {
-    "cagr": 22.7,
-    "dd": -26.0
+    "cagr": 20.9,
+    "dd": -26.1
    },
    "test_2019_2026": {
-    "cagr": 27.5,
+    "cagr": 27.4,
     "dd": -21.9
    },
-   "sharpe": 0.97,
-   "after_tax_rough": 20.1,
+   "sharpe": 0.93,
+   "after_tax_rough": 19.2,
    "turnover_per_year": 6.3
   },
   "strict alone": {
-   "per_year": 29.7,
-   "worst_drop": -26.2,
+   "per_year": 28.5,
+   "worst_drop": -26.3,
    "train_2009_2018": {
-    "cagr": 27.0,
-    "dd": -21.5
+    "cagr": 24.9,
+    "dd": -23.4
    },
    "test_2019_2026": {
-    "cagr": 33.1,
-    "dd": -26.2
+    "cagr": 33.0,
+    "dd": -26.3
    },
-   "sharpe": 1.17,
-   "after_tax_rough": 24.0,
+   "sharpe": 1.13,
+   "after_tax_rough": 23.0,
    "turnover_per_year": 5.4
   },
   "combination (breadth filter, Dec 4)": {
-   "per_year": 33.5,
-   "worst_drop": -41.6,
+   "per_year": 30.8,
+   "worst_drop": -41.7,
    "train_2009_2018": {
-    "cagr": 34.4,
-    "dd": -25.3
+    "cagr": 30.3,
+    "dd": -28.1
    },
    "test_2019_2026": {
-    "cagr": 32.2,
-    "dd": -41.6
+    "cagr": 31.2,
+    "dd": -41.7
    },
-   "sharpe": 1.23,
-   "after_tax_rough": 27.1,
+   "sharpe": 1.12,
+   "after_tax_rough": 24.9,
    "turnover_per_year": 3.2
   },
   "combination + strict filter": {
-   "per_year": 31.8,
-   "worst_drop": -28.2,
+   "per_year": 28.8,
+   "worst_drop": -33.6,
    "train_2009_2018": {
-    "cagr": 32.9,
-    "dd": -25.1
+    "cagr": 28.6,
+    "dd": -28.0
    },
    "test_2019_2026": {
-    "cagr": 30.2,
-    "dd": -28.2
+    "cagr": 28.9,
+    "dd": -33.6
    },
-   "sharpe": 1.26,
-   "after_tax_rough": 25.7,
+   "sharpe": 1.12,
+   "after_tax_rough": 23.3,
    "turnover_per_year": 3.1
   }
  },
  "all_18_days": {
   "today": {
-   "per_year_mean": 23.1,
-   "per_year_min": 19.0,
-   "per_year_max": 29.0,
-   "worst_drop_median": -40.2,
-   "worst_drop_worst": -56.5
+   "per_year_mean": 22.2,
+   "per_year_min": 17.9,
+   "per_year_max": 27.3,
+   "worst_drop_median": -40.5,
+   "worst_drop_worst": -57.3
   },
   "strict alone": {
-   "per_year_mean": 28.0,
-   "per_year_min": 22.2,
+   "per_year_mean": 27.2,
+   "per_year_min": 22.0,
    "per_year_max": 34.7,
-   "worst_drop_median": -30.2,
-   "worst_drop_worst": -39.4
+   "worst_drop_median": -31.4,
+   "worst_drop_worst": -40.0
   },
   "combination (breadth filter, Dec 4)": {
-   "per_year_mean": 31.3,
-   "per_year_min": 24.8,
-   "per_year_max": 38.4,
-   "worst_drop_median": -42.8,
-   "worst_drop_worst": -53.5
+   "per_year_mean": 28.6,
+   "per_year_min": 21.4,
+   "per_year_max": 36.0,
+   "worst_drop_median": -43.7,
+   "worst_drop_worst": -53.8
   },
   "combination + strict filter": {
-   "per_year_mean": 30.1,
-   "per_year_min": 25.2,
-   "per_year_max": 34.7,
-   "worst_drop_median": -36.0,
-   "worst_drop_worst": -48.8
+   "per_year_mean": 27.4,
+   "per_year_min": 22.8,
+   "per_year_max": 32.0,
+   "worst_drop_median": -35.1,
+   "worst_drop_worst": -49.2
   }
  },
  "neighbours": {
   "80": {
-   "per_year": 32.5,
-   "worst_drop": -29.2,
+   "per_year": 29.9,
+   "worst_drop": -33.6,
    "train_2009_2018": {
-    "cagr": 33.4,
-    "dd": -22.5
+    "cagr": 29.6,
+    "dd": -22.8
    },
    "test_2019_2026": {
-    "cagr": 31.3,
-    "dd": -29.2
+    "cagr": 30.1,
+    "dd": -33.6
    },
-   "sharpe": 1.29,
-   "after_tax_rough": 26.2,
+   "sharpe": 1.17,
+   "after_tax_rough": 24.1,
    "turnover_per_year": 3.2
   },
   "100": {
-   "per_year": 31.8,
-   "worst_drop": -28.2,
+   "per_year": 28.8,
+   "worst_drop": -33.6,
    "train_2009_2018": {
-    "cagr": 32.9,
-    "dd": -25.1
+    "cagr": 28.6,
+    "dd": -28.0
    },
    "test_2019_2026": {
-    "cagr": 30.2,
-    "dd": -28.2
+    "cagr": 28.9,
+    "dd": -33.6
    },
-   "sharpe": 1.26,
-   "after_tax_rough": 25.7,
+   "sharpe": 1.12,
+   "after_tax_rough": 23.3,
    "turnover_per_year": 3.1
   },
   "120": {
-   "per_year": 30.2,
-   "worst_drop": -31.2,
+   "per_year": 27.3,
+   "worst_drop": -33.6,
    "train_2009_2018": {
-    "cagr": 31.9,
-    "dd": -25.2
+    "cagr": 27.9,
+    "dd": -28.1
    },
    "test_2019_2026": {
-    "cagr": 27.9,
-    "dd": -31.2
+    "cagr": 26.4,
+    "dd": -33.6
    },
-   "sharpe": 1.19,
-   "after_tax_rough": 24.3,
+   "sharpe": 1.06,
+   "after_tax_rough": 22.0,
    "turnover_per_year": 3.0
   },
   "150": {
-   "per_year": 31.2,
-   "worst_drop": -35.9,
+   "per_year": 29.1,
+   "worst_drop": -36.1,
    "train_2009_2018": {
-    "cagr": 34.2,
-    "dd": -25.1
+    "cagr": 30.9,
+    "dd": -28.0
    },
    "test_2019_2026": {
-    "cagr": 27.4,
-    "dd": -35.9
+    "cagr": 26.8,
+    "dd": -36.1
    },
-   "sharpe": 1.22,
-   "after_tax_rough": 25.1,
+   "sharpe": 1.12,
+   "after_tax_rough": 23.4,
    "turnover_per_year": 2.9
   }
  },
  "double_costs": {
   "today": {
-   "per_year": 21.0,
-   "worst_drop": -38.0,
+   "per_year": 19.9,
+   "worst_drop": -39.0,
    "train_2009_2018": {
-    "cagr": 18.7,
-    "dd": -28.2
+    "cagr": 17.0,
+    "dd": -28.3
    },
    "test_2019_2026": {
-    "cagr": 23.7,
+    "cagr": 23.6,
     "dd": -24.0
    },
-   "sharpe": 0.8,
-   "after_tax_rough": 17.0,
+   "sharpe": 0.76,
+   "after_tax_rough": 16.1,
    "turnover_per_year": 6.3
   },
   "strict alone": {
-   "per_year": 26.3,
-   "worst_drop": -26.3,
+   "per_year": 25.2,
+   "worst_drop": -26.4,
    "train_2009_2018": {
-    "cagr": 23.7,
-    "dd": -22.1
+    "cagr": 21.6,
+    "dd": -23.9
    },
    "test_2019_2026": {
-    "cagr": 29.5,
-    "dd": -26.3
+    "cagr": 29.6,
+    "dd": -26.4
    },
-   "sharpe": 1.03,
-   "after_tax_rough": 21.2,
+   "sharpe": 0.98,
+   "after_tax_rough": 20.3,
    "turnover_per_year": 5.4
   },
   "combination (breadth filter, Dec 4)": {
-   "per_year": 31.0,
-   "worst_drop": -43.1,
+   "per_year": 28.4,
+   "worst_drop": -43.2,
    "train_2009_2018": {
-    "cagr": 32.1,
-    "dd": -25.4
+    "cagr": 28.1,
+    "dd": -28.2
    },
    "test_2019_2026": {
-    "cagr": 29.5,
-    "dd": -43.1
+    "cagr": 28.6,
+    "dd": -43.2
    },
-   "sharpe": 1.14,
-   "after_tax_rough": 25.1,
+   "sharpe": 1.03,
+   "after_tax_rough": 23.0,
    "turnover_per_year": 3.2
   },
   "combination + strict filter": {
-   "per_year": 29.4,
-   "worst_drop": -29.9,
+   "per_year": 26.5,
+   "worst_drop": -33.6,
    "train_2009_2018": {
-    "cagr": 30.5,
-    "dd": -25.1
+    "cagr": 26.3,
+    "dd": -28.0
    },
    "test_2019_2026": {
-    "cagr": 27.8,
-    "dd": -29.9
+    "cagr": 26.6,
+    "dd": -33.6
    },
-   "sharpe": 1.16,
-   "after_tax_rough": 23.8,
+   "sharpe": 1.03,
+   "after_tax_rough": 21.5,
    "turnover_per_year": 3.1
   }
  },
  "random_timing_placebo": {
   "n": 200,
-  "ratio_p90": 0.85,
-  "combo_strict_ratio": 1.13,
-  "beats_pct": 99.5
+  "ratio_p90": 0.78,
+  "combo_strict_ratio": 0.86,
+  "beats_pct": 95.0
  },
  "verdict": {
-  "a1_realistic_vs_today": true,
+  "a1_realistic_vs_today": false,
   "a2_18_days_vs_today": true,
   "a3_neighbours_vs_today": false,
   "a4_2x_costs_vs_today": true,
   "a5_random_timing": true,
-  "b1_18_day_avg_2pts_over_strict": true,
+  "b1_18_day_avg_2pts_over_strict": false,
   "b2_18_day_drop_not_3pts_worse": false,
   "b3_both_halves_over_strict": false,
   "b4_2x_costs_over_strict": true,
