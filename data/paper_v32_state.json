@@ -224,22 +224,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-27T16:00:33.263Z",
-   "ny_time": "11:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "ANET",
-    "CRWD"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10210.9,
-   "orders": [
-    "SELL CRWD (+5.02%, target)",
-    "BUY $1021 CRWD (dip -13.57%, during the day)"
-   ]
-  },
-  {
    "at": "2026-11-27T16:15:35.157Z",
    "ny_time": "11:15",
    "phase": "intraday",
@@ -2791,6 +2775,16 @@
    "park": "IEF",
    "equity": 10556.86,
    "orders": []
+  },
+  {
+   "at": "2026-12-07T17:55:45.294Z",
+   "ny_time": "12:55",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10553.75,
+   "orders": []
   }
  ],
  "vs": {
@@ -3010,7 +3004,7 @@
    }
   ]
  },
- "updated": "2026-12-07T17:50:38.277Z",
+ "updated": "2026-12-07T17:55:45.294Z",
  "twin": {
   "cash": 201.38428252499853,
   "positions": [
