@@ -224,16 +224,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-25T18:55:35.792Z",
-   "ny_time": "13:55",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10206.92,
-   "orders": []
-  },
-  {
    "at": "2026-11-25T19:00:35.482Z",
    "ny_time": "14:00",
    "phase": "intraday",
@@ -2791,10 +2781,24 @@
     "SELL HCA (bounced above 5-day average)",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "at": "2026-12-07T15:00:40.562Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "IP"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10507.08,
+   "orders": [
+    "BUY $1051 IP (dip -167.61%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 210.22890693658655,
+  "cash": 0.000006269658570090542,
   "positions": [
    {
     "symbol": "WST",
@@ -2849,10 +2853,19 @@
     "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "IP",
+    "entry_date": "2026-12-07",
+    "qty": 34.95369,
+    "entry_px": 30.06,
+    "dip_pct": -167.61,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 47.046405
+   "IEF": 37.800211
   },
   "trades": [
    {
@@ -3001,7 +3014,7 @@
    }
   ]
  },
- "updated": "2026-12-04T20:45:36.382Z",
+ "updated": "2026-12-07T15:00:40.562Z",
  "twin": {
   "cash": 201.38428252499853,
   "positions": [
