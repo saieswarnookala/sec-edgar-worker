@@ -77,6 +77,9 @@ if (!mode) {
     assert.deepEqual(exitOrders(st, '2026-12-08', { IP: 0.3, NEW: 1, KEEP: 1 }), [{ symbol: 'IP', side: 'sell', shares: 0.3, why: 'exit by hand' }]);
     assert.deepEqual(exitOrders(st, '2026-12-08', { IP: 0.3 }, [{ symbol: 'IP', side: 'sell' }]), [], 'already being sold by the rules: no second order');
     assert.deepEqual(exitOrders(st, '2026-12-08', { NEW: 1 }), [], 'not held at Robinhood: nothing');
+    const st2 = { ...st, exit_same_day: { IP: '2026-12-07' } };
+    assert.deepEqual(exitOrders(st2, '2026-12-07', { IP: 0.3, NEW: 1 }).map((o) => o.symbol), ['IP'], '`exit IP now`: same-day sale allowed that day');
+    assert.deepEqual(exitOrders({ ...st, exit_same_day: { IP: '2026-12-04' } }, '2026-12-07', { IP: 0.3 }), [], 'an old same-day permission does not carry over');
   });
   {
     const home = mkdtempSync(join(tmpdir(), 'live-')), env = { ...process.env, SENTINEL_HOME: home, LIVE_MODE: 'live', NTFY_TOPIC: '' };
@@ -87,6 +90,10 @@ if (!mode) {
       let r = cli('ip'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /IP: will be sold/); assert.deepEqual(st().exit_now, ['IP']);
       r = cli('ZZZ'); assert.equal(r.status, 1); assert.match(r.stdout, /not one of the bot's dip positions/); assert.deepEqual(st().exit_now, ['IP']);
       r = cli('IP', 'cancel'); assert.equal(r.status, 0); assert.deepEqual(st().exit_now, []);
+      const tday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+      writeFileSync(join(home, 'dip-state.json'), JSON.stringify({ positions: [{ symbol: 'IP', entry_date: tday }], history: [] }));
+      r = cli('IP', 'now'); assert.equal(r.status, 0); assert.match(r.stdout, /TODAY/); assert.deepEqual(st().exit_now, ['IP']); assert.equal(st().exit_same_day.IP, tday);
+      r = cli('IP', 'cancel'); assert.deepEqual(st().exit_now, []); assert.equal(st().exit_same_day.IP, undefined);
       assert.ok(!existsSync(join(home, 'HALT')));
     });
   }

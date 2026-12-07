@@ -265,23 +265,33 @@ async function cmdHealth() {
 
 // Dec 7 2026: `node live-dip.mjs exit SYM` sells one dip position at the bot's next run (15-minute check or 3:47 run) through the bot's
 // own order path, so the after-close check knows the order (a sale in the Robinhood app would halt the bot as an unknown order).
-// Never a same-day round trip: a position bought today waits for the next trading day. `exit SYM cancel` undoes it.
+// A position bought today waits for the next trading day, unless Sai asks for a same-day sale with `exit SYM now` (valid that day only).
+// `exit SYM cancel` undoes it.
 export function exitOrders(state, today, held, already = []) {
-  const want = new Set(state.exit_now || []);
-  return (state.positions || []).filter((p) => want.has(p.symbol) && held[p.symbol] > 0 && p.entry_date && p.entry_date < today && !already.some((o) => o.side === 'sell' && o.symbol === p.symbol))
+  const want = new Set(state.exit_now || []), sameDay = state.exit_same_day || {};
+  return (state.positions || []).filter((p) => want.has(p.symbol) && held[p.symbol] > 0 && p.entry_date && (p.entry_date < today || sameDay[p.symbol] === today) && !already.some((o) => o.side === 'sell' && o.symbol === p.symbol))
     .map((p) => ({ symbol: p.symbol, side: 'sell', shares: held[p.symbol], why: 'exit by hand' }));
 }
-const keepExits = (state) => { if (state.exit_now) state.exit_now = state.exit_now.filter((s) => (state.positions || []).some((p) => p.symbol === s)); };
+const keepExits = (state) => {
+  const has = (s) => (state.positions || []).some((p) => p.symbol === s);
+  if (state.exit_now) state.exit_now = state.exit_now.filter(has);
+  if (state.exit_same_day) state.exit_same_day = Object.fromEntries(Object.entries(state.exit_same_day).filter(([s]) => has(s)));
+};
 function cmdExit() {
-  const sym = String(process.argv[3] || '').toUpperCase(), cancel = process.argv[4] === 'cancel';
-  if (!/^[A-Z.]{1,6}$/.test(sym)) return console.log('usage: node live-dip.mjs exit SYMBOL   (undo: node live-dip.mjs exit SYMBOL cancel)');
+  const sym = String(process.argv[3] || '').toUpperCase(), cancel = process.argv[4] === 'cancel', now = process.argv[4] === 'now';
+  if (!/^[A-Z.]{1,6}$/.test(sym)) return console.log('usage: node live-dip.mjs exit SYMBOL [now]   (now = allow a same-day sale; undo: node live-dip.mjs exit SYMBOL cancel)');
   if (!lock()) { process.exitCode = 1; return console.log('a bot run is in progress right now: try again in a minute'); }
   try {
     const state = loadState(), p = state.positions.find((x) => x.symbol === sym), list = new Set(state.exit_now || []);
-    if (cancel) { list.delete(sym); state.exit_now = [...list]; saveState(state); return console.log(`${sym}: exit cancelled, the normal rules apply again`); }
+    if (cancel) { list.delete(sym); state.exit_now = [...list]; if (state.exit_same_day) delete state.exit_same_day[sym]; saveState(state); return console.log(`${sym}: exit cancelled, the normal rules apply again`); }
     if (!p) { process.exitCode = 1; return console.log(`${sym} is not one of the bot's dip positions (${state.positions.map((x) => x.symbol).join(', ') || 'none'}). Nothing changed.`); }
-    list.add(sym); state.exit_now = [...list]; saveState(state);
     const today = ny().date;
+    list.add(sym); state.exit_now = [...list];
+    if (now && p.entry_date >= today) {
+      state.exit_same_day = { ...(state.exit_same_day || {}), [sym]: today }; saveState(state);
+      return console.log(`${sym}: will be sold TODAY at the bot's next 15-minute check (10:00 ET to 20 min before the close; same-day sale as you asked, counts as a day trade). Undo: node live-dip.mjs exit ${sym} cancel`);
+    }
+    saveState(state);
     console.log(`${sym}: will be sold by the bot ${p.entry_date >= today ? 'at the first check of the next trading day (10:00 ET), because it was bought today (no same-day round trips)' : 'at its next run (15-minute checks 10:00 ET to 20 min before the close, or the 3:47 run)'}. Undo: node live-dip.mjs exit ${sym} cancel`);
   } finally { unlock(); }
 }
@@ -865,7 +875,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // read-only check of every live decision vs the rules and the replay (audit.mjs); errors are printed, never sent as a crash alert
     audit: async () => { try { const { audit } = await import('./audit.mjs'); await audit({ home: HOME, api }); } catch (e) { console.error('audit failed:', String(e?.message || e)); process.exitCode = 2; } },
     exit: cmdExit, halt: () => { writeFileSync(HALT, 'Stopped by hand ' + new Date().toISOString()); console.log('halted'); }, resume: () => { try { unlinkSync(HALT); } catch {} console.log('resumed'); } }[cmd];
-  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|exit SYM [cancel]|targets|report-preview|ledger|audit|ledger-backfill|tax-export [year]|earnings [SYM..]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
+  if (!run) { console.log('usage: node live-dip.mjs login|doctor|health|trade|preview|intraday|preview-intraday|tradable SYM..|verify|shadow|rhcall get_tool {json}|status|exit SYM [now|cancel]|targets|report-preview|ledger|audit|ledger-backfill|tax-export [year]|earnings [SYM..]|weekly|monthly|watch|fills|ntfy-test|report-test|halt|resume'); process.exit(2); }
   // dead-man pings (healthchecks.io): HC_PING_URL = morning health check, HC_TRADE_URL = every trade-step run (also on holidays, so no false alarms)
   Promise.resolve(run()).then(async () => { if (cmd === 'trade') await ping(process.exitCode ? '/fail' : '', E.HC_TRADE_URL); })
     .catch(async (e) => { console.error(e); await notify('Dip bot: ' + cmd + ' crashed', String(e?.message || e).slice(0, 500), { priority: 4 }); await ping('/fail', cmd === 'trade' ? E.HC_TRADE_URL : E.HC_PING_URL); process.exit(1); });
