@@ -1,28 +1,10 @@
 {
  "positions": [
   {
-   "symbol": "WST",
-   "entry_date": "2026-11-30",
-   "qty": 2,
-   "dip_pct": -12.4
-  },
-  {
-   "symbol": "EBAY",
-   "entry_date": "2026-11-30",
-   "qty": 9,
-   "dip_pct": -12.2
-  },
-  {
    "symbol": "FISV",
    "entry_date": "2026-12-03",
    "qty": 17,
    "dip_pct": -11.2
-  },
-  {
-   "symbol": "GDDY",
-   "entry_date": "2026-12-03",
-   "qty": 10,
-   "dip_pct": -10.4
   }
  ],
  "history": [
@@ -1716,7 +1698,89 @@
    "orders": [
     "SELL 10 MDT (bounced above 5-day average)"
    ]
+  },
+  {
+   "run": "2026-12-07T20:25:37.930Z",
+   "today": "2026-12-07",
+   "ny_time": "15:25",
+   "equity": 9962.36,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {},
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 719.895,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {},
+   "sells": [
+    {
+     "symbol": "WST",
+     "qty": 2,
+     "reason": "held 5 days (max 5)"
+    },
+    {
+     "symbol": "EBAY",
+     "qty": 9,
+     "reason": "held 5 days (max 5)"
+    },
+    {
+     "symbol": "GDDY",
+     "qty": 10,
+     "reason": "bounced above 5-day average"
+    }
+   ],
+   "buys": [],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.468,
+    "equity": 10269.18,
+    "orders": 3
+   },
+   "etf_bot": {
+    "equity": 10223.47,
+    "twin_equity": 10179.51,
+    "etf_signals": 0,
+    "orders": 3
+   },
+   "mix_bot": {
+    "equity": 10111.84,
+    "drift_signals": 3,
+    "orders": 4
+   },
+   "short_bot": {
+    "equity": 10179.51,
+    "twin_equity": 10179.51,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 3
+   },
+   "bond_bot": {
+    "equity": 10084.39,
+    "twin_equity": 10142.65,
+    "park": "IEF",
+    "orders": 4
+   },
+   "v3_bot": {
+    "equity": 10121.82,
+    "park": "IEF",
+    "orders": 4
+   },
+   "v31_bot": {
+    "equity": 10065.4,
+    "drift": 2,
+    "orders": 4
+   },
+   "tuned_bot": {
+    "equity": 10593.01,
+    "signals": 0,
+    "orders": 5
+   },
+   "orders": [
+    "SELL 2 WST (held 5 days (max 5))",
+    "SELL 9 EBAY (held 5 days (max 5))",
+    "SELL 10 GDDY (bounced above 5-day average)"
+   ]
   }
  ],
- "updated": "2026-12-04T20:25:36.176Z"
+ "updated": "2026-12-07T20:25:37.930Z"
 }

@@ -135,27 +135,25 @@
     "SELL MDT (bounced above 5-day average)",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "today": "2026-12-07",
+   "equity": 10121.82,
+   "spy": 719.895,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "orders": [
+    "SELL WST (held 5 days (max 5))",
+    "SELL EBAY (held 5 days (max 5))",
+    "SELL GDDY (bounced above 5-day average)",
+    "BUY IEF (parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 200.65272885000013,
+  "cash": 202.4363840800006,
   "positions": [
-   {
-    "symbol": "WST",
-    "entry_date": "2026-11-30",
-    "qty": 2.753242,
-    "entry_px": 367,
-    "dip_pct": -12.4,
-    "size_pct": 10
-   },
-   {
-    "symbol": "EBAY",
-    "entry_date": "2026-11-30",
-    "qty": 9.276899,
-    "entry_px": 108.92,
-    "dip_pct": -12.2,
-    "size_pct": 10
-   },
    {
     "symbol": "FISV",
     "entry_date": "2026-12-03",
@@ -163,18 +161,10 @@
     "entry_px": 54.92,
     "dip_pct": -11.2,
     "size_pct": 10
-   },
-   {
-    "symbol": "GDDY",
-    "entry_date": "2026-12-03",
-    "qty": 10.281901,
-    "entry_px": 97.38,
-    "dip_pct": -10.4,
-    "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 64.201974
+   "IEF": 98.068577
   },
   "trades": [
    {
@@ -256,8 +246,32 @@
     "exit_date": "2026-12-04",
     "ret_pct": -1.23,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "WST",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.54,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "EBAY",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 0.28,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.18,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-04T20:25:36.176Z"
+ "updated": "2026-12-07T20:25:37.930Z"
 }

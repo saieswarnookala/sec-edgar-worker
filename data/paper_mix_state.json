@@ -171,10 +171,29 @@
    "orders": [
     "SELL MDT dip (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-07",
+   "equity": 10111.84,
+   "spy": 719.895,
+   "park": "CASH",
+   "dip_signals": 0,
+   "drift_signals": [
+    "COO",
+    "KR",
+    "ULTA"
+   ],
+   "drift_signals_found": true,
+   "orders": [
+    "SELL WST dip (held 5 days (max 5))",
+    "SELL EBAY dip (held 5 days (max 5))",
+    "SELL GDDY dip (bounced above 5-day average)",
+    "BUY $1011 ULTA drift (reaction +7.4% vs SPY)"
+   ]
   }
  ],
  "vs": {
-  "cash": 3079.9738847200015,
+  "cash": 5157.6055289350015,
   "positions": [
    {
     "symbol": "WMT",
@@ -201,22 +220,6 @@
     "info": "reaction +6.7% vs SPY"
    },
    {
-    "symbol": "WST",
-    "kind": "dip",
-    "entry_date": "2026-11-30",
-    "qty": 2.753076,
-    "entry_px": 367,
-    "info": "dip -12.4%"
-   },
-   {
-    "symbol": "EBAY",
-    "kind": "dip",
-    "entry_date": "2026-11-30",
-    "qty": 9.27634,
-    "entry_px": 108.92,
-    "info": "dip -12.2%"
-   },
-   {
     "symbol": "FISV",
     "kind": "dip",
     "entry_date": "2026-12-03",
@@ -225,12 +228,12 @@
     "info": "dip -11.2%"
    },
    {
-    "symbol": "GDDY",
-    "kind": "dip",
-    "entry_date": "2026-12-03",
-    "qty": 10.347439,
-    "entry_px": 97.38,
-    "info": "dip -10.4%"
+    "symbol": "ULTA",
+    "kind": "drift",
+    "entry_date": "2026-12-07",
+    "qty": 1.542415,
+    "entry_px": 655.585,
+    "info": "reaction +7.4% vs SPY"
    }
   ],
   "park": {},
@@ -314,8 +317,32 @@
     "exit_date": "2026-12-04",
     "ret_pct": -1.23,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "WST",
+    "kind": "dip",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.54,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "EBAY",
+    "kind": "dip",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 0.28,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "dip",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.18,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-04T20:25:36.176Z"
+ "updated": "2026-12-07T20:25:37.930Z"
 }

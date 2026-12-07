@@ -163,41 +163,31 @@
    "orders": [
     "SELL MDT (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-07",
+   "equity": 10269.18,
+   "spy": 719.895,
+   "scale": 1.468,
+   "vol_rank": 0.968,
+   "spy_vol_pct": 28,
+   "park": "CASH",
+   "orders": [
+    "SELL WST (held 5 days (max 5))",
+    "SELL EBAY (held 5 days (max 5))",
+    "SELL GDDY (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 4167.84397126,
+  "cash": 8784.54307406,
   "positions": [
-   {
-    "symbol": "WST",
-    "entry_date": "2026-11-30",
-    "qty": 4.140448,
-    "entry_px": 367,
-    "dip_pct": -12.4,
-    "size_pct": 15
-   },
-   {
-    "symbol": "EBAY",
-    "entry_date": "2026-11-30",
-    "qty": 13.951014,
-    "entry_px": 108.92,
-    "dip_pct": -12.2,
-    "size_pct": 15
-   },
    {
     "symbol": "FISV",
     "entry_date": "2026-12-03",
     "qty": 27.09189,
     "entry_px": 54.92,
     "dip_pct": -11.2,
-    "size_pct": 14.7
-   },
-   {
-    "symbol": "GDDY",
-    "entry_date": "2026-12-03",
-    "qty": 15.27918,
-    "entry_px": 97.38,
-    "dip_pct": -10.4,
     "size_pct": 14.7
    }
   ],
@@ -282,8 +272,32 @@
     "exit_date": "2026-12-04",
     "ret_pct": -1.23,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "WST",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.54,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "EBAY",
+    "kind": "stock",
+    "entry_date": "2026-11-30",
+    "exit_date": "2026-12-07",
+    "ret_pct": 0.28,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.18,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-04T20:25:36.176Z"
+ "updated": "2026-12-07T20:25:37.930Z"
 }

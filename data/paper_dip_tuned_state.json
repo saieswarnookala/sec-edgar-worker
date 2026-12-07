@@ -182,35 +182,26 @@
     "SELL MDT (bounced above 5-day average)",
     "SELL DHI (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-07",
+   "equity": 10593.01,
+   "spy": 719.895,
+   "park": "CASH",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "orders": [
+    "SELL WST (bounced above 5-day average)",
+    "SELL HCA (bounced above 5-day average)",
+    "SELL AZO (bounced above 5-day average)",
+    "SELL UHS (bounced above 5-day average)",
+    "SELL GDDY (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 2125.9350190600007,
+  "cash": 7494.33556672,
   "positions": [
-   {
-    "symbol": "WST",
-    "entry_date": "2026-11-27",
-    "qty": 2.78208,
-    "entry_px": 367.485,
-    "dip_pct": -8.9,
-    "size_pct": 10
-   },
-   {
-    "symbol": "HCA",
-    "entry_date": "2026-12-02",
-    "qty": 2.293379,
-    "entry_px": 455.65,
-    "dip_pct": -8.5,
-    "size_pct": 10
-   },
-   {
-    "symbol": "AZO",
-    "entry_date": "2026-12-02",
-    "qty": 0.328924,
-    "entry_px": 3176.96,
-    "dip_pct": -8.4,
-    "size_pct": 10
-   },
    {
     "symbol": "SWKS",
     "entry_date": "2026-12-02",
@@ -220,27 +211,11 @@
     "size_pct": 10
    },
    {
-    "symbol": "UHS",
-    "entry_date": "2026-12-03",
-    "qty": 6.056706,
-    "entry_px": 173.255,
-    "dip_pct": -12.1,
-    "size_pct": 10
-   },
-   {
     "symbol": "FISV",
     "entry_date": "2026-12-03",
     "qty": 19.106968,
     "entry_px": 54.92,
     "dip_pct": -11.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "GDDY",
-    "entry_date": "2026-12-03",
-    "qty": 10.775875,
-    "entry_px": 97.38,
-    "dip_pct": -10.4,
     "size_pct": 10
    },
    {
@@ -413,8 +388,48 @@
     "exit_date": "2026-12-04",
     "ret_pct": 2.11,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "WST",
+    "kind": "stock",
+    "entry_date": "2026-11-27",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.4,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "HCA",
+    "kind": "stock",
+    "entry_date": "2026-12-02",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.07,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "AZO",
+    "kind": "stock",
+    "entry_date": "2026-12-02",
+    "exit_date": "2026-12-07",
+    "ret_pct": 1.06,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "UHS",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.34,
+    "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "GDDY",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-07",
+    "ret_pct": 4.18,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-04T20:25:36.176Z"
+ "updated": "2026-12-07T20:25:37.930Z"
 }
