@@ -224,23 +224,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-30T15:30:46.785Z",
-   "ny_time": "10:30",
-   "phase": "intraday",
-   "stock_signals": [
-    "EBAY",
-    "HRL",
-    "MDT",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10296.96,
-   "orders": [
-    "SELL CRWD (+6.89%, target)"
-   ]
-  },
-  {
    "at": "2026-11-30T15:45:37.854Z",
    "ny_time": "10:45",
    "phase": "intraday",
@@ -2744,6 +2727,16 @@
    "park": "IEF",
    "equity": 10582.91,
    "orders": []
+  },
+  {
+   "at": "2026-12-07T20:15:40.263Z",
+   "ny_time": "15:15",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10581.13,
+   "orders": []
   }
  ],
  "vs": {
@@ -2963,7 +2956,7 @@
    }
   ]
  },
- "updated": "2026-12-07T20:00:38.350Z",
+ "updated": "2026-12-07T20:15:40.263Z",
  "twin": {
   "cash": 201.38428252499853,
   "positions": [
