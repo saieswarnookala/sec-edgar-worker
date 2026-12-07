@@ -63,9 +63,9 @@ def nse_index(name, y0):
         a, z = dt.date(y, 1, 1), min(dt.date(y, 12, 31), dt.date.today())
         ci = json.dumps({"name": name, "startDate": a.strftime("%d-%b-%Y"), "endDate": z.strftime("%d-%b-%Y"), "indexName": name}).replace('"', "'")
         b = get("https://www.niftyindices.com/Backpage.aspx/getTotalReturnIndexString", data=json.dumps({"cinfo": ci}).encode(), headers=H, tries=2)
-        if not b: continue
+        if not b: break
         try: rows = json.loads(json.loads(b)["d"])
-        except Exception: print("  unreadable answer", b[:150]); continue
+        except Exception: print("  unreadable answer", b[:60]); break
         for r in rows:
             sample = sample or r
             dk = next((k for k in r if "date" in k.lower()), None); vk = next((k for k in r if "total" in k.lower() or "tri" in k.lower()), None)
@@ -75,9 +75,44 @@ def nse_index(name, y0):
         time.sleep(0.5)
     print("  sample row:", json.dumps(sample)[:200] if sample else None, flush=True)
     return pts
+import http.cookiejar
+CJ = http.cookiejar.CookieJar(); OP = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CJ))
+def cget(u, data=None, headers=None):
+    try: return OP.open(urllib.request.Request(u, data=data, headers={**UA, **(headers or {})}), timeout=40).read()
+    except Exception as e: print("  failed:", u[:80], str(e)[:100], flush=True); return None
+def nse_index2(name, y0):
+    """second try: open the page first (cookies), then ask; then NSE's own API (cookies from its home page)"""
+    cget("https://www.niftyindices.com/reports/historical-data"); pts = {}; sample = None
+    for y in range(y0, dt.date.today().year + 1):
+        a, z = dt.date(y, 1, 1), min(dt.date(y, 12, 31), dt.date.today())
+        ci = json.dumps({"name": name, "startDate": a.strftime("%d-%b-%Y"), "endDate": z.strftime("%d-%b-%Y"), "indexName": name}).replace('"', "'")
+        b = cget("https://www.niftyindices.com/Backpage.aspx/getTotalReturnIndexString", data=json.dumps({"cinfo": ci}).encode(), headers=H)
+        try: rows = json.loads(json.loads(b)["d"])
+        except Exception: rows = []
+        for r in rows:
+            sample = sample or r
+            dk = next((k for k in r if "date" in k.lower()), None); vk = next((k for k in r if "total" in k.lower() or "tri" in k.lower()), None)
+            try: pts[dt.datetime.strptime(r[dk].strip(), "%d %b %Y").date().isoformat()] = float(str(r[vk]).replace(",", ""))
+            except Exception: pass
+        if y == y0 and not rows: print("  niftyindices with cookies: no rows for", name, (b or b"")[:80], flush=True); break
+        time.sleep(0.4)
+    if pts: print("  sample:", json.dumps(sample)[:160]); return pts, "NSE Indices (niftyindices.com) total return"
+    cget("https://www.nseindia.com/"); cget("https://www.nseindia.com/reports-indices-historical-index-data")
+    for y in range(y0, dt.date.today().year + 1):
+        a, z = dt.date(y, 1, 1), min(dt.date(y, 12, 31), dt.date.today())
+        b = cget("https://www.nseindia.com/api/historical/indicesHistory?" + urllib.parse.urlencode({"indexType": name, "from": a.strftime("%d-%m-%Y"), "to": z.strftime("%d-%m-%Y")}), headers={"Referer": "https://www.nseindia.com/reports-indices-historical-index-data", "Accept": "application/json"})
+        try: j = json.loads(b); rows = j["data"]["indexCloseOnlineRecords"]
+        except Exception: rows = []
+        for r in rows:
+            try: pts[dt.datetime.strptime(r["EOD_TIMESTAMP"], "%d-%b-%Y").date().isoformat()] = float(r["EOD_CLOSE_INDEX_VAL"])
+            except Exception: pass
+        if y == y0 and not rows: print("  nseindia API: no rows for", name, (b or b"")[:80], flush=True); break
+        time.sleep(0.4)
+    return pts, "NSE (nseindia.com) price index, no dividends"
 for key, name, y0 in (("idx_mom30_tri", "NIFTY200 MOMENTUM 30", 2005), ("idx_lowvol30_tri", "NIFTY100 LOW VOLATILITY 30", 2004), ("idx_nifty50_tri", "NIFTY 50", 1999)):
-    pts = nse_index(name, y0)
-    if pts: save(key, name + " total return index", "NSE Indices (niftyindices.com)", pts)
+    pts = nse_index(name, y0); src = "NSE Indices (niftyindices.com) total return"
+    if not pts: pts, src = nse_index2(name, y0)
+    if pts: save(key, name + (" total return index" if "total" in src else " price index"), src, pts)
     else: OUT["log"].append(f"{key}: niftyindices gave nothing")
 
 # ---- 3. Yahoo ETFs (adjusted close)

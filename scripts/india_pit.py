@@ -7,7 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1194,7 +1194,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1382,7 +1382,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1553,6 +1553,142 @@ def run():
             OUT["rules"] = "Fixed before running: T1 data (Yahoo-corrected >= ETF+filter+5 and worst >= -50%; worst case >= ETF+filter+3), T2 timing bracket (both >= ETF+filter+5, worst >= -50%), T3 walk-forward pick 2003-2026 (>= ETF+filter+5, worst >= -50%), T4 bootstrap (>= 80% chance to beat the ETF+filter over 10 years). T1 fails -> LOW; all pass -> GOOD; else MEDIUM."
             OUT["note"] = "More real-world checks on the India Rs 2-10 lakh pick (Dec 7 2026): data errors vs Yahoo, order timing, walk-forward picking, odds. Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_s2more_fix.json" if MODE.endswith("fix") else "data/india_s2more.json") if not DRY else "/tmp/india_s2more_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+        if MODE == "small":
+            # Dec 7 2026: options for SMALL amounts (under about Rs 1-3 lakh), where whole shares and Rs 18 per sale hurt a 5- or 20-stock basket.
+            # Everything here can be bought in any rupee amount (mutual-fund units, or ETF units of a few hundred rupees). Rules fixed BEFORE running:
+            #  Candidates (fund fee 0.45%/yr inside the factor funds; Nifty ETF 0.05%/yr; 0.25% per switch; dividends: Nifty ETF +1.3%/yr as
+            #  everywhere in this file, the stock-built proxies +1.3%/yr too):
+            #   N0 Nifty 50 ETF, buy and hold        N1 Nifty 50 ETF + strict filter (today's small-account pick, monthly check)
+            #   M1 momentum index fund = proxy of NIFTY200 MOMENTUM 30: top 30 of the 200 most-traded by (6m+12m)/vol, reshuffled Jan + Jul, equal weight
+            #   M2 M1 + the strict filter (gold-if-trending / liquid when off)
+            #   L1 low-volatility index fund = proxy of NIFTY100 LOW VOLATILITY 30: the 30 calmest of the 100 most-traded (1-year volatility),
+            #      reshuffled every 3 months, weight 1/volatility        L2 L1 + the strict filter
+            #   G1 Nifty / gold / cash monthly switch: hold whichever of the Nifty ETF and gold rose more over 6 months, if that beat cash; else liquid
+            #  REAL DATA: proxies are compared with the official index (NSE Indices total-return series, less the 0.45% fee) and the real fund NAV
+            #  (data/india_small_real.json). A proxy more than 4 points a year off the official index over the shared years is NOT TRUSTED.
+            #  Where the official index exists, the real-index version (from its first full year) is judged too, and both must pass.
+            #  PASS = better than N1 for small amounts, all of:
+            #    P1 per year >= N1 + 2 (same years) and worst fall >= -50%      P2 ahead of N1 in both halves (to 2008 / 2009 on; real index: 2005-15 / 2016 on)
+            #    P3 ahead of N1 in >= 60% of 3-year stretches                     P4 after tax (tax only when you sell, rough) ahead of N1
+            #  Research only, not financial advice.
+            Rt = np.array(Rt, dtype=np.float64, copy=True)
+            MEM[100] = members(100); MEM[200] = members(200)
+            v252 = R.rolling(252, min_periods=200).std(); SCV["calm (1/1-year vol)"] = (1 / v252).values.astype(np.float32)
+            D4 = (1, 6, 11, 16) if not DRY else (1, 6); avg = lambda cs: sum(cs) / len(cs)
+            FEE, DIV = 0.0045 / 248, dv
+            def daily(curve, extra=0.0):
+                r = np.zeros(D); r[START:] = curve[START:] / np.r_[curve[START - 1] if START > 0 else 1.0, curve[START:-1]] - 1; r[START:] += extra; return r
+            def grow(r, a_i):
+                c = np.ones(D); c[a_i:] = np.cumprod(1 + np.nan_to_num(r[a_i:])); return c
+            # ---- proxies (fund's own trading costs are inside the engine; investor pays nothing per trade)
+            M1c = avg([sleeve(k, 1, {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0), "weight": "equal", "buf": 1.0})[0] for k in D4])
+            L1c = avg([sleeve(k, 1, {"uni": 100, "N": 30, "every": 3, "filt": ("none", 0), "weight": "inverse vol", "buf": 1.0, "score": "calm (1/1-year vol)"})[0] for k in D4])
+            S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; S2c = avg([sleeve(k, 1, S2)[0] for k in D4])
+            A = {"nifty": ra_nif.copy(), "mom": daily(M1c, DIV - FEE), "low": daily(L1c, DIV - FEE), "gold": gr.copy(), "liquid": liq.copy(), "out": hrv.copy()}
+            # ---- real series
+            REAL = {}; RJ = {}
+            if not DRY and os.path.exists("data/india_small_real.json"):
+                RJ = json.load(open("data/india_small_real.json"))["series"]
+                for kk, s in RJ.items():
+                    x = pd.Series(s["v"], index=pd.to_datetime(s["d"])); x = x[~x.index.duplicated()].sort_index()
+                    xr = x.reindex(dates).ffill(); r = xr.pct_change().values; first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
+                    r[:first] = np.nan; r = np.where(np.abs(r) < 0.25, r, 0.0); REAL[kk] = (r, first, s["label"], s["source"])
+            if "idx_mom30_tri" in REAL: A["mom_real"] = REAL["idx_mom30_tri"][0] - FEE
+            if "idx_lowvol30_tri" in REAL: A["low_real"] = REAL["idx_lowvol30_tri"][0] - FEE
+            # ---- one engine for every path: monthly decision on 4 split days, 0.25% per switch, optional tax only when you sell
+            RATE = {"nifty": (0.208, 0.13), "mom": (0.208, 0.13), "low": (0.208, 0.13), "mom_real": (0.208, 0.13), "low_real": (0.208, 0.13), "gold": (0.312, 0.13), "liquid": (0.312, 0.312), "out": (0.312, 0.312)}
+            def path(choose, a_i, days=D4, tax=False):
+                parts, sws = [], []
+                for k in days:
+                    P = plan(k, 1, 1); stt = choose(a_i - 1); eq = 1.0; seg = 1.0; segt = a_i; cur = np.ones(D); nsw = 0
+                    for t in range(a_i, D):
+                        eq *= 1 + np.nan_to_num(A[stt][t])
+                        if t in P and P[t] >= a_i - 1:
+                            new = choose(P[t])
+                            if new != stt:
+                                if tax and eq > seg: lo, hi = RATE[stt]; eq -= (eq - seg) * (lo if t - segt < 248 else hi)
+                                eq *= 1 - 0.0025; nsw += 1; stt = new; seg = eq; segt = t
+                        cur[t] = eq
+                    if tax and eq > seg: eq_ = eq - (eq - seg) * RATE[stt][1]; cur[-1] = eq_   # cashed out at the end (long-term rate: rough)
+                    parts.append(cur); sws.append(nsw)
+                return avg(parts), float(np.mean(sws)) / ((D - a_i) / 248)
+            filt_on = lambda s_: fstate(("nifty+ew", 100), s_ + 1)
+            def hold(asset): return lambda s_: asset
+            def with_filter(asset): return lambda s_: asset if filt_on(s_) else "out"
+            def switch(lb):
+                def ch(s_):
+                    if s_ - lb < 0: return "liquid"
+                    rn, rg = n.values[s_] / n.values[s_ - lb] - 1, gold.values[s_] / gold.values[s_ - lb] - 1; rc = 1.06 ** (lb / 248) - 1
+                    best, rb = ("nifty", rn) if rn >= rg else ("gold", rg)
+                    return best if rb > rc else "liquid"
+                return ch
+            STRATS = {"N0": ("Nifty 50 ETF, buy and hold", hold("nifty")), "N1": ("Nifty 50 ETF + strict filter (today's pick)", with_filter("nifty")),
+                      "M1": ("Momentum index fund (Nifty200 Momentum 30 proxy), buy and hold", hold("mom")), "M2": ("Momentum index fund + strict filter", with_filter("mom")),
+                      "L1": ("Low-volatility index fund (Nifty100 Low Vol 30 proxy), buy and hold", hold("low")), "L2": ("Low-volatility index fund + strict filter", with_filter("low")),
+                      "G1": ("Nifty / gold / cash monthly switch (6-month)", switch(126))}
+            if "mom_real" in A: STRATS["M1r"] = ("Momentum index fund, REAL index (from its start)", hold("mom_real")); STRATS["M2r"] = ("Momentum, REAL index + strict filter", with_filter("mom_real"))
+            if "low_real" in A: STRATS["L1r"] = ("Low-volatility fund, REAL index (from its start)", hold("low_real")); STRATS["L2r"] = ("Low-vol, REAL index + strict filter", with_filter("low_real"))
+            def start_of(key):
+                if key.endswith("r"): first = REAL["idx_mom30_tri" if key.startswith("M") else "idx_lowvol30_tri"][1]; y = dates[first].year + 1; return int(np.searchsorted(dates.values, np.datetime64(f"{y}-01-01")))
+                return START
+            def threeyr(c, cb, a_i):
+                s = pd.Series(c[a_i:], index=dates[a_i:]).resample("ME").last(); b = pd.Series(cb[a_i:], index=dates[a_i:]).resample("ME").last()
+                g, gb = (s.shift(-36) / s).dropna(), (b.shift(-36) / b).dropna(); return round(float((g > gb).mean()), 2) if len(g) else float("nan")
+            RES = {}; CUR = {}
+            for key, (label, ch) in STRATS.items():
+                a_i = start_of(key); c, swy = path(ch, a_i); ct, _ = path(ch, a_i, tax=True); nb, _ = path(STRATS["N1"][1], a_i); nbt, _ = path(STRATS["N1"][1], a_i, tax=True)
+                d0 = str(dates[a_i].date()); mid = "2009-01-01" if a_i == START else "2016-01-01"
+                o = {"label": label, "from": d0, **wst(c, d0, "2100-01-01"), "switches_per_year": round(swy, 1),
+                     "after_tax_sell_only": wst(ct, d0, "2100-01-01")["per_year"], "after_tax_every_year_rule": summ(c)["after_tax_rough_cagr"] if a_i == START else None,
+                     "first_half": wst(c, d0, mid)["per_year"], "second_half": wst(c, mid, "2100-01-01")["per_year"],
+                     "N1_same_years": {**wst(nb, d0, "2100-01-01"), "after_tax_sell_only": wst(nbt, d0, "2100-01-01")["per_year"], "first_half": wst(nb, d0, mid)["per_year"], "second_half": wst(nb, mid, "2100-01-01")["per_year"]},
+                     "beats_N1_3yr_share": threeyr(c, nb, a_i), "yearly": yearly(c) if a_i == START else {k_: v_ for k_, v_ in yearly(c).items() if int(k_) >= dates[a_i].year}}
+                if key not in ("N0", "N1"):
+                    b = o["N1_same_years"]
+                    o["checks"] = {"P1_return_and_worst": bool(o["per_year"] >= b["per_year"] + 2 and o["worst_drop"] >= -50), "P2_both_halves": bool(o["first_half"] > b["first_half"] and o["second_half"] > b["second_half"]),
+                                   "P3_3yr_stretches": bool(o["beats_N1_3yr_share"] >= 0.6), "P4_after_tax": bool(o["after_tax_sell_only"] > b["after_tax_sell_only"])}
+                    o["pass"] = all(o["checks"].values())
+                RES[key] = o; CUR[key] = c
+                print(f"{key:4s} {label[:62]:62s} {o['per_year']:5.1f}%/yr worst {o['worst_drop']:6.1f} | after tax {o['after_tax_sell_only']} | N1 same yrs {o['N1_same_years']['per_year']} | pass {o.get('pass')}", flush=True)
+            # ---- sensitivity of the switch (look-back fixed at 6 months above; 3 and 12 shown, not picked)
+            SEN = {f"G1_{lb}m": wst(path(switch(lb * 21), START)[0], "1998-01-01", "2100-01-01") for lb in (3, 12)}
+            SEN["M1_buffer_2x"] = wst(avg([sleeve(k, 1, {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0), "weight": "equal", "buf": 2.0})[0] for k in D4]), "1998-01-01", "2100-01-01")
+            SEN["M1_score_weighted"] = wst(avg([sleeve(k, 1, {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0), "weight": "score", "buf": 1.0})[0] for k in D4]), "1998-01-01", "2100-01-01")
+            # ---- real-data check: proxy vs official index vs real fund over shared years
+            CHK = {}
+            def cmp(name, proxy_r, real_key, limit):
+                if real_key not in REAL: CHK[name] = {"real": None, "note": "no real series"}; return
+                r, first, lab, src = REAL[real_key]; a_i = max(first + 5, START); ok = np.isfinite(r[a_i:])
+                if ok.sum() < 200: CHK[name] = {"real": lab, "note": "too short"}; return
+                rr = np.nan_to_num(r) - (FEE if real_key.startswith("idx_") else 0.0); cp, cr = grow(proxy_r, a_i), grow(rr, a_i); d0 = str(dates[a_i].date())
+                mp = pd.Series(cp[a_i:], index=dates[a_i:]).resample("ME").last().pct_change().dropna(); mr = pd.Series(cr[a_i:], index=dates[a_i:]).resample("ME").last().pct_change().dropna()
+                P_, Q_ = wst(cp, d0, "2100-01-01"), wst(cr, d0, "2100-01-01")
+                CHK[name] = {"real": lab, "source": src, "from": d0, "proxy": P_, "real_series": Q_, "gap_per_year": round(P_["per_year"] - Q_["per_year"], 1),
+                             "monthly_correlation": round(float(mp.corr(mr)), 2), "trusted": bool(abs(P_["per_year"] - Q_["per_year"]) <= limit)}
+                print("CHECK", name, json.dumps(CHK[name])[:240], flush=True)
+            cmp("momentum proxy vs official index", A["mom"], "idx_mom30_tri", 4); cmp("momentum proxy vs real fund NAV", A["mom"], "mf_mom30", 6)
+            cmp("low-vol proxy vs official index", A["low"], "idx_lowvol30_tri", 4); cmp("low-vol proxy vs real fund NAV", A["low"], "mf_lowvol30", 6)
+            cmp("Nifty ETF model vs official Nifty 50 TRI", A["nifty"], "idx_nifty50_tri", 1.5); cmp("Nifty ETF model vs NIFTYBEES", A["nifty"], "etf_niftybees", 1.5)
+            for kk in sorted(REAL):
+                if kk.startswith(("etf_", "mf_")): r, first, lab, src = REAL[kk]; a_i = max(first + 5, START); CHK["real only: " + lab] = {"from": str(dates[a_i].date()), **wst(grow(np.nan_to_num(r), a_i), str(dates[a_i].date()), "2100-01-01")}
+            # the real Nifty over each real fund's own years (is the factor fund ahead of plain Nifty in real life?)
+            for kk in ("mf_mom30", "mf_lowvol30", "idx_mom30_tri", "idx_lowvol30_tri"):
+                if kk in REAL:
+                    r, first, lab, src = REAL[kk]; a_i = max(first + 5, START); d0 = str(dates[a_i].date())
+                    CHK["real vs Nifty ETF, same years: " + lab] = {"from": d0, "real": wst(grow(np.nan_to_num(r), a_i), d0, "2100-01-01"), "nifty_etf": wst(grow(A["nifty"], a_i), d0, "2100-01-01"), "nifty_etf_with_filter": wst(path(STRATS["N1"][1], a_i)[0], d0, "2100-01-01")}
+            trust = {"M": CHK.get("momentum proxy vs official index", {}).get("trusted"), "L": CHK.get("low-vol proxy vs official index", {}).get("trusted")}
+            VERD = {}
+            for key in ("M1", "M2", "L1", "L2", "G1"):
+                fam = key[0]; real_key = key + "r"; ok = RES[key]["pass"]; why = []
+                if fam in trust and trust[fam] is False: ok = False; why.append("proxy not trusted (off the official index)")
+                if real_key in RES: ok = ok and RES[real_key]["pass"]; why.append(f"real index from {RES[real_key]['from'][:4]}: {'pass' if RES[real_key]['pass'] else 'fail'}")
+                VERD[key] = {"pass": bool(ok), "notes": why}
+            RES["S2_reference"] = {"label": "Strategy 2 (top 5 of 200 + daily exit), needs Rs 1 lakh+ (whole shares)", **wst(S2c, "1998-01-01", "2100-01-01"), "after_tax_every_year_rule": summ(S2c)["after_tax_rough_cagr"]}
+            OUT.update({"note": "Small-amount India options (Dec 7 2026): momentum index fund, low-volatility index fund, Nifty/gold/cash switch vs the Nifty 50 ETF with and without the strict filter. "
+                                "Proxies built from NSE data 1998-2026 and checked against the official indices and real fund NAVs. Rules fixed before running. Research only, not financial advice.",
+                        "results": RES, "sensitivity": SEN, "real_data_check": CHK, "verdict": VERD,
+                        "rules": "PASS vs Nifty ETF + strict filter (same years): P1 per year >= +2 and worst >= -50%; P2 ahead in both halves; P3 ahead in >= 60% of 3-year stretches; P4 after tax (tax only when selling) ahead. Proxy NOT TRUSTED if > 4 pts/yr off the official index; where the official index exists its version must pass too."})
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_small.json" if not DRY else "/tmp/india_small_dry.json", "w"), indent=1, default=float); print("VERDICT", json.dumps(VERD), flush=True); return
         if MODE == "s2exit":
             # Dec 6 2026: what to do AFTER the daily exit, to catch more of the rebounds (Sai's idea). Base = strategy 2 (top 5 of the 200
             # most-traded, strict filter, daily exit, gold/liquid when out, back in only at the monthly check). Variants fixed BEFORE running:
