@@ -224,29 +224,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-30T15:00:35.804Z",
-   "ny_time": "10:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "EBAY",
-    "HRL",
-    "MDT",
-    "SJM",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10275.85,
-   "orders": [
-    "SELL ANET (+6.66%, target)",
-    "BUY $1028 WST (dip -12.08%, during the day)",
-    "BUY $1028 MDT (dip -11.41%, during the day)",
-    "BUY $1028 HRL (dip -11.15%, during the day)",
-    "BUY $1028 SJM (dip -10.65%, during the day)",
-    "BUY $1028 EBAY (dip -10.35%, during the day)"
-   ]
-  },
-  {
    "at": "2026-11-30T15:15:40.803Z",
    "ny_time": "10:15",
    "phase": "intraday",
@@ -2763,6 +2740,16 @@
    "park": "IEF",
    "equity": 10576.11,
    "orders": []
+  },
+  {
+   "at": "2026-12-07T19:55:37.958Z",
+   "ny_time": "14:55",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10576.39,
+   "orders": []
   }
  ],
  "vs": {
@@ -2982,7 +2969,7 @@
    }
   ]
  },
- "updated": "2026-12-07T19:50:43.117Z",
+ "updated": "2026-12-07T19:55:37.958Z",
  "twin": {
   "cash": 201.38428252499853,
   "positions": [
