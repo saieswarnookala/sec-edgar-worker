@@ -251,7 +251,7 @@ def run():
     rawR = R.copy()
     R = R.mask(ca, ((C / O - 1).where(O > 0)).clip(-0.2, 0.2))
     print("corporate-action days fixed:", int(ca.values.sum()), flush=True)
-    if os.environ.get("MODE", "").endswith("fix"):
+    if os.environ.get("MODE", "").endswith("fix") or os.environ.get("CAFIX", "1") == "1":   # Dec 7 2026: on by default for every mode (CAFIX=0 = old data)
         # Dec 7 2026 data fix: a masked day whose close-to-close move is normal-sized (> -15% and < +80%) was not a split/bonus (those move
         # the price by -17% or more); the open print was just far below the previous close. Keep the real close-to-close move, not open->close.
         fixm = ca & (rawR > -0.15) & (rawR < 0.8); R = R.mask(fixm, rawR); print("corporate-action fix: real close-to-close moves restored on", int(fixm.values.sum()), "days", flush=True)
