@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T07:50:01.901Z",
+ "generated_at": "2026-12-08T21:45:46.236Z",
  "earnings_year": "CY2025",
  "rules": {
   "per_bucket": 15,
@@ -48,7 +48,7 @@
  ],
  "counts": {
   "universe": 3922,
-  "with_financials": 3128,
+  "with_financials": 3129,
   "passed": 588,
   "quality_passed": 199
  },
@@ -570,7 +570,7 @@
    "market_cap": 10232064802,
    "score": 68,
    "pe": 6.48,
-   "roe": 0.3296,
+   "roe": 0.3349,
    "net_margin": 0.1422,
    "fcf_yield": 0.0901,
    "sales_g3": 0.1103,
