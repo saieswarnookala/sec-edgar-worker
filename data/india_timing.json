@@ -1,0 +1,803 @@
+{
+ "note": "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice.",
+ "built": "2026-12-08",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.6,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.2,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "20-stock basket (no daily exit, 4 parts)": {
+   "per_year": 29.6,
+   "worst": -43.6,
+   "1998-2008": {
+    "per_year": 32.4,
+    "worst": -43.6
+   },
+   "2009-2026": {
+    "per_year": 27.9,
+    "worst": -26.8
+   },
+   "2016-2026": 29.5,
+   "years": {
+    "1997": 0.0,
+    "1998": 38.7,
+    "1999": 132.7,
+    "2000": 5.2,
+    "2001": -21.9,
+    "2002": 40.6,
+    "2003": 73.6,
+    "2004": 23.7,
+    "2005": 80.8,
+    "2006": 7.3,
+    "2007": 91.2,
+    "2008": -25.2,
+    "2009": 67.3,
+    "2010": 3.2,
+    "2011": 7.6,
+    "2012": 30.4,
+    "2013": 16.0,
+    "2014": 86.8,
+    "2015": -9.0,
+    "2016": 13.7,
+    "2017": 68.9,
+    "2018": -8.8,
+    "2019": 15.4,
+    "2020": 76.4,
+    "2021": 70.1,
+    "2022": -2.1,
+    "2023": 43.9,
+    "2024": 22.5,
+    "2025": 37.9,
+    "2026": 14.3
+   },
+   "exits_per_year": 0.0,
+   "d18_mean": 29.8,
+   "d18_worst_median": -46.0,
+   "double_costs_per_year": 26.4
+  },
+  "20: Monday-only exit": {
+   "per_year": 31.4,
+   "worst": -31.9,
+   "1998-2008": {
+    "per_year": 36.2,
+    "worst": -31.9
+   },
+   "2009-2026": {
+    "per_year": 28.4,
+    "worst": -29.1
+   },
+   "2016-2026": 29.4,
+   "years": {
+    "1997": 0.0,
+    "1998": 72.0,
+    "1999": 86.7,
+    "2000": 15.0,
+    "2001": -7.1,
+    "2002": 40.5,
+    "2003": 78.9,
+    "2004": 28.0,
+    "2005": 66.5,
+    "2006": 21.6,
+    "2007": 76.0,
+    "2008": -23.0,
+    "2009": 68.1,
+    "2010": 33.6,
+    "2011": 20.6,
+    "2012": 27.5,
+    "2013": 19.1,
+    "2014": 64.9,
+    "2015": -23.9,
+    "2016": 26.0,
+    "2017": 56.7,
+    "2018": -9.3,
+    "2019": 10.6,
+    "2020": 87.4,
+    "2021": 48.5,
+    "2022": -3.9,
+    "2023": 53.1,
+    "2024": 21.6,
+    "2025": 48.7,
+    "2026": 11.3
+   },
+   "exits_per_year": 1.56,
+   "d18_mean": 30.7,
+   "d18_worst_median": -36.4,
+   "double_costs_per_year": 27.7,
+   "neighbours": {
+    "exit on Tue": {
+     "per_year": 31.4,
+     "worst": -34.9,
+     "1998-2008": {
+      "per_year": 35.4,
+      "worst": -34.9
+     },
+     "2009-2026": {
+      "per_year": 29.0,
+      "worst": -26.5
+     },
+     "2016-2026": 30.9
+    },
+    "exit on Wed": {
+     "per_year": 30.4,
+     "worst": -31.5,
+     "1998-2008": {
+      "per_year": 33.9,
+      "worst": -31.5
+     },
+     "2009-2026": {
+      "per_year": 28.2,
+      "worst": -25.3
+     },
+     "2016-2026": 30.0
+    },
+    "exit on Thu": {
+     "per_year": 30.4,
+     "worst": -33.9,
+     "1998-2008": {
+      "per_year": 34.0,
+      "worst": -33.9
+     },
+     "2009-2026": {
+      "per_year": 28.3,
+      "worst": -25.6
+     },
+     "2016-2026": 28.7
+    },
+    "exit on Fri": {
+     "per_year": 31.3,
+     "worst": -31.3,
+     "1998-2008": {
+      "per_year": 37.4,
+      "worst": -31.3
+     },
+     "2009-2026": {
+      "per_year": 27.7,
+      "worst": -25.6
+     },
+     "2016-2026": 29.0
+    }
+   }
+  },
+  "20: buy back the day the filter turns on": {
+   "per_year": 30.7,
+   "worst": -49.5,
+   "1998-2008": {
+    "per_year": 39.6,
+    "worst": -49.5
+   },
+   "2009-2026": {
+    "per_year": 25.4,
+    "worst": -30.4
+   },
+   "2016-2026": 24.0,
+   "years": {
+    "1997": 0.0,
+    "1998": 60.4,
+    "1999": 247.5,
+    "2000": -4.1,
+    "2001": -17.1,
+    "2002": 38.1,
+    "2003": 76.9,
+    "2004": 13.7,
+    "2005": 85.4,
+    "2006": 13.0,
+    "2007": 105.5,
+    "2008": -25.0,
+    "2009": 72.1,
+    "2010": 14.8,
+    "2011": -7.6,
+    "2012": 36.8,
+    "2013": 12.3,
+    "2014": 97.6,
+    "2015": -3.5,
+    "2016": 14.6,
+    "2017": 81.1,
+    "2018": -15.0,
+    "2019": 15.0,
+    "2020": 72.9,
+    "2021": 70.0,
+    "2022": -11.6,
+    "2023": 35.1,
+    "2024": 21.0,
+    "2025": 26.7,
+    "2026": -5.8
+   },
+   "exits_per_year": 0.0,
+   "d18_mean": 30.4,
+   "d18_worst_median": -47.6,
+   "double_costs_per_year": 26.4,
+   "neighbours": {
+    "buy back after 2 days": {
+     "per_year": 30.1,
+     "worst": -50.5,
+     "1998-2008": {
+      "per_year": 38.6,
+      "worst": -50.5
+     },
+     "2009-2026": {
+      "per_year": 25.0,
+      "worst": -28.0
+     },
+     "2016-2026": 25.3
+    },
+    "buy back after 3 days": {
+     "per_year": 30.1,
+     "worst": -51.0,
+     "1998-2008": {
+      "per_year": 36.6,
+      "worst": -51.0
+     },
+     "2009-2026": {
+      "per_year": 26.2,
+      "worst": -25.8
+     },
+     "2016-2026": 26.3
+    }
+   }
+  },
+  "20: Monday-only exit + buy back the day it turns on": {
+   "per_year": 33.2,
+   "worst": -31.9,
+   "1998-2008": {
+    "per_year": 46.7,
+    "worst": -31.9
+   },
+   "2009-2026": {
+    "per_year": 25.5,
+    "worst": -30.2
+   },
+   "2016-2026": 24.0,
+   "years": {
+    "1997": 0.0,
+    "1998": 99.2,
+    "1999": 171.3,
+    "2000": 25.6,
+    "2001": -3.1,
+    "2002": 41.8,
+    "2003": 76.2,
+    "2004": 13.3,
+    "2005": 71.8,
+    "2006": 31.0,
+    "2007": 111.9,
+    "2008": -22.9,
+    "2009": 73.9,
+    "2010": 32.0,
+    "2011": 9.6,
+    "2012": 30.7,
+    "2013": 14.2,
+    "2014": 92.2,
+    "2015": -24.5,
+    "2016": 27.4,
+    "2017": 68.4,
+    "2018": -16.3,
+    "2019": 8.7,
+    "2020": 84.9,
+    "2021": 44.6,
+    "2022": -6.5,
+    "2023": 35.8,
+    "2024": 17.7,
+    "2025": 34.0,
+    "2026": -1.4
+   },
+   "exits_per_year": 2.69,
+   "d18_mean": 33.3,
+   "d18_worst_median": -33.1,
+   "double_costs_per_year": 27.6,
+   "neighbours": {
+    "exit on Tue": {
+     "per_year": 32.5,
+     "worst": -39.0,
+     "1998-2008": {
+      "per_year": 42.6,
+      "worst": -39.0
+     },
+     "2009-2026": {
+      "per_year": 26.6,
+      "worst": -32.0
+     },
+     "2016-2026": 25.7
+    },
+    "exit on Wed": {
+     "per_year": 31.8,
+     "worst": -32.0,
+     "1998-2008": {
+      "per_year": 41.3,
+      "worst": -30.1
+     },
+     "2009-2026": {
+      "per_year": 26.2,
+      "worst": -32.0
+     },
+     "2016-2026": 24.9
+    },
+    "exit on Thu": {
+     "per_year": 31.5,
+     "worst": -33.7,
+     "1998-2008": {
+      "per_year": 42.6,
+      "worst": -33.7
+     },
+     "2009-2026": {
+      "per_year": 25.1,
+      "worst": -31.6
+     },
+     "2016-2026": 23.4
+    },
+    "exit on Fri": {
+     "per_year": 33.0,
+     "worst": -32.8,
+     "1998-2008": {
+      "per_year": 43.9,
+      "worst": -32.8
+     },
+     "2009-2026": {
+      "per_year": 26.7,
+      "worst": -25.6
+     },
+     "2016-2026": 26.9
+    },
+    "buy back after 2 days": {
+     "per_year": 32.0,
+     "worst": -31.8,
+     "1998-2008": {
+      "per_year": 42.7,
+      "worst": -31.8
+     },
+     "2009-2026": {
+      "per_year": 25.8,
+      "worst": -31.3
+     },
+     "2016-2026": 25.8
+    },
+    "buy back after 3 days": {
+     "per_year": 31.9,
+     "worst": -33.6,
+     "1998-2008": {
+      "per_year": 41.7,
+      "worst": -31.8
+     },
+     "2009-2026": {
+      "per_year": 26.2,
+      "worst": -33.6
+     },
+     "2016-2026": 26.7
+    }
+   }
+  },
+  "top 5 of 200 + daily exit (strategy 2)": {
+   "per_year": 26.6,
+   "worst": -45.3,
+   "1998-2008": {
+    "per_year": 29.8,
+    "worst": -45.3
+   },
+   "2009-2026": {
+    "per_year": 24.8,
+    "worst": -31.1
+   },
+   "2016-2026": 24.3,
+   "years": {
+    "1997": 0.0,
+    "1998": 115.0,
+    "1999": 72.6,
+    "2000": 24.6,
+    "2001": 3.3,
+    "2002": 71.5,
+    "2003": 62.7,
+    "2004": 22.1,
+    "2005": 19.9,
+    "2006": -9.9,
+    "2007": 43.2,
+    "2008": -26.9,
+    "2009": 84.9,
+    "2010": 11.2,
+    "2011": 16.7,
+    "2012": 25.2,
+    "2013": 21.2,
+    "2014": 66.6,
+    "2015": -18.0,
+    "2016": 24.5,
+    "2017": 23.1,
+    "2018": -17.9,
+    "2019": 13.8,
+    "2020": 109.7,
+    "2021": 56.0,
+    "2022": -6.8,
+    "2023": 54.3,
+    "2024": 3.6,
+    "2025": 38.4,
+    "2026": 9.5
+   },
+   "exits_per_year": 2.03,
+   "d18_mean": 26.7,
+   "d18_worst_median": -44.6,
+   "double_costs_per_year": 23.3
+  },
+  "5: buy back the day the filter turns on": {
+   "per_year": 29.2,
+   "worst": -47.4,
+   "1998-2008": {
+    "per_year": 38.0,
+    "worst": -47.4
+   },
+   "2009-2026": {
+    "per_year": 24.1,
+    "worst": -33.4
+   },
+   "2016-2026": 25.7,
+   "years": {
+    "1997": 0.0,
+    "1998": 180.7,
+    "1999": 109.2,
+    "2000": 20.2,
+    "2001": 15.0,
+    "2002": 72.4,
+    "2003": 61.8,
+    "2004": 17.6,
+    "2005": 10.3,
+    "2006": -3.7,
+    "2007": 77.9,
+    "2008": -27.8,
+    "2009": 82.8,
+    "2010": 6.3,
+    "2011": 4.4,
+    "2012": 28.3,
+    "2013": 9.8,
+    "2014": 81.2,
+    "2015": -26.5,
+    "2016": 19.8,
+    "2017": 50.7,
+    "2018": -27.0,
+    "2019": 18.5,
+    "2020": 91.2,
+    "2021": 51.1,
+    "2022": -3.8,
+    "2023": 49.8,
+    "2024": 19.7,
+    "2025": 35.0,
+    "2026": 12.7
+   },
+   "exits_per_year": 4.22,
+   "d18_mean": 29.1,
+   "d18_worst_median": -47.0,
+   "double_costs_per_year": 23.4,
+   "neighbours": {
+    "buy back after 2 days": {
+     "per_year": 27.5,
+     "worst": -46.5,
+     "1998-2008": {
+      "per_year": 35.4,
+      "worst": -46.5
+     },
+     "2009-2026": {
+      "per_year": 22.8,
+      "worst": -33.3
+     },
+     "2016-2026": 24.9
+    },
+    "buy back after 3 days": {
+     "per_year": 27.9,
+     "worst": -47.2,
+     "1998-2008": {
+      "per_year": 34.7,
+      "worst": -47.2
+     },
+     "2009-2026": {
+      "per_year": 23.8,
+      "worst": -34.1
+     },
+     "2016-2026": 25.5
+    }
+   }
+  },
+  "5: Monday-only exit instead of daily": {
+   "per_year": 30.6,
+   "worst": -44.8,
+   "1998-2008": {
+    "per_year": 34.0,
+    "worst": -44.8
+   },
+   "2009-2026": {
+    "per_year": 28.5,
+    "worst": -32.9
+   },
+   "2016-2026": 28.1,
+   "years": {
+    "1997": 0.0,
+    "1998": 130.7,
+    "1999": 86.6,
+    "2000": 37.7,
+    "2001": 1.1,
+    "2002": 73.7,
+    "2003": 65.2,
+    "2004": 25.2,
+    "2005": 21.2,
+    "2006": -10.1,
+    "2007": 45.9,
+    "2008": -24.1,
+    "2009": 93.8,
+    "2010": 20.9,
+    "2011": 20.6,
+    "2012": 25.2,
+    "2013": 20.9,
+    "2014": 81.8,
+    "2015": -22.5,
+    "2016": 22.2,
+    "2017": 47.2,
+    "2018": -21.2,
+    "2019": 12.6,
+    "2020": 93.4,
+    "2021": 54.9,
+    "2022": 4.5,
+    "2023": 54.8,
+    "2024": 27.5,
+    "2025": 40.0,
+    "2026": 15.5
+   },
+   "exits_per_year": 1.56,
+   "d18_mean": 30.3,
+   "d18_worst_median": -44.5,
+   "double_costs_per_year": 27.5,
+   "neighbours": {
+    "exit on Tue": {
+     "per_year": 31.8,
+     "worst": -43.5,
+     "1998-2008": {
+      "per_year": 34.2,
+      "worst": -43.5
+     },
+     "2009-2026": {
+      "per_year": 30.3,
+      "worst": -30.1
+     },
+     "2016-2026": 31.1
+    },
+    "exit on Wed": {
+     "per_year": 29.7,
+     "worst": -45.9,
+     "1998-2008": {
+      "per_year": 31.7,
+      "worst": -45.9
+     },
+     "2009-2026": {
+      "per_year": 28.6,
+      "worst": -32.5
+     },
+     "2016-2026": 29.6
+    },
+    "exit on Thu": {
+     "per_year": 31.1,
+     "worst": -45.0,
+     "1998-2008": {
+      "per_year": 33.5,
+      "worst": -45.0
+     },
+     "2009-2026": {
+      "per_year": 29.7,
+      "worst": -29.3
+     },
+     "2016-2026": 29.8
+    },
+    "exit on Fri": {
+     "per_year": 31.5,
+     "worst": -42.1,
+     "1998-2008": {
+      "per_year": 36.8,
+      "worst": -42.1
+     },
+     "2009-2026": {
+      "per_year": 28.3,
+      "worst": -30.0
+     },
+     "2016-2026": 28.7
+    }
+   }
+  },
+  "5: Monday-only exit + buy back the day it turns on": {
+   "per_year": 32.6,
+   "worst": -45.4,
+   "1998-2008": {
+    "per_year": 43.1,
+    "worst": -45.4
+   },
+   "2009-2026": {
+    "per_year": 26.5,
+    "worst": -37.9
+   },
+   "2016-2026": 27.4,
+   "years": {
+    "1997": 0.0,
+    "1998": 197.1,
+    "1999": 141.5,
+    "2000": 30.8,
+    "2001": 14.4,
+    "2002": 74.1,
+    "2003": 63.7,
+    "2004": 19.8,
+    "2005": 11.1,
+    "2006": -3.4,
+    "2007": 89.9,
+    "2008": -25.2,
+    "2009": 85.5,
+    "2010": 13.1,
+    "2011": 8.7,
+    "2012": 29.1,
+    "2013": 11.2,
+    "2014": 100.4,
+    "2015": -31.3,
+    "2016": 18.4,
+    "2017": 66.7,
+    "2018": -28.7,
+    "2019": 15.7,
+    "2020": 84.7,
+    "2021": 46.3,
+    "2022": 5.9,
+    "2023": 48.4,
+    "2024": 28.1,
+    "2025": 37.3,
+    "2026": 12.5
+   },
+   "exits_per_year": 2.69,
+   "d18_mean": 32.6,
+   "d18_worst_median": -45.8,
+   "double_costs_per_year": 27.9,
+   "neighbours": {
+    "exit on Tue": {
+     "per_year": 31.4,
+     "worst": -46.8,
+     "1998-2008": {
+      "per_year": 39.0,
+      "worst": -46.8
+     },
+     "2009-2026": {
+      "per_year": 27.1,
+      "worst": -36.5
+     },
+     "2016-2026": 29.4
+    },
+    "exit on Wed": {
+     "per_year": 32.0,
+     "worst": -45.1,
+     "1998-2008": {
+      "per_year": 40.0,
+      "worst": -45.1
+     },
+     "2009-2026": {
+      "per_year": 27.3,
+      "worst": -34.8
+     },
+     "2016-2026": 29.9
+    },
+    "exit on Thu": {
+     "per_year": 31.5,
+     "worst": -43.4,
+     "1998-2008": {
+      "per_year": 40.2,
+      "worst": -43.4
+     },
+     "2009-2026": {
+      "per_year": 26.4,
+      "worst": -38.8
+     },
+     "2016-2026": 27.4
+    },
+    "exit on Fri": {
+     "per_year": 33.7,
+     "worst": -42.2,
+     "1998-2008": {
+      "per_year": 43.1,
+      "worst": -42.2
+     },
+     "2009-2026": {
+      "per_year": 28.1,
+      "worst": -30.2
+     },
+     "2016-2026": 30.1
+    },
+    "buy back after 2 days": {
+     "per_year": 30.4,
+     "worst": -45.2,
+     "1998-2008": {
+      "per_year": 39.5,
+      "worst": -45.2
+     },
+     "2009-2026": {
+      "per_year": 25.1,
+      "worst": -38.5
+     },
+     "2016-2026": 26.5
+    },
+    "buy back after 3 days": {
+     "per_year": 31.1,
+     "worst": -45.8,
+     "1998-2008": {
+      "per_year": 38.7,
+      "worst": -45.8
+     },
+     "2009-2026": {
+      "per_year": 26.6,
+      "worst": -39.1
+     },
+     "2016-2026": 27.8
+    }
+   }
+  }
+ },
+ "checks": {
+  "20: Monday-only exit": {
+   "T1_whole_period": true,
+   "T2_halves": true,
+   "T3_18_days": true,
+   "T4_double_costs": true,
+   "T5_neighbours": true,
+   "T6_since_2016": true,
+   "adopt": true
+  },
+  "20: buy back the day the filter turns on": {
+   "T1_whole_period": false,
+   "T2_halves": false,
+   "T3_18_days": true,
+   "T4_double_costs": true,
+   "T5_neighbours": false,
+   "T6_since_2016": false,
+   "adopt": false
+  },
+  "20: Monday-only exit + buy back the day it turns on": {
+   "T1_whole_period": true,
+   "T2_halves": false,
+   "T3_18_days": true,
+   "T4_double_costs": true,
+   "T5_neighbours": true,
+   "T6_since_2016": false,
+   "adopt": false
+  },
+  "5: buy back the day the filter turns on": {
+   "T1_whole_period": false,
+   "T2_halves": false,
+   "T3_18_days": false,
+   "T4_double_costs": true,
+   "T5_neighbours": false,
+   "T6_since_2016": true,
+   "adopt": false
+  },
+  "5: Monday-only exit instead of daily": {
+   "T1_whole_period": true,
+   "T2_halves": true,
+   "T3_18_days": true,
+   "T4_double_costs": true,
+   "T5_neighbours": true,
+   "T6_since_2016": true,
+   "adopt": true
+  },
+  "5: Monday-only exit + buy back the day it turns on": {
+   "T1_whole_period": true,
+   "T2_halves": false,
+   "T3_18_days": true,
+   "T4_double_costs": true,
+   "T5_neighbours": true,
+   "T6_since_2016": true,
+   "adopt": false
+  }
+ },
+ "verdict": {
+  "20: Monday-only exit": "ADOPT",
+  "20: buy back the day the filter turns on": "keep the current rule",
+  "20: Monday-only exit + buy back the day it turns on": "keep the current rule",
+  "5: buy back the day the filter turns on": "keep the current rule",
+  "5: Monday-only exit instead of daily": "ADOPT",
+  "5: Monday-only exit + buy back the day it turns on": "keep the current rule"
+ },
+ "rules": "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
+}
