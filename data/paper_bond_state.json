@@ -171,6 +171,18 @@
     "SELL GDDY (bounced above 5-day average)",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "today": "2026-12-08",
+   "equity": 10044.07,
+   "twin_equity": 10106.02,
+   "spy": 724.81,
+   "park": "IEF",
+   "twin_park": "CASH",
+   "ief": 90.92,
+   "ief_ma100": 90.66,
+   "dip_signals": 0,
+   "orders": []
   }
  ],
  "vs": {
@@ -383,5 +395,5 @@
    }
   ]
  },
- "updated": "2026-12-07T20:25:37.930Z"
+ "updated": "2026-12-08T20:25:34.287Z"
 }

@@ -177,6 +177,16 @@
     "SELL EBAY (held 5 days (max 5))",
     "SELL GDDY (bounced above 5-day average)"
    ]
+  },
+  {
+   "today": "2026-12-08",
+   "equity": 10214.86,
+   "spy": 724.81,
+   "scale": 1.46,
+   "vol_rank": 0.96,
+   "spy_vol_pct": 26.5,
+   "park": "CASH",
+   "orders": []
   }
  ],
  "vs": {
@@ -299,5 +309,5 @@
    }
   ]
  },
- "updated": "2026-12-07T20:25:37.930Z"
+ "updated": "2026-12-08T20:25:34.287Z"
 }

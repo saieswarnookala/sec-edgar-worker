@@ -190,6 +190,16 @@
     "SELL GDDY dip (bounced above 5-day average)",
     "BUY $1011 ULTA drift (reaction +7.4% vs SPY)"
    ]
+  },
+  {
+   "today": "2026-12-08",
+   "equity": 10086.58,
+   "spy": 724.81,
+   "park": "CASH",
+   "dip_signals": 0,
+   "drift_signals": [],
+   "drift_signals_found": true,
+   "orders": []
   }
  ],
  "vs": {
@@ -344,5 +354,5 @@
    }
   ]
  },
- "updated": "2026-12-07T20:25:37.930Z"
+ "updated": "2026-12-08T20:25:34.287Z"
 }
