@@ -7,6 +7,7 @@ import os, sys, io, json, time, zipfile, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
+WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
 DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
@@ -1875,7 +1876,7 @@ def run():
             #      S10 regression: base matches the Dec 6 size test (27.0%, typical -44.4%, worst -47.8%) and the main bot 31.1% / -43.7%, within 0.3
             #      S11 triple trading costs: per year >= ETF+filter
             #      S12 Rs 3 / 5 / 10 lakh real rupees: each median >= 18%/yr and beats ETF+filter in >= 75% of windows
-            S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; D4 = (1, 6, 11, 16) if not DRY else (1, 6)
+            S2 = {**S_, "dexit": "weekly" if WKX else True, "N": 5, "uni": 200}; D4 = (1, 6, 11, 16) if not DRY else (1, 6)
             nif = np.cumprod(1 + nr + dv); etf = np.r_[np.ones(START), etf_path(START, D, (1, 6, 11, 16))]
             avg = lambda cs: sum(cs) / len(cs); SHS = []; RES = {}; V = {}; rng_ = np.random.default_rng(77)
             def curves(cfg, days=None, lag=1): return [sleeve(k, lag, cfg)[0] for k in (days or D4)]
@@ -1915,7 +1916,7 @@ def run():
             CMUL[0] = 2.0; dc = st(curves(S2)); CMUL[0] = 3.0; tc = st(curves(S2)); CMUL[0] = 1.0
             RES["double_costs"] = dc; RES["triple_costs"] = tc; V["K5_double_costs"] = dc["per_year"] >= E["per_year"] + 5; V["S11_triple_costs"] = tc["per_year"] >= E["per_year"]
             # S1 / S2 delays
-            l2 = st(curves(S2, lag=2)); x2 = st(curves({**S2, "dexit": "lag2"})); RES["fills_2_days_late"] = l2; RES["exit_2_days_late"] = x2
+            l2 = st(curves(S2, lag=2)); x2 = st(curves({**S2, "dexit": ("wday", 1) if WKX else "lag2"})); RES["fills_2_days_late"] = l2; RES["exit_2_days_late"] = x2
             V["S1_fills_2_days_late"] = l2["per_year"] >= B["per_year"] - 4 and l2["worst_typical"] >= -55; V["S2_exit_2_days_late"] = x2["per_year"] >= B["per_year"] - 4 and x2["worst_typical"] >= -55
             print("S2 costs/delays", dc, tc, l2, x2, flush=True)
             # K6 random stock pickers
@@ -2017,7 +2018,7 @@ def run():
             print("S2 CHECKS", json.dumps(V), flush=True); print("S2 VERDICT", OUT["verdict"], flush=True)
             OUT["rules"] = "Fixed before running: HIGH = all 9 core checks AND >= 10 of 12 supporting; GOOD = <= 1 core fail AND >= 8 supporting; LOW = >= 3 core fail; else MEDIUM. Checks as listed in scripts/india_pit.py (mode s2check)."
             OUT["note"] = "Full robustness battery for the India Rs 2-10 lakh pick: top 5 of the 200 most-traded, strict filter, daily exit (Dec 6 2026). NSE data 1998-2026. Research only, not financial advice."
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_s2check.json" if not DRY else "/tmp/india_s2check_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_s2check_weekly.json" if WKX else "data/india_s2check.json") if not DRY else "/tmp/india_s2check_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "sizegrid":
             # Dec 6 2026: returns by ACCOUNT SIZE (Rs 50k - 20 lakh, today's rupees) for the best small-account ideas, all with the strict filter.
             # Real rupees: whole shares at the close, Rs 18 per sale, 3-year windows starting every January 1998-2024 (includes 2000, 2006, 2008).
@@ -2087,7 +2088,7 @@ def run():
             #  R5 double costs: worst drop better, per year >= without (double costs) - 3;
             #  R6 exit 2 days late: worst drop still >= 3 pts better than without;
             #  R7 beats >= 90% of 100 random-exit placebos (same number of exits, random days; single day-1 account) on per year / |worst drop|.
-            DX = {**S_, "dexit": True}; W = {"1998-2026": ("1998-01-01", "2100-01-01"), "1998-2008": ("1998-01-01", "2008-12-31"), "2009-2026": ("2009-01-01", "2100-01-01"),
+            DX = {**S_, "dexit": "weekly" if WKX else True}; W = {"1998-2026": ("1998-01-01", "2100-01-01"), "1998-2008": ("1998-01-01", "2008-12-31"), "2009-2026": ("2009-01-01", "2100-01-01"),
                  "2000-2003 tech bust": ("2000-01-01", "2003-04-30"), "May-Sep 2006": ("2006-05-01", "2006-09-30"), "2008": ("2008-01-01", "2008-12-31"), "Feb-Mar 2020": ("2020-02-01", "2020-03-31")}
             def full(cfg):
                 DXC[0] = DXC[1] = 0; o, c = ev(cfg); ex = DXC[0] / 4 / ((D - START) / 248)
@@ -2097,10 +2098,10 @@ def run():
             R["without daily exit"], c0 = full(S_); R["with daily exit"], c1 = full(DX)
             for k_ in ("without daily exit", "with daily exit"): print("DX", k_, json.dumps(R[k_]["windows"]), "exits/yr", R[k_]["exits_per_year"], flush=True)
             R["with daily exit, liquid only (no gold)"] = full({**DX, "hide": "liquid fund"})[0]
-            R["daily exit 2 days late"] = full({**S_, "dexit": "lag2"})[0]; R["weekly exit (Mondays)"] = full({**S_, "dexit": "weekly"})[0]
+            R["daily exit 2 days late"] = full({**S_, "dexit": ("wday", 1) if WKX else "lag2"})[0]; R["weekly exit (Mondays)"] = full({**S_, "dexit": "weekly"})[0]
             CMUL[0] = 2.0; R["double costs, without"] = full(S_)[0]; R["double costs, with"] = full(DX)[0]; CMUL[0] = 1.0
             for m in (80, 120, 150):
-                R[f"filter {m}-day, without"] = full({"filt": ("both", m)})[0]; R[f"filter {m}-day, with"] = full({"filt": ("both", m), "dexit": True})[0]
+                R[f"filter {m}-day, without"] = full({"filt": ("both", m)})[0]; R[f"filter {m}-day, with"] = full({"filt": ("both", m), "dexit": "weekly" if WKX else True})[0]
             def d18(cfg):
                 one = [wst(sleeve(k, 1, cfg)[0], "1998-01-01", "2100-01-01") for k in (range(1, 19) if not DRY else (1, 6))]
                 return {"per_year_mean": round(float(np.mean([o["per_year"] for o in one])), 1), "per_year_min": min(o["per_year"] for o in one),
@@ -2123,7 +2124,7 @@ def run():
             v["daily_exit_is_real"] = all(v.values()); OUT["results"] = R; OUT["verdict"] = v; print("DX VERDICT", v, flush=True)
             OUT["rules"] = "Fixed before running: R1 whole period drop >= 5 pts smaller & per year within 2; R2 both halves drop no worse & per year within 3; R3 18 single days median drop >= 5 pts better & mean within 3; R4 better drop at 80/120/150-day filters; R5 better drop with double costs & per year within 3; R6 still >= 3 pts better when 2 days late; R7 beats >= 90% of 100 random-exit placebos."
             OUT["note"] = "Daily-exit robustness check on the main India basket (20 stocks, 4 parts, strict filter), NSE data 1998-2026 (Dec 6 2026). Research only, not financial advice."
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_dexitcheck.json" if not DRY else "/tmp/india_dexitcheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_dexitcheck_weekly.json" if WKX else "data/india_dexitcheck.json") if not DRY else "/tmp/india_dexitcheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "smallacct3":
             # Dec 6 2026: ideas to make SMALL accounts (Rs 50k-3L) work: the top-5 basket beat the Nifty ETF + filter by ~11 pts/yr at Rs 1-2 lakh
             # but one account could typically fall 60%+. Ideas (all strict filter, one reshuffle day a month):
@@ -2551,7 +2552,7 @@ def run():
                  "2000-2003 tech bust": ("2000-01-01", "2003-04-30"), "2008 calendar year": ("2008-01-01", "2008-12-31"), "Jan 2008 - Mar 2009 crash": ("2008-01-01", "2009-03-31"),
                  "May-Jun 2006 crash": ("2006-05-01", "2006-06-30")}
             ncurve = np.cumprod(1 + nr + dv)
-            CF = {"strict (gold or liquid)": {"filt": ("nifty+ew", 100)}, "strict, liquid only": {"filt": ("nifty+ew", 100), "hide": "liquid fund"},
+            CF = {"strict (gold or liquid)": {"filt": ("nifty+ew", 100), **({"dexit": "weekly"} if WKX else {})}, "strict, liquid only": {"filt": ("nifty+ew", 100), "hide": "liquid fund"},
                   "old Nifty-only filter": {}, "no crash filter": {"filt": ("none", 0)}}
             OUT["data"] = {"first_day": str(dates[0].date()), "test_start": str(dates[START].date()), "last_day": str(dates[-1].date()),
                            "stocks_per_year": {str(y): int(C.loc[str(y)].notna().any().sum()) for y in range(1995, dates[-1].year + 1) if str(y) in C.index.year.astype(str)},
@@ -2583,7 +2584,7 @@ def run():
             OUT["rules"] = "Fixed before running: holds up only if 1998-2008 per year beats the index, worst drop 1998-2008 >= -40%, strict's 1998-2008 worst drop smaller than the Nifty-only filter's, and 2008 loss less than half the index's."
             OUT["note"] = "India momentum basket on NSE's archive back to 1995 (Dec 6 2026). Realistic engine (4 parts, next-day fills, size-based slippage, circuits). Research only, not financial advice."
             print("DEEP VERDICT", v, flush=True)
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_deep.json" if not DRY else "/tmp/india_deep_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_deep_weekly.json" if WKX else "data/india_deep.json") if not DRY else "/tmp/india_deep_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE in ("guidestats", "deepguide"):
             # Dec 6 2026: plain-language numbers for the India bot guide (strict filter, realistic engine): monthly returns, losing streaks,
             # drawdowns and recovery times, holdings per month, vs Nifty 50 with ~1.3% dividends. Nothing is chosen here. Research only.
