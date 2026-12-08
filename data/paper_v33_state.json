@@ -303,39 +303,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-30T16:00:37.697Z",
-   "ny_time": "11:00",
-   "phase": "intraday",
-   "stock_signals": 5,
-   "skipped_earnings": [
-    "MDT"
-   ],
-   "sizes": {
-    "BF.B": "strength rank 53% -> 1x",
-    "EBAY": "strength rank 90% -> 1.5x",
-    "HRL": "strength rank 49% -> 1x",
-    "MDT": "earnings 8-K in the 5-day window",
-    "WST": "strength rank 94% -> 1.5x"
-   },
-   "park": "IEF",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9981.48,
-   "lite_equity": 9987.13,
-   "twin_equity": 9999.43,
-   "cool_equity": 9981.48,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-11-30T16:15:44.495Z",
    "ny_time": "11:15",
    "phase": "intraday",
@@ -5999,6 +5966,33 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-08T15:15:37.322Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10147.58,
+   "lite_equity": 10141.07,
+   "twin_equity": 10216.11,
+   "cool_equity": 10147.58,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6007,7 +6001,7 @@
   "f": {}
  },
  "vs": {
-  "cash": 203.96367467333585,
+  "cash": 202.95167403333585,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6041,7 +6035,7 @@
    }
   ],
   "park": {
-   "IEF": 87.424611
+   "IEF": 87.435727
   },
   "trades": [
    {
@@ -6155,7 +6149,7 @@
   ]
  },
  "lite": {
-  "cash": 203.94172189841083,
+  "cash": 202.82138365841084,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6189,7 +6183,7 @@
    }
   ],
   "park": {
-   "IEF": 76.923395
+   "IEF": 76.935701
   },
   "trades": [
    {
@@ -6303,7 +6297,7 @@
   ]
  },
  "twin": {
-  "cash": 205.45108683179706,
+  "cash": 204.32228187179706,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6334,7 +6328,7 @@
    }
   ],
   "park": {
-   "IEF": 77.465862
+   "IEF": 77.478261
   },
   "trades": [
    {
@@ -6452,7 +6446,7 @@
   ]
  },
  "cool": {
-  "cash": 203.96367467333585,
+  "cash": 202.95167403333585,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6486,7 +6480,7 @@
    }
   ],
   "park": {
-   "IEF": 87.424611
+   "IEF": 87.435727
   },
   "trades": [
    {
@@ -6599,5 +6593,5 @@
    }
   ]
  },
- "updated": "2026-12-08T15:00:43.389Z"
+ "updated": "2026-12-08T15:15:37.322Z"
 }

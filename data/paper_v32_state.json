@@ -252,22 +252,6 @@
  ],
  "checks": [
   {
-   "at": "2026-11-30T16:00:37.682Z",
-   "ny_time": "11:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "BF.B",
-    "EBAY",
-    "HRL",
-    "MDT",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10298.48,
-   "orders": []
-  },
-  {
    "at": "2026-11-30T16:15:44.484Z",
    "ny_time": "11:15",
    "phase": "intraday",
@@ -2753,10 +2737,20 @@
    "park": "IEF",
    "equity": 10534.96,
    "orders": []
+  },
+  {
+   "at": "2026-12-08T15:15:37.309Z",
+   "ny_time": "10:15",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10521.71,
+   "orders": []
   }
  ],
  "vs": {
-  "cash": 211.5968125346585,
+  "cash": 210.4343227746585,
   "positions": [
    {
     "symbol": "TSCO",
@@ -2787,7 +2781,7 @@
    }
   ],
   "park": {
-   "IEF": 79.782645
+   "IEF": 79.795414
   },
   "trades": [
    {
@@ -2968,7 +2962,7 @@
    }
   ]
  },
- "updated": "2026-12-08T15:00:43.374Z",
+ "updated": "2026-12-08T15:15:37.309Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
