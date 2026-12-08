@@ -55,7 +55,9 @@ const C = { bg: '#0b1220', card: '#111a2e', card2: '#0f1729', line: '#1f2a44', i
 const tone = (c) => (c == null ? C.muted : c >= 0 ? C.green : C.red);
 const PILL = (label) => /target/i.test(label) ? C.green : /bounce/i.test(label) ? C.blue : /time limit/i.test(label) ? C.amber : /parking/i.test(label) ? C.dim : /dip/i.test(label) ? C.violet : C.muted;
 const arrow = (v) => (v == null ? '' : v >= 0 ? '▲ ' : '▼ ');
-function sheet(W = 960) {
+function sheet(W = 960, T = null) {
+  // Dec 8 2026: optional theme T (bg, card, card2, line, brand, sub, band) so each India strategy has its own colors; no T = the usual look, unchanged
+  const K = { ...C, sub: C.muted, ...(T || {}) };
   const P = 32, RH = 46, out = []; let y = P;
   const text = (x, yy, s, { size = 20, weight = 400, fill = C.ink, anchor = 'start', mono = false, ls = 0 } = {}) =>
     out.push(`<text x="${x}" y="${yy}" font-family="${mono ? 'DejaVu Sans Mono' : 'DejaVu Sans'}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}${mono ? ' xml:space="preserve"' : ''}>${esc(s)}</text>`);
@@ -64,30 +66,30 @@ function sheet(W = 960) {
   return {
     brand(sub, right) {
       // logo: shield with a pulse line
-      out.push(`<g transform="translate(${P},${y})"><path d="M22 2 L40 9 V22 C40 33 32 40 22 44 C12 40 4 33 4 22 V9 Z" fill="${C.card}" stroke="${C.brand}" stroke-width="2.5"/><polyline points="10,25 17,25 20,17 24,31 27,22 34,22" fill="none" stroke="${C.brand}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>`);
-      text(P + 56, y + 22, 'SENTINEL', { size: 22, weight: 700, ls: 4 }); text(P + 56, y + 44, sub, { size: 16, fill: C.muted });
+      out.push(`<g transform="translate(${P},${y})"><path d="M22 2 L40 9 V22 C40 33 32 40 22 44 C12 40 4 33 4 22 V9 Z" fill="${K.card}" stroke="${K.brand}" stroke-width="2.5"/><polyline points="10,25 17,25 20,17 24,31 27,22 34,22" fill="none" stroke="${K.brand}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>`);
+      text(P + 56, y + 22, 'SENTINEL', { size: 22, weight: 700, ls: 4 }); text(P + 56, y + 44, sub, { size: 16, fill: K.sub });
       if (right) text(W - P, y + 30, right, { size: 16, fill: C.muted, anchor: 'end' });
       y += 66;
     },
     kpis(items) {
       const g = 14, w = (W - 2 * P - g * (items.length - 1)) / items.length;
-      items.forEach((k, i) => { const x = P + i * (w + g); rect(x, y, w, 108, C.card, 12, C.line); text(x + 18, y + 30, k.label.toUpperCase(), { size: 13, weight: 700, fill: C.muted, ls: 1 }); text(x + 18, y + 66, k.value, { size: items.length > 4 ? 23 : 26, weight: 700, fill: k.color || C.ink }); if (k.sub) text(x + 18, y + 92, k.sub, { size: 15, fill: k.subColor || C.muted }); });
+      items.forEach((k, i) => { const x = P + i * (w + g); rect(x, y, w, 108, K.card, 12, K.line); text(x + 18, y + 30, k.label.toUpperCase(), { size: 13, weight: 700, fill: C.muted, ls: 1 }); text(x + 18, y + 66, k.value, { size: items.length > 4 ? 23 : 26, weight: 700, fill: k.color || C.ink }); if (k.sub) text(x + 18, y + 92, k.sub, { size: 15, fill: k.subColor || C.muted }); });
       y += 108 + 26;
     },
     section(title, right) { text(P, y + 20, title.toUpperCase(), { size: 15, weight: 700, fill: C.muted, ls: 2 }); if (right) text(W - P, y + 20, right.v, { size: 17, weight: 700, fill: right.c || C.ink, anchor: 'end' }); y += 34; },
     table(cols, rows) {
       const w = W - 2 * P, sum = cols.reduce((a, c) => a + c.w, 0), xs = [], ws = []; let x = P + 16;
       cols.forEach((c, i) => { const cw = (c.w / sum) * (w - 32); ws.push(cw); xs.push(c.a === 'start' ? x + (i ? 10 : 0) : x + cw - (i < cols.length - 1 ? 10 : 0)); x += cw; });
-      rect(P, y, w, RH * (rows.length + 1), C.card, 12, C.line);
+      rect(P, y, w, RH * (rows.length + 1), K.card, 12, K.line);
       cols.forEach((c, i) => text(xs[i], y + 29, c.h.toUpperCase(), { size: 12, weight: 700, fill: C.dim, anchor: c.a || 'end', ls: 1 }));
       y += RH;
       rows.forEach((r, ri) => {
-        if (ri % 2 === 0 && ri < rows.length - 1) out.push(`<rect x="${P + 1}" y="${y}" width="${w - 2}" height="${RH}" fill="${C.card2}"/>`);
-        out.push(`<line x1="${P + 1}" x2="${P + w - 1}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="1"/>`);
+        if (ri % 2 === 0 && ri < rows.length - 1) out.push(`<rect x="${P + 1}" y="${y}" width="${w - 2}" height="${RH}" fill="${K.card2}"/>`);
+        out.push(`<line x1="${P + 1}" x2="${P + w - 1}" y1="${y}" y2="${y}" stroke="${K.line}" stroke-width="1"/>`);
         cols.forEach((c, i) => {
           const cell = r[i] || {};
           if (cell.pill) { const pw = tw(cell.v, 15) + 22, px = xs[i]; out.push(`<rect x="${px}" y="${y + 11}" width="${pw}" height="25" rx="12.5" fill="${cell.pill}" fill-opacity="0.16" stroke="${cell.pill}" stroke-opacity="0.45"/>`); text(px + 11, y + 29, cell.v, { size: 15, weight: 700, fill: cell.pill }); return; }
-          if (cell.bar) { const n = cell.bar.n ?? 0, of = cell.bar.of, sw = 14, gap = 4, x0 = xs[i] - of * (sw + gap) + gap; for (let k = 0; k < of; k++) out.push(`<rect x="${x0 + k * (sw + gap)}" y="${y + 16}" width="${sw}" height="14" rx="3" fill="${k < n ? (n >= of - 1 ? C.amber : C.brand) : C.line}"/>`); return; }
+          if (cell.bar) { const n = cell.bar.n ?? 0, of = cell.bar.of, sw = 14, gap = 4, x0 = xs[i] - of * (sw + gap) + gap; for (let k = 0; k < of; k++) out.push(`<rect x="${x0 + k * (sw + gap)}" y="${y + 16}" width="${sw}" height="14" rx="3" fill="${k < n ? (n >= of - 1 ? C.amber : K.brand) : K.line}"/>`); return; }
           text(xs[i], y + 30, cell.v ?? '', { size: i === 0 ? 20 : 19, weight: i === 0 || cell.b ? 700 : 400, fill: cell.c || C.ink, anchor: c.a || 'end', mono: i > 0 && !c.text });
         });
         y += RH;
@@ -97,7 +99,7 @@ function sheet(W = 960) {
     note(s, c = C.muted, size = 15) { text(P, y + 18, s, { size, fill: c }); y += 28; },
     banner(label, title, color) {   // colored status card: label (e.g. ACTION NEEDED) + wrapped title
       const tl = wrapText(title, 54), h = 52 + tl.length * 30;
-      rect(P, y, W - 2 * P, h, color, 12); out.push(`<rect x="${P}" y="${y}" width="${W - 2 * P}" height="${h}" rx="12" fill="${C.bg}" fill-opacity="0.82"/>`);
+      rect(P, y, W - 2 * P, h, color, 12); out.push(`<rect x="${P}" y="${y}" width="${W - 2 * P}" height="${h}" rx="12" fill="${K.bg}" fill-opacity="0.82"/>`);
       rect(P, y, 8, h, color, 4);
       text(P + 26, y + 30, label, { size: 13, weight: 700, fill: color, ls: 2 });
       tl.forEach((l, i) => text(P + 26, y + 62 + i * 30, l, { size: 23, weight: 700 }));
@@ -115,9 +117,9 @@ function sheet(W = 960) {
       y += 8;
     },
     svg(foot) {
-      y += 6; out.push(`<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="1"/>`);
+      y += 6; out.push(`<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="${K.line}" stroke-width="1"/>`);
       text(P, y + 28, foot || 'Sentinel · automated report', { size: 13, fill: C.dim }); text(W - P, y + 28, 'Not financial advice', { size: 13, fill: C.dim, anchor: 'end' });
-      const H = y + 46; return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${C.bg}"/>${out.join('')}</svg>`;
+      const H = y + 46; return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${K.bg}"/>${K.band ? `<rect width="${W}" height="12" fill="${K.band}"/>` : ''}${out.join('')}</svg>`;
     },
   };
 }
@@ -188,7 +190,7 @@ function wrapText(s, width) {
 const ALERT_LEVEL = (p) => (p >= 5 ? ['ACTION NEEDED', C.red] : p === 4 ? ['NEEDS ATTENTION', C.amber] : p === 3 ? ['UPDATE', C.blue] : ['FYI', C.dim]);
 /** any plain alert as a Sentinel card. A = { title, body, priority, when } */
 export function alertSvg(A) {
-  const S = sheet(), [label, color] = ALERT_LEVEL(A.priority ?? 3);
+  const S = sheet(960, A.theme), [label, color] = ALERT_LEVEL(A.priority ?? 3);
   S.brand(A.brand || 'Dip bot · Alert', A.when || '');
   S.banner(label, String(A.title || '').replace(/^Dip bot( v3\.2)?:\s*/i, ''), color);
   S.lines(A.body);
@@ -274,13 +276,13 @@ export function watchSvg(D) {
 /** India momentum paper bots, daily card. D = { date, bots: [{ name, value, todayPct, sincePct, vsNiftyPct, n }], niftySincePct, niftyTodayPct, start,
  *  movers: { title, rows: [{ s, pct }] } | null, next: [string] }   (virtual rupees, no broker) */
 export function indiaSvg(D) {
-  const S = sheet(), rs = (v) => (v == null ? 'n/a' : 'Rs ' + Math.round(v).toLocaleString('en-IN')), lead = D.bots[0] || {};
+  const S = sheet(960, D.theme), rs = (v) => (v == null ? 'n/a' : 'Rs ' + Math.round(v).toLocaleString('en-IN')), lead = D.bots[0] || {};
   S.brand('India momentum · paper bots', `${dateLabel(D.date)} · after the NSE close`);
-  S.kpis([{ label: 'Momentum', value: rs(lead.value), sub: `${pct(lead.todayPct)} today` }, { label: 'Since start', value: pct(lead.sincePct), color: tone(lead.sincePct), sub: `from Rs 10 lakh, ${dateLabel(D.start).replace(/^\w+, /, '')}` },
+  S.kpis([{ label: D.leadLabel || 'Momentum', value: rs(lead.value), sub: `${pct(lead.todayPct)} today` }, { label: 'Since start', value: pct(lead.sincePct), color: tone(lead.sincePct), sub: `from ${D.leadStart || 'Rs 10 lakh'}, ${dateLabel(D.start).replace(/^\w+, /, '')}` },
     { label: 'Vs Nifty 50', value: pct(lead.vsNiftyPct), color: tone(lead.vsNiftyPct), sub: `Nifty ${pct(D.niftySincePct)} since start` }, { label: 'Nifty today', value: pct(D.niftyTodayPct), color: tone(D.niftyTodayPct) }]);
-  S.section('Bots', { v: 'virtual Rs 10 lakh each, no broker', c: C.dim });
+  S.section('Bots', { v: D.botsNote || 'virtual Rs 10 lakh each, no broker', c: C.dim });
   S.table([{ h: 'Bot', w: 26, a: 'start' }, { h: 'Value', w: 20 }, { h: 'Today', w: 12 }, { h: 'Since start', w: 15 }, { h: 'Vs Nifty', w: 14 }, { h: 'Stocks', w: 10 }],
-    D.bots.map((b) => [{ v: b.name }, { v: rs(b.value) }, { v: pct(b.todayPct), c: tone(b.todayPct) }, { v: pct(b.sincePct), c: tone(b.sincePct) }, { v: pct(b.vsNiftyPct), c: tone(b.vsNiftyPct) }, { v: String(b.n), c: C.muted }]));
+    D.bots.map((b) => [{ v: b.name, c: b.color }, { v: rs(b.value) }, { v: pct(b.todayPct), c: tone(b.todayPct) }, { v: pct(b.sincePct), c: tone(b.sincePct) }, { v: pct(b.vsNiftyPct), c: tone(b.vsNiftyPct) }, { v: String(b.n), c: C.muted }]));
   if (D.movers?.rows?.length) {
     S.section(D.movers.title);
     S.table([{ h: 'Stock', w: 50, a: 'start' }, { h: 'Change', w: 50 }], D.movers.rows.map((r) => [{ v: r.s }, { v: pct(r.pct), c: tone(r.pct) }]));
