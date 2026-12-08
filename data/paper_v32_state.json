@@ -248,22 +248,22 @@
     "SELL GDDY (bounced above 5-day average)",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "today": "2026-12-08",
+   "equity": 10483.82,
+   "twin_equity": 10098.53,
+   "spy": 724.87,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "intraday_checks": 33,
+   "intraday_orders": [],
+   "orders": [],
+   "twin_orders": []
   }
  ],
  "checks": [
-  {
-   "at": "2026-12-01T15:50:49.058Z",
-   "ny_time": "10:50",
-   "phase": "intraday",
-   "stock_signals": [
-    "EBAY",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10245.78,
-   "orders": []
-  },
   {
    "at": "2026-12-01T15:55:41.567Z",
    "ny_time": "10:55",
@@ -2568,6 +2568,17 @@
    "park": "IEF",
    "equity": 10497.58,
    "orders": []
+  },
+  {
+   "at": "2026-12-08T20:45:35.580Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10483.82,
+   "twin_equity": 10098.53,
+   "orders": []
   }
  ],
  "vs": {
@@ -2783,7 +2794,7 @@
    }
   ]
  },
- "updated": "2026-12-08T20:30:43.503Z",
+ "updated": "2026-12-08T20:45:35.580Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
