@@ -1048,7 +1048,7 @@ dash.calc('vs_industry', {
       <tr data-bot="mix"><td>7</td><td>Dip + drift 6+4</td><td>6 dip slots + 4 earnings-drift slots</td><td>Replaced by v3.1</td><td class="st-r">—</td><td class="st-b">—</td></tr>
       <tr class="st-india"><td colspan="6"><b>India (for friends and family; not for Sai's own money: Indian funds are PFICs)</b></td></tr>
       <tr data-bot="inmom"><td>13</td><td>India momentum basket (₹10 lakh)</td><td>Top 20 steady risers, monthly, strict crash filter; Monday exit from Jan 2027</td><td><b class="sx-good">Keep</b> (India pick for ₹10 lakh+; 31%/yr in the 1998–2026 test, plan on low-to-mid 20s)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
-      <tr data-bot="intop5"><td>20</td><td>India top 5 + Monday exit (₹2 lakh)</td><td>5 strongest of the 200 most-traded, monthly; daily exit until Dec 2026, then sells all on a Monday when the strict filter is off</td><td><b>New</b> (India pick for ₹2–10 lakh; paper from Dec 2026, no alerts)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
+      <tr data-bot="intop5"><td>20</td><td>India top 5 + Monday exit (₹2 lakh)</td><td>5 strongest of the 200 most-traded, monthly; daily exit until Dec 2026, then sells all on a Monday when the strict filter is off</td><td><b>New</b> (India pick for ₹2–10 lakh; paper from Dec 2026; alerts on the India channel from Dec 8)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
       <tr data-bot="infund"><td>21</td><td>India momentum index fund + crash filter (₹1 lakh)</td><td>UTI Nifty200 Momentum 30 index fund while the strict filter is on, else gold or liquid; checked monthly</td><td><b>New</b> (idea for under ₹2 lakh, against the Nifty ETF + filter; paper from Dec 2026, no alerts)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
       <tr data-bot="crypto"><td>15</td><td>Crypto trend: BTC + ETH ($10,000)</td><td>Hold IBIT / ETHA only above the 50-day average</td><td><b>New</b> (paper from Nov 25)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
       <tr data-bot="frontrunner"><td>16</td><td>Frontrunner ($10,000)</td><td>Private</td><td><b>New</b> (paper from Nov 27)</td><td class="st-r">—</td><td class="st-b">—</td></tr>
@@ -1434,7 +1434,7 @@ dash.calc('vs_industry', {
   </section>
   <section class="sx-card" id="pb-inmom">
     <div class="sx-ch"><h3>13. India momentum basket (₹10 lakh virtual, from Nov 20 2026)</h3></div>
-    <div class="sx-badges"><span class="sx-badge">India only</span><span class="sx-badge">Virtual: no broker</span><span class="sx-badge">Reshuffles the 1st trading day of each month</span><span class="sx-badge">Monday exit from Jan 2027</span><span class="sx-badge">Alerts: India ntfy channel</span></div>
+    <div class="sx-badges"><span class="sx-badge">India only</span><span class="sx-badge">Virtual: no broker</span><span class="sx-badge">Reshuffles the 1st trading day of each month</span><span class="sx-badge">Monday exit from Jan 2027</span><span class="sx-badge">Alerts: India ntfy channel, titled "India 20 stocks (bot 13)"</span></div>
     <div class="sx-pb-cols">
       <div><h4>Rules</h4><ul>
         <li>The 500 most-traded NSE stocks (re-picked Jan and Jul), ranked by <b>(6-month + 12-month gain) ÷ volatility</b>.</li>
@@ -1452,7 +1452,7 @@ dash.calc('vs_industry', {
   </section>
   <section class="sx-card" id="pb-intop5">
     <div class="sx-ch"><h3>20. India top 5 of 200 + Monday exit (₹2 lakh virtual in whole shares, from Dec 2026)</h3></div>
-    <div class="sx-badges"><span class="sx-badge">India only</span><span class="sx-badge">Virtual: no broker</span><span class="sx-badge">Reshuffles the 1st trading day of each month</span><span class="sx-badge">Daily exit until Dec 2026, Monday exit from Jan 2027</span><span class="sx-badge">No alerts yet</span></div>
+    <div class="sx-badges"><span class="sx-badge">India only</span><span class="sx-badge">Virtual: no broker</span><span class="sx-badge">Reshuffles the 1st trading day of each month</span><span class="sx-badge">Daily exit until Dec 2026, Monday exit from Jan 2027</span><span class="sx-badge">Alerts: India ntfy channel, titled "India top 5 (bot 20)"</span></div>
     <div class="sx-pb-cols">
       <div><h4>Rules</h4><ul>
         <li>The <b>200</b> most-traded NSE stocks (re-picked Jan and Jul), ranked by <b>(6-month + 12-month gain) ÷ volatility</b>.</li>
@@ -1822,7 +1822,7 @@ dash.calc('vs_industry', {
 <li><b>No outside confirmation:</b> the same rules on US stocks (S&amp;P 500, 1998–2026, daily exit) made 9.0% a year vs 9.2% for SPY.</li>
 <li>The regression check fails by design: it compares against the old daily-exit numbers.</li></ul>
 <h4>After an exit</h4><ul class="sx-notes"><li>Gold (if trending up) or a liquid fund stays the pick. Holding a Nifty 50 ETF (25.0%, −58%) or an Alpha 50 ETF (26.2%, −66%) instead (tested with the daily exit), or buying back as soon as the filter turns on (29.2%; all of the gain before 2009), all failed the rules. The real Kotak Alpha 50 ETF made 9.8% a year from Dec 2021 vs 17.5% for the test's version.</li></ul></div></div>
-<p class="sx-cap">Rules fixed before the test: high trust needed all 9 core checks and 10 of 12 supporting ones. Paper bot 20 tracks it from December 2026 (₹2 lakh, whole shares, no alerts); the Monday exit replaces the daily exit at the January 2027 reshuffle. Plan on about 22% a year live, before tax. Research only, not financial advice.</p></div>
+<p class="sx-cap">Rules fixed before the test: high trust needed all 9 core checks and 10 of 12 supporting ones. Paper bot 20 tracks it from December 2026 (₹2 lakh, whole shares; phone alerts on the India channel from 8 December, titled "India top 5 (bot 20)"); the Monday exit replaces the daily exit at the January 2027 reshuffle. Plan on about 22% a year live, before tax. Research only, not financial advice.</p></div>
     <div class="sx-card ip-wrap" data-tax="bt"><div class="sx-ch"><h3>India: real numbers on survivorship-free NSE data (2009–2026)</h3></div>
     <p class="sx-cap">Every strategy tested on NSE's own daily archive of all stocks, including ones later delisted. Built 2026-12-07 from data/india_pit.json. Research only, not financial or tax advice.</p>
     <div class="ip-ctl"><div class="sx-seg ip-tax" role="group" aria-label="Tax"><button type="button" data-v="bt" aria-pressed="true">Before tax</button><button type="button" data-v="at" aria-pressed="false">After tax (est.)</button></div>

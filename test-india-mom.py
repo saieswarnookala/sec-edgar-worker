@@ -85,3 +85,22 @@ dx = [r for r in st["rebalances"] if r.get("daily_exit")]
 assert dx and all(pd.Timestamp(r["day"]).weekday() == 0 and r["exit_kind"] == "monday" for r in dx), [(r["day"], r.get("exit_kind")) for r in dx]
 os.remove(env["STATE"])
 print("ok   Monday-only exit: only on Mondays, only from EXIT_FROM; before that bot 13 has none and bot 20 keeps the daily exit")
+
+# Dec 8: every alert starts with the strategy name (bots 13, 20 and 14 share the India channel); bot 20's buys list exact whole shares
+AF = "/tmp/claude-0/india_alerts_test.json"
+for f in (AF, env["STATE"]):
+    if os.path.exists(f): os.remove(f)
+run(FAKE_END="2026-08-14", NO_NOTIFY="", ALERT_FILE=AF, BOT_NAME="India top 5 (bot 20)", **B20)
+q = json.load(open(AF)); assert q, "bot 20 queues an alert when it starts"
+for a in q: assert a["title"].startswith("India top 5 (bot 20): ") and a["body"].startswith("India top 5 (bot 20) · ") and a["bot"] == "India top 5 (bot 20)", a
+re_ = [a for a in q if "monthly reshuffle" in a["title"]]
+assert all(" shares at about Rs " in a["body"] and "no top-up or trim" in a["body"] for a in re_), [a["body"] for a in re_]
+run(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2026-08-15", NO_NOTIFY="", ALERT_FILE=AF, BOT_NAME="India top 5 (bot 20)", **B20)
+q = json.load(open(AF)); ex = [a for a in q if "MONDAY EXIT" in a["title"]]
+assert ex and all(a["title"].startswith("India top 5 (bot 20): MONDAY EXIT - sell all, go to ") and a["body"].startswith("India top 5 (bot 20) · MONDAY EXIT.") for a in ex), [a["title"] for a in q]
+for f in (AF, env["STATE"]): os.remove(f)
+run(FAKE_END="2026-08-14", NO_NOTIFY="", ALERT_FILE=AF)
+q = json.load(open(AF)); assert q and all(a["title"].startswith("India 20 stocks (bot 13): ") and a["body"].startswith("India 20 stocks (bot 13) · ") for a in q), q
+assert all("top up / trim" in a["body"] for a in q if "monthly reshuffle" in a["title"])
+for f in (AF, env["STATE"]): os.remove(f)
+print("ok   alerts start with the strategy name (bot 13 / bot 20); bot 20 lists exact whole shares and no top-ups; Monday exit title")

@@ -12,7 +12,7 @@ worst -37.5%; 2019-2026 unseen check 28.4%; expect less live):
     more than the Nifty-only filter, not the full gap. CRASH_FILTER=nifty = the old Nifty-only rule.
     Twins (no alerts): data/paper_india_mom_nifty_state.json (old Nifty-only rule), data/paper_india_mom200_state.json (200-day Nifty).
   * Costs 0.30% per buy and per sell. Prices from NSE's daily archive (bhavcopy, cached in R2), splits/bonuses fixed as in the backtest.
-Paper bot 20 (Dec 6 2026, silent twin, data/paper_india_top5_state.json) = the Rs 2-10 lakh pick from the guide: TOP_N=5 of UNIVERSE=200
+Paper bot 20 (Dec 6 2026; alerts on the India channel from Dec 8 2026; data/paper_india_top5_state.json) = the Rs 2-10 lakh pick from the guide: TOP_N=5 of UNIVERSE=200
 most-traded, KEEP_RANK=7.5 (kept while ranked in the top 8, the backtest's 1.5x buffer), strict filter, DAILY_EXIT=1 (between reshuffles,
 the first evening the filter is off, sell everything at that close and wait in gold/liquid until the next monthly reshuffle),
 START_EQ=200000 (Rs 3 lakh until Dec 7 2026, before it bought anything) with WHOLE_SHARES=1 (whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale). Dec 6 robustness
@@ -32,6 +32,7 @@ import india_pit as IP
 STATE = os.environ.get("STATE", "data/paper_india_mom_state.json")
 N, BUF, K, COST = int(os.environ.get("TOP_N", "20")), float(os.environ.get("KEEP_RANK", "30")), int(os.environ.get("UNIVERSE", "500")), 0.003
 START_EQ = float(os.environ.get("START_EQ", "1000000")); EW_K = 500   # the strict filter's equal-weight index always uses the 500 most-traded
+BOT_NAME = os.environ.get("BOT_NAME") or ("India 20 stocks (bot 13)" if N == 20 else f"India top {N}")   # Dec 8: starts every alert (several bots share the India channel)
 DAILY_EXIT = os.environ.get("DAILY_EXIT") == "1"; WEEKLY_EXIT = os.environ.get("WEEKLY_EXIT") == "1"; EXIT_FROM = os.environ.get("EXIT_FROM", ""); WHOLE = os.environ.get("WHOLE_SHARES") == "1"; SALE_FEE = 18.0 if WHOLE else 0.0
 FILTER_MA = int(os.environ.get("FILTER_MA", "100"))
 CRASH_FILTER = os.environ.get("CRASH_FILTER", "strict")   # "strict" = Nifty AND equal-weight top-500; "nifty" = Nifty only
@@ -98,11 +99,11 @@ def ext(dates):
         return n, g
     n = IP.yahoo("^NSEI", "2023-01-01").reindex(dates).ffill(); g = IP.yahoo("GOLDBEES.NS", "2023-01-01").reindex(dates).ffill()
     return n, g
-def notify(title, body):
+def notify(title, body, bot=None):
     if os.environ.get("NO_NOTIFY"): print("[no ntfy]", title, "\n" + body); return
     if os.environ.get("ALERT_FILE"):    # Dec 2: sent as an image card by scripts/india-card.mjs after the run
         f = os.environ["ALERT_FILE"]; a = json.load(open(f)) if os.path.exists(f) else []
-        json.dump(a + [{"title": title, "body": body}], open(f, "w")); print("[alert queued]", title); return
+        json.dump(a + [{"title": title, "body": body, "bot": bot or title.split(":")[0]}], open(f, "w")); print("[alert queued]", title); return
     topic = os.environ.get("NTFY_TOPIC_INDIA")
     if not topic: print("[no ntfy]", title, "\n" + body); return
     try: urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode(), headers={"Title": title.encode("ascii", "ignore").decode(), "Priority": "high", "Tags": "india,rocket"}), timeout=30); print("ntfy sent")
@@ -163,21 +164,25 @@ def daily_exit(st, M, t, day, gold_ok, kind="daily"):
     st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
 def alert(rec, st):
     if rec["inside"]:
-        lines = [f"Monthly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, equal amounts ({100 / N:g}% each).",
+        buy = (lambda x: f"\n  {x}: {rec['shares_bought'][x]} shares at about Rs {rec['price'][x]} in the paper account (about {rec['shares_per_1_lakh'][x]} per Rs 1 lakh)") if WHOLE and rec.get("shares_bought") \
+            else (lambda x: f"\n  {x}: ~{rec['shares_per_1_lakh'][x]} shares per Rs 1 lakh (Rs {rec['price'][x]})")
+        lines = [f"{BOT_NAME} · Monthly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, about {100 / N:g}% each.",
                  "SELL: " + (", ".join(rec["sells"]) or "none"),
-                 "BUY:" + ("".join(f"\n  {x}: ~{rec['shares_per_1_lakh'][x]} shares per Rs 1 lakh (Rs {rec['price'][x]})" for x in rec["buys"]) or " none"),
+                 "BUY:" + ("".join(buy(x) for x in rec["buys"]) or " none"),
                  "KEEP: " + (", ".join(x for x in rec["hold"] if x not in rec["buys"]) or "none"),
-                 f"Then top up / trim so each is ~{100 / N:g}% of the momentum money."]
+                 "Keep held stocks as they are (no top-up or trim); whole shares only, leftover cash stays in the liquid fund." if WHOLE else f"Then top up / trim so each is ~{100 / N:g}% of the momentum money."]
     else:
         lo = [x for x, k in (("Nifty 50", "nifty_ok"), ("the equal-weight top-500 average", "ew_ok")) if rec.get(k) is False] or ["Nifty 50"]
         back = "both are back above" if CRASH_FILTER == "strict" else "Nifty is back above"
-        lines = [("MONDAY EXIT. " if rec.get("weekly_exit") else "DAILY EXIT. " if rec.get("daily_exit") else "") + f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
+        lines = [f"{BOT_NAME} · " + ("MONDAY EXIT. " if rec.get("weekly_exit") else "DAILY EXIT. " if rec.get("daily_exit") else "") + f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
                  f"Park the money in {'GOLDBEES (gold is trending up)' if rec['hide'] == 'GOLDBEES' else 'a liquid fund'} until {back} their {FILTER_MA}-day averages."]
     if rec.get("daily_exit"): lines.append(("Rule: every Monday between reshuffles the bot checks the filter; " if rec.get("weekly_exit") else "") + "stay out until the next monthly reshuffle (first NSE trading day of next month), even if the filter turns back on before then.")
     h = st.get("history") or []; base = h[0] if h else None
     if base: lines.append(f"Paper account: Rs {rec['equity']:,.0f} (start Rs {START_EQ:,.0f} on {st['start']}); Nifty {h[-1]['nifty'] / base['nifty'] * 100 - 100:+.1f}% since start.")
     lines.append("Place orders next trading day around 3 pm. Paper bot only, not advice.")
-    notify(f"India momentum: {'reshuffle' if rec['inside'] else 'CRASH FILTER - go to ' + rec['hide']}", "\n".join(lines))
+    park = "GOLDBEES" if rec.get("hide") == "GOLDBEES" else "a liquid fund"
+    what = "monthly reshuffle" if rec["inside"] else ("MONDAY EXIT" if rec.get("weekly_exit") else "DAILY EXIT" if rec.get("daily_exit") else "CRASH FILTER") + f" - sell all, go to {park}"
+    notify(f"{BOT_NAME}: {what}", "\n".join(lines), BOT_NAME)
 def run():
     C, PC, O, V = load_recent(); M = market(C, PC, O, V); dates = M["C"].index
     n, g = ext(dates)
