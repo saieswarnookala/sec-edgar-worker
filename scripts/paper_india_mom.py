@@ -15,7 +15,7 @@ worst -37.5%; 2019-2026 unseen check 28.4%; expect less live):
 Paper bot 20 (Dec 6 2026, silent twin, data/paper_india_top5_state.json) = the Rs 2-10 lakh pick from the guide: TOP_N=5 of UNIVERSE=200
 most-traded, KEEP_RANK=7.5 (kept while ranked in the top 8, the backtest's 1.5x buffer), strict filter, DAILY_EXIT=1 (between reshuffles,
 the first evening the filter is off, sell everything at that close and wait in gold/liquid until the next monthly reshuffle),
-START_EQ=300000 with WHOLE_SHARES=1 (whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale). Dec 6 robustness
+START_EQ=200000 (Rs 3 lakh until Dec 7 2026, before it bought anything) with WHOLE_SHARES=1 (whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale). Dec 6 robustness
 battery (scripts/india_pit.py s2check): 27.0%/yr 1998-2026, worst -47.8%, 18 of 21 checks passed (trust: medium). Defaults = bot 13.
 Runs every weekday evening IST; catches up any missed days. Paper fills at the rebalance day's close (friends would place orders next day).
 State: data/paper_india_mom_state.json. DRY=1: fake data (tests)."""

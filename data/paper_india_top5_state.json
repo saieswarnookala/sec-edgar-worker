@@ -1,13 +1,13 @@
 {
  "start": "2026-12-04",
- "start_eq": 300000.0,
+ "start_eq": 200000.0,
  "filter_ma": 100,
- "cash": 300000.0,
+ "cash": 200000.0,
  "holdings": {},
  "history": [
   {
    "day": "2026-12-04",
-   "equity": 300000.0,
+   "equity": 200000.0,
    "nifty": 25698.900390625
   }
  ],
@@ -227,8 +227,8 @@
    "hold": [],
    "turnover_pct": 0.0,
    "cost": 0.0,
-   "equity": 300000.0,
-   "cash_left": 300000.0,
+   "equity": 200000.0,
+   "cash_left": 200000.0,
    "shares_bought": {},
    "shares_per_1_lakh": {},
    "price": {},
