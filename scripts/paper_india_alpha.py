@@ -48,12 +48,12 @@ def rebalance(st, M, mret, t, day, nifty_ok, gold_ok):
     st["rebalances"] = (st.get("rebalances") or [])[-24:] + [rec]; return rec
 def alert(rec, st):
     if FILTER: return                                              # the twin never alerts
-    lines = [f"Quarterly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, equal amounts (2% each).",
+    lines = [f"India Alpha 50 (bot 14) · Quarterly reshuffle ({rec['day']}): hold {len(rec['hold'])} stocks, equal amounts (2% each).",
              f"SELL ({len(rec['sells'])}): " + (", ".join(rec["sells"]) or "none"),
              f"BUY ({len(rec['buys'])}): " + (", ".join(f"{x} ~{rec['shares_per_5_lakh'][x]}/5L" for x in rec["buys"]) or "none"),
              f"KEEP: {len(rec['hold']) - len(rec['buys'])} stocks", "Then top up / trim so each is ~2%. Full list + share calculator on the Sentinel dashboard.",
              "Place orders next trading day. Paper bot only, not advice."]
-    PM.notify("India Alpha 50: quarterly reshuffle", "\n".join(lines))
+    PM.notify("India Alpha 50 (bot 14): quarterly reshuffle", "\n".join(lines), "India Alpha 50 (bot 14)")
 def run():
     C, PC, O, V = PM.load_recent(); M = PM.market(C, PC, O, V); dates = M["C"].index
     n, g = PM.ext(dates); mret = n.pct_change().fillna(0).values
