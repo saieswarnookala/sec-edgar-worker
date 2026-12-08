@@ -1,0 +1,221 @@
+{
+ "note": "Turn-of-month parking for the dip bot's IDLE money (Dec 8 2026; Sai asked). Research only, not financial advice.",
+ "built": "2026-12-08",
+ "from": "2003-01-06",
+ "results": {
+  "P0 today's rule": {
+   "whole": {
+    "per_year": 9.18,
+    "worst_drop": -17.2
+   },
+   "2003-2014": {
+    "per_year": 9.31,
+    "worst_drop": -11.7
+   },
+   "2015-2026": {
+    "per_year": 9.07,
+    "worst_drop": -17.2
+   },
+   "2016-2026": {
+    "per_year": 11.07,
+    "worst_drop": -17.2
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 8.78,
+    "worst_drop": -10.2
+   },
+   "switches_per_year": 11.6,
+   "share_in_spy_pct": 75.3
+  },
+  "P1 turn-of-month + trend": {
+   "whole": {
+    "per_year": 4.17,
+    "worst_drop": -20.7
+   },
+   "2003-2014": {
+    "per_year": 6.52,
+    "worst_drop": -14.9
+   },
+   "2015-2026": {
+    "per_year": 1.87,
+    "worst_drop": -20.7
+   },
+   "2016-2026": {
+    "per_year": 3.22,
+    "worst_drop": -20.7
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 3.45,
+    "worst_drop": -13.3
+   },
+   "switches_per_year": 30.5,
+   "share_in_spy_pct": 25.1
+  },
+  "P2 turn-of-month only": {
+   "whole": {
+    "per_year": 8.05,
+    "worst_drop": -19.6
+   },
+   "2003-2014": {
+    "per_year": 10.6,
+    "worst_drop": -19.6
+   },
+   "2015-2026": {
+    "per_year": 5.55,
+    "worst_drop": -19.3
+   },
+   "2016-2026": {
+    "per_year": 6.28,
+    "worst_drop": -19.3
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 3.5,
+    "worst_drop": -19.3
+   },
+   "switches_per_year": 32.4,
+   "share_in_spy_pct": 33.4
+  },
+  "P1 window -4..+3": {
+   "whole": {
+    "per_year": 3.87,
+    "worst_drop": -22.4
+   },
+   "2003-2014": {
+    "per_year": 6.48,
+    "worst_drop": -14.3
+   },
+   "2015-2026": {
+    "per_year": 1.32,
+    "worst_drop": -20.1
+   },
+   "2016-2026": {
+    "per_year": 2.88,
+    "worst_drop": -16.5
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 3.82,
+    "worst_drop": -14.5
+   },
+   "switches_per_year": 30.0,
+   "share_in_spy_pct": 28.7
+  },
+  "P1 window -2..+2": {
+   "whole": {
+    "per_year": 3.58,
+    "worst_drop": -13.3
+   },
+   "2003-2014": {
+    "per_year": 6.18,
+    "worst_drop": -12.0
+   },
+   "2015-2026": {
+    "per_year": 1.04,
+    "worst_drop": -13.3
+   },
+   "2016-2026": {
+    "per_year": 1.69,
+    "worst_drop": -13.3
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": -1.7,
+    "worst_drop": -13.3
+   },
+   "switches_per_year": 30.1,
+   "share_in_spy_pct": 17.8
+  },
+  "P2 window -4..+3": {
+   "whole": {
+    "per_year": 7.53,
+    "worst_drop": -26.2
+   },
+   "2003-2014": {
+    "per_year": 9.63,
+    "worst_drop": -26.2
+   },
+   "2015-2026": {
+    "per_year": 5.46,
+    "worst_drop": -19.8
+   },
+   "2016-2026": {
+    "per_year": 6.64,
+    "worst_drop": -19.8
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 6.72,
+    "worst_drop": -19.8
+   },
+   "switches_per_year": 31.8,
+   "share_in_spy_pct": 38.2
+  },
+  "P2 window -2..+2": {
+   "whole": {
+    "per_year": 4.7,
+    "worst_drop": -19.0
+   },
+   "2003-2014": {
+    "per_year": 6.5,
+    "worst_drop": -19.0
+   },
+   "2015-2026": {
+    "per_year": 2.93,
+    "worst_drop": -14.9
+   },
+   "2016-2026": {
+    "per_year": 3.55,
+    "worst_drop": -14.9
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 0.18,
+    "worst_drop": -14.9
+   },
+   "switches_per_year": 33.7,
+   "share_in_spy_pct": 23.9
+  },
+  "SPY always (reference)": {
+   "whole": {
+    "per_year": 10.95,
+    "worst_drop": -55.2
+   },
+   "2003-2014": {
+    "per_year": 8.98,
+    "worst_drop": -55.2
+   },
+   "2015-2026": {
+    "per_year": 12.96,
+    "worst_drop": -33.7
+   },
+   "2016-2026": {
+    "per_year": 14.25,
+    "worst_drop": -33.7
+   },
+   "T+1 era (Jun 2024+)": {
+    "per_year": 14.78,
+    "worst_drop": -18.8
+   },
+   "switches_per_year": 0.0,
+   "share_in_spy_pct": 100.0
+  }
+ },
+ "checks": {
+  "P1 turn-of-month + trend": {
+   "Q1_whole_period": false,
+   "Q2_halves": false,
+   "Q3_2016_2026": false,
+   "Q4_neighbour_windows": false,
+   "adopt": false
+  },
+  "P2 turn-of-month only": {
+   "Q1_whole_period": false,
+   "Q2_halves": false,
+   "Q3_2016_2026": false,
+   "Q4_neighbour_windows": false,
+   "adopt": false
+  }
+ },
+ "verdict": {
+  "P1 turn-of-month + trend": "keep today's rule",
+  "P2 turn-of-month only": "keep today's rule"
+ },
+ "rules": "Q1 +0.5 pt/yr without a fall 2 pts deeper (or a fall 4 pts smaller within 0.5); Q2 each half within 0.5; Q3 2016-2026 at least equal; Q4 neighbour windows pass Q1. Fixed before running.",
+ "caveat": "Idle money only; Clear Leader ETF approximated by SPY; earlier test (data/month_end.json, Nov 15) found the month-change edge weak since 2016 and gone since mid-2024."
+}
