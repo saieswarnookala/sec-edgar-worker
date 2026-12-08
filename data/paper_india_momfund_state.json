@@ -1,0 +1,54 @@
+{
+ "start": "2026-12-07",
+ "start_eq": 100000.0,
+ "filter_ma": 100,
+ "fund": "UTI Nifty200 Momentum 30 Index Fund",
+ "scheme": "148703",
+ "history": [
+  {
+   "day": "2026-12-07",
+   "equity": 99750.0,
+   "nifty": 25921.19921875,
+   "fund_nav": 21.2749
+  }
+ ],
+ "last_day": "2026-12-07",
+ "asset": "LIQUID",
+ "units": 84186.05983954325,
+ "inside": false,
+ "hide": "LIQUID",
+ "checks": [
+  {
+   "day": "2026-12-07",
+   "inside": false,
+   "hide": "Liquid fund",
+   "asset": "Liquid fund",
+   "switched": true,
+   "sells": [],
+   "buys": [
+    "Liquid fund"
+   ],
+   "hold": [
+    "Liquid fund"
+   ],
+   "turnover_pct": 100.0,
+   "cost": 250.0,
+   "equity": 99750.0,
+   "nav": 21.2749,
+   "nifty_ok": true,
+   "ew_ok": false,
+   "gold_ok": false
+  }
+ ],
+ "holdings": {
+  "Liquid fund": 99750.0
+ },
+ "cash": 0.0,
+ "filter_now": {
+  "day": "2026-12-07",
+  "nifty_ok": true,
+  "ew_ok": false,
+  "gold_ok": false
+ },
+ "updated": "2026-12-08 02:50:28.469155+00:00"
+}
