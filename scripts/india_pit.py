@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1384,7 +1384,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1849,6 +1849,111 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
+        if MODE == "taxtiming":
+            # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
+            # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
+            #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
+            #    short-term losses offset both, long-term losses only long-term, carried forward; gold/liquid gains 31.2% (30% slab) when sold;
+            #  * TODAY's tax rules over the whole history; account size and the Rs 1.25 lakh in today's rupees, scaled back by the Nifty level;
+            #  * at the end everything is sold and the tax paid, so tax put off is not counted as a free gain;
+            #  * 20-stock basket: trimmed/topped back to equal weight each month (as paper bot 13); top 5: not (as bot 20, whole shares);
+            #  * the tax bill is paid from the account in April (cash can dip below zero until the next sale).
+            # FALSE ALARM = a mid-month exit after which the stocks it sold, held to the next monthly check, would have beaten the gold/liquid it went into.
+            STR, LTR, PKR, EX = 0.208, 0.13, 0.312, 125000.0
+            D4 = (1, 6, 11, 16) if not DRY else (1, 6)
+            def tsim(k, cfg, capR, tax=True, reset=False):
+                c_ = {**BASE, **cfg}; P = plan(k, 1, 1); sc = SCV[c_["score"]]; Mk = MEM[c_["uni"]]; N = c_["N"]; hr = HID[c_["hide"]]
+                ok = Mk & ~glitch & np.isfinite(sc); a_i, b_i = START, D; cap = capR * NLEV[a_i] / NLEV[-1]
+                lots = {}; S = {"cash": float(cap), "park": float(cap), "st": 0.0, "lt": 0.0, "pk": 0.0, "cs": 0.0, "cl": 0.0, "tax": 0.0}
+                inside = False; curve = np.empty(b_i - a_i); evs = []; oev = None; nex = 0
+                def val(j): return sum(l[0] for l in lots[j])
+                def realise(j, t, frac=1.0):
+                    cs = tiered(tvr[t, j]); got = 0.0
+                    for l in lots[j]:
+                        v, c = l[0] * frac, l[1] * frac; pr = v * (1 - cs); S["lt" if t - l[2] >= 248 else "st"] += pr - c; l[0] -= v; l[1] -= c; got += pr
+                    if frac >= 1 - 1e-12: lots.pop(j)
+                    S["cash"] += got; return got
+                def buy(j, t, v):
+                    cs = tiered(tvr[t, j]); S["cash"] -= v * (1 + cs); lots.setdefault(j, []).append([v, v * (1 + cs), t])
+                def settle(t):
+                    if not tax: S["st"] = S["lt"] = S["pk"] = 0.0; return
+                    s, l = S["st"] + S["cs"], S["lt"] + S["cl"]
+                    if s < 0 and l > 0: m = min(-s, l); s += m; l -= m
+                    S["cs"], S["cl"] = min(s, 0.0), min(l, 0.0)
+                    tx = STR * max(s, 0.0) + LTR * max(0.0, l - EX * NLEV[t] / NLEV[-1]) + PKR * max(S["pk"], 0.0)
+                    S["cash"] -= tx; S["tax"] += tx; S["st"] = S["lt"] = S["pk"] = 0.0
+                for t in range(a_i, b_i):
+                    if t > a_i and dates[t].month == 4 and dates[t - 1].month == 3: settle(t)
+                    S["cash"] *= 1 + (liq[t] if inside else hr[t])
+                    for j, L in lots.items():
+                        for l in L: l[0] *= 1 + Rt[t, j]
+                    if oev is not None:
+                        oev["park"] *= 1 + hr[t]; oev["hyp"] = {j: v * (1 + Rt[t, j]) for j, v in oev["hyp"].items()}
+                    for j in [j for j in lots if not traded[t, j]]:
+                        g = realise(j, t)
+                        if not inside: S["park"] += g
+                    dx = c_["dexit"]
+                    if dx and inside and lots and t not in P and (dx is True or (dx == "weekly" and dates[t].weekday() == 0)) and not fstate(c_["filt"], t):
+                        sold = {j: val(j) for j in lots if not lockdn[t, j]}
+                        for j in sold: realise(j, t)
+                        inside = False; S["park"] = S["cash"]; nex += 1; oev = {"t": t, "sold": sum(sold.values()), "hyp": dict(sold), "park": sum(sold.values())}
+                    elif not inside and lots and t not in P:
+                        for j in [j for j in lots if not lockdn[t, j]]: S["park"] += realise(j, t)
+                    if t in P:
+                        if oev is not None:
+                            hv = sum(oev["hyp"].values()); evs.append({"day": str(dates[oev["t"]].date()), "stay_minus_exit_pct": round(100 * (hv - oev["park"]) / oev["sold"], 2)}); oev = None
+                        s_ = P[t]; was = inside; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_); new = []
+                        if inside:
+                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            kept = [j for j in lots if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
+                            new = kept + fresh[: N - len(kept)]
+                        for j in [j for j in lots if j not in new and not lockdn[t, j]]:
+                            g = realise(j, t)
+                            if not was: S["park"] += g
+                        if inside and not was: S["pk"] += S["cash"] - S["park"]
+                        if not inside and was: S["park"] = S["cash"]
+                        if inside:
+                            tv_ = (S["cash"] + sum(val(j) for j in lots)) / N
+                            if reset:
+                                for j in [j for j in lots if val(j) > tv_ * 1.0001]: realise(j, t, (val(j) - tv_) / val(j))
+                                for j in [j for j in lots if val(j) < tv_ * 0.9999]:
+                                    add = min(tv_ - val(j), S["cash"] / (1 + tiered(tvr[t, j])))
+                                    if add > 0: buy(j, t, add)
+                            for j in new:
+                                if j in lots: continue
+                                v = min(tv_, S["cash"] / (1 + tiered(tvr[t, j])))
+                                if v > 0: buy(j, t, v)
+                    curve[t - a_i] = S["cash"] + sum(val(j) for j in lots)
+                t = b_i - 1
+                for j in list(lots): g = realise(j, t)
+                if not inside: S["pk"] += S["cash"] - S["park"]
+                settle(t); curve[-1] = S["cash"]; yrs = (b_i - a_i) / 248
+                return {"per_year": 100 * ((S["cash"] / cap) ** (1 / yrs) - 1), "worst": 100 * float((curve / np.maximum.accumulate(curve) - 1).min()),
+                        "tax_share_pct": 100 * S["tax"] / max(S["cash"] + S["tax"], 1e-9), "exits": nex / yrs, "events": evs}
+            VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
+                   "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
+                   "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
+            RES = {}
+            for nm, (cfg, capR, rs) in VAR.items():
+                pre = [tsim(k, cfg, capR, tax=False, reset=rs) for k in D4]; aft = [tsim(k, cfg, capR, tax=True, reset=rs) for k in D4]
+                ev_ = [e for x in aft for e in x["events"]]; fa = [e for e in ev_ if e["stay_minus_exit_pct"] > 0]; gd = [e for e in ev_ if e["stay_minus_exit_pct"] <= 0]
+                RES[nm] = {"before_tax_per_year": round(float(np.mean([x["per_year"] for x in pre])), 1), "after_tax_per_year": round(float(np.mean([x["per_year"] for x in aft])), 1),
+                           "before_tax_worst": round(float(np.median([x["worst"] for x in pre])), 1), "after_tax_worst": round(float(np.median([x["worst"] for x in aft])), 1),
+                           "tax_share_of_final_pct": round(float(np.mean([x["tax_share_pct"] for x in aft])), 1), "mid_month_exits_per_year": round(float(np.mean([x["exits"] for x in aft])), 2),
+                           "exits_total_4_accounts": len(ev_), "false_alarms": len(fa), "false_alarm_pct": round(100 * len(fa) / len(ev_), 1) if ev_ else None,
+                           "false_alarm_median_cost_pct": round(float(np.median([e["stay_minus_exit_pct"] for e in fa])), 1) if fa else None,
+                           "good_exit_median_saving_pct": round(float(-np.median([e["stay_minus_exit_pct"] for e in gd])), 1) if gd else None,
+                           "biggest_saves": sorted(gd, key=lambda e: e["stay_minus_exit_pct"])[:5], "worst_false_alarms": sorted(fa, key=lambda e: -e["stay_minus_exit_pct"])[:5],
+                           "day1_account_exits": aft[0]["events"]}
+                RES[nm]["tax_cost_pts_per_year"] = round(RES[nm]["before_tax_per_year"] - RES[nm]["after_tax_per_year"], 1)
+                print("TAX", nm, json.dumps({k: v for k, v in RES[nm].items() if k not in ("biggest_saves", "worst_false_alarms", "day1_account_exits")}), flush=True)
+            OUT["results"] = RES
+            OUT["rules"] = ("Lot-level Indian tax, today's rules over 1998-2026: tax year Apr-Mar; under 12 months 20.8%, over 12 months 13% above Rs 1.25 lakh/yr; "
+                            "losses set off and carried; gold/liquid gains 31.2% when sold; everything sold at the end and the tax paid. Account and exemption in today's rupees, scaled back "
+                            "by the Nifty level. 4 single accounts (start days 1/6/11/16), fractional shares, 0.3-0.8% per trade by liquidity. "
+                            "False alarm = a mid-month exit after which the stocks sold, held to the next monthly check, would have beaten the gold/liquid they went into.")
+            OUT["note"] = "Tax effect and false alarms of the Monday-only exit (Dec 7 2026, corrected NSE data). Research only, not tax or financial advice."
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_taxtiming.json" if not DRY else "/tmp/india_taxtiming_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "s2check":
             # Dec 6 2026: full robustness battery for STRATEGY 2 (Rs 2-10 lakh accounts): top 5 of the 200 most-traded stocks by (6m+12m)/vol,
             # keep while in the top 7, strict filter (Nifty 50 AND the average stock above their 100-day averages), daily exit, gold/liquid when out.
