@@ -1,0 +1,430 @@
+{
+ "note": "More real-world checks on the India Rs 2-10 lakh pick (Dec 7 2026): data errors vs Yahoo, order timing, walk-forward picking, odds. Research only, not financial advice.",
+ "built": "2026-12-08",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.6,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.3,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "etf_filter": {
+   "per_year": 13.8,
+   "worst_drop": -30.5
+  },
+  "base": {
+   "per_year": 30.6,
+   "worst_typical": -44.8,
+   "worst_worst": -45.9
+  },
+  "main_20_stock_as_tested": {
+   "per_year": 29.4,
+   "worst_typical": -45.6,
+   "worst_worst": -67.2
+  },
+  "t1_yahoo_corrected": {
+   "per_year": 30.6,
+   "worst_typical": -44.8,
+   "worst_worst": -45.9
+  },
+  "t1_yahoo_corrected_20_stock": {
+   "per_year": 29.4,
+   "worst_typical": -45.6,
+   "worst_worst": -67.2
+  },
+  "t1_worst_case": {
+   "per_year": 30.4,
+   "worst_typical": -45.3,
+   "worst_worst": -45.9
+  },
+  "t1_worst_case_20_stock": {
+   "per_year": 29.0,
+   "worst_typical": -45.8,
+   "worst_worst": -67.3
+  },
+  "t1_flagged_days": {
+   "n": 185,
+   "by_class": {
+    "no usable Yahoo data": 89,
+    "matches": 79,
+    "real rise missed": 12,
+    "real fall missed": 5
+   },
+   "stocks": 147,
+   "stocks_on_yahoo": 87,
+   "masked_days": 134
+  },
+  "t1_biggest_misses": [
+   {
+    "day": "2007-10-05",
+    "stock": "JAICORPLTD",
+    "masked_as_corporate_action": true,
+    "used": 0.0,
+    "raw_nse": -0.9475,
+    "gap": -0.9475,
+    "yahoo": 9.5002,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2006-09-22",
+    "stock": "VOLTAS",
+    "masked_as_corporate_action": true,
+    "used": -0.0685,
+    "raw_nse": -0.8968,
+    "gap": -0.8892,
+    "yahoo": 9.3195,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2005-09-09",
+    "stock": "RAJESHEXPO",
+    "masked_as_corporate_action": true,
+    "used": -0.0104,
+    "raw_nse": -0.7946,
+    "gap": -0.7924,
+    "yahoo": 5.163,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2006-12-28",
+    "stock": "HTMEDIA",
+    "masked_as_corporate_action": true,
+    "used": -0.0468,
+    "raw_nse": -0.7984,
+    "gap": -0.7885,
+    "yahoo": 4.0401,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2006-01-06",
+    "stock": "RADICO",
+    "masked_as_corporate_action": true,
+    "used": 0.0154,
+    "raw_nse": -0.7941,
+    "gap": -0.7973,
+    "yahoo": -0.7941,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2007-08-21",
+    "stock": "EKC",
+    "masked_as_corporate_action": true,
+    "used": -0.0291,
+    "raw_nse": -0.8014,
+    "gap": -0.7955,
+    "yahoo": -0.8014,
+    "class": "no usable Yahoo data"
+   },
+   {
+    "day": "2006-03-13",
+    "stock": "DSKULKARNI",
+    "masked_as_corporate_action": true,
+    "used": -0.0274,
+    "raw_nse": -0.2768,
+    "gap": -0.2564,
+    "yahoo": 0.27,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2020-06-30",
+    "stock": "OMAXE",
+    "masked_as_corporate_action": true,
+    "used": 0.0,
+    "raw_nse": -0.1998,
+    "gap": -0.1998,
+    "yahoo": -0.1998,
+    "class": "real fall missed"
+   },
+   {
+    "day": "2016-11-09",
+    "stock": "DELTACORP",
+    "masked_as_corporate_action": true,
+    "used": 0.0,
+    "raw_nse": -0.1998,
+    "gap": -0.1998,
+    "yahoo": -0.1998,
+    "class": "real fall missed"
+   },
+   {
+    "day": "2014-03-25",
+    "stock": "RAJTV",
+    "masked_as_corporate_action": true,
+    "used": -0.0475,
+    "raw_nse": -0.7361,
+    "gap": -0.723,
+    "yahoo": 0.0556,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2023-01-06",
+    "stock": "RAMASTEEL",
+    "masked_as_corporate_action": true,
+    "used": 0.0,
+    "raw_nse": -0.7802,
+    "gap": -0.7802,
+    "yahoo": 0.0991,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2022-12-08",
+    "stock": "BLS",
+    "masked_as_corporate_action": true,
+    "used": -0.0378,
+    "raw_nse": -0.4718,
+    "gap": -0.451,
+    "yahoo": 0.0564,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2004-01-19",
+    "stock": "KABRAEXTRU",
+    "masked_as_corporate_action": true,
+    "used": -0.0108,
+    "raw_nse": -0.5497,
+    "gap": -0.5448,
+    "yahoo": -0.0994,
+    "class": "real fall missed"
+   },
+   {
+    "day": "2003-09-29",
+    "stock": "HIKAL",
+    "masked_as_corporate_action": true,
+    "used": -0.0496,
+    "raw_nse": -0.3088,
+    "gap": -0.2728,
+    "yahoo": 0.0368,
+    "class": "real rise missed"
+   },
+   {
+    "day": "1999-10-20",
+    "stock": "CIPLA",
+    "masked_as_corporate_action": true,
+    "used": 0.0,
+    "raw_nse": -0.64,
+    "gap": -0.64,
+    "yahoo": 0.08,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2024-06-10",
+    "stock": "MOTILALOFS",
+    "masked_as_corporate_action": true,
+    "used": 0.0016,
+    "raw_nse": -0.7296,
+    "gap": -0.7301,
+    "yahoo": 0.0815,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2003-08-14",
+    "stock": "IOC",
+    "masked_as_corporate_action": true,
+    "used": 0.0364,
+    "raw_nse": -0.3579,
+    "gap": -0.3804,
+    "yahoo": -0.0368,
+    "class": "real fall missed"
+   },
+   {
+    "day": "2008-01-21",
+    "stock": "JINDALSTEL",
+    "masked_as_corporate_action": true,
+    "used": -0.2,
+    "raw_nse": -0.8535,
+    "gap": -0.7939,
+    "yahoo": -0.2675,
+    "class": "real fall missed"
+   },
+   {
+    "day": "2005-03-04",
+    "stock": "GLENMARK",
+    "masked_as_corporate_action": true,
+    "used": -0.0381,
+    "raw_nse": -0.4889,
+    "gap": -0.4686,
+    "yahoo": 0.0223,
+    "class": "real rise missed"
+   },
+   {
+    "day": "2024-05-24",
+    "stock": "INOXWIND",
+    "masked_as_corporate_action": true,
+    "used": 0.0312,
+    "raw_nse": -0.7273,
+    "gap": -0.7356,
+    "yahoo": 0.0906,
+    "class": "real rise missed"
+   }
+  ],
+  "t2_fills_and_exit_at_signal_close": {
+   "per_year": 35.4,
+   "worst_typical": -42.2,
+   "worst_worst": -45.4
+  },
+  "t2_fills_and_exit_next_close_as_tested": {
+   "per_year": 30.6,
+   "worst_typical": -44.8,
+   "worst_worst": -45.9
+  },
+  "t3_walk_forward": {
+   "result": {
+    "per_year": 26.0,
+    "worst_drop": -40.3
+   },
+   "etf_filter_same_years": {
+    "per_year": 16.7,
+    "worst_drop": -29.2
+   },
+   "fixed_strategy2_same_years": {
+    "per_year": 25.2,
+    "worst_typical": -42.1,
+    "worst_worst": -44.7
+   },
+   "picks": {
+    "2003": "top 3 of 200, Monday exit",
+    "2004": "top 5 of 200, Monday exit",
+    "2005": "top 5 of 200, Monday exit",
+    "2006": "top 5 of 500, Monday exit",
+    "2007": "top 5 of 500, Monday exit",
+    "2008": "top 3 of 500",
+    "2009": "top 3 of 500",
+    "2010": "top 5 of 500, Monday exit",
+    "2011": "top 5 of 500, Monday exit",
+    "2012": "top 5 of 500, Monday exit",
+    "2013": "top 5 of 500, Monday exit",
+    "2014": "top 5 of 500, Monday exit",
+    "2015": "top 5 of 500, Monday exit",
+    "2016": "top 5 of 500, Monday exit",
+    "2017": "top 5 of 500, Monday exit",
+    "2018": "top 5 of 500, Monday exit",
+    "2019": "top 5 of 500, Monday exit",
+    "2020": "top 5 of 500, Monday exit",
+    "2021": "top 5 of 500, Monday exit",
+    "2022": "top 5 of 500, Monday exit",
+    "2023": "top 5 of 500, Monday exit",
+    "2024": "top 5 of 500, Monday exit",
+    "2025": "top 5 of 500, Monday exit",
+    "2026": "top 5 of 500, Monday exit"
+   },
+   "candidates_1998_2026": {
+    "top 1 of 200": {
+     "per_year": 23.1,
+     "worst_drop": -53.3
+    },
+    "top 1 of 200, Monday exit": {
+     "per_year": 27.0,
+     "worst_drop": -56.1
+    },
+    "top 1 of 500": {
+     "per_year": 17.8,
+     "worst_drop": -86.7
+    },
+    "top 1 of 500, Monday exit": {
+     "per_year": 23.8,
+     "worst_drop": -74.9
+    },
+    "top 3 of 200": {
+     "per_year": 27.1,
+     "worst_drop": -49.6
+    },
+    "top 3 of 200, Monday exit": {
+     "per_year": 30.5,
+     "worst_drop": -46.0
+    },
+    "top 3 of 500": {
+     "per_year": 28.2,
+     "worst_drop": -53.2
+    },
+    "top 3 of 500, Monday exit": {
+     "per_year": 31.5,
+     "worst_drop": -46.5
+    },
+    "top 5 of 200": {
+     "per_year": 28.7,
+     "worst_drop": -52.7
+    },
+    "top 5 of 200, Monday exit": {
+     "per_year": 31.3,
+     "worst_drop": -42.7
+    },
+    "top 5 of 500": {
+     "per_year": 29.5,
+     "worst_drop": -44.8
+    },
+    "top 5 of 500, Monday exit": {
+     "per_year": 32.5,
+     "worst_drop": -43.5
+    },
+    "top 10 of 200": {
+     "per_year": 28.6,
+     "worst_drop": -46.7
+    },
+    "top 10 of 200, Monday exit": {
+     "per_year": 31.1,
+     "worst_drop": -34.2
+    },
+    "top 10 of 500": {
+     "per_year": 30.3,
+     "worst_drop": -44.6
+    },
+    "top 10 of 500, Monday exit": {
+     "per_year": 31.6,
+     "worst_drop": -33.2
+    },
+    "top 20 of 200": {
+     "per_year": 26.1,
+     "worst_drop": -44.6
+    },
+    "top 20 of 200, Monday exit": {
+     "per_year": 28.1,
+     "worst_drop": -34.8
+    },
+    "top 20 of 500": {
+     "per_year": 29.6,
+     "worst_drop": -43.6
+    },
+    "top 20 of 500, Monday exit": {
+     "per_year": 31.4,
+     "worst_drop": -31.9
+    }
+   }
+  },
+  "t4_odds": {
+   "5_years": {
+    "chance_beats_etf_filter": 0.943,
+    "chance_loses_money": 0.007,
+    "median_multiple": 3.77,
+    "bad_case_multiple_p10": 1.87,
+    "etf_median_multiple": 1.9
+   },
+   "10_years": {
+    "chance_beats_etf_filter": 0.988,
+    "chance_loses_money": 0.0,
+    "median_multiple": 14.6,
+    "bad_case_multiple_p10": 5.29,
+    "etf_median_multiple": 3.62
+   }
+  }
+ },
+ "checks": {
+  "T1_data": true,
+  "T2_timing": true,
+  "T3_walk_forward": true,
+  "T4_odds_10_years": true
+ },
+ "verdict": {
+  "trust": "GOOD",
+  "passed": "4 of 4"
+ },
+ "rules": "Fixed before running: T1 data (Yahoo-corrected >= ETF+filter+5 and worst >= -50%; worst case >= ETF+filter+3), T2 timing bracket (both >= ETF+filter+5, worst >= -50%), T3 walk-forward pick 2003-2026 (>= ETF+filter+5, worst >= -50%), T4 bootstrap (>= 80% chance to beat the ETF+filter over 10 years). T1 fails -> LOW; all pass -> GOOD; else MEDIUM."
+}
