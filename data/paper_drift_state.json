@@ -914,7 +914,25 @@
     "SELL 13 SPY (park)",
     "BUY 15 ULTA"
    ]
+  },
+  {
+   "run": "2026-12-08T11:05:59.058Z",
+   "today": "2026-12-08",
+   "equity": 103099.84,
+   "dry": false,
+   "tif": "day",
+   "earnings_reactions_checked": 0,
+   "signals": [],
+   "sells": [],
+   "buys": [],
+   "park": {
+    "spy_held": 0,
+    "spy_delta": 0,
+    "spy_price": 721.14,
+    "stock_value": 101511
+   },
+   "orders": []
   }
  ],
- "updated": "2026-12-07T11:05:58.811Z"
+ "updated": "2026-12-08T11:05:59.058Z"
 }
