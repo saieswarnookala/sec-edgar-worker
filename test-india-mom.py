@@ -68,3 +68,20 @@ assert st4["last_day"] < "2026-11-20", "a day without the fund's NAV is not proc
 st4, _ = run21(FAKE_END="2026-11-20"); assert st4["history"][-1] == h[-1], ("next run catches up to the same numbers", st4["history"][-1], h[-1])
 os.remove(F21["STATE"])
 print("ok   paper bot 21: momentum index fund + strict filter, Rs 1 lakh, monthly check on the first trading day, fund in units at NAV, waits for a late NAV, catch-up matches")
+
+# Dec 7 2026: Monday-only exit (WEEKLY_EXIT=1 from EXIT_FROM): exits only on Mondays and only from that date; before it, the old rule
+os.remove(env["STATE"]) if os.path.exists(env["STATE"]) else None
+run(FAKE_END="2026-08-14"); st, out = run(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2026-08-15")
+mx = [r for r in st["rebalances"] if r.get("daily_exit")]
+assert mx and all(pd.Timestamp(r["day"]).weekday() == 0 and r["exit_kind"] == "monday" and r["weekly_exit"] for r in mx), [(r["day"], r.get("exit_kind")) for r in mx]
+assert st["holdings"] == {} and not st["inside"] and st["exit_rule"].startswith("Mondays only from 2026-08-15"), st.get("exit_rule")
+os.remove(env["STATE"]); run(FAKE_END="2026-08-14"); st, out = run(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2027-01-01")
+assert not any(r.get("daily_exit") for r in st["rebalances"]), "bot 13 before EXIT_FROM: no mid-month exit (old rule)"
+os.remove(env["STATE"]); run(FAKE_END="2026-08-14", **B20); st, out = run(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2027-01-01", **B20)
+dx = [r for r in st["rebalances"] if r.get("daily_exit")]
+assert dx and all(r["exit_kind"] == "daily" for r in dx), "bot 20 before EXIT_FROM keeps the daily exit"
+os.remove(env["STATE"]); run(FAKE_END="2026-08-14", **B20); st, out = run(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2026-08-15", **B20)
+dx = [r for r in st["rebalances"] if r.get("daily_exit")]
+assert dx and all(pd.Timestamp(r["day"]).weekday() == 0 and r["exit_kind"] == "monday" for r in dx), [(r["day"], r.get("exit_kind")) for r in dx]
+os.remove(env["STATE"])
+print("ok   Monday-only exit: only on Mondays, only from EXIT_FROM; before that bot 13 has none and bot 20 keeps the daily exit")
