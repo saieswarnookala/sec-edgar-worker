@@ -1278,6 +1278,7 @@ def run():
                     elif dx_ == "lag2": trig = not fstate(c_["filt"], t - 1)
                     elif dx_ == "weekly": trig = dates[t].weekday() == 0 and not fstate(c_["filt"], t)
                     elif isinstance(dx_, tuple) and dx_[0] == "wday": trig = dates[t].weekday() == dx_[1] and not fstate(c_["filt"], t)   # Dec 7: weekday neighbours of the Monday exit
+                    elif dx_ == "weekly0": trig = dates[t].weekday() == 0 and ((not fstate(c_["filt"], t + 1)) if t + 1 < D else False)   # Dec 7: Monday exit at the signal-day close
                     elif dx_ == "lag0": trig = (not fstate(c_["filt"], t + 1)) if t + 1 < D else False   # Dec 7: sell at the same close the filter turns off (timing bracket)
                     else: trig = bool(RX[dx_[1]][t])
                 else: trig = False
@@ -1461,7 +1462,7 @@ def run():
             #  Trust: T1 fails -> LOW; T1, T2, T3 and T4 all pass -> GOOD (up from MEDIUM); otherwise stays MEDIUM.
             import collections
             Rt = np.array(Rt, dtype=np.float64, copy=True)   # newer pandas hands back read-only arrays; sleeve() reads this same name
-            S2 = {**S_, "dexit": True, "N": 5, "uni": 200}; M20 = dict(S_); D4 = (1, 6, 11, 16) if not DRY else (1, 6); avg = lambda cs: sum(cs) / len(cs)
+            S2 = {**S_, "dexit": "weekly" if WKX else True, "N": 5, "uni": 200}; M20 = dict(S_); D4 = (1, 6, 11, 16) if not DRY else (1, 6); avg = lambda cs: sum(cs) / len(cs)
             etf = np.r_[np.ones(START), etf_path(START, D, (1, 6, 11, 16))]; E = wst(etf, "1998-01-01", "2100-01-01"); RES = {"etf_filter": E}; V = {}
             def st(cs, a="1998-01-01", b="2100-01-01"):
                 o = [wst(c, a, b) for c in cs]
@@ -1515,11 +1516,11 @@ def run():
             V["T1_data"] = yc["per_year"] >= E["per_year"] + 5 and yc["worst_worst"] >= -50 and wc["per_year"] >= E["per_year"] + 3
             print("S2M T1", RES["t1_flagged_days"], "| corrected", yc, "| worst case", wc, "| 20-stock", RES["t1_yahoo_corrected_20_stock"], RES["t1_worst_case_20_stock"], flush=True)
             # ---- T2 order timing bracket
-            t2 = st([sleeve(k, 0, {**S2, "dexit": "lag0"})[0] for k in D4]); RES["t2_fills_and_exit_at_signal_close"] = t2; RES["t2_fills_and_exit_next_close_as_tested"] = B
+            t2 = st([sleeve(k, 0, {**S2, "dexit": "weekly0" if WKX else "lag0"})[0] for k in D4]); RES["t2_fills_and_exit_at_signal_close"] = t2; RES["t2_fills_and_exit_next_close_as_tested"] = B
             V["T2_timing"] = t2["per_year"] >= E["per_year"] + 5 and t2["worst_worst"] >= -50 and B["per_year"] >= E["per_year"] + 5 and B["worst_worst"] >= -50
             print("S2M T2", t2, B, flush=True)
             # ---- T3 walk-forward pick
-            CAND = {f"top {Nn} of {U}" + (", daily exit" if dxx else ""): {**S_, "N": Nn, "uni": U, "dexit": dxx} for Nn in (1, 3, 5, 10, 20) for U in (200, 500) for dxx in (False, True)}
+            CAND = {f"top {Nn} of {U}" + ((", Monday exit" if WKX else ", daily exit") if dxx else ""): {**S_, "N": Nn, "uni": U, "dexit": ("weekly" if WKX else True) if dxx else False} for Nn in (1, 3, 5, 10, 20) for U in (200, 500) for dxx in (False, True)}
             cur = {nm: avg([sleeve(k, 1, cfg)[0] for k in D4]) for nm, cfg in CAND.items()}
             a0 = int(np.searchsorted(dates.values, np.datetime64("2003-01-01"))); wf = np.ones(D); eq = 1.0; picks = {}; prev = None
             for Y in range(2003, dates[-1].year + 1):
@@ -1554,7 +1555,7 @@ def run():
             OUT["results"] = RES; OUT["checks"] = V; OUT["verdict"] = {"trust": trust, "passed": f"{sum(V.values())} of {len(V)}"}; print("S2M VERDICT", OUT["verdict"], json.dumps(V), flush=True)
             OUT["rules"] = "Fixed before running: T1 data (Yahoo-corrected >= ETF+filter+5 and worst >= -50%; worst case >= ETF+filter+3), T2 timing bracket (both >= ETF+filter+5, worst >= -50%), T3 walk-forward pick 2003-2026 (>= ETF+filter+5, worst >= -50%), T4 bootstrap (>= 80% chance to beat the ETF+filter over 10 years). T1 fails -> LOW; all pass -> GOOD; else MEDIUM."
             OUT["note"] = "More real-world checks on the India Rs 2-10 lakh pick (Dec 7 2026): data errors vs Yahoo, order timing, walk-forward picking, odds. Research only, not financial advice."
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_s2more_fix.json" if MODE.endswith("fix") else "data/india_s2more.json") if not DRY else "/tmp/india_s2more_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_s2more_weekly.json" if WKX else "data/india_s2more_fix.json" if MODE.endswith("fix") else "data/india_s2more.json") if not DRY else "/tmp/india_s2more_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "small":
             # Dec 7 2026: options for SMALL amounts (under about Rs 1-3 lakh), where whole shares and Rs 18 per sale hurt a 5- or 20-stock basket.
             # Everything here can be bought in any rupee amount (mutual-fund units, or ETF units of a few hundred rupees). Rules fixed BEFORE running:
