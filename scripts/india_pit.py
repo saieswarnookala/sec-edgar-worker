@@ -2129,7 +2129,7 @@ def run():
             # Real rupees: whole shares at the close, Rs 18 per sale, 3-year windows starting every January 1998-2024 (includes 2000, 2006, 2008).
             # Rule fixed BEFORE running - recommended setup for a size = the highest real-rupee median among setups whose long-run typical worst fall
             # (1998-2026, ideal shares) is no worse than -45% and whose rounding + fees cost <= 1.5 pts/yr; if none, the Nifty 50 ETF + filter.
-            DX = {**S_, "dexit": True}
+            DX = {**S_, "dexit": "weekly" if WKX else True}   # WEEKLY=1: every "daily exit" row below is the Monday-only exit instead
             G = {"Top 5, daily exit": ({**DX, "N": 5}, None), "Top 5 of the 200 most-traded, daily exit": ({**DX, "N": 5, "uni": 200}, None),
                  "Top 10, daily exit": ({**DX, "N": 10}, None), "20 stocks, daily exit": ({**DX, "N": 20}, None),
                  "20 stocks, daily exit, 2 parts": ({**DX, "N": 20}, (1, 11)), "20 stocks, daily exit, 4 parts": ({**DX, "N": 20}, (1, 6, 11, 16)),
@@ -2181,7 +2181,7 @@ def run():
             OUT["by_account_size"] = T
             OUT["rules"] = "Fixed before running: for each size, the pick is the highest real-rupee median among setups with long-run typical worst fall >= -45% and rounding + fees <= 1.5 pts/yr; if none, the Nifty 50 ETF + filter."
             OUT["note"] = "Returns by account size for the India basket's small-account setups (Dec 6 2026). Today's rupees; 3-year windows 1998-2024; whole shares; Rs 18 per sale. Top N by the India basket's own score. Research only, not financial advice."
-            os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_sizegrid.json" if not DRY else "/tmp/india_sizegrid_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
+            os.makedirs("data", exist_ok=True); json.dump(OUT, open(("data/india_sizegrid_weekly.json" if WKX else "data/india_sizegrid.json") if not DRY else "/tmp/india_sizegrid_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
         if MODE == "dexitcheck":
             # Dec 6 2026: is the DAILY EXIT real or luck? Main bot: 20 stocks, 4 parts, strict filter. Daily exit = between reshuffles, if the strict
             # filter turns off, sell everything next day; come back only at a reshuffle. Idea found on the small-account search (Dec 6).
