@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1387,7 +1387,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1951,7 +1951,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -1973,6 +1973,7 @@ def run():
                     cs = tiered(tvr[t, j]); got = 0.0
                     for l in lots[j]:
                         v, c = l[0] * frac, l[1] * frac; pr = v * (1 - cs); S["lt" if t - l[2] >= 248 else "st"] += pr - c; l[0] -= v; l[1] -= c; got += pr
+                        if v > 0: S.setdefault("sales", []).append((t - l[2], pr - c, pr))   # Dec 8: holding time of every sale (taxdiag)
                     if frac >= 1 - 1e-12: lots.pop(j)
                     S["cash"] += got; return got
                 def buy(j, t, v):
@@ -2038,7 +2039,22 @@ def run():
                 settle(t); curve[-1] = S["cash"]; yrs = (b_i - a_i) / 248
                 return {"per_year": 100 * ((S["cash"] / cap) ** (1 / yrs) - 1), "worst": 100 * float((curve / np.maximum.accumulate(curve) - 1).min()),
                         "tax_share_pct": 100 * S["tax"] / max(S["cash"] + S["tax"], 1e-9), "exits": nex / yrs, "events": evs,
-                        "curve": np.concatenate([np.full(a_i, curve[0]), curve]) / curve[0], "waits": S.get("waits", 0) / yrs}
+                        "curve": np.concatenate([np.full(a_i, curve[0]), curve]) / curve[0], "waits": S.get("waits", 0) / yrs, "sales": S.get("sales", [])}
+            if MODE == "taxdiag":
+                # Dec 8: why did tax-smart selling never trigger? How long are positions held when sold, and where do the gains come from?
+                B = {"20 stocks + Monday exit (bot 13), Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True), "top 5 + Monday exit (bot 20), Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False),
+                     "20 stocks, old rule (no mid-month exit)": ({**S_}, 1000000, True)}
+                BK = [(0, 63, "under 3 months"), (63, 126, "3-6 months"), (126, 189, "6-9 months"), (189, 227, "9-11 months"), (227, 248, "11-12 months"), (248, 10 ** 6, "over 12 months")]
+                RES = {}
+                for nm, (cfg, capR, rs) in B.items():
+                    sales = [x for k in D4 for x in tsim(k, cfg, capR, reset=rs)["sales"]]
+                    g_tot = sum(g for a, g, p in sales if g > 0) or 1.0; p_tot = sum(p for a, g, p in sales) or 1.0
+                    RES[nm] = {lab: {"share_of_money_sold_pct": round(100 * sum(p for a, g, p in sales if lo <= a < hi) / p_tot, 1),
+                                     "share_of_gains_pct": round(100 * sum(g for a, g, p in sales if lo <= a < hi and g > 0) / g_tot, 1),
+                                     "sales_in_profit_pct": round(100 * float(np.mean([g > 0 for a, g, p in sales if lo <= a < hi])) if any(lo <= a < hi for a, g, p in sales) else 0.0, 1)} for lo, hi, lab in BK}
+                    RES[nm]["median_days_held"] = int(np.median([a for a, g, p in sales])); print("TD", nm, json.dumps(RES[nm]), flush=True)
+                OUT.update({"results": RES, "note": "Holding time of every sale (lot by lot, 4 accounts, 1998-2026): share of money sold and of gains by holding time. Explains the tax-smart test. Research only."})
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_taxdiag.json" if not DRY else "/tmp/india_taxdiag_dry.json", "w"), indent=1, default=float); return
             if MODE == "taxsmart":
                 # Dec 8 2026 (Sai asked): TAX-SMART SELLING. At a reshuffle, a stock that would be sold is KEPT a little longer if
                 #  (a) its oldest purchase turns long-term (12 months = 248 trading days) within the next W trading days,
