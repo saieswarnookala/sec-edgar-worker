@@ -42,3 +42,29 @@ os.remove(env["STATE"]); run(FAKE_END="2026-08-14", **{**B20, "DAILY_EXIT": ""})
 assert not any(r.get("daily_exit") for r in st["rebalances"]), "no daily exits when DAILY_EXIT is off"
 os.remove(env["STATE"])
 print("ok   paper bot 20: top 5 of 200, whole shares from Rs 2 lakh, daily exit mid-month only when on")
+
+# paper bot 21 (Dec 7 2026): momentum index fund + strict filter, checked monthly; fund held in units at its NAV
+F21 = dict(env, STATE="/tmp/claude-0/imomfund_state.json")
+def run21(**kw):
+    e = dict(F21, **kw); r = subprocess.run([sys.executable, "scripts/paper_india_momfund.py"], env=e, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]; return json.load(open(F21["STATE"])), r.stdout
+if os.path.exists(F21["STATE"]): os.remove(F21["STATE"])
+st, out = run21(FAKE_END="2026-08-14"); c0 = st["checks"][0]
+assert st["start_eq"] == 100000 and abs(st["history"][0]["equity"] - 1e5 * (1 - 0.0025)) < 1, ("Rs 1 lakh minus 0.25% for the first buy", st["history"][0])
+assert c0["asset"] == ("UTI Nifty200 Momentum 30 Index Fund" if c0["nifty_ok"] and c0["ew_ok"] else ("GOLDBEES" if c0["gold_ok"] else "Liquid fund")), c0
+st, out = run21(FAKE_END="2026-11-20"); ch = st["checks"]
+assert [c["day"][:7] for c in ch[1:]] == ["2026-09", "2026-10", "2026-11"] and all(pd.Timestamp(c["day"]).day <= 3 for c in ch[1:]), [c["day"] for c in ch]
+assert all(c["inside"] == (c["nifty_ok"] and c["ew_ok"]) for c in ch), "fund only while BOTH the Nifty and the equal-weight average are above their averages"
+for a, b in zip(ch, ch[1:]):   # while in the fund, equity moves exactly with the NAV (units fixed between checks)
+    if a["asset"].startswith("UTI"):
+        seg = [h for h in st["history"] if a["day"] <= h["day"] < b["day"]]; k = [h["equity"] / h["fund_nav"] for h in seg]
+        assert max(k) - min(k) < 0.01, ("units fixed while in the fund", a["day"])
+h = st["history"]; assert h[-1]["day"] == "2026-11-20" and len({x["day"] for x in h}) == len(h), "one row per day"
+st2, _ = run21(FAKE_END="2026-11-20"); assert st2["history"][-1] == h[-1] and len(st2["checks"]) == len(ch), "re-run on the same day changes nothing"
+os.remove(F21["STATE"]); st3, _ = run21(FAKE_END="2026-11-20", FAKE_EW_CRASH="1"); c3 = st3["checks"][-1]
+assert c3["ew_ok"] is False and not c3["inside"] and c3["asset"] in ("GOLDBEES", "Liquid fund"), ("broad sell-off -> out of the fund", c3)
+os.remove(F21["STATE"]); run21(FAKE_END="2026-08-14"); st4, _ = run21(FAKE_END="2026-11-20", FAKE_NAV_LATE="1")
+assert st4["last_day"] < "2026-11-20", "a day without the fund's NAV is not processed yet"
+st4, _ = run21(FAKE_END="2026-11-20"); assert st4["history"][-1] == h[-1], ("next run catches up to the same numbers", st4["history"][-1], h[-1])
+os.remove(F21["STATE"])
+print("ok   paper bot 21: momentum index fund + strict filter, Rs 1 lakh, monthly check on the first trading day, fund in units at NAV, waits for a late NAV, catch-up matches")
