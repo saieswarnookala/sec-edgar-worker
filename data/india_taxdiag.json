@@ -1,0 +1,121 @@
+{
+ "note": "Holding time of every sale (lot by lot, 4 accounts, 1998-2026): share of money sold and of gains by holding time. Explains the tax-smart test. Research only.",
+ "built": "2026-12-08",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "20 stocks + Monday exit (bot 13), Rs 10 lakh": {
+   "under 3 months": {
+    "share_of_money_sold_pct": 81.1,
+    "share_of_gains_pct": 47.4,
+    "sales_in_profit_pct": 62.3
+   },
+   "3-6 months": {
+    "share_of_money_sold_pct": 15.7,
+    "share_of_gains_pct": 37.2,
+    "sales_in_profit_pct": 88.5
+   },
+   "6-9 months": {
+    "share_of_money_sold_pct": 2.6,
+    "share_of_gains_pct": 11.3,
+    "sales_in_profit_pct": 96.8
+   },
+   "9-11 months": {
+    "share_of_money_sold_pct": 0.5,
+    "share_of_gains_pct": 3.9,
+    "sales_in_profit_pct": 100.0
+   },
+   "11-12 months": {
+    "share_of_money_sold_pct": 0.0,
+    "share_of_gains_pct": 0.2,
+    "sales_in_profit_pct": 100.0
+   },
+   "over 12 months": {
+    "share_of_money_sold_pct": 0.0,
+    "share_of_gains_pct": 0.0,
+    "sales_in_profit_pct": 0.0
+   },
+   "median_days_held": 35
+  },
+  "top 5 + Monday exit (bot 20), Rs 2 lakh": {
+   "under 3 months": {
+    "share_of_money_sold_pct": 80.8,
+    "share_of_gains_pct": 40.7,
+    "sales_in_profit_pct": 44.5
+   },
+   "3-6 months": {
+    "share_of_money_sold_pct": 16.2,
+    "share_of_gains_pct": 40.7,
+    "sales_in_profit_pct": 88.6
+   },
+   "6-9 months": {
+    "share_of_money_sold_pct": 2.3,
+    "share_of_gains_pct": 12.7,
+    "sales_in_profit_pct": 94.3
+   },
+   "9-11 months": {
+    "share_of_money_sold_pct": 0.7,
+    "share_of_gains_pct": 5.9,
+    "sales_in_profit_pct": 100.0
+   },
+   "11-12 months": {
+    "share_of_money_sold_pct": 0.0,
+    "share_of_gains_pct": 0.0,
+    "sales_in_profit_pct": 0.0
+   },
+   "over 12 months": {
+    "share_of_money_sold_pct": 0.0,
+    "share_of_gains_pct": 0.0,
+    "sales_in_profit_pct": 0.0
+   },
+   "median_days_held": 23
+  },
+  "20 stocks, old rule (no mid-month exit)": {
+   "under 3 months": {
+    "share_of_money_sold_pct": 73.2,
+    "share_of_gains_pct": 41.5,
+    "sales_in_profit_pct": 64.0
+   },
+   "3-6 months": {
+    "share_of_money_sold_pct": 20.4,
+    "share_of_gains_pct": 32.5,
+    "sales_in_profit_pct": 86.1
+   },
+   "6-9 months": {
+    "share_of_money_sold_pct": 4.9,
+    "share_of_gains_pct": 16.4,
+    "sales_in_profit_pct": 97.4
+   },
+   "9-11 months": {
+    "share_of_money_sold_pct": 1.0,
+    "share_of_gains_pct": 5.8,
+    "sales_in_profit_pct": 98.6
+   },
+   "11-12 months": {
+    "share_of_money_sold_pct": 0.1,
+    "share_of_gains_pct": 0.7,
+    "sales_in_profit_pct": 100.0
+   },
+   "over 12 months": {
+    "share_of_money_sold_pct": 0.5,
+    "share_of_gains_pct": 3.1,
+    "sales_in_profit_pct": 100.0
+   },
+   "median_days_held": 41
+  }
+ }
+}
