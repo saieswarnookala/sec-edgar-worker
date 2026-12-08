@@ -1,0 +1,300 @@
+{
+ "note": "Alpha 50 (bot 14) with the strict filter and the Monday exit (Dec 8 2026, corrected NSE data 1998-2026). Research only, not financial advice.",
+ "built": "2026-12-08",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "A0 Alpha 50 today (no filter)": {
+   "per_year": 19.3,
+   "worst": -79.7,
+   "1998-2008": {
+    "per_year": 19.6,
+    "worst": -78.5
+   },
+   "2009-2026": {
+    "per_year": 19.1,
+    "worst": -46.5
+   },
+   "2016-2026": 18.8,
+   "years": {
+    "1997": 0.0,
+    "1998": 55.7,
+    "1999": 230.4,
+    "2000": -45.6,
+    "2001": -22.6,
+    "2002": 7.6,
+    "2003": 131.3,
+    "2004": 34.5,
+    "2005": 60.0,
+    "2006": 25.0,
+    "2007": 90.0,
+    "2008": -73.6,
+    "2009": 78.5,
+    "2010": 9.7,
+    "2011": -28.0,
+    "2012": 35.0,
+    "2013": -8.4,
+    "2014": 62.7,
+    "2015": 22.5,
+    "2016": -11.0,
+    "2017": 78.0,
+    "2018": -22.9,
+    "2019": 2.8,
+    "2020": 34.5,
+    "2021": 69.5,
+    "2022": -10.3,
+    "2023": 64.4,
+    "2024": 33.0,
+    "2025": -9.6,
+    "2026": 26.2
+   },
+   "d18": 19.5,
+   "double_costs": 17.4
+  },
+  "A1 + strict filter at the quarterly reshuffle": {
+   "per_year": 19.6,
+   "worst": -50.1,
+   "1998-2008": {
+    "per_year": 20.6,
+    "worst": -50.1
+   },
+   "2009-2026": {
+    "per_year": 19.0,
+    "worst": -37.8
+   },
+   "2016-2026": 17.0,
+   "years": {
+    "1997": 0.0,
+    "1998": 2.9,
+    "1999": 185.2,
+    "2000": -9.6,
+    "2001": -7.7,
+    "2002": 28.0,
+    "2003": 57.4,
+    "2004": 27.4,
+    "2005": 46.2,
+    "2006": -3.8,
+    "2007": 49.4,
+    "2008": -36.7,
+    "2009": 92.3,
+    "2010": 9.3,
+    "2011": 6.8,
+    "2012": 8.0,
+    "2013": -6.5,
+    "2014": 63.5,
+    "2015": 11.0,
+    "2016": 11.6,
+    "2017": 43.1,
+    "2018": -4.3,
+    "2019": 13.1,
+    "2020": 13.7,
+    "2021": 69.9,
+    "2022": -16.8,
+    "2023": 31.0,
+    "2024": 27.9,
+    "2025": 24.2,
+    "2026": -2.2
+   },
+   "d18": 19.0,
+   "double_costs": 18.1
+  },
+  "A2 + strict filter + Monday exit": {
+   "per_year": 20.6,
+   "worst": -38.2,
+   "1998-2008": {
+    "per_year": 22.1,
+    "worst": -38.2
+   },
+   "2009-2026": {
+    "per_year": 19.6,
+    "worst": -30.1
+   },
+   "2016-2026": 18.5,
+   "years": {
+    "1997": 0.0,
+    "1998": 22.5,
+    "1999": 79.8,
+    "2000": 23.9,
+    "2001": 2.9,
+    "2002": 31.8,
+    "2003": 72.7,
+    "2004": 24.7,
+    "2005": 22.0,
+    "2006": -0.8,
+    "2007": 23.8,
+    "2008": -22.1,
+    "2009": 91.7,
+    "2010": 15.7,
+    "2011": 18.9,
+    "2012": 7.8,
+    "2013": 10.6,
+    "2014": 33.9,
+    "2015": -10.2,
+    "2016": 23.7,
+    "2017": 14.4,
+    "2018": -8.0,
+    "2019": 12.9,
+    "2020": 53.9,
+    "2021": 31.7,
+    "2022": -14.0,
+    "2023": 33.7,
+    "2024": 14.7,
+    "2025": 56.5,
+    "2026": 3.7
+   },
+   "d18": 19.7,
+   "double_costs": 18.7
+  },
+  "A3 re-picked monthly + strict filter + Monday exit": {
+   "per_year": 25.6,
+   "worst": -37.3,
+   "1998-2008": {
+    "per_year": 28.9,
+    "worst": -37.3
+   },
+   "2009-2026": {
+    "per_year": 23.5,
+    "worst": -28.2
+   },
+   "2016-2026": 24.2,
+   "years": {
+    "1997": 0.0,
+    "1998": 49.1,
+    "1999": 90.9,
+    "2000": 5.6,
+    "2001": -7.9,
+    "2002": 42.2,
+    "2003": 76.6,
+    "2004": 31.3,
+    "2005": 41.3,
+    "2006": 6.0,
+    "2007": 56.9,
+    "2008": -22.5,
+    "2009": 79.8,
+    "2010": 23.2,
+    "2011": 18.7,
+    "2012": 18.5,
+    "2013": 16.5,
+    "2014": 40.9,
+    "2015": -19.3,
+    "2016": 22.5,
+    "2017": 38.6,
+    "2018": -8.6,
+    "2019": 10.7,
+    "2020": 67.3,
+    "2021": 36.8,
+    "2022": -9.8,
+    "2023": 67.1,
+    "2024": 19.1,
+    "2025": 49.6,
+    "2026": 6.7
+   },
+   "d18": 25.2,
+   "double_costs": 22.4
+  },
+  "A4 + Nifty-only filter at the reshuffle (bot 14's twin)": {
+   "per_year": 18.0,
+   "worst": -54.7,
+   "1998-2008": {
+    "per_year": 19.6,
+    "worst": -54.7
+   },
+   "2009-2026": {
+    "per_year": 17.2,
+    "worst": -43.8
+   },
+   "2016-2026": 14.7,
+   "years": {
+    "1997": 0.0,
+    "1998": 2.9,
+    "1999": 185.2,
+    "2000": -17.5,
+    "2001": -6.1,
+    "2002": 27.8,
+    "2003": 56.8,
+    "2004": 11.2,
+    "2005": 46.3,
+    "2006": -3.7,
+    "2007": 58.9,
+    "2008": -35.1,
+    "2009": 91.9,
+    "2010": 9.8,
+    "2011": -7.1,
+    "2012": 17.0,
+    "2013": -9.0,
+    "2014": 63.4,
+    "2015": 11.0,
+    "2016": 5.9,
+    "2017": 44.3,
+    "2018": -20.5,
+    "2019": 3.2,
+    "2020": 15.4,
+    "2021": 69.8,
+    "2022": -12.9,
+    "2023": 33.2,
+    "2024": 27.8,
+    "2025": 26.1,
+    "2026": -1.5
+   },
+   "d18": 17.5,
+   "double_costs": 16.4
+  }
+ },
+ "checks": {
+  "A1 + strict filter at the quarterly reshuffle": {
+   "R1_whole_period": true,
+   "R2_halves": true,
+   "R3_18_days": true,
+   "R4_double_costs": true,
+   "R5_since_2016": false,
+   "adopt": false
+  },
+  "A2 + strict filter + Monday exit": {
+   "R1_whole_period": true,
+   "R2_halves": true,
+   "R3_18_days": true,
+   "R4_double_costs": true,
+   "R5_since_2016": true,
+   "R6_beats_filter_without_Monday_exit": true,
+   "adopt": true
+  },
+  "A3 re-picked monthly + strict filter + Monday exit": {
+   "R1_whole_period": true,
+   "R2_halves": true,
+   "R3_18_days": true,
+   "R4_double_costs": true,
+   "R5_since_2016": true,
+   "R6_beats_filter_without_Monday_exit": true,
+   "adopt": true
+  },
+  "A4 + Nifty-only filter at the reshuffle (bot 14's twin)": {
+   "R1_whole_period": false,
+   "R2_halves": false,
+   "R3_18_days": false,
+   "R4_double_costs": true,
+   "R5_since_2016": false,
+   "adopt": false
+  }
+ },
+ "verdict": {
+  "A1 + strict filter at the quarterly reshuffle": "no",
+  "A2 + strict filter + Monday exit": "ADOPT",
+  "A3 re-picked monthly + strict filter + Monday exit": "ADOPT",
+  "A4 + Nifty-only filter at the reshuffle (bot 14's twin)": "no"
+ },
+ "rules": "vs A0 (bot 14 today), fixed before running: R1 +1 pt/yr without a deeper fall (or 4 pts smaller fall within 1 pt); R2 halves; R3 18 days; R4 double costs; R5 2016-2026; Monday versions must also beat A1 by R1."
+}
