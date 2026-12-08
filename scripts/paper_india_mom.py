@@ -17,6 +17,11 @@ most-traded, KEEP_RANK=7.5 (kept while ranked in the top 8, the backtest's 1.5x 
 the first evening the filter is off, sell everything at that close and wait in gold/liquid until the next monthly reshuffle),
 START_EQ=200000 (Rs 3 lakh until Dec 7 2026, before it bought anything) with WHOLE_SHARES=1 (whole shares at the close, kept stocks not topped up or trimmed, Rs 18 per sale). Dec 6 robustness
 battery (scripts/india_pit.py s2check): 27.0%/yr 1998-2026, worst -47.8%, 18 of 21 checks passed (trust: medium). Defaults = bot 13.
+MONDAY EXIT (Dec 7 2026, from the January 2027 reshuffle: WEEKLY_EXIT=1 EXIT_FROM=2027-01-01): between reshuffles, only on Mondays, if the crash
+filter is off (as of the previous close), sell everything at that close and wait in gold/liquid until the next monthly reshuffle. A Monday that is
+an NSE holiday is skipped, as tested. Bot 13 had no mid-month exit before; bot 20 checked every day (daily exit). Test (india_pit.py timing,
+rules fixed first, corrected NSE data 1998-2026): bot 13 31.4%/yr, worst -31.9% (was 29.6%, -43.6%); bot 20 30.6%/yr, worst -44.8% (was 26.6%,
+-45.3%). Silent twins keep the old rules: data/paper_india_mom_oldexit_state.json (13, no mid-month exit), data/paper_india_top5_daily_state.json (20).
 Runs every weekday evening IST; catches up any missed days. Paper fills at the rebalance day's close (friends would place orders next day).
 State: data/paper_india_mom_state.json. DRY=1: fake data (tests)."""
 import os, sys, json, urllib.request
@@ -27,7 +32,7 @@ import india_pit as IP
 STATE = os.environ.get("STATE", "data/paper_india_mom_state.json")
 N, BUF, K, COST = int(os.environ.get("TOP_N", "20")), float(os.environ.get("KEEP_RANK", "30")), int(os.environ.get("UNIVERSE", "500")), 0.003
 START_EQ = float(os.environ.get("START_EQ", "1000000")); EW_K = 500   # the strict filter's equal-weight index always uses the 500 most-traded
-DAILY_EXIT = os.environ.get("DAILY_EXIT") == "1"; WHOLE = os.environ.get("WHOLE_SHARES") == "1"; SALE_FEE = 18.0 if WHOLE else 0.0
+DAILY_EXIT = os.environ.get("DAILY_EXIT") == "1"; WEEKLY_EXIT = os.environ.get("WEEKLY_EXIT") == "1"; EXIT_FROM = os.environ.get("EXIT_FROM", ""); WHOLE = os.environ.get("WHOLE_SHARES") == "1"; SALE_FEE = 18.0 if WHOLE else 0.0
 FILTER_MA = int(os.environ.get("FILTER_MA", "100"))
 CRASH_FILTER = os.environ.get("CRASH_FILTER", "strict")   # "strict" = Nifty AND equal-weight top-500; "nifty" = Nifty only
 LIQ = (1.06) ** (1 / 248) - 1
@@ -144,11 +149,15 @@ def rebalance(st, M, t, day, nifty_ok, gold_ok):
            "shares_per_1_lakh": {x: max(1, int(round((1e5 / N) / px[x]))) for x in buys}, "price": {x: px[x] for x in tgt}}
     if WHY: rec.update(nifty_ok=bool(WHY["nifty"].iloc[t]), ew_ok=bool(WHY["ew"].iloc[t]), crash_filter=CRASH_FILTER)
     st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
-def daily_exit(st, M, t, day, gold_ok):
-    """bot 20: between reshuffles, the first evening the crash filter is off, sell everything at that close; back in only at the next monthly reshuffle"""
+def exit_rule(day):
+    """the mid-month exit that applies on this NSE day: 'monday' (from EXIT_FROM, Mondays only), 'daily' or None"""
+    if WEEKLY_EXIT and str(day.date()) >= EXIT_FROM: return "monday" if day.weekday() == 0 else None
+    return "daily" if DAILY_EXIT else None
+def daily_exit(st, M, t, day, gold_ok, kind="daily"):
+    """between reshuffles, when the crash filter is off on a checked day (every day, or Mondays only), sell everything at that close; back in only at the next monthly reshuffle"""
     eq0 = equity(st); sells = sorted(st["holdings"]); traded = sum(st["holdings"].values())
     st["cash"] += traded * (1 - COST) - SALE_FEE * len(sells); st["holdings"] = {}; st["inside"] = False; st["hide"] = "GOLDBEES" if gold_ok else "LIQUID"
-    rec = {"day": str(day.date()), "inside": False, "daily_exit": True, "hide": st["hide"], "sells": sells, "buys": [], "hold": [],
+    rec = {"day": str(day.date()), "inside": False, "daily_exit": True, "exit_kind": kind, "weekly_exit": kind == "monday", "hide": st["hide"], "sells": sells, "buys": [], "hold": [],
            "turnover_pct": round(100 * traded / eq0, 1), "cost": round(COST * traded + SALE_FEE * len(sells), 0), "equity": round(equity(st), 0)}
     if WHY: rec.update(nifty_ok=bool(WHY["nifty"].iloc[t]), ew_ok=bool(WHY["ew"].iloc[t]), crash_filter=CRASH_FILTER)
     st["rebalances"] = (st.get("rebalances") or [])[-36:] + [rec]; return rec
@@ -162,8 +171,9 @@ def alert(rec, st):
     else:
         lo = [x for x, k in (("Nifty 50", "nifty_ok"), ("the equal-weight top-500 average", "ew_ok")) if rec.get(k) is False] or ["Nifty 50"]
         back = "both are back above" if CRASH_FILTER == "strict" else "Nifty is back above"
-        lines = [("DAILY EXIT. " if rec.get("daily_exit") else "") + f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
+        lines = [("MONDAY EXIT. " if rec.get("weekly_exit") else "DAILY EXIT. " if rec.get("daily_exit") else "") + f"Crash filter ON ({rec['day']}): {' and '.join(lo)} {'is' if len(lo) == 1 else 'are'} below the {FILTER_MA}-day average.", "SELL all momentum stocks: " + (", ".join(rec["sells"]) or "(already out)"),
                  f"Park the money in {'GOLDBEES (gold is trending up)' if rec['hide'] == 'GOLDBEES' else 'a liquid fund'} until {back} their {FILTER_MA}-day averages."]
+    if rec.get("daily_exit"): lines.append(("Rule: every Monday between reshuffles the bot checks the filter; " if rec.get("weekly_exit") else "") + "stay out until the next monthly reshuffle (first NSE trading day of next month), even if the filter turns back on before then.")
     h = st.get("history") or []; base = h[0] if h else None
     if base: lines.append(f"Paper account: Rs {rec['equity']:,.0f} (start Rs {START_EQ:,.0f} on {st['start']}); Nifty {h[-1]['nifty'] / base['nifty'] * 100 - 100:+.1f}% since start.")
     lines.append("Place orders next trading day around 3 pm. Paper bot only, not advice.")
@@ -195,11 +205,11 @@ def run():
             st["cash"] *= 1 + hide_r
             if day.month != pd.Timestamp(st["last_day"]).month:
                 rec = rebalance(st, M, t, day, nifty_ok.iloc[t], gold_ok.iloc[t]); print("reshuffle:", json.dumps(rec)[:600]); alert(rec, st)
-            elif DAILY_EXIT and st.get("inside", True) and st["holdings"] and not bool(nifty_ok.iloc[t]):
-                rec = daily_exit(st, M, t, day, gold_ok.iloc[t]); print("daily exit:", json.dumps(rec)[:400]); alert(rec, st)
+            elif exit_rule(day) and st.get("inside", True) and st["holdings"] and not bool(nifty_ok.iloc[t]):
+                rec = daily_exit(st, M, t, day, gold_ok.iloc[t], exit_rule(day)); print(rec["exit_kind"], "exit:", json.dumps(rec)[:400]); alert(rec, st)
             st["last_day"] = str(day.date()); st["history"] = (st.get("history") or [])[-800:] + [{"day": str(day.date()), "equity": round(equity(st), 2), "nifty": float(n.iloc[t])}]
         print("processed", len(todo), "new day(s); equity", round(equity(st)), "holdings", len(st["holdings"]))
-    st["crash_filter"] = CRASH_FILTER; st["updated"] = str(pd.Timestamp.now("UTC"))
+    st["crash_filter"] = CRASH_FILTER; st["exit_rule"] = ("Mondays only from " + EXIT_FROM + (", every day before" if DAILY_EXIT else ", none before")) if WEEKLY_EXIT else ("every day" if DAILY_EXIT else "none (monthly only)"); st["updated"] = str(pd.Timestamp.now("UTC"))
     if not os.environ.get("NO_SAVE"):
         os.makedirs(os.path.dirname(STATE) or ".", exist_ok=True); json.dump(st, open(STATE, "w"), indent=1, default=float)
     return st

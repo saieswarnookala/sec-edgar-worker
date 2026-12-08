@@ -1,4 +1,4 @@
-"""Every strategy we have tested, one row each (Dec 5 2026): ideas/catalog.json (to Nov 22) + status updates + Nov 23 - Dec 5 tests.
+"""Every strategy we have tested, one row each (Dec 5 2026; India rows updated Dec 7): ideas/catalog.json (to Nov 22) + status updates + Nov 23 - Dec 5 tests.
 Writes data/strategies_summary.csv for the 'all strategies' dashboard. Research only, not financial advice."""
 import json, csv
 C = json.load(open("ideas/catalog.json"))
@@ -7,8 +7,8 @@ UPD = {   # status / wording changes since the catalogue was built
  "us_dip_v3_0_etf_dips_bonds": dict(status="MERGED", verdict="Was live Nov 23-25; replaced by v3.2."),
  "us_dip_v3_2_intraday_target5": dict(status="LIVE", result="30.3%/yr, worst -16.8% (5-minute replay 2016-2026); ~25%/yr without 2026; double costs 27.7%.",
                                       verdict="Live since Nov 25 2026 (Robinhood). Plan on 20-25%/yr."),
- "in_momentum_bot13": dict(result="Realistic 2009-2026 (4 buy days, next-day fills, slippage, circuits, gold parking): 24.9%/yr, worst -34.6% with the Nifty-only filter.",
-                           verdict="Paper bot 13; moves to the strict crash filter at the January reshuffle."),
+ "in_momentum_bot13": dict(result="NSE 1998-2026 (corrected Dec 7, 4 parts, realistic fills): 29.6%/yr, worst -43.6% with the strict filter; with the Monday exit 31.4%, -31.9% (after tax 24.7% vs 23.7%).",
+                           verdict="Paper bot 13; moves to the strict crash filter and the Monday exit at the January 2027 reshuffle."),
  "in_momentum_100day_filter": dict(status="MERGED", verdict="Superseded by the strict filter (Nifty AND equal-weight top 500), Dec 5."),
 }
 NEW = [  # (file, title, market, status, date, result, verdict)
@@ -38,6 +38,14 @@ NEW = [  # (file, title, market, status, date, result, verdict)
  ("in_momentum_combo_strict", "Combination + strict crash filter", "India", "DROPPED", "2026-12-05", "31.8%/yr, worst -28.2%; typical start-day worst drop -36% vs -30% for the strict filter alone; behind it in 2019-2026 (30.2 vs 33.1%).", "+2 pts not worth the deeper drops."),
  ("in_momentum_realistic", "India momentum: realistic version for a US person (rupee cash / T-bills, no PFIC funds)", "India", "REF", "2026-12-04", "21.5%/yr, worst -35.6% (liquid parking) vs 24.9% with gold.", "For your own money; an India resident can use gold."),
  ("in_value_iima", "India value vs momentum (IIMA factor data)", "India", "DROPPED", "2026-12-05", "Value works (+2.1%/yr 2009-2018, +12.2% 2019-2025) but correlates 0.38 with the basket; a 30% value mix deepens the worst drop -31 -> -40%.", "Don't buy India company data."),
+ ("in_monday_exit", "India momentum: Monday exit (sell all on a Monday when the strict filter is off; wait for the next reshuffle)", "India", "KEEP", "2026-12-07", "20 stocks: 31.4%/yr, worst -31.9% vs 29.6% / -43.6% without (NSE 1998-2026); after lot-by-lot tax 24.7% vs 23.7%; passed 6/6 timing, 6/7 exit and 4/4 long-history checks. About half the sells are false alarms (median cost 4.7% of the money sold); the good ones saved up to 34%.", "Paper bots 13 and 20 use it from the January 2027 reshuffle."),
+ ("in_top5_of_200", "India top 5 of the 200 most-traded + Monday exit (paper bot 20)", "India", "KEEP", "2026-12-07", "Monday exit: 30.6%/yr, worst -44.8% (daily exit 26.6%, -45.3%); after tax 24.3% at Rs 2 lakh (21.1%); Rs 2 lakh whole shares 25.0% (20.9%); 17/21 + 4/4 real-world + 6/6 timing checks; trust medium.", "Paper bot 20 (Rs 2 lakh, whole shares); the pick for Rs 2-10 lakh."),
+ ("in_momentum_fund_filter", "India momentum index fund (UTI Nifty200 Momentum 30) + strict filter (paper bot 21)", "India", "KEEP", "2026-12-07", "Index copy 1998-2026: 24.1%/yr, worst -42% (after tax 17.9% vs 9.6% for the ETF + filter); real fund + filter 20.8% (Apr 2021-Dec 2026) vs 14.1%.", "Paper bot 21 from Dec 7 2026 (Rs 1 lakh); idea for under Rs 2 lakh."),
+ ("in_nifty_etf_filter", "India Nifty 50 ETF + strict crash filter", "India", "REF", "2026-12-07", "13.8%/yr, worst -30.5% (1998-2026) vs 13.1% / -59.5% for holding the index.", "The pick for under Rs 2 lakh; the yardstick for the others."),
+ ("in_daily_exit_20", "India 20 stocks + daily exit", "India", "DROPPED", "2026-12-07", "27.6%/yr, worst -34.1% vs 29.6% / -43.6% without; cost 3.9 pts/yr since 2009; failed 1 of 7 checks.", "Replaced by the Monday exit."),
+ ("in_buyback_filter_on", "India momentum: buy back the day the filter turns on", "India", "DROPPED", "2026-12-07", "20 stocks 30.7%/yr but worst -49.5% and 24.0% since 2016 (vs 29.5%); top 5 29.2%, all of the gain before 2009.", "Dropped."),
+ ("in_monday_plus_buyback", "India momentum: Monday exit + quick buy-back", "India", "DROPPED", "2026-12-07", "33.2% (20 stocks) / 32.6% (top 5) overall but worse since 2009.", "Dropped."),
+ ("in_lowvol_fund_filter", "India low-volatility index fund (+ filter) and Nifty/gold/cash 6-month switch", "India", "DROPPED", "2026-12-07", "14.5% / 13.8% and 12.4%/yr: no better than the Nifty ETF + filter.", "Dropped."),
  ("in_buyback_tenders", "India buyback tender offers", "India", "WATCH", "2026-12-05", "Not tested yet (needs hand-collected NSE/BSE data).", "Fits an India resident as a small shareholder."),
 ]
 rows = []

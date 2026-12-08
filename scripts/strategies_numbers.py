@@ -1,4 +1,4 @@
-"""Numbers-only table of every strategy with a tested return (Dec 5 2026), for the 'strategies by the numbers' dashboard.
+"""Numbers-only table of every strategy with a tested return (Dec 5 2026; India rows added Dec 7), for the 'strategies by the numbers' dashboard.
 Figures copied from the results files named in each note group (data/*.json on main and research branches) and ideas/catalog.json.
 Sharpe only where the test recorded it (or computed here from a saved daily curve). Research only, not financial advice.
 Columns: per_year / worst_drop in %, sharpe annualised; cmp = what the test compared it with, over the same years and basis."""
@@ -75,6 +75,11 @@ R = [  # id, name, market, status, test, per_year, worst_drop, sharpe, cmp, cmp_
  ("in_combo", "Combination (top 750, quarterly, breadth filter)", "India", "DROPPED", "2009-26 realistic", 33.5, -41.6, 1.23, "Nifty", 14.5, 0.51, "Unlucky start day -53.5%."),
  ("in_combo_strict", "Combination + strict filter", "India", "DROPPED", "2009-26 realistic", 31.8, -28.2, 1.26, "Nifty", 14.5, 0.51, "Typical start-day worst drop -36% vs -30%; behind strict in 2019-26."),
  ("in_alpha50", "Alpha 50 (paper bot 14)", "India", "WATCH", "2009-26, no costs", 22.0, -47.0, N, "Nifty", 14.5, 0.51, "Plan 17-20%."),
+ ("in_monday13", "India 20 stocks + Monday exit (bot 13 from Jan 2027)", "India", "KEEP", "1998-2026 corrected", 31.4, -31.9, N, "same, no mid-month exit", 29.6, N, "After tax 24.7% vs 23.7%. 18 start days 30.7%; double costs 27.7%."),
+ ("in_top5_monday", "India top 5 of 200 + Monday exit (bot 20 from Jan 2027)", "India", "KEEP", "1998-2026 corrected", 30.6, -44.8, 1.04, "same, daily exit", 26.6, 0.92, "After tax 24.3% vs 21.1% at Rs 2 lakh. Double costs 27.5%."),
+ ("in_momfund", "India momentum index fund + strict filter (bot 21)", "India", "KEEP", "1998-2026 index copy", 24.1, -42.0, N, "Nifty ETF + filter", 13.8, N, "Real fund + filter 20.8% (2021-26)."),
+ ("in_etf_filter", "India Nifty 50 ETF + strict filter", "India", "REF", "1998-2026", 13.8, -30.5, N, "Nifty hold", 13.1, N, "Pick for under Rs 2 lakh."),
+ ("in_buyback_on", "India: buy back the day the filter turns on (20 stocks)", "India", "DROPPED", "1998-2026 corrected", 30.7, -49.5, N, "old rule", 29.6, N, "24.0% since 2016 vs 29.5%."),
  ("in_dip", "India dip bot", "India", "DROPPED", "2009-2026", 14.0, -19.5, N, "Nifty", 14.5, 0.51, "Loses after tax."),
  ("in_value_iima", "30% value mix (IIMA factor data)", "India", "DROPPED", "2009-2025", 22.9, -40.4, N, "basket alone", 21.4, N, "Basket alone worst -31%."),
  ("in_200d", "200-day crash filter (old engine, best case)", "India", "DROPPED", "2009-26, no slippage", 30.6, -37.5, N, "100-day filter", 32.6, N, ""),

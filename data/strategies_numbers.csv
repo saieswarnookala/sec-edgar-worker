@@ -64,6 +64,11 @@ in_nifty_liquid,"Nifty-only filter, liquid fund instead of gold",India,REF,2009-
 in_combo,"Combination (top 750, quarterly, breadth filter)",India,DROPPED,2009-26 realistic,33.5,-41.6,1.23,Nifty,14.5,0.51,Unlucky start day -53.5%.,Dropped
 in_combo_strict,Combination + strict filter,India,DROPPED,2009-26 realistic,31.8,-28.2,1.26,Nifty,14.5,0.51,Typical start-day worst drop -36% vs -30%; behind strict in 2019-26.,Dropped
 in_alpha50,Alpha 50 (paper bot 14),India,WATCH,"2009-26, no costs",22.0,-47.0,,Nifty,14.5,0.51,Plan 17-20%.,Watching
+in_monday13,India 20 stocks + Monday exit (bot 13 from Jan 2027),India,KEEP,1998-2026 corrected,31.4,-31.9,,"same, no mid-month exit",29.6,,After tax 24.7% vs 23.7%. 18 start days 30.7%; double costs 27.7%.,"Paper, keep"
+in_top5_monday,India top 5 of 200 + Monday exit (bot 20 from Jan 2027),India,KEEP,1998-2026 corrected,30.6,-44.8,1.04,"same, daily exit",26.6,0.92,After tax 24.3% vs 21.1% at Rs 2 lakh. Double costs 27.5%.,"Paper, keep"
+in_momfund,India momentum index fund + strict filter (bot 21),India,KEEP,1998-2026 index copy,24.1,-42.0,,Nifty ETF + filter,13.8,,Real fund + filter 20.8% (2021-26).,"Paper, keep"
+in_etf_filter,India Nifty 50 ETF + strict filter,India,REF,1998-2026,13.8,-30.5,,Nifty hold,13.1,,Pick for under Rs 2 lakh.,Reference
+in_buyback_on,India: buy back the day the filter turns on (20 stocks),India,DROPPED,1998-2026 corrected,30.7,-49.5,,old rule,29.6,,24.0% since 2016 vs 29.5%.,Dropped
 in_dip,India dip bot,India,DROPPED,2009-2026,14.0,-19.5,,Nifty,14.5,0.51,Loses after tax.,Dropped
 in_value_iima,30% value mix (IIMA factor data),India,DROPPED,2009-2025,22.9,-40.4,,basket alone,21.4,,Basket alone worst -31%.,Dropped
 in_200d,"200-day crash filter (old engine, best case)",India,DROPPED,"2009-26, no slippage",30.6,-37.5,,100-day filter,32.6,,,Dropped
