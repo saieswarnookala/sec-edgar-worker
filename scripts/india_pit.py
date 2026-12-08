@@ -1417,7 +1417,7 @@ def run():
                 for t in range(a_i, b_i):
                     cash *= 1 + (liq[t] if inside else hr[t]); pos = {j: v * (1 + Rt[t, j]) for j, v in pos.items()}
                     for j in [j for j in pos if not traded[t, j]]: cash += pos.pop(j)
-                    if c_["dexit"] and inside and pos and t not in P and not fstate(c_["filt"], t):
+                    if c_["dexit"] and inside and pos and t not in P and (c_["dexit"] != "weekly" or dates[t].weekday() == 0) and not (isinstance(c_["dexit"], tuple) and c_["dexit"][0] == "wday" and dates[t].weekday() != c_["dexit"][1]) and not fstate(c_["filt"], t):   # Dec 7: whole-share sim honours the Monday-only exit
                         for j in [j for j in pos if not lockdn[t, j]]: sell(j, t)
                         inside = False
                     if not inside and pos and t not in P:
@@ -2165,7 +2165,7 @@ def run():
                 for t in range(a_i, b_i):
                     cash *= 1 + (liq[t] if inside else hr[t]); pos = {j: v * (1 + Rt[t, j]) for j, v in pos.items()}
                     for j in [j for j in pos if not traded[t, j]]: cash += pos.pop(j)
-                    if c_["dexit"] and inside and pos and t not in P and not fstate(c_["filt"], t):
+                    if c_["dexit"] and inside and pos and t not in P and (c_["dexit"] != "weekly" or dates[t].weekday() == 0) and not (isinstance(c_["dexit"], tuple) and c_["dexit"][0] == "wday" and dates[t].weekday() != c_["dexit"][1]) and not fstate(c_["filt"], t):   # Dec 7: whole-share sim honours the Monday-only exit
                         for j in [j for j in pos if not lockdn[t, j]]: sell(j, t)
                         inside = False
                     if not inside and pos and t not in P:
