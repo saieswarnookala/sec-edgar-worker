@@ -1,4 +1,4 @@
-# Idea Scout: 2026-12-06
+# Idea Scout: 2026-12-08
 
 Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-growing open-source projects, 3 funding stories, 3 screener leads. (Add an ANTHROPIC_API_KEY secret for researched, ranked ideas.)
 
@@ -6,43 +6,43 @@ Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-gro
 
 **Category:** build
 
-- **What:** Popular launch (348 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **What:** Popular launch (349 points). Ideas: a niche version, integrations, or a hosted service around it.
 - **Evidence:** <https://news.ycombinator.com/item?id=50762625>
 
 ## 2. Show HN: misa77 – Up to 3x faster decompression than zstd, with better ratios
 
 **Category:** build
 
-- **What:** Popular launch (287 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **What:** Popular launch (289 points). Ideas: a niche version, integrations, or a hosted service around it.
 - **Evidence:** <https://news.ycombinator.com/item?id=50742379>
 
-## 3. Show HN: ArchLang – floor plans as code, compiled to SVG/DXF/PDF
+## 3. Show HN: A GUI for polishing the text your coding agent writes
 
 **Category:** build
 
-- **What:** Popular launch (271 points). Ideas: a niche version, integrations, or a hosted service around it.
-- **Evidence:** <https://news.ycombinator.com/item?id=50706368>
+- **What:** Popular launch (238 points). Ideas: a niche version, integrations, or a hosted service around it.
+- **Evidence:** <https://news.ycombinator.com/item?id=50713581>
 
-## 4. wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server
-
-**Category:** build
-
-- **What:** New GitHub project with 11076 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
-- **Evidence:** <https://github.com/wrong-nebula/forma>
-
-## 5. nvdriver/nvdriver: 
+## 4. wrong-nebula/sculta: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server
 
 **Category:** build
 
-- **What:** New GitHub project with 7311 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
+- **What:** New GitHub project with 12864 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
+- **Evidence:** <https://github.com/wrong-nebula/sculta>
+
+## 5. larpcity/larp: larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.
+
+**Category:** build
+
+- **What:** New GitHub project with 9532 stars in 2 weeks (HLSL). Look for a hosted/paid version, support, or plugins.
+- **Evidence:** <https://github.com/larpcity/larp>
+
+## 6. nvdriver/nvdriver: 
+
+**Category:** build
+
+- **What:** New GitHub project with 7590 stars in 2 weeks (Rust). Look for a hosted/paid version, support, or plugins.
 - **Evidence:** <https://github.com/nvdriver/nvdriver>
-
-## 6. alesha-pro/llm.asm: Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB V
-
-**Category:** build
-
-- **What:** New GitHub project with 6348 stars in 2 weeks (Assembly). Look for a hosted/paid version, support, or plugins.
-- **Evidence:** <https://github.com/alesha-pro/llm.asm>
 
 ## 7. Jeff Dean’s new startup Discovery Loop raises whopping $1.2B seed - TechCrunch
 
@@ -69,19 +69,19 @@ Free signal digest: 0 pain points people want solved, 3 hot launches, 3 fast-gro
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 30.2, net margin 55.6%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 27.8, net margin 55.6%. A research lead, not a buy signal.
 
 ## 11. NFLX Netflix Inc. (Consumer Discretionary)
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 22.4, net margin 24.3%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 21.7, net margin 24.3%. A research lead, not a buy signal.
 
 ## 12. JNJ Johnson & Johnson (Health Care)
 
 **Category:** invest
 
-- **What:** From your screener: profitable and growing, P/E 23.7, net margin 28.5%. A research lead, not a buy signal.
+- **What:** From your screener: profitable and growing, P/E 24.1, net margin 28.5%. A research lead, not a buy signal.
 
 
 <sub>Sources unavailable this run: reddit (403)</sub>
