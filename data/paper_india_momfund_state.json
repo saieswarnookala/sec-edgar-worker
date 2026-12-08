@@ -10,9 +10,15 @@
    "equity": 99750.0,
    "nifty": 25921.19921875,
    "fund_nav": 21.2749
+  },
+  {
+   "day": "2026-12-08",
+   "equity": 99773.44,
+   "nifty": 25921.19921875,
+   "fund_nav": 21.3538
   }
  ],
- "last_day": "2026-12-07",
+ "last_day": "2026-12-08",
  "asset": "LIQUID",
  "units": 84186.05983954325,
  "inside": false,
@@ -41,14 +47,14 @@
   }
  ],
  "holdings": {
-  "Liquid fund": 99750.0
+  "Liquid fund": 99773.44
  },
  "cash": 0.0,
  "filter_now": {
-  "day": "2026-12-07",
+  "day": "2026-12-08",
   "nifty_ok": true,
   "ew_ok": false,
   "gold_ok": false
  },
- "updated": "2026-12-08 03:13:53.330097+00:00"
+ "updated": "2026-12-08 21:47:14.245904+00:00"
 }
