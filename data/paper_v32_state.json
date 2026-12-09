@@ -265,22 +265,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T20:45:50.297Z",
-   "ny_time": "15:45",
-   "phase": "final",
-   "stock_signals": [
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10281.65,
-   "twin_equity": 10132.1,
-   "orders": [
-    "SELL IEF (switch parking)",
-    "SELL J (bounced above 5-day average)"
-   ]
-  },
-  {
    "at": "2026-12-02T15:00:36.549Z",
    "ny_time": "10:00",
    "phase": "intraday",
@@ -2502,6 +2486,16 @@
    "park": "IEF",
    "equity": 10534.31,
    "orders": []
+  },
+  {
+   "at": "2026-12-09T19:50:37.384Z",
+   "ny_time": "14:50",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10533.36,
+   "orders": []
   }
  ],
  "vs": {
@@ -2716,7 +2710,7 @@
    }
   ]
  },
- "updated": "2026-12-09T19:45:39.060Z",
+ "updated": "2026-12-09T19:50:37.384Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [

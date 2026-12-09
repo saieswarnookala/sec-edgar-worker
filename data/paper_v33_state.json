@@ -326,42 +326,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T20:45:50.649Z",
-   "ny_time": "15:45",
-   "phase": "final",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "WST": "strength rank 92% -> 1.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 1,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9926.42,
-   "lite_equity": 9921.62,
-   "twin_equity": 9983.15,
-   "cool_equity": 9926.42,
-   "orders": [
-    "SELL IEF (switch parking)"
-   ],
-   "lite_orders": [
-    "SELL IEF (switch parking)"
-   ],
-   "twin_orders": [
-    "SELL IEF (switch parking)",
-    "SELL J (bounced above 5-day average)"
-   ],
-   "cool_orders": [
-    "SELL IEF (switch parking)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-02T15:00:36.566Z",
    "ny_time": "10:00",
    "phase": "intraday",
@@ -5801,6 +5765,33 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-09T19:50:37.395Z",
+   "ny_time": "14:50",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10193.05,
+   "lite_equity": 10152.38,
+   "twin_equity": 10227.42,
+   "cool_equity": 10193.05,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6397,5 +6388,5 @@
    }
   ]
  },
- "updated": "2026-12-09T19:45:39.075Z"
+ "updated": "2026-12-09T19:50:37.395Z"
 }
