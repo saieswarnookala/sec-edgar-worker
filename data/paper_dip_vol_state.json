@@ -187,6 +187,16 @@
    "spy_vol_pct": 26.5,
    "park": "CASH",
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10167.58,
+   "spy": 716.785,
+   "scale": 1.46,
+   "vol_rank": 0.96,
+   "spy_vol_pct": 26.7,
+   "park": "CASH",
+   "orders": []
   }
  ],
  "vs": {
@@ -309,5 +319,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

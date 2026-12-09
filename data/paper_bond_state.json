@@ -183,6 +183,18 @@
    "ief_ma100": 90.66,
    "dip_signals": 0,
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10064.65,
+   "twin_equity": 10074.13,
+   "spy": 716.785,
+   "park": "IEF",
+   "twin_park": "CASH",
+   "ief": 91.455,
+   "ief_ma100": 90.66,
+   "dip_signals": 0,
+   "orders": []
   }
  ],
  "vs": {
@@ -395,5 +407,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

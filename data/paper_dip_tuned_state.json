@@ -206,10 +206,21 @@
    "stock_signals": 0,
    "etf_signals": [],
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10479.47,
+   "spy": 716.785,
+   "park": "CASH",
+   "stock_signals": 1,
+   "etf_signals": [],
+   "orders": [
+    "BUY $1048 JKHY (dip -8.1%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 7494.33556672,
+  "cash": 6446.388347800001,
   "positions": [
    {
     "symbol": "SWKS",
@@ -233,6 +244,14 @@
     "qty": 27.926938,
     "entry_px": 37.575,
     "dip_pct": -10,
+    "size_pct": 10
+   },
+   {
+    "symbol": "JKHY",
+    "entry_date": "2026-12-09",
+    "qty": 6.545988,
+    "entry_px": 160.09,
+    "dip_pct": -8.1,
     "size_pct": 10
    }
   ],
@@ -440,5 +459,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

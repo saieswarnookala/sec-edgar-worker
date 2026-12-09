@@ -158,6 +158,15 @@
    "stock_signals": 0,
    "etf_signals": [],
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10102,
+   "spy": 716.785,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "orders": []
   }
  ],
  "vs": {
@@ -282,5 +291,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

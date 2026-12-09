@@ -245,6 +245,18 @@
    "days_to_cover": {},
    "skipped": {},
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10110.74,
+   "twin_equity": 10110.74,
+   "spy": 716.785,
+   "park": "CASH",
+   "si_date": "20261113",
+   "dip_signals": 0,
+   "days_to_cover": {},
+   "skipped": {},
+   "orders": []
   }
  ],
  "vs": {
@@ -487,5 +499,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

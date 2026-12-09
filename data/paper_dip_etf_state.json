@@ -182,6 +182,15 @@
    "park": "CASH",
    "etf_signals": {},
    "orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10154.4,
+   "twin_equity": 10110.74,
+   "spy": 716.785,
+   "park": "CASH",
+   "etf_signals": {},
+   "orders": []
   }
  ],
  "vs": {
@@ -440,5 +449,5 @@
    }
   ]
  },
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }

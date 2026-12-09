@@ -1842,7 +1842,74 @@
     "orders": 0
    },
    "orders": []
+  },
+  {
+   "run": "2026-12-09T20:25:33.541Z",
+   "today": "2026-12-09",
+   "ny_time": "15:25",
+   "equity": 9895.91,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "JKHY": {
+     "ratio": 1.42,
+     "today_est": 1008303
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 716.785,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {},
+   "sells": [],
+   "buys": [],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.46,
+    "equity": 10167.58,
+    "orders": 0
+   },
+   "etf_bot": {
+    "equity": 10154.4,
+    "twin_equity": 10110.74,
+    "etf_signals": 0,
+    "orders": 0
+   },
+   "mix_bot": {
+    "equity": 9988.25,
+    "drift_signals": 0,
+    "orders": 0
+   },
+   "short_bot": {
+    "equity": 10110.74,
+    "twin_equity": 10110.74,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 0
+   },
+   "bond_bot": {
+    "equity": 10064.65,
+    "twin_equity": 10074.13,
+    "park": "IEF",
+    "orders": 0
+   },
+   "v3_bot": {
+    "equity": 10102,
+    "park": "IEF",
+    "orders": 0
+   },
+   "v31_bot": {
+    "equity": 10017.06,
+    "drift": 2,
+    "orders": 0
+   },
+   "tuned_bot": {
+    "equity": 10479.47,
+    "signals": 1,
+    "orders": 1
+   },
+   "orders": []
   }
  ],
- "updated": "2026-12-08T20:25:34.287Z"
+ "updated": "2026-12-09T20:25:33.541Z"
 }
