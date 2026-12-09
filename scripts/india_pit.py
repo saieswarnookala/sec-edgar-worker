@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1412,7 +1412,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1976,7 +1976,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -2540,6 +2540,51 @@ def run():
                             "rules": "closer copy = smallest absolute per-year gap to the real fund with daily correlation >= 0.9; its filter + Monday exit results are the planning numbers."})
                 print("CG BEST", best, json.dumps(PLAN)[:800], flush=True)
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_copygap.json" if not DRY else "/tmp/india_copygap_dry.json", "w"), indent=1, default=float); return
+            if MODE == "monitor":
+                # Dec 9 2026 overnight: WHAT IS NORMAL, AND WHEN TO WORRY? For each India setup Sai runs or plans to run, the backtest's own
+                #  spread of outcomes, so live results can be judged without guessing: rolling 1/3/6/12-month returns (worst 1% / 5% / 10% /
+                #  median), every fall from a peak (how deep, how long to recover), and the share of 12-month stretches that trail the
+                #  plain Nifty. Each setup is run from all 18 single start days (one account each, the way a real account runs), plus a
+                #  "liquid only" version (no help from gold) as the cautious case. Review / cut / pause levels follow the governance notes:
+                #  review at the backtest's typical worst fall, halve at 1.5x it, pause at 2x (or 12-month return below the backtest's worst 1%).
+                ALL18 = list(range(1, 19)) if not DRY else [1, 6]
+                me = [i for i in range(START, D) if i == D - 1 or dates[i + 1].month != dates[i].month]
+                ncurve = np.r_[np.ones(START), np.cumprod(1 + nr[START:] + dv)]
+                def roll(curve, m):
+                    v = curve[me]; return v[m:] / v[:-m] - 1
+                def dds(curve):
+                    c = curve[START:]; pk = np.maximum.accumulate(c); dd = c / pk - 1; out = []; i = 0
+                    while i < len(c):
+                        if dd[i] < 0:
+                            j = i
+                            while j < len(c) and dd[j] < 0: j += 1
+                            out.append((float(dd[i:j].min()), j - i, j < len(c))); i = j
+                        else: i += 1
+                    return out
+                SET = {"20 stocks + Monday exit (bot 13 rules), one account": {**S_, "dexit": "weekly"},
+                       "top 5 + Monday exit (bot 20 rules)": {**S_, "dexit": "weekly", "N": 5, "uni": 200}}
+                RES = {}
+                for nm, base in SET.items():
+                    for park in ("gold if trending, else liquid (today)", "liquid fund"):
+                        cfg = {**base, "hide": park}; cs = [sleeve(k, 1, cfg)[0] for k in ALL18]; o = {}
+                        for m in (1, 3, 6, 12):
+                            rr = np.concatenate([roll(c, m) for c in cs]) * 100
+                            o[f"{m}m"] = {q: round(float(np.percentile(rr, p)), 1) for q, p in (("worst_1pct", 1), ("worst_5pct", 5), ("worst_10pct", 10), ("median", 50), ("best_10pct", 90))}
+                        n12 = roll(ncurve, 12); tr = np.concatenate([roll(c, 12) - n12 for c in cs]); o["share_12m_trailing_nifty_pct"] = round(100 * float((tr < 0).mean()), 0)
+                        o["share_12m_trailing_nifty_by_10pts_pct"] = round(100 * float((tr < -0.10).mean()), 0)
+                        allf = [d for c in cs for d in dds(c)]; deep = sorted([d for d in allf if d[0] <= -0.10], key=lambda x: x[0])
+                        worst_each = [min([d[0] for d in dds(c)] or [0.0]) for c in cs]
+                        o["worst_fall_typical_pct"] = round(100 * float(np.median(worst_each)), 1); o["worst_fall_max_pct"] = round(100 * float(min(worst_each)), 1)
+                        o["falls_over_10pct_per_decade"] = round(len(deep) / len(cs) / ((D - START) / 248) * 10, 1)
+                        o["falls_over_20pct_per_decade"] = round(len([d for d in deep if d[0] <= -0.20]) / len(cs) / ((D - START) / 248) * 10, 1)
+                        rec = [d[1] for d in deep if d[2]]; o["recovery_days_for_10pct_falls"] = {"median": int(np.median(rec)) if rec else None, "p90": int(np.percentile(rec, 90)) if rec else None}
+                        wt = o["worst_fall_typical_pct"]
+                        o["levels"] = {"review_at_fall_pct": wt, "halve_size_at_fall_pct": round(1.5 * wt, 1), "pause_at_fall_pct": round(max(2 * wt, -60.0), 1),
+                                       "pause_if_12m_return_below_pct": o["12m"]["worst_1pct"]}
+                        RES.setdefault(nm, {})[park] = o; print("MON", nm, park, json.dumps(o)[:900], flush=True)
+                OUT.update({"results": RES, "note": "Normal ranges and review / cut / pause levels for the India setups, from 18 single start days 1998-2026 (Dec 9 2026 overnight). Research only, not financial advice.",
+                            "rules": "review at the backtest's typical worst fall, halve size at 1.5x, pause at 2x or when the 12-month return is below the backtest's worst 1%."})
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_monitor.json" if not DRY else "/tmp/india_monitor_dry.json", "w"), indent=1, default=float); return
             VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
                    "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
                    "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
