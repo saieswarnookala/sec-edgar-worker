@@ -1,0 +1,394 @@
+{
+ "SPY": {
+  "cagr": 9.2,
+  "dd": -55.2
+ },
+ "results": {
+  "today's parking | entry close | 0.05% per side": {
+   "cagr": 21.7,
+   "dd": -23.9,
+   "per": {
+    "1998-2002": 51.1,
+    "2003-2007": 12.3,
+    "2008-2009": 18.4,
+    "2010-2015": 5.5,
+    "2016-2020": 13.9,
+    "2021-2026": 34.2
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 63.4,
+   "avg_trade_pct": 0.75
+  },
+  "today's parking | entry close | 0.10% per side": {
+   "cagr": 19.7,
+   "dd": -24.7,
+   "per": {
+    "1998-2002": 46.1,
+    "2003-2007": 10.9,
+    "2008-2009": 16.2,
+    "2010-2015": 4.8,
+    "2016-2020": 12.8,
+    "2021-2026": 31.4
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 62.4,
+   "avg_trade_pct": 0.65
+  },
+  "today's parking | entry close | 0.15% per side": {
+   "cagr": 17.8,
+   "dd": -25.7,
+   "per": {
+    "1998-2002": 41.2,
+    "2003-2007": 9.5,
+    "2008-2009": 14.1,
+    "2010-2015": 4.1,
+    "2016-2020": 11.8,
+    "2021-2026": 28.7
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 61.6,
+   "avg_trade_pct": 0.55
+  },
+  "today's parking | entry close | 0.25% per side": {
+   "cagr": 14.0,
+   "dd": -27.9,
+   "per": {
+    "1998-2002": 32.0,
+    "2003-2007": 6.8,
+    "2008-2009": 10.0,
+    "2010-2015": 2.7,
+    "2016-2020": 9.9,
+    "2021-2026": 23.4
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.35
+  },
+  "today's parking | entry open | 0.05% per side": {
+   "cagr": 17.3,
+   "dd": -24.3,
+   "per": {
+    "1998-2002": 30.3,
+    "2003-2007": 9.8,
+    "2008-2009": 18.2,
+    "2010-2015": 6.2,
+    "2016-2020": 12.7,
+    "2021-2026": 30.0
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.51
+  },
+  "today's parking | entry open | 0.10% per side": {
+   "cagr": 15.4,
+   "dd": -25.1,
+   "per": {
+    "1998-2002": 26.0,
+    "2003-2007": 8.4,
+    "2008-2009": 16.0,
+    "2010-2015": 5.4,
+    "2016-2020": 11.7,
+    "2021-2026": 27.3
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 58.6,
+   "avg_trade_pct": 0.41
+  },
+  "today's parking | entry open | 0.15% per side": {
+   "cagr": 13.5,
+   "dd": -25.9,
+   "per": {
+    "1998-2002": 21.8,
+    "2003-2007": 7.1,
+    "2008-2009": 13.9,
+    "2010-2015": 4.7,
+    "2016-2020": 10.7,
+    "2021-2026": 24.6
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.31
+  },
+  "today's parking | entry open | 0.25% per side": {
+   "cagr": 9.9,
+   "dd": -29.2,
+   "per": {
+    "1998-2002": 13.8,
+    "2003-2007": 4.4,
+    "2008-2009": 9.8,
+    "2010-2015": 3.3,
+    "2016-2020": 8.7,
+    "2021-2026": 19.5
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 56.0,
+   "avg_trade_pct": 0.11
+  },
+  "dips only, T-bills | entry close | 0.05% per side": {
+   "cagr": 13.9,
+   "dd": -25.2,
+   "per": {
+    "1998-2002": 42.2,
+    "2003-2007": 13.4,
+    "2008-2009": -0.1,
+    "2010-2015": 0.4,
+    "2016-2020": 5.3,
+    "2021-2026": 20.6
+   },
+   "invested_pct": 20.6,
+   "trades_per_year": 165.0,
+   "win_rate": 63.4,
+   "avg_trade_pct": 0.75
+  },
+  "dips only, T-bills | entry close | 0.10% per side": {
+   "cagr": 12.0,
+   "dd": -27.9,
+   "per": {
+    "1998-2002": 37.4,
+    "2003-2007": 12.0,
+    "2008-2009": -2.0,
+    "2010-2015": -0.3,
+    "2016-2020": 4.3,
+    "2021-2026": 18.1
+   },
+   "invested_pct": 20.6,
+   "trades_per_year": 165.0,
+   "win_rate": 62.4,
+   "avg_trade_pct": 0.65
+  },
+  "dips only, T-bills | entry close | 0.15% per side": {
+   "cagr": 10.2,
+   "dd": -33.6,
+   "per": {
+    "1998-2002": 32.9,
+    "2003-2007": 10.6,
+    "2008-2009": -3.8,
+    "2010-2015": -1.0,
+    "2016-2020": 3.4,
+    "2021-2026": 15.6
+   },
+   "invested_pct": 20.6,
+   "trades_per_year": 165.0,
+   "win_rate": 61.6,
+   "avg_trade_pct": 0.55
+  },
+  "dips only, T-bills | entry close | 0.25% per side": {
+   "cagr": 6.6,
+   "dd": -45.4,
+   "per": {
+    "1998-2002": 24.1,
+    "2003-2007": 7.9,
+    "2008-2009": -7.3,
+    "2010-2015": -2.3,
+    "2016-2020": 1.6,
+    "2021-2026": 10.9
+   },
+   "invested_pct": 20.6,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.35
+  },
+  "dips only, T-bills | entry open | 0.05% per side": {
+   "cagr": 9.7,
+   "dd": -24.3,
+   "per": {
+    "1998-2002": 22.4,
+    "2003-2007": 10.8,
+    "2008-2009": -0.4,
+    "2010-2015": 0.9,
+    "2016-2020": 4.2,
+    "2021-2026": 16.8
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.51
+  },
+  "dips only, T-bills | entry open | 0.10% per side": {
+   "cagr": 8.0,
+   "dd": -25.2,
+   "per": {
+    "1998-2002": 18.4,
+    "2003-2007": 9.4,
+    "2008-2009": -2.2,
+    "2010-2015": 0.3,
+    "2016-2020": 3.2,
+    "2021-2026": 14.4
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 58.6,
+   "avg_trade_pct": 0.41
+  },
+  "dips only, T-bills | entry open | 0.15% per side": {
+   "cagr": 6.2,
+   "dd": -28.6,
+   "per": {
+    "1998-2002": 14.4,
+    "2003-2007": 8.1,
+    "2008-2009": -4.0,
+    "2010-2015": -0.4,
+    "2016-2020": 2.3,
+    "2021-2026": 12.0
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.31
+  },
+  "dips only, T-bills | entry open | 0.25% per side": {
+   "cagr": 2.7,
+   "dd": -41.2,
+   "per": {
+    "1998-2002": 6.9,
+    "2003-2007": 5.4,
+    "2008-2009": -7.5,
+    "2010-2015": -1.8,
+    "2016-2020": 0.5,
+    "2021-2026": 7.4
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 56.0,
+   "avg_trade_pct": 0.11
+  },
+  "Clear Leader else T-bills | entry close | 0.05% per side": {
+   "cagr": 22.3,
+   "dd": -23.5,
+   "per": {
+    "1998-2002": 52.5,
+    "2003-2007": 13.0,
+    "2008-2009": 19.0,
+    "2010-2015": 5.5,
+    "2016-2020": 14.1,
+    "2021-2026": 34.9
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 63.4,
+   "avg_trade_pct": 0.75
+  },
+  "Clear Leader else T-bills | entry close | 0.10% per side": {
+   "cagr": 20.3,
+   "dd": -24.5,
+   "per": {
+    "1998-2002": 47.4,
+    "2003-2007": 11.6,
+    "2008-2009": 16.8,
+    "2010-2015": 4.8,
+    "2016-2020": 13.1,
+    "2021-2026": 32.1
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 62.4,
+   "avg_trade_pct": 0.65
+  },
+  "Clear Leader else T-bills | entry close | 0.15% per side": {
+   "cagr": 18.3,
+   "dd": -25.6,
+   "per": {
+    "1998-2002": 42.5,
+    "2003-2007": 10.2,
+    "2008-2009": 14.6,
+    "2010-2015": 4.1,
+    "2016-2020": 12.1,
+    "2021-2026": 29.3
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 61.6,
+   "avg_trade_pct": 0.55
+  },
+  "Clear Leader else T-bills | entry close | 0.25% per side": {
+   "cagr": 14.4,
+   "dd": -27.9,
+   "per": {
+    "1998-2002": 33.1,
+    "2003-2007": 7.4,
+    "2008-2009": 10.5,
+    "2010-2015": 2.7,
+    "2016-2020": 10.1,
+    "2021-2026": 24.0
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.35
+  },
+  "Clear Leader else T-bills | entry open | 0.05% per side": {
+   "cagr": 17.9,
+   "dd": -23.9,
+   "per": {
+    "1998-2002": 31.5,
+    "2003-2007": 10.4,
+    "2008-2009": 18.7,
+    "2010-2015": 6.2,
+    "2016-2020": 12.9,
+    "2021-2026": 30.6
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 59.7,
+   "avg_trade_pct": 0.51
+  },
+  "Clear Leader else T-bills | entry open | 0.10% per side": {
+   "cagr": 15.9,
+   "dd": -24.7,
+   "per": {
+    "1998-2002": 27.1,
+    "2003-2007": 9.1,
+    "2008-2009": 16.6,
+    "2010-2015": 5.5,
+    "2016-2020": 11.9,
+    "2021-2026": 27.9
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 58.6,
+   "avg_trade_pct": 0.41
+  },
+  "Clear Leader else T-bills | entry open | 0.15% per side": {
+   "cagr": 14.0,
+   "dd": -25.5,
+   "per": {
+    "1998-2002": 22.8,
+    "2003-2007": 7.7,
+    "2008-2009": 14.4,
+    "2010-2015": 4.7,
+    "2016-2020": 10.9,
+    "2021-2026": 25.3
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.31
+  },
+  "Clear Leader else T-bills | entry open | 0.25% per side": {
+   "cagr": 10.3,
+   "dd": -27.7,
+   "per": {
+    "1998-2002": 14.8,
+    "2003-2007": 5.0,
+    "2008-2009": 10.3,
+    "2010-2015": 3.3,
+    "2016-2020": 9.0,
+    "2021-2026": 20.1
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 56.0,
+   "avg_trade_pct": 0.11
+  }
+ },
+ "note": "US dip bot execution sensitivity (Dec 9 2026 overnight). Research only.",
+ "rules": "diagnostic"
+}
