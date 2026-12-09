@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1250,10 +1250,11 @@ def run():
             return True
         HID = {"gold if trending, else liquid (today)": np.where(gtr, gr, liq), "liquid fund": liq, "half gold, half liquid": 0.5 * gr + 0.5 * liq}
         mstarts = [i for i in range(1, D) if dates[i].month != dates[i - 1].month]
+        POFF = [0]   # Dec 9: month offset for every>1 plans (copygap mode: June/December like the real index); 0 = unchanged
         def plan(k, lag, every=1):
             out = {}; ms = [m for m in mstarts if m >= START]
             for i, m0 in enumerate(ms):
-                if i % every: continue
+                if (i - POFF[0]) % every: continue
                 s_ = m0 + k - 1
                 if s_ < D and dates[s_].month == dates[m0].month and s_ + lag < D: out[s_ + lag] = s_
             return out
@@ -1324,6 +1325,13 @@ def run():
                         if CH[0] is not None: new = kept + [j for j in new[len(kept):] if CH[0]["rng"].random() >= CH[0]["buy"]]   # chaos: failed buys stay cash
                         if c_["weight"] == "inverse vol":
                             iv = {j: invv[s_, j] if np.isfinite(invv[s_, j]) else 0.0 for j in new}; z = sum(iv.values()) or 1.0; tgt = {j: v / z for j, v in iv.items()}
+                        elif c_["weight"] == "scoresize":
+                            sv = {j: max(float(sc[s_, j]), 0.0) * float(np.nan_to_num(TVV[s_, j], nan=0.0)) for j in new}; z = sum(sv.values()) or 1.0; tgt = {j: v / z for j, v in sv.items()}
+                            for _ in range(10):
+                                over = {j for j, v in tgt.items() if v > 0.05}
+                                if not over: break
+                                fixed = 0.05 * len(over); rest = sum(v for j, v in tgt.items() if j not in over) or 1.0
+                                tgt = {j: (0.05 if j in over else v * (1 - fixed) / rest) for j, v in tgt.items()}
                         elif c_["weight"] == "score":
                             sv = {j: max(float(sc[s_, j]), 0.0) for j in new}; z = sum(sv.values()) or 1.0; tgt = {j: v / z for j, v in sv.items()}
                             tgt = {j: min(v, 0.10) for j, v in tgt.items()}; z = sum(tgt.values()) or 1.0; tgt = {j: v / z for j, v in tgt.items()}
@@ -1404,7 +1412,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1968,7 +1976,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -1979,11 +1987,12 @@ def run():
             #  * the tax bill is paid from the account in April (cash can dip below zero until the next sale).
             # FALSE ALARM = a mid-month exit after which the stocks it sold, held to the next monthly check, would have beaten the gold/liquid it went into.
             STR, LTR, PKR, EX = 0.208, 0.13, 0.312, 125000.0
+            PKX = {"g": PKR, "o": PKR, "gm": None, "load": 0.0, "load_days": 21}   # Dec 9: park tax gold / other, gold-day mask, exit load on short non-gold parks
             D4 = (1, 6, 11, 16) if not DRY else (1, 6)
             def tsim(k, cfg, capR, tax=True, reset=False, ltw=0, loose=None):   # Dec 8: ltw/loose = tax-smart wait (taxsmart mode)
                 c_ = {**BASE, **cfg}; P = plan(k, 1, 1); sc = SCV[c_["score"]]; Mk = MEM[c_["uni"]]; N = c_["N"]; hr = HID[c_["hide"]]
                 ok = Mk & ~glitch & np.isfinite(sc); a_i, b_i = START, D; cap = capR * NLEV[a_i] / NLEV[-1]
-                lots = {}; S = {"cash": float(cap), "park": float(cap), "st": 0.0, "lt": 0.0, "pk": 0.0, "cs": 0.0, "cl": 0.0, "tax": 0.0}
+                lots = {}; S = {"cash": float(cap), "park": float(cap), "st": 0.0, "lt": 0.0, "pk": 0.0, "cs": 0.0, "cl": 0.0, "tax": 0.0, "pg": 0.0, "pkg": 0.0, "out0": a_i, "outg": False}
                 inside = False; curve = np.empty(b_i - a_i); evs = []; oev = None; nex = 0
                 def val(j): return sum(l[0] for l in lots[j])
                 def realise(j, t, frac=1.0):
@@ -1996,14 +2005,15 @@ def run():
                 def buy(j, t, v):
                     cs = tiered(tvr[t, j]); S["cash"] -= v * (1 + cs); lots.setdefault(j, []).append([v, v * (1 + cs), t])
                 def settle(t):
-                    if not tax: S["st"] = S["lt"] = S["pk"] = 0.0; return
+                    if not tax: S["st"] = S["lt"] = S["pk"] = S["pkg"] = 0.0; return
                     s, l = S["st"] + S["cs"], S["lt"] + S["cl"]
                     if s < 0 and l > 0: m = min(-s, l); s += m; l -= m
                     S["cs"], S["cl"] = min(s, 0.0), min(l, 0.0)
-                    tx = STR * max(s, 0.0) + LTR * max(0.0, l - EX * NLEV[t] / NLEV[-1]) + PKR * max(S["pk"], 0.0)
-                    S["cash"] -= tx; S["tax"] += tx; S["st"] = S["lt"] = S["pk"] = 0.0
+                    tx = STR * max(s, 0.0) + LTR * max(0.0, l - EX * NLEV[t] / NLEV[-1]) + PKX["g"] * max(S["pkg"], 0.0) + PKX["o"] * max(S["pk"] - S["pkg"], 0.0)
+                    S["cash"] -= tx; S["tax"] += tx; S["st"] = S["lt"] = S["pk"] = S["pkg"] = 0.0
                 for t in range(a_i, b_i):
                     if t > a_i and dates[t].month == 4 and dates[t - 1].month == 3: settle(t)
+                    if not inside and PKX["gm"] is not None and PKX["gm"][t]: S["pg"] += S["cash"] * hr[t]
                     S["cash"] *= 1 + (liq[t] if inside else hr[t])
                     for j, L in lots.items():
                         for l in L: l[0] *= 1 + Rt[t, j]
@@ -2016,7 +2026,7 @@ def run():
                     if dx and inside and lots and t not in P and (dx is True or (dx == "weekly" and dates[t].weekday() == 0)) and not fstate(c_["filt"], t):
                         sold = {j: val(j) for j in lots if not lockdn[t, j]}
                         for j in sold: realise(j, t)
-                        inside = False; S["park"] = S["cash"]; nex += 1; oev = {"t": t, "sold": sum(sold.values()), "hyp": dict(sold), "park": sum(sold.values())}
+                        inside = False; S["park"] = S["cash"]; S["pg"] = 0.0; S["out0"] = t; S["outg"] = bool(PKX["gm"] is not None and PKX["gm"][t]); nex += 1; oev = {"t": t, "sold": sum(sold.values()), "hyp": dict(sold), "park": sum(sold.values())}
                     elif not inside and lots and t not in P:
                         for j in [j for j in lots if not lockdn[t, j]]: S["park"] += realise(j, t)
                     if t in P:
@@ -2036,8 +2046,10 @@ def run():
                         for j in [j for j in lots if j not in new and not lockdn[t, j]]:
                             g = realise(j, t)
                             if not was: S["park"] += g
-                        if inside and not was: S["pk"] += S["cash"] - S["park"]
-                        if not inside and was: S["park"] = S["cash"]
+                        if inside and not was:
+                            if PKX["load"] and t - S["out0"] < PKX["load_days"] and not S["outg"]: S["cash"] -= PKX["load"] * max(S["park"], 0.0)   # Dec 9: exit load on a short non-gold park
+                            S["pk"] += S["cash"] - S["park"]; S["pkg"] += S["pg"]; S["pg"] = 0.0
+                        if not inside and was: S["park"] = S["cash"]; S["pg"] = 0.0; S["out0"] = t; S["outg"] = bool(PKX["gm"] is not None and PKX["gm"][t])
                         if inside:
                             tv_ = (S["cash"] + sum(val(j) for j in lots)) / max(N, len(new))
                             if reset:
@@ -2052,7 +2064,7 @@ def run():
                     curve[t - a_i] = S["cash"] + sum(val(j) for j in lots)
                 t = b_i - 1
                 for j in list(lots): g = realise(j, t)
-                if not inside: S["pk"] += S["cash"] - S["park"]
+                if not inside: S["pk"] += S["cash"] - S["park"]; S["pkg"] += S["pg"]
                 settle(t); curve[-1] = S["cash"]; yrs = (b_i - a_i) / 248
                 return {"per_year": 100 * ((S["cash"] / cap) ** (1 / yrs) - 1), "worst": 100 * float((curve / np.maximum.accumulate(curve) - 1).min()),
                         "tax_share_pct": 100 * S["tax"] / max(S["cash"] + S["tax"], 1e-9), "exits": nex / yrs, "events": evs,
@@ -2295,6 +2307,239 @@ def run():
                             "note": "Filter health check and parking without gold (Dec 8 2026; corrected NSE data 1998-2026, real NIFTYBEES / UTI fund where available). Research only, not financial advice.",
                             "rules": "Fixed before running: DEPENDS ON GOLD if liquid-only keeps < half of today's per-year edge over no filter (1998-2026 or 2009-2026); SWITCH TO LIQUID ONLY if in both halves liquid-only is within 0.5 pt/yr and 1 pt of worst fall of today's (and the real ETF/fund passes the same over its years). Half-half shown, not picked."})
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_liqonly.json" if not DRY else "/tmp/india_liqonly_dry.json", "w"), indent=1, default=float); print("LQ VERDICT", VERD, flush=True); return
+            if MODE in ("realpark", "copygap", "pbo"):
+                # ---- Dec 9 2026 overnight: shared helpers (small-money paths with a parking asset, gold/other tax split, exit load)
+                FD = ("nifty+ew", 100); FEE, DIV = 0.0045 / 248, dv
+                def st2(cs, a="1998-01-01", b="2100-01-01"):
+                    o = [wst(c, a, b) for c in cs]
+                    return {"per_year": round(float(np.mean([x["per_year"] for x in o])), 1), "worst": round(float(np.median([x["worst_drop"] for x in o])), 1)}
+                def w2(c, a, b): x = wst(c, a, b); return {"per_year": x["per_year"], "worst": x["worst_drop"]}
+                def daily_from(curve):
+                    r = np.zeros(D); r[START:] = curve[START:] / np.r_[curve[START - 1] if START > 0 else 1.0, curve[START:-1]] - 1; return r
+                REALS = {}
+                if not DRY and os.path.exists("data/india_small_real.json"):
+                    for kk, s in json.load(open("data/india_small_real.json"))["series"].items():
+                        if kk not in ("etf_niftybees", "mf_mom30"): continue
+                        x = pd.Series(s["v"], index=pd.to_datetime(s["d"])); x = x[~x.index.duplicated()].sort_index()
+                        xr = x.reindex(dates).ffill(); r = np.array(xr.pct_change().to_numpy(), dtype=np.float64, copy=True); first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
+                        r[:first] = np.nan; r = np.where(np.abs(r) < 0.25, r, 0.0); d = dates[min(first, D - 1)]
+                        REALS[kk] = (np.nan_to_num(r), int(np.searchsorted(dates.values, np.datetime64(f"{d.year + (d.month == 12)}-{d.month % 12 + 1:02d}-01"))), r)
+                def spath2(rr, orr, a_i, tax=False, filt=True, gm=None, rg=0.312, ro=0.312, load=0.0, days=D4, wk=True):
+                    """monthly decision on split days + Monday exit; 0.25% per switch; tax when a holding is sold: stocks/fund 20.8% (<1 yr) or 13%;
+                    the park's gain split by day into gold days (rate rg) and other days (rate ro); exit load on short non-gold parks"""
+                    ch = lambda s_: "r" if (not filt or fstate(FD, s_ + 1)) else "o"; parts = []
+                    for k in days:
+                        P = plan(k, 1, 1); stt = ch(a_i - 1); eq = 1.0; seg = 1.0; segt = a_i; pg = 0.0; outg = False; cur = np.ones(D)
+                        for t in range(a_i, D):
+                            g_ = np.nan_to_num(rr[t] if stt == "r" else orr[t])
+                            if stt == "o" and gm is not None and gm[t]: pg += eq * g_
+                            eq *= 1 + g_; new = None
+                            if t in P and P[t] >= a_i - 1: new = ch(P[t])
+                            elif filt and wk and stt == "r" and dates[t].weekday() == 0 and not fstate(FD, t): new = "o"
+                            if new is not None and new != stt:
+                                if stt == "o" and load and t - segt < 21 and not outg: eq -= load * seg
+                                gain = eq - seg
+                                if tax and gain > 0:
+                                    if stt == "r": eq -= gain * (0.208 if t - segt < 248 else 0.13)
+                                    else: eq -= rg * max(min(pg, gain), 0.0) + ro * max(gain - max(pg, 0.0), 0.0)
+                                eq *= 1 - 0.0025; stt = new; seg = eq; segt = t; pg = 0.0; outg = bool(gm is not None and gm[t])
+                            cur[t] = eq
+                        if tax and eq > seg:
+                            gain = eq - seg; cur[-1] = eq - (gain * 0.208 if stt == "r" else rg * max(min(pg, gain), 0.0) + ro * max(gain - max(pg, 0.0), 0.0))
+                        parts.append(cur)
+                    return sum(parts) / len(parts)
+                MOMCFG = {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0), "weight": "equal", "buf": 1.0}
+            if MODE == "realpark":
+                # Dec 9 2026 overnight (Sai asked for solutions): WHERE THE MONEY WAITS, with REAL data instead of a flat 6%.
+                #  Every earlier test assumed a liquid fund earns 6%/yr in every year since 1998. Here: India's real short-term rates (FRED,
+                #  minus 0.25%/yr fund costs) before fund data exists, then real liquid-fund NAVs (average of big AMCs; Regular plans before
+                #  2013 lifted by their measured cost gap to Direct). Arbitrage funds (taxed like equity: 20.8% short-term instead of the
+                #  income slab) from real NAVs; before they exist, the real liquid series plus their measured average gap. Arbitrage funds
+                #  usually charge 0.25% if sold within 30 days: charged on any non-gold park shorter than 21 trading days.
+                # Rules fixed BEFORE running:
+                #  A. Report how far the flat 6% was off, per period, and gold's share of the return with real rates.
+                #  B. SWITCH the non-gold parking from a liquid fund to an arbitrage fund if, at the 30% slab (31.2%), after tax it adds
+                #     >= 0.2 pt/yr for BOTH the 20-stock basket (bot 13) and the momentum fund + filter (test's copy), and before tax it costs
+                #     <= 0.5 pt/yr for both. At the 20% and 5% slabs: reported only.
+                #  C. ARBITRAGE ONLY (never gold) replaces gold-or-liquid only if it is not worse after tax (30% slab) in BOTH halves for bot 13.
+                PR = json.load(open("data/india_park_real.json")) if (not DRY and os.path.exists("data/india_park_real.json")) else {"funds": {}, "rates": {}}
+                def dser(ds, vs):
+                    x = pd.Series(vs, index=pd.to_datetime(ds)); x = x[~x.index.duplicated()].sort_index()
+                    r = x.reindex(dates).ffill().pct_change().to_numpy(dtype=np.float64, copy=True); first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
+                    r[:first] = np.nan; return np.where(np.abs(r) < 0.05, r, np.nan)
+                def cat_series(cat):
+                    per = {k: dser(f["d"], f["v"]) for k, f in PR["funds"].items() if f["cat"] == cat}
+                    def avg(keys):
+                        if not keys: return None
+                        M_ = np.vstack([per[k] for k in keys]); cnt = np.isfinite(M_).sum(0); return np.where(cnt > 0, np.nansum(np.nan_to_num(M_), 0) / np.maximum(cnt, 1), np.nan)
+                    d_, r_ = avg([k for k in per if k.endswith("|direct")]), avg([k for k in per if k.endswith("|regular")])
+                    info = {"funds": sorted(per)}
+                    if d_ is None and r_ is None: return None, info
+                    if d_ is not None and r_ is not None:
+                        both = np.isfinite(d_) & np.isfinite(r_); gap = float(np.mean(d_[both] - r_[both])) if both.sum() > 250 else 0.0
+                        out = np.where(np.isfinite(d_), d_, r_ + gap); info["direct_minus_regular_pct_yr"] = round(100 * gap * 248, 2)
+                    else: out = d_ if d_ is not None else r_
+                    fin = np.isfinite(out); info["first"] = str(dates[int(np.argmax(fin))].date()) if fin.any() else None; return out, info
+                flat = liq.copy(); INFO = {}
+                mm = flat.copy(); INFO["rate_source"] = "flat 6% (no FRED data)"
+                for sid in ("IR3TIB01INM156N", "INTGSTINM193N", "IRSTCI01INM156N", "INTDSRINM193N"):
+                    if sid in PR["rates"]:
+                        rs = pd.Series(PR["rates"][sid]["v"], index=pd.to_datetime(PR["rates"][sid]["d"])).sort_index()
+                        rm = rs.reindex(rs.index.union(dates)).ffill().reindex(dates).values
+                        mm = np.where(np.isfinite(rm), (1 + (rm / 100.0 - 0.0025)) ** (1 / 248) - 1, flat); INFO["rate_source"] = PR["rates"][sid]["label"] + " minus 0.25%/yr"; break
+                lq, INFO["liquid"] = cat_series("liquid"); ab, INFO["arbitrage"] = cat_series("arbitrage")
+                liqR = np.where(np.isfinite(lq), lq, mm) if lq is not None else mm
+                if ab is not None:
+                    both = np.isfinite(ab) & np.isfinite(lq if lq is not None else np.full(D, np.nan))
+                    agap = float(np.mean(ab[both] - lq[both])) if both.sum() > 250 else -0.005 / 248
+                    arbR = np.where(np.isfinite(ab), ab, liqR + agap)
+                else: agap = -0.005 / 248; arbR = liqR + agap
+                INFO["arbitrage_minus_liquid_pct_yr"] = round(100 * agap * 248, 2)
+                yrs_ = np.array([d_.year for d_ in dates])
+                def ann(x, a, b): m_ = (yrs_ >= a) & (yrs_ <= b) & (np.arange(D) >= START); return round(100 * (float(np.prod(1 + x[m_])) ** (248 / max(m_.sum(), 1)) - 1), 2)
+                INFO["per_period_pct_yr"] = {p: {"flat_6pct": ann(flat, *ab_), "real_liquid": ann(liqR, *ab_), "arbitrage": ann(arbR, *ab_), "gold": ann(gr, *ab_)}
+                                             for p, ab_ in (("1998-2008", (1998, 2008)), ("2009-2026", (2009, 2026)), ("2016-2026", (2016, 2026)))}
+                print("RP INFO", json.dumps(INFO, default=str)[:1500], flush=True)
+                gm_ = gtr.astype(bool); SL = {"30% slab": 0.312, "20% slab": 0.208, "5% slab": 0.052}
+                VARS = {"V0 gold or liquid, flat 6% (old assumption)": ("flat", None),
+                        "V1 gold or liquid (today's rule, real rates)": ("P1", "liq"), "V2 liquid only (real)": ("P2", "liq"),
+                        "V3 gold or arbitrage fund": ("P3", "arb"), "V4 arbitrage fund only": ("P4", "arb"), "V5 half gold, half arbitrage": ("P5", "half")}
+                def pkx(kind, slab):
+                    if kind in (None, "liq"): return {"g": slab, "o": slab, "gm": gm_ if kind else None, "load": 0.0}
+                    if kind == "arb": return {"g": slab, "o": 0.208, "gm": gm_, "load": 0.0025}
+                    return {"g": (slab + 0.208) / 2, "o": (slab + 0.208) / 2, "gm": None, "load": 0.00125}
+                RES = {}; BOTS = {"20 stocks + Monday exit (bot 13), Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True), "top 5 + Monday exit (bot 20), Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
+                M1c = sum(sleeve(k, 1, MOMCFG)[0] for k in D4) / len(D4); mom_r = daily_from(M1c) + DIV - FEE
+                SM = {"N1 Nifty 50 ETF + filter + Monday exit": (nr + dv - 0.0005 / 248, START), "M2 momentum fund + filter + Monday exit (test's copy)": (mom_r, START)}
+                if "etf_niftybees" in REALS: SM["real NIFTYBEES + filter + Monday exit"] = REALS["etf_niftybees"][:2]
+                if "mf_mom30" in REALS: SM["real UTI momentum fund + filter + Monday exit"] = REALS["mf_mom30"][:2]
+                for vn, (pk_, kind) in VARS.items():
+                    if pk_ == "flat": liq[:] = flat; hk = "gold if trending, else liquid (today)"; orr = HID[hk]
+                    else:
+                        liq[:] = liqR
+                        orr = {"P1": np.where(gm_, gr, liqR), "P2": liqR, "P3": np.where(gm_, gr, arbR), "P4": arbR, "P5": 0.5 * gr + 0.5 * arbR}[pk_]; hk = "__" + pk_; HID[hk] = orr
+                    for bl, (bcfg, capR, rs_) in BOTS.items():
+                        cfg = {**bcfg, "hide": hk}; o = {}
+                        PKX.update(pkx(kind, 0.312)); pre = [tsim(k, cfg, capR, tax=False, reset=rs_) for k in D4]
+                        o.update(st2([p["curve"] for p in pre])); o.update({"1998-2008": st2([p["curve"] for p in pre], "1998-01-01", "2008-12-31"), "2009-2026": st2([p["curve"] for p in pre], "2009-01-01"),
+                                                                           "2016-2026": st2([p["curve"] for p in pre], "2016-01-01")["per_year"]})
+                        o["after_tax"] = {}
+                        for sn, sv_ in SL.items():
+                            PKX.update(pkx(kind, sv_)); aft = [tsim(k, cfg, capR, tax=True, reset=rs_) for k in D4]
+                            o["after_tax"][sn] = round(float(np.mean([a_["per_year"] for a_ in aft])), 1)
+                            if sn == "30% slab": o["after_tax_halves_30"] = {"1998-2008": st2([a_["curve"] for a_ in aft], "1998-01-01", "2008-12-31")["per_year"], "2009-2026": st2([a_["curve"] for a_ in aft], "2009-01-01")["per_year"]}
+                        PKX.update({"g": PKR, "o": PKR, "gm": None, "load": 0.0}); RES.setdefault(bl, {})[vn] = o
+                        print("RP", bl, vn, json.dumps(o)[:600], flush=True)
+                    for nm, (rr, a_i) in SM.items():
+                        d0 = str(dates[a_i].date()); px = pkx(kind, 0.312); o = {"from": d0}
+                        c = spath2(rr, orr, a_i, gm=px["gm"], load=px["load"]); o.update(w2(c, d0, "2100-01-01"))
+                        if a_i == START: o.update({"1998-2008": w2(c, "1998-01-01", "2008-12-31"), "2009-2026": w2(c, "2009-01-01", "2100-01-01"), "2016-2026": wst(c, "2016-01-01", "2100-01-01")["per_year"]})
+                        o["after_tax"] = {}
+                        for sn, sv_ in SL.items():
+                            px = pkx(kind, sv_); o["after_tax"][sn] = wst(spath2(rr, orr, a_i, tax=True, gm=px["gm"], rg=px["g"], ro=px["o"], load=px["load"]), d0, "2100-01-01")["per_year"]
+                        RES.setdefault(nm, {})[vn] = o; print("RP", nm, vn, json.dumps(o)[:500], flush=True)
+                liq[:] = flat
+                b13, m2 = RES["20 stocks + Monday exit (bot 13), Rs 10 lakh"], RES["M2 momentum fund + filter + Monday exit (test's copy)"]
+                V1, V3, V4 = "V1 gold or liquid (today's rule, real rates)", "V3 gold or arbitrage fund", "V4 arbitrage fund only"
+                VER = {"B_switch_to_arbitrage": bool(all(x[V3]["after_tax"]["30% slab"] >= x[V1]["after_tax"]["30% slab"] + 0.2 and x[V3]["per_year"] >= x[V1]["per_year"] - 0.5 for x in (b13, m2))),
+                       "C_arbitrage_only": bool(all(b13[V4]["after_tax_halves_30"][h] >= b13[V1]["after_tax_halves_30"][h] for h in ("1998-2008", "2009-2026"))),
+                       "gold_share_real_rates_pts_yr": {nm: {"whole": round(x[V1]["per_year"] - x["V2 liquid only (real)"]["per_year"], 1),
+                                                              "2009-2026": round(x[V1]["2009-2026"]["per_year"] - x["V2 liquid only (real)"]["2009-2026"]["per_year"], 1) if "2009-2026" in x[V1] else None} for nm, x in RES.items()}}
+                OUT.update({"info": INFO, "results": RES, "verdict": VER, "note": "Real parking data (Dec 9 2026 overnight). Research only, not financial or tax advice.",
+                            "rules": "A report; B switch non-gold parking to arbitrage if +0.2 pt/yr after tax at 30% slab for bot 13 AND the momentum fund copy, and <= 0.5 pt/yr worse before tax; C arbitrage-only only if not worse after tax in both halves for bot 13."})
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_realpark.json" if not DRY else "/tmp/india_realpark_dry.json", "w"), indent=1, default=float); print("RP VERDICT", VER, flush=True); return
+            if MODE == "pbo":
+                # Dec 9 2026 overnight: HOW LIKELY IS IT THAT OUR CHOSEN INDIA SETUP IS AN OVERFIT?
+                #  Combinatorially symmetric cross-validation (Bailey, Borwein, Lopez de Prado, Zhu 2017) over a grid of reasonable variants:
+                #  top N 5/10/20/30 x universe 200/500 x score (6m+12m)/vol / (3m+6m+12m)/vol / 12-1 month/vol x
+                #  filter (strict + Monday exit, strict, Nifty-only + Monday exit, Nifty-only, none) = 120 setups; monthly returns over a
+                #  6%/yr liquid fund, 1998-2026, 4-part split, realistic costs, gold or liquid when out. 16 blocks, all 12,870 splits.
+                #  Plus the deflated Sharpe ratio (Bailey & Lopez de Prado 2014) of the chosen setups for 120 and 1,000 trials.
+                # Rules fixed BEFORE running: PBO < 0.2 = low overfitting risk; 0.2-0.5 = moderate (haircut the numbers); > 0.5 = serious.
+                #  A chosen setup "survives" if its deflated Sharpe ratio is > 0.95 with 1,000 trials.
+                import statistics, math
+                from itertools import combinations
+                NDs = statistics.NormalDist()
+                me = [i for i in range(START, D) if i == D - 1 or dates[i + 1].month != dates[i].month]
+                lm = (1.06) ** (1 / 12) - 1
+                GRID = []
+                for N_ in ((5, 10) if DRY else (5, 10, 20, 30)):
+                    for U_ in (200, 500):
+                        for sco in (("(6m+12m)/vol (today)",) if DRY else ("(6m+12m)/vol (today)", "(3m+6m+12m)/vol", "12-1 month/vol (skip last month)")):
+                            for fl, dx in ((("nifty+ew", 100), "weekly"), (("nifty+ew", 100), False), (("nifty", 100), "weekly"), (("nifty", 100), False), (("none", 0), False)):
+                                GRID.append({**S_, "N": N_, "uni": U_, "score": sco, "filt": fl, "dexit": dx})
+                MEM[200] = members(200); rets = []; names = []
+                for cfg in GRID:
+                    c = ev(cfg)[1]; mv = c[me]; r_ = mv[1:] / mv[:-1] - 1 - lm; rets.append(r_)
+                    names.append(f"N{cfg['N']}|u{cfg['uni']}|{cfg['score'][:12]}|{cfg['filt'][0]}|{cfg['dexit']}")
+                Mx = np.array(rets).T; T_ = Mx.shape[0] - Mx.shape[0] % 16; Mx = Mx[-T_:]; nC = Mx.shape[1]
+                blocks = np.array_split(np.arange(T_), 16); bs = np.array([Mx[b].sum(0) for b in blocks]); bq = np.array([(Mx[b] ** 2).sum(0) for b in blocks]); bn = np.array([len(b) for b in blocks])
+                def srm(mask):
+                    n_ = bn[mask].sum(); mu = bs[mask].sum(0) / n_; var = bq[mask].sum(0) / n_ - mu ** 2; return mu / np.sqrt(np.maximum(var, 1e-12))
+                lam = []; pairs = []; neg = 0; combs = list(combinations(range(16), 8))
+                for cb in combs:
+                    m_ = np.zeros(16, bool); m_[list(cb)] = True; a_, b_ = srm(m_), srm(~m_); bi = int(np.argmax(a_))
+                    rk = 1 + int((b_ < b_[bi]).sum()); w_ = rk / (nC + 1); lam.append(math.log(w_ / (1 - w_))); pairs.append((float(a_[bi]), float(b_[bi]))); neg += b_[bi] < 0
+                lam = np.array(lam); pa = np.array(pairs); slope = float(np.polyfit(pa[:, 0], pa[:, 1], 1)[0])
+                full = Mx.mean(0) / Mx.std(0); vsr = float(np.var(full))
+                def dsr(r_, ntr):
+                    sr = float(r_.mean() / r_.std()); sk = float(((r_ - r_.mean()) ** 3).mean() / r_.std() ** 3); ku = float(((r_ - r_.mean()) ** 4).mean() / r_.std() ** 4); Tn = len(r_)
+                    sr0 = math.sqrt(vsr) * ((1 - 0.5772) * NDs.inv_cdf(1 - 1 / ntr) + 0.5772 * NDs.inv_cdf(1 - 1 / (ntr * math.e)))
+                    z = (sr - sr0) * math.sqrt(Tn - 1) / math.sqrt(max(1 - sk * sr + (ku - 1) / 4 * sr ** 2, 1e-9))
+                    return {"sharpe_yr": round(sr * math.sqrt(12), 2), "luck_bar_sharpe_yr": round(sr0 * math.sqrt(12), 2), "dsr": round(NDs.cdf(z), 3)}
+                CH = {"bot 13: 20 of 500, today's score, strict + Monday exit": "N20|u500|(6m+12m)/vo|nifty+ew|weekly", "bot 20: 5 of 200, today's score, strict + Monday exit": "N5|u200|(6m+12m)/vo|nifty+ew|weekly"}
+                order = np.argsort(-full); rank_of = {names[i]: r + 1 for r, i in enumerate(order)}
+                OUT.update({"setups": nC, "months": int(T_), "pbo": round(float((lam <= 0).mean()), 3), "median_logit": round(float(np.median(lam)), 2),
+                            "oos_vs_is_sharpe_slope": round(slope, 2), "prob_best_in_sample_loses_out_of_sample": round(neg / len(combs), 3),
+                            "top10_full_sample": [{"setup": names[i], "sharpe_yr": round(float(full[i] * math.sqrt(12)), 2)} for i in order[:10]],
+                            "chosen": {k: ({"rank_of_" + str(nC): rank_of.get(v), **{f"trials_{n}": dsr(Mx[:, names.index(v)], n) for n in (nC, 1000)}} if v in names else None) for k, v in CH.items()},
+                            "verdict": "low" if (lam <= 0).mean() < 0.2 else ("moderate" if (lam <= 0).mean() <= 0.5 else "serious"),
+                            "note": "Probability of backtest overfitting (CSCV) and deflated Sharpe for the India momentum setups (Dec 9 2026 overnight). Research only.",
+                            "rules": "PBO < 0.2 low, 0.2-0.5 moderate (haircut), > 0.5 serious; a chosen setup survives if DSR > 0.95 with 1,000 trials."})
+                print("PBO", json.dumps({k: OUT[k] for k in ("setups", "months", "pbo", "median_logit", "oos_vs_is_sharpe_slope", "prob_best_in_sample_loses_out_of_sample", "chosen", "verdict")}, default=float), flush=True)
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_pbo.json" if not DRY else "/tmp/india_pbo_dry.json", "w"), indent=1, default=float); return
+            if MODE == "copygap":
+                # Dec 9 2026 overnight: WHY does our copy of the Nifty200 Momentum 30 index beat the real UTI fund by ~8 pts/yr since 2021?
+                #  Copies, just held (no filter), 4 split days, realistic costs, plus dividends and minus the fund's 0.45%/yr fee as before:
+                #   C0 today's copy: 30 of the 200 most-traded by (6m+12m)/vol, equal weight, reshuffled January/July at the month start.
+                #   C1 real-index timing: data at the start of June/December (~end of May/November), trades ~20 trading days later.
+                #   C2 C1 + weights by score x size (6-month traded value stands in for market cap), capped at 5% (index: score x free-float cap).
+                #   C3 C2 + keep a holding while it ranks in the top 60 (a buffer like the index's).
+                #   C4 C0 + score x size weights (timing unchanged), to split the two effects.
+                #  Compared with the real fund (UTI Nifty200 Momentum 30 Index Fund, Direct, from Apr 2021): per year, correlation, tracking error.
+                # Rules fixed BEFORE running: the copy with the smallest absolute per-year gap to the real fund over its life, and a daily
+                #  correlation >= 0.9, becomes the "closer copy"; its 1998-2026 / 2009-2026 results with the strict filter + Monday exit
+                #  (gold or liquid; and liquid only) are the planning numbers for the momentum fund strategy.
+                if "mf_mom30" not in REALS and not DRY: print("copygap: no real fund data", flush=True)
+                COP = {"C0 today's copy": (MOMCFG, 1, 0), "C1 index timing (June/December)": (MOMCFG, 20, 5),
+                       "C2 timing + score x size weights": ({**MOMCFG, "weight": "scoresize"}, 20, 5), "C3 C2 + top-60 buffer": ({**MOMCFG, "weight": "scoresize", "buf": 2.0}, 20, 5),
+                       "C4 today's timing + score x size weights": ({**MOMCFG, "weight": "scoresize"}, 1, 0)}
+                RES = {}; CUR = {}; yrs_ = np.array([d_.year for d_ in dates])
+                for nm, (cfg, lag, off) in COP.items():
+                    POFF[0] = off; c = sum(sleeve(k, lag, cfg)[0] for k in D4) / len(D4); POFF[0] = 0
+                    r_ = daily_from(c) + DIV - FEE; CUR[nm] = r_; o = {"1998-2026": w2(np.cumprod(1 + r_), "1998-01-01", "2100-01-01"), "2009-2026": w2(np.cumprod(1 + r_), "2009-01-01", "2100-01-01")}
+                    if "mf_mom30" in REALS:
+                        rf, a_i, raw = REALS["mf_mom30"]; m_ = np.isfinite(raw) & (np.arange(D) >= a_i)
+                        o["vs_real_fund"] = {"from": str(dates[a_i].date()), "copy_per_year": round(100 * (float(np.prod(1 + r_[m_])) ** (248 / m_.sum()) - 1), 1),
+                                             "fund_per_year": round(100 * (float(np.prod(1 + raw[m_])) ** (248 / m_.sum()) - 1), 1),
+                                             "corr_daily": round(float(np.corrcoef(r_[m_], raw[m_])[0, 1]), 3), "tracking_error_pct_yr": round(float(np.std(r_[m_] - raw[m_]) * np.sqrt(248) * 100), 1),
+                                             "years": {str(y): [round(100 * (float(np.prod(1 + r_[m_ & (yrs_ == y)])) - 1), 1), round(100 * (float(np.prod(1 + raw[m_ & (yrs_ == y)])) - 1), 1)] for y in range(2021, 2027)}}
+                        o["vs_real_fund"]["gap_pts"] = round(o["vs_real_fund"]["copy_per_year"] - o["vs_real_fund"]["fund_per_year"], 1)
+                    RES[nm] = o; print("CG", nm, json.dumps(o)[:700], flush=True)
+                ok_ = {k: v for k, v in RES.items() if "vs_real_fund" in v and v["vs_real_fund"]["corr_daily"] >= 0.9}
+                best = min(ok_, key=lambda k: abs(ok_[k]["vs_real_fund"]["gap_pts"])) if ok_ else None
+                PLAN = {}
+                if best:
+                    rb = CUR[best]; hrv_ = HID["gold if trending, else liquid (today)"]
+                    for lab, orr in (("filter + Monday exit, gold or liquid", hrv_), ("filter + Monday exit, liquid only", liq), ("just held (no filter)", None)):
+                        c = spath2(rb, orr if orr is not None else liq, START, filt=orr is not None); ct = spath2(rb, orr if orr is not None else liq, START, tax=True, filt=orr is not None)
+                        PLAN[lab] = {"1998-2026": w2(c, "1998-01-01", "2100-01-01"), "2009-2026": w2(c, "2009-01-01", "2100-01-01"), "2016-2026": w2(c, "2016-01-01", "2100-01-01"),
+                                     "after_tax_1998_2026": wst(ct, "1998-01-01", "2100-01-01")["per_year"]}
+                OUT.update({"copies": RES, "closer_copy": best, "planning_numbers_with_closer_copy": PLAN,
+                            "note": "Why the momentum-index copy beats the real fund, and planning numbers from a closer copy (Dec 9 2026 overnight). Research only.",
+                            "rules": "closer copy = smallest absolute per-year gap to the real fund with daily correlation >= 0.9; its filter + Monday exit results are the planning numbers."})
+                print("CG BEST", best, json.dumps(PLAN)[:800], flush=True)
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_copygap.json" if not DRY else "/tmp/india_copygap_dry.json", "w"), indent=1, default=float); return
             VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
                    "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
                    "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
