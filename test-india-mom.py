@@ -67,6 +67,18 @@ os.remove(F21["STATE"]); run21(FAKE_END="2026-08-14"); st4, _ = run21(FAKE_END="
 assert st4["last_day"] < "2026-11-20", "a day without the fund's NAV is not processed yet"
 st4, _ = run21(FAKE_END="2026-11-20"); assert st4["history"][-1] == h[-1], ("next run catches up to the same numbers", st4["history"][-1], h[-1])
 os.remove(F21["STATE"])
+# Dec 8 2026: bot 21 Monday exit (WEEKLY_EXIT=1 from EXIT_FROM): out of the fund on a Monday when the strict filter is off; back only at a monthly check
+run21(FAKE_END="2026-08-14"); st, _ = run21(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2026-08-15"); ch = st["checks"]
+mx = [c for c in ch if c.get("exit_kind") == "monday"]
+assert mx and all(pd.Timestamp(c["day"]).weekday() == 0 and c["day"] >= "2026-08-15" and not c["inside"] and c["asset"] in ("GOLDBEES", "Liquid fund") for c in mx), [(c["day"], c.get("exit_kind")) for c in ch]
+for a, b in zip(ch, ch[1:]):
+    if b.get("exit_kind") == "monday": assert a["asset"].startswith("UTI"), "a Monday exit only leaves the fund"
+    if b["asset"].startswith("UTI") and not a["asset"].startswith("UTI"): assert not b.get("exit_kind") and pd.Timestamp(b["day"]).day <= 3, "back in only at a monthly check"
+assert st["exit_rule"].startswith("Mondays only"), st["exit_rule"]
+os.remove(F21["STATE"]); run21(FAKE_END="2026-08-14"); st, _ = run21(FAKE_END="2026-11-20", FAKE_CRASH="1", WEEKLY_EXIT="1", EXIT_FROM="2027-01-01")
+assert not any(c.get("exit_kind") for c in st["checks"]) and st["checks"][1]["day"][:7] == "2026-09", "before EXIT_FROM: monthly checks only"
+os.remove(F21["STATE"])
+print("ok   paper bot 21: Monday exit only from EXIT_FROM, only out of the fund, back in only at a monthly check")
 print("ok   paper bot 21: momentum index fund + strict filter, Rs 1 lakh, monthly check on the first trading day, fund in units at NAV, waits for a late NAV, catch-up matches")
 
 # Dec 7 2026: Monday-only exit (WEEKLY_EXIT=1 from EXIT_FROM): exits only on Mondays and only from that date; before it, the old rule
