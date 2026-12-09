@@ -265,20 +265,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T19:45:41.822Z",
-   "ny_time": "14:45",
-   "phase": "intraday",
-   "stock_signals": [
-    "EBAY",
-    "MDT",
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10223.27,
-   "orders": []
-  },
-  {
    "at": "2026-12-01T19:50:37.203Z",
    "ny_time": "14:50",
    "phase": "intraday",
@@ -2522,6 +2508,16 @@
    "park": "IEF",
    "equity": 10518.14,
    "orders": []
+  },
+  {
+   "at": "2026-12-09T18:50:35.304Z",
+   "ny_time": "13:50",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10523.65,
+   "orders": []
   }
  ],
  "vs": {
@@ -2736,7 +2732,7 @@
    }
   ]
  },
- "updated": "2026-12-09T18:45:42.882Z",
+ "updated": "2026-12-09T18:50:35.304Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
