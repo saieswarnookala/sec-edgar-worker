@@ -265,18 +265,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T19:15:38.811Z",
-   "ny_time": "14:15",
-   "phase": "intraday",
-   "stock_signals": [
-    "WST"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10228.12,
-   "orders": []
-  },
-  {
    "at": "2026-12-01T19:30:37.712Z",
    "ny_time": "14:30",
    "phase": "intraday",
@@ -2526,10 +2514,22 @@
    "park": "IEF",
    "equity": 10511.48,
    "orders": []
+  },
+  {
+   "at": "2026-12-09T18:30:37.829Z",
+   "ny_time": "13:30",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10517.27,
+   "orders": [
+    "SELL IP (+5.52%, target)"
+   ]
   }
  ],
  "vs": {
-  "cash": 209.43262493465852,
+  "cash": 210.3454150346588,
   "positions": [
    {
     "symbol": "TSCO",
@@ -2548,19 +2548,10 @@
     "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
-   },
-   {
-    "symbol": "IP",
-    "entry_date": "2026-12-07",
-    "qty": 34.95369,
-    "entry_px": 30.06,
-    "dip_pct": -167.61,
-    "size_pct": 10,
-    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 79.806412
+   "IEF": 91.960872
   },
   "trades": [
    {
@@ -2738,10 +2729,18 @@
     "exit_date": "2026-12-07",
     "ret_pct": 3.08,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "IP",
+    "kind": "stock",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-09",
+    "ret_pct": 5.52,
+    "reason": "target +5% during the day"
    }
   ]
  },
- "updated": "2026-12-09T18:15:45.549Z",
+ "updated": "2026-12-09T18:30:37.829Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [

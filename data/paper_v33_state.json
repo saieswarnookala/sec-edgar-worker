@@ -326,33 +326,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T19:15:38.823Z",
-   "ny_time": "14:15",
-   "phase": "intraday",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "WST": "strength rank 92% -> 1.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9889.79,
-   "lite_equity": 9895.15,
-   "twin_equity": 9931.1,
-   "cool_equity": 9889.79,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-01T19:30:37.728Z",
    "ny_time": "14:30",
    "phase": "intraday",
@@ -5811,6 +5784,41 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-09T18:30:37.843Z",
+   "ny_time": "13:30",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10171.04,
+   "lite_equity": 10136.86,
+   "twin_equity": 10211.8,
+   "cool_equity": 10171.04,
+   "orders": [
+    "SELL IP (+5.52%, target)"
+   ],
+   "lite_orders": [
+    "SELL IP (+5.52%, target)"
+   ],
+   "twin_orders": [
+    "SELL IP (+5.52%, target)"
+   ],
+   "cool_orders": [
+    "SELL IP (+5.52%, target)"
+   ],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -5819,7 +5827,7 @@
   "f": {}
  },
  "vs": {
-  "cash": 202.95167403333585,
+  "cash": 203.42095372833592,
   "positions": [
    {
     "symbol": "TSCO",
@@ -5840,20 +5848,10 @@
     "size_pct": 5,
     "bought_intraday": true,
     "mult": 0.5
-   },
-   {
-    "symbol": "IP",
-    "entry_date": "2026-12-07",
-    "qty": 33.720793,
-    "entry_px": 30.06,
-    "dip_pct": -167.61,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
    }
   ],
   "park": {
-   "IEF": 87.435727
+   "IEF": 99.165984
   },
   "trades": [
    {
@@ -5963,11 +5961,20 @@
     "ret_pct": 3.08,
     "reason": "bounced above 5-day average",
     "mult": 0.5
+   },
+   {
+    "symbol": "IP",
+    "kind": "stock",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-09",
+    "ret_pct": 5.52,
+    "reason": "target +5% during the day",
+    "mult": 1
    }
   ]
  },
  "lite": {
-  "cash": 201.80606465841083,
+  "cash": 202.73716003341087,
   "positions": [
    {
     "symbol": "TSCO",
@@ -5988,20 +5995,10 @@
     "size_pct": 10,
     "bought_intraday": true,
     "mult": 1
-   },
-   {
-    "symbol": "IP",
-    "entry_date": "2026-12-07",
-    "qty": 33.690021,
-    "entry_px": 30.06,
-    "dip_pct": -167.61,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
    }
   ],
   "park": {
-   "IEF": 76.946851
+   "IEF": 88.661332
   },
   "trades": [
    {
@@ -6111,11 +6108,20 @@
     "ret_pct": 3.08,
     "reason": "bounced above 5-day average",
     "mult": 1
+   },
+   {
+    "symbol": "IP",
+    "kind": "stock",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-09",
+    "ret_pct": 5.52,
+    "reason": "target +5% during the day",
+    "mult": 1
    }
   ]
  },
  "twin": {
-  "cash": 203.29858535179707,
+  "cash": 204.23611310679712,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6134,19 +6140,10 @@
     "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
-   },
-   {
-    "symbol": "IP",
-    "entry_date": "2026-12-07",
-    "qty": 33.93866,
-    "entry_px": 30.06,
-    "dip_pct": -167.61,
-    "size_pct": 10,
-    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 77.489503
+   "IEF": 89.290444
   },
   "trades": [
    {
@@ -6260,11 +6257,19 @@
     "exit_date": "2026-12-07",
     "ret_pct": 3.08,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "IP",
+    "kind": "stock",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-09",
+    "ret_pct": 5.52,
+    "reason": "target +5% during the day"
    }
   ]
  },
  "cool": {
-  "cash": 202.95167403333585,
+  "cash": 203.42095372833592,
   "positions": [
    {
     "symbol": "TSCO",
@@ -6285,20 +6290,10 @@
     "size_pct": 5,
     "bought_intraday": true,
     "mult": 0.5
-   },
-   {
-    "symbol": "IP",
-    "entry_date": "2026-12-07",
-    "qty": 33.720793,
-    "entry_px": 30.06,
-    "dip_pct": -167.61,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
    }
   ],
   "park": {
-   "IEF": 87.435727
+   "IEF": 99.165984
   },
   "trades": [
    {
@@ -6408,8 +6403,17 @@
     "ret_pct": 3.08,
     "reason": "bounced above 5-day average",
     "mult": 0.5
+   },
+   {
+    "symbol": "IP",
+    "kind": "stock",
+    "entry_date": "2026-12-07",
+    "exit_date": "2026-12-09",
+    "ret_pct": 5.52,
+    "reason": "target +5% during the day",
+    "mult": 1
    }
   ]
  },
- "updated": "2026-12-09T18:15:45.562Z"
+ "updated": "2026-12-09T18:30:37.843Z"
 }
