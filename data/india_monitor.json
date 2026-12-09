@@ -1,0 +1,211 @@
+{
+ "note": "Normal ranges and review / cut / pause levels for the India setups, from 18 single start days 1998-2026 (Dec 9 2026 overnight). Research only, not financial advice.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "20 stocks + Monday exit (bot 13 rules), one account": {
+   "gold if trending, else liquid (today)": {
+    "1m": {
+     "worst_1pct": -14.5,
+     "worst_5pct": -6.9,
+     "worst_10pct": -4.1,
+     "median": 1.0,
+     "best_10pct": 10.4
+    },
+    "3m": {
+     "worst_1pct": -17.7,
+     "worst_5pct": -10.2,
+     "worst_10pct": -5.8,
+     "median": 4.5,
+     "best_10pct": 26.1
+    },
+    "6m": {
+     "worst_1pct": -19.7,
+     "worst_5pct": -11.1,
+     "worst_10pct": -6.0,
+     "median": 11.1,
+     "best_10pct": 44.5
+    },
+    "12m": {
+     "worst_1pct": -24.5,
+     "worst_5pct": -10.6,
+     "worst_10pct": -3.3,
+     "median": 28.4,
+     "best_10pct": 75.1
+    },
+    "share_12m_trailing_nifty_pct": 25.0,
+    "share_12m_trailing_nifty_by_10pts_pct": 14.0,
+    "worst_fall_typical_pct": -36.4,
+    "worst_fall_max_pct": -39.5,
+    "falls_over_10pct_per_decade": 7.4,
+    "falls_over_20pct_per_decade": 2.8,
+    "recovery_days_for_10pct_falls": {
+     "median": 103,
+     "p90": 462
+    },
+    "levels": {
+     "review_at_fall_pct": -36.4,
+     "halve_size_at_fall_pct": -54.6,
+     "pause_at_fall_pct": -60.0,
+     "pause_if_12m_return_below_pct": -24.5
+    }
+   },
+   "liquid fund": {
+    "1m": {
+     "worst_1pct": -12.9,
+     "worst_5pct": -6.1,
+     "worst_10pct": -2.8,
+     "median": 0.5,
+     "best_10pct": 9.7
+    },
+    "3m": {
+     "worst_1pct": -14.9,
+     "worst_5pct": -8.3,
+     "worst_10pct": -5.1,
+     "median": 1.6,
+     "best_10pct": 25.5
+    },
+    "6m": {
+     "worst_1pct": -16.0,
+     "worst_5pct": -8.7,
+     "worst_10pct": -5.0,
+     "median": 7.7,
+     "best_10pct": 43.3
+    },
+    "12m": {
+     "worst_1pct": -19.6,
+     "worst_5pct": -8.6,
+     "worst_10pct": -4.4,
+     "median": 23.4,
+     "best_10pct": 75.2
+    },
+    "share_12m_trailing_nifty_pct": 30.0,
+    "share_12m_trailing_nifty_by_10pts_pct": 14.0,
+    "worst_fall_typical_pct": -30.8,
+    "worst_fall_max_pct": -39.5,
+    "falls_over_10pct_per_decade": 6.4,
+    "falls_over_20pct_per_decade": 1.7,
+    "recovery_days_for_10pct_falls": {
+     "median": 103,
+     "p90": 508
+    },
+    "levels": {
+     "review_at_fall_pct": -30.8,
+     "halve_size_at_fall_pct": -46.2,
+     "pause_at_fall_pct": -60.0,
+     "pause_if_12m_return_below_pct": -19.6
+    }
+   }
+  },
+  "top 5 + Monday exit (bot 20 rules)": {
+   "gold if trending, else liquid (today)": {
+    "1m": {
+     "worst_1pct": -16.3,
+     "worst_5pct": -7.9,
+     "worst_10pct": -5.2,
+     "median": 0.6,
+     "best_10pct": 11.8
+    },
+    "3m": {
+     "worst_1pct": -24.4,
+     "worst_5pct": -12.9,
+     "worst_10pct": -7.3,
+     "median": 3.8,
+     "best_10pct": 26.8
+    },
+    "6m": {
+     "worst_1pct": -25.7,
+     "worst_5pct": -15.0,
+     "worst_10pct": -8.0,
+     "median": 10.4,
+     "best_10pct": 45.7
+    },
+    "12m": {
+     "worst_1pct": -29.2,
+     "worst_5pct": -14.9,
+     "worst_10pct": -7.0,
+     "median": 25.5,
+     "best_10pct": 78.5
+    },
+    "share_12m_trailing_nifty_pct": 32.0,
+    "share_12m_trailing_nifty_by_10pts_pct": 19.0,
+    "worst_fall_typical_pct": -44.6,
+    "worst_fall_max_pct": -51.4,
+    "falls_over_10pct_per_decade": 9.7,
+    "falls_over_20pct_per_decade": 2.9,
+    "recovery_days_for_10pct_falls": {
+     "median": 90,
+     "p90": 413
+    },
+    "levels": {
+     "review_at_fall_pct": -44.6,
+     "halve_size_at_fall_pct": -66.9,
+     "pause_at_fall_pct": -60.0,
+     "pause_if_12m_return_below_pct": -29.2
+    }
+   },
+   "liquid fund": {
+    "1m": {
+     "worst_1pct": -15.5,
+     "worst_5pct": -7.1,
+     "worst_10pct": -3.6,
+     "median": 0.5,
+     "best_10pct": 11.0
+    },
+    "3m": {
+     "worst_1pct": -21.7,
+     "worst_5pct": -11.2,
+     "worst_10pct": -6.1,
+     "median": 1.5,
+     "best_10pct": 26.2
+    },
+    "6m": {
+     "worst_1pct": -21.2,
+     "worst_5pct": -12.5,
+     "worst_10pct": -7.2,
+     "median": 6.5,
+     "best_10pct": 44.9
+    },
+    "12m": {
+     "worst_1pct": -21.8,
+     "worst_5pct": -12.4,
+     "worst_10pct": -7.1,
+     "median": 19.9,
+     "best_10pct": 77.6
+    },
+    "share_12m_trailing_nifty_pct": 38.0,
+    "share_12m_trailing_nifty_by_10pts_pct": 22.0,
+    "worst_fall_typical_pct": -43.2,
+    "worst_fall_max_pct": -51.4,
+    "falls_over_10pct_per_decade": 9.2,
+    "falls_over_20pct_per_decade": 2.6,
+    "recovery_days_for_10pct_falls": {
+     "median": 81,
+     "p90": 409
+    },
+    "levels": {
+     "review_at_fall_pct": -43.2,
+     "halve_size_at_fall_pct": -64.8,
+     "pause_at_fall_pct": -60.0,
+     "pause_if_12m_return_below_pct": -21.8
+    }
+   }
+  }
+ },
+ "rules": "review at the backtest's typical worst fall, halve size at 1.5x, pause at 2x or when the 12-month return is below the backtest's worst 1%."
+}
