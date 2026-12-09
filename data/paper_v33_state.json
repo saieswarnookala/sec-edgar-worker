@@ -322,34 +322,40 @@
    "twin_orders": [],
    "cool_orders": [],
    "cool_intraday_orders": []
-  }
- ],
- "checks": [
+  },
   {
-   "at": "2026-12-02T15:49:48.828Z",
-   "ny_time": "10:49",
-   "phase": "intraday",
+   "today": "2026-12-09",
+   "equity": 10190.05,
+   "lite_equity": 10157.29,
+   "twin_equity": 10232.39,
+   "cool_equity": 10190.05,
+   "cool_blocked": [
+    "HRL"
+   ],
+   "spy": 721.385,
+   "park": "IEF",
    "stock_signals": 0,
    "skipped_earnings": [],
-   "sizes": {},
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 10000.66,
-   "lite_equity": 9977.43,
-   "twin_equity": 10062.6,
-   "cool_equity": 10000.66,
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "13:30 SELL IP (+5.52%, target)"
+   ],
+   "lite_intraday_orders": [
+    "13:30 SELL IP (+5.52%, target)"
+   ],
+   "twin_intraday_orders": [
+    "13:30 SELL IP (+5.52%, target)"
+   ],
    "orders": [],
    "lite_orders": [],
    "twin_orders": [],
    "cool_orders": [],
-   "cool_blocked": []
-  },
+   "cool_intraday_orders": [
+    "13:30 SELL IP (+5.52%, target)"
+   ]
+  }
+ ],
+ "checks": [
   {
    "at": "2026-12-02T15:50:38.233Z",
    "ny_time": "10:50",
@@ -5790,6 +5796,33 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-09T20:45:36.389Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10190.05,
+   "lite_equity": 10157.29,
+   "twin_equity": 10232.39,
+   "cool_equity": 10190.05,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6386,5 +6419,5 @@
    }
   ]
  },
- "updated": "2026-12-09T20:30:38.773Z"
+ "updated": "2026-12-09T20:45:36.389Z"
 }

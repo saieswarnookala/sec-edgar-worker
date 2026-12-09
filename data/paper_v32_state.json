@@ -261,19 +261,24 @@
    "intraday_orders": [],
    "orders": [],
    "twin_orders": []
+  },
+  {
+   "today": "2026-12-09",
+   "equity": 10538.48,
+   "twin_equity": 10122.01,
+   "spy": 721.385,
+   "park": "IEF",
+   "stock_signals": 0,
+   "etf_signals": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "13:30 SELL IP (+5.52%, target)"
+   ],
+   "orders": [],
+   "twin_orders": []
   }
  ],
  "checks": [
-  {
-   "at": "2026-12-02T15:49:48.814Z",
-   "ny_time": "10:49",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10363.37,
-   "orders": []
-  },
   {
    "at": "2026-12-02T15:50:38.220Z",
    "ny_time": "10:50",
@@ -2492,6 +2497,17 @@
    "park": "IEF",
    "equity": 10534.96,
    "orders": []
+  },
+  {
+   "at": "2026-12-09T20:45:36.372Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10538.48,
+   "twin_equity": 10122.01,
+   "orders": []
   }
  ],
  "vs": {
@@ -2706,7 +2722,7 @@
    }
   ]
  },
- "updated": "2026-12-09T20:30:38.758Z",
+ "updated": "2026-12-09T20:45:36.372Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
