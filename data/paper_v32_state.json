@@ -265,20 +265,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T15:15:42.685Z",
-   "ny_time": "10:15",
-   "phase": "intraday",
-   "stock_signals": [
-    "DLTR"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10349.24,
-   "orders": [
-    "BUY $1035 DLTR (dip -10.25%, during the day)"
-   ]
-  },
-  {
    "at": "2026-12-02T15:30:36.475Z",
    "ny_time": "10:30",
    "phase": "intraday",
@@ -2496,6 +2482,16 @@
    "park": "IEF",
    "equity": 10536.43,
    "orders": []
+  },
+  {
+   "at": "2026-12-09T20:00:38.289Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10539.92,
+   "orders": []
   }
  ],
  "vs": {
@@ -2710,7 +2706,7 @@
    }
   ]
  },
- "updated": "2026-12-09T19:55:36.294Z",
+ "updated": "2026-12-09T20:00:38.289Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [

@@ -326,41 +326,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T15:15:42.927Z",
-   "ny_time": "10:15",
-   "phase": "intraday",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "DLTR": "strength rank 92% -> 1.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 1,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9982.06,
-   "lite_equity": 9962.62,
-   "twin_equity": 10048.88,
-   "cool_equity": 9982.06,
-   "orders": [
-    "BUY $1497 DLTR (dip -10.25%, during the day, 1.5x)"
-   ],
-   "lite_orders": [
-    "BUY $996 DLTR (dip -10.25%, during the day, 1x)"
-   ],
-   "twin_orders": [
-    "BUY $1005 DLTR (dip -10.25%, during the day)"
-   ],
-   "cool_orders": [
-    "BUY $1497 DLTR (dip -10.25%, during the day, 1.5x)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-02T15:30:36.493Z",
    "ny_time": "10:30",
    "phase": "intraday",
@@ -5794,6 +5759,33 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-09T20:00:38.307Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10195.95,
+   "lite_equity": 10158.7,
+   "twin_equity": 10233.8,
+   "cool_equity": 10195.95,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6390,5 +6382,5 @@
    }
   ]
  },
- "updated": "2026-12-09T19:55:36.307Z"
+ "updated": "2026-12-09T20:00:38.307Z"
 }
