@@ -199,6 +199,21 @@
     "BOUGHT 330 NIFTYBEES @ 296.75"
    ],
    "orders": 2
+  },
+  {
+   "day": "2026-12-09",
+   "equity": 1018969.03,
+   "nifty": 25931.6,
+   "cash": 20392.42,
+   "liquid": 0.0,
+   "stocks": 0,
+   "park": {
+    "NIFTYBEES": 3373
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 0,
+   "filled": [],
+   "orders": 0
   }
  ],
  "started": "2026-11-23",
@@ -210,7 +225,6 @@
   "FRACTAL",
   "ICICIAMC",
   "MEESHO",
-  "TENNIND",
   "VAML",
   "VEDPOWER",
   "VISL",
