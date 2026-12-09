@@ -2487,7 +2487,8 @@ def run():
                     sr0 = math.sqrt(vsr) * ((1 - 0.5772) * NDs.inv_cdf(1 - 1 / ntr) + 0.5772 * NDs.inv_cdf(1 - 1 / (ntr * math.e)))
                     z = (sr - sr0) * math.sqrt(Tn - 1) / math.sqrt(max(1 - sk * sr + (ku - 1) / 4 * sr ** 2, 1e-9))
                     return {"sharpe_yr": round(sr * math.sqrt(12), 2), "luck_bar_sharpe_yr": round(sr0 * math.sqrt(12), 2), "dsr": round(NDs.cdf(z), 3)}
-                CH = {"bot 13: 20 of 500, today's score, strict + Monday exit": "N20|u500|(6m+12m)/vo|nifty+ew|weekly", "bot 20: 5 of 200, today's score, strict + Monday exit": "N5|u200|(6m+12m)/vo|nifty+ew|weekly"}
+                CH = {"bot 13: 20 of 500, today's score, strict + Monday exit": "N20|u500|(6m+12m)/vol|nifty+ew|weekly", "bot 20: 5 of 200, today's score, strict + Monday exit": "N5|u200|(6m+12m)/vol|nifty+ew|weekly",
+                      "best of the grid: 30 of 500, (3m+6m+12m)/vol, strict + Monday exit": "N30|u500|(3m+6m+12m)/|nifty+ew|weekly"}
                 order = np.argsort(-full); rank_of = {names[i]: r + 1 for r, i in enumerate(order)}
                 OUT.update({"setups": nC, "months": int(T_), "pbo": round(float((lam <= 0).mean()), 3), "median_logit": round(float(np.median(lam)), 2),
                             "oos_vs_is_sharpe_slope": round(slope, 2), "prob_best_in_sample_loses_out_of_sample": round(neg / len(combs), 3),
