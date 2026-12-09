@@ -1,0 +1,506 @@
+{
+ "SPY": {
+  "cagr": 9.2,
+  "dd": -55.2
+ },
+ "fomc_days_found": 230,
+ "hike_days": 44,
+ "results": {
+  "B0 no change | good fills (close, 0.05%)": {
+   "cagr": 21.7,
+   "dd": -23.9,
+   "per": {
+    "1998-2002": 51.1,
+    "2003-2007": 12.3,
+    "2008-2009": 18.4,
+    "2010-2015": 5.5,
+    "2016-2020": 13.9,
+    "2021-2026": 34.2
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 63.4,
+   "avg_trade_pct": 0.75
+  },
+  "F1 no new buys on Fed day | good fills (close, 0.05%)": {
+   "cagr": 21.8,
+   "dd": -23.9,
+   "per": {
+    "1998-2002": 50.5,
+    "2003-2007": 12.6,
+    "2008-2009": 18.9,
+    "2010-2015": 5.2,
+    "2016-2020": 14.1,
+    "2021-2026": 34.5
+   },
+   "invested_pct": 20.2,
+   "trades_per_year": 161.2,
+   "win_rate": 63.6,
+   "avg_trade_pct": 0.77
+  },
+  "F2 no new buys day before + Fed day | good fills (close, 0.05%)": {
+   "cagr": 20.8,
+   "dd": -24.6,
+   "per": {
+    "1998-2002": 49.8,
+    "2003-2007": 12.2,
+    "2008-2009": 18.6,
+    "2010-2015": 5.0,
+    "2016-2020": 14.8,
+    "2021-2026": 30.1
+   },
+   "invested_pct": 19.5,
+   "trades_per_year": 155.4,
+   "win_rate": 63.3,
+   "avg_trade_pct": 0.72
+  },
+  "F3 no new buys Fed day + day after | good fills (close, 0.05%)": {
+   "cagr": 21.7,
+   "dd": -24.1,
+   "per": {
+    "1998-2002": 51.8,
+    "2003-2007": 12.4,
+    "2008-2009": 19.8,
+    "2010-2015": 4.9,
+    "2016-2020": 12.5,
+    "2021-2026": 34.9
+   },
+   "invested_pct": 19.6,
+   "trades_per_year": 157.0,
+   "win_rate": 63.6,
+   "avg_trade_pct": 0.81
+  },
+  "P1 parking to cash on Fed day (dips kept) | good fills (close, 0.05%)": {
+   "cagr": 20.8,
+   "dd": -25.0,
+   "per": {
+    "1998-2002": 47.7,
+    "2003-2007": 11.7,
+    "2008-2009": 16.9,
+    "2010-2015": 4.1,
+    "2016-2020": 13.9,
+    "2021-2026": 34.7
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 63.4,
+   "avg_trade_pct": 0.75
+  },
+  "H1 halt: sell all day before, cash on Fed day, buy again from Fed-day close | good fills (close, 0.05%)": {
+   "cagr": 20.1,
+   "dd": -21.5,
+   "per": {
+    "1998-2002": 46.8,
+    "2003-2007": 10.1,
+    "2008-2009": 15.1,
+    "2010-2015": 3.7,
+    "2016-2020": 14.0,
+    "2021-2026": 34.1
+   },
+   "invested_pct": 19.6,
+   "trades_per_year": 163.9,
+   "win_rate": 62.5,
+   "avg_trade_pct": 0.7
+  },
+  "H2 halt 2 days: sell all day before, cash Fed day + day after | good fills (close, 0.05%)": {
+   "cagr": 18.7,
+   "dd": -22.2,
+   "per": {
+    "1998-2002": 45.6,
+    "2003-2007": 9.9,
+    "2008-2009": 16.3,
+    "2010-2015": 3.1,
+    "2016-2020": 15.6,
+    "2021-2026": 26.6
+   },
+   "invested_pct": 18.7,
+   "trades_per_year": 156.3,
+   "win_rate": 62.4,
+   "avg_trade_pct": 0.68
+  },
+  "B0 no change | realistic fills (next open, 0.15%)": {
+   "cagr": 13.5,
+   "dd": -25.9,
+   "per": {
+    "1998-2002": 21.8,
+    "2003-2007": 7.1,
+    "2008-2009": 13.9,
+    "2010-2015": 4.7,
+    "2016-2020": 10.7,
+    "2021-2026": 24.6
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.31
+  },
+  "F1 no new buys on Fed day | realistic fills (next open, 0.15%)": {
+   "cagr": 13.9,
+   "dd": -25.6,
+   "per": {
+    "1998-2002": 21.7,
+    "2003-2007": 7.8,
+    "2008-2009": 15.1,
+    "2010-2015": 4.6,
+    "2016-2020": 10.6,
+    "2021-2026": 25.6
+   },
+   "invested_pct": 20.2,
+   "trades_per_year": 161.2,
+   "win_rate": 57.7,
+   "avg_trade_pct": 0.34
+  },
+  "F2 no new buys day before + Fed day | realistic fills (next open, 0.15%)": {
+   "cagr": 13.7,
+   "dd": -25.5,
+   "per": {
+    "1998-2002": 22.6,
+    "2003-2007": 7.4,
+    "2008-2009": 15.2,
+    "2010-2015": 4.5,
+    "2016-2020": 11.4,
+    "2021-2026": 23.3
+   },
+   "invested_pct": 19.6,
+   "trades_per_year": 155.4,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.32
+  },
+  "F3 no new buys Fed day + day after | realistic fills (next open, 0.15%)": {
+   "cagr": 14.2,
+   "dd": -27.0,
+   "per": {
+    "1998-2002": 23.2,
+    "2003-2007": 7.5,
+    "2008-2009": 16.2,
+    "2010-2015": 4.2,
+    "2016-2020": 10.0,
+    "2021-2026": 27.3
+   },
+   "invested_pct": 19.6,
+   "trades_per_year": 157.0,
+   "win_rate": 58.0,
+   "avg_trade_pct": 0.39
+  },
+  "P1 parking to cash on Fed day (dips kept) | realistic fills (next open, 0.15%)": {
+   "cagr": 12.7,
+   "dd": -26.9,
+   "per": {
+    "1998-2002": 19.0,
+    "2003-2007": 6.5,
+    "2008-2009": 12.5,
+    "2010-2015": 3.3,
+    "2016-2020": 10.7,
+    "2021-2026": 25.1
+   },
+   "invested_pct": 20.7,
+   "trades_per_year": 165.0,
+   "win_rate": 57.6,
+   "avg_trade_pct": 0.31
+  },
+  "H1 halt: sell all day before, cash on Fed day, buy again from Fed-day close | realistic fills (next open, 0.15%)": {
+   "cagr": 12.0,
+   "dd": -23.2,
+   "per": {
+    "1998-2002": 20.2,
+    "2003-2007": 4.5,
+    "2008-2009": 11.5,
+    "2010-2015": 3.0,
+    "2016-2020": 11.0,
+    "2021-2026": 23.0
+   },
+   "invested_pct": 19.6,
+   "trades_per_year": 163.9,
+   "win_rate": 56.2,
+   "avg_trade_pct": 0.26
+  },
+  "H2 halt 2 days: sell all day before, cash Fed day + day after | realistic fills (next open, 0.15%)": {
+   "cagr": 11.5,
+   "dd": -25.3,
+   "per": {
+    "1998-2002": 19.1,
+    "2003-2007": 5.0,
+    "2008-2009": 13.3,
+    "2010-2015": 2.6,
+    "2016-2020": 12.1,
+    "2021-2026": 19.7
+   },
+   "invested_pct": 18.7,
+   "trades_per_year": 156.3,
+   "win_rate": 56.1,
+   "avg_trade_pct": 0.27
+  }
+ },
+ "diagnostics": {
+  "good fills (close, 0.05%)": {
+   "trades_by_signal_day": {
+    "other days": {
+     "trades": 8356,
+     "avg_trade_pct": 0.8,
+     "win_rate": 63.5
+    },
+    "day before": {
+     "trades": 364,
+     "avg_trade_pct": 1.41,
+     "win_rate": 67.3
+    },
+    "day after": {
+     "trades": 324,
+     "avg_trade_pct": -0.32,
+     "win_rate": 60.2
+    },
+    "FOMC day": {
+     "trades": 324,
+     "avg_trade_pct": -0.38,
+     "win_rate": 57.4
+    },
+    "day before (hike meetings)": {
+     "trades": 50,
+     "avg_trade_pct": 3.45,
+     "win_rate": 74.0
+    },
+    "FOMC day (hike meetings)": {
+     "trades": 38,
+     "avg_trade_pct": 1.08,
+     "win_rate": 68.4
+    },
+    "day after (hike meetings)": {
+     "trades": 40,
+     "avg_trade_pct": -1.19,
+     "win_rate": 62.5
+    }
+   },
+   "held_dip_positions_by_day": {
+    "FOMC day": {
+     "days": 158,
+     "held_dips_avg_day_pct": 0.401,
+     "spy_same_days_pct": 0.269
+    },
+    "day before": {
+     "days": 157,
+     "held_dips_avg_day_pct": -0.115,
+     "spy_same_days_pct": 0.104
+    },
+    "day after": {
+     "days": 157,
+     "held_dips_avg_day_pct": -0.11,
+     "spy_same_days_pct": -0.094
+    },
+    "other days": {
+     "days": 4255,
+     "held_dips_avg_day_pct": 0.153,
+     "spy_same_days_pct": 0.034
+    },
+    "FOMC day, hikes only": {
+     "days": 28,
+     "held_dips_avg_day_pct": 0.81,
+     "spy_same_days_pct": 0.519
+    }
+   }
+  },
+  "realistic fills (next open, 0.15%)": {
+   "trades_by_signal_day": {
+    "other days": {
+     "trades": 8356,
+     "avg_trade_pct": 0.4,
+     "win_rate": 58.0
+    },
+    "day before": {
+     "trades": 364,
+     "avg_trade_pct": 0.49,
+     "win_rate": 58.8
+    },
+    "day after": {
+     "trades": 324,
+     "avg_trade_pct": -0.84,
+     "win_rate": 52.2
+    },
+    "FOMC day": {
+     "trades": 324,
+     "avg_trade_pct": -0.86,
+     "win_rate": 50.6
+    },
+    "day before (hike meetings)": {
+     "trades": 50,
+     "avg_trade_pct": 1.93,
+     "win_rate": 64.0
+    },
+    "FOMC day (hike meetings)": {
+     "trades": 38,
+     "avg_trade_pct": -0.03,
+     "win_rate": 52.6
+    },
+    "day after (hike meetings)": {
+     "trades": 40,
+     "avg_trade_pct": -1.83,
+     "win_rate": 57.5
+    }
+   },
+   "held_dip_positions_by_day": {
+    "FOMC day": {
+     "days": 158,
+     "held_dips_avg_day_pct": 0.135,
+     "spy_same_days_pct": 0.269
+    },
+    "day before": {
+     "days": 157,
+     "held_dips_avg_day_pct": -0.099,
+     "spy_same_days_pct": 0.104
+    },
+    "day after": {
+     "days": 157,
+     "held_dips_avg_day_pct": -0.225,
+     "spy_same_days_pct": -0.094
+    },
+    "other days": {
+     "days": 4255,
+     "held_dips_avg_day_pct": 0.118,
+     "spy_same_days_pct": 0.034
+    },
+    "FOMC day, hikes only": {
+     "days": 28,
+     "held_dips_avg_day_pct": 0.393,
+     "spy_same_days_pct": 0.519
+    }
+   }
+  }
+ },
+ "spy_by_day": {
+  "FOMC day 1998-2026": {
+   "days": 230,
+   "spy_avg_pct": 0.249,
+   "spy_abs_move_pct": 0.873,
+   "spy_up_pct": 56.1
+  },
+  "FOMC day 1998-2015": {
+   "days": 144,
+   "spy_avg_pct": 0.377,
+   "spy_abs_move_pct": 0.934,
+   "spy_up_pct": 61.8
+  },
+  "FOMC day 2016-2026": {
+   "days": 86,
+   "spy_avg_pct": 0.034,
+   "spy_abs_move_pct": 0.77,
+   "spy_up_pct": 46.5
+  },
+  "day before 1998-2026": {
+   "days": 230,
+   "spy_avg_pct": 0.123,
+   "spy_abs_move_pct": 0.789,
+   "spy_up_pct": 55.2
+  },
+  "day before 1998-2015": {
+   "days": 144,
+   "spy_avg_pct": 0.143,
+   "spy_abs_move_pct": 0.932,
+   "spy_up_pct": 57.6
+  },
+  "day before 2016-2026": {
+   "days": 86,
+   "spy_avg_pct": 0.091,
+   "spy_abs_move_pct": 0.551,
+   "spy_up_pct": 51.2
+  },
+  "day after 1998-2026": {
+   "days": 230,
+   "spy_avg_pct": -0.064,
+   "spy_abs_move_pct": 0.985,
+   "spy_up_pct": 53.5
+  },
+  "day after 1998-2015": {
+   "days": 144,
+   "spy_avg_pct": -0.053,
+   "spy_abs_move_pct": 1.086,
+   "spy_up_pct": 54.9
+  },
+  "day after 2016-2026": {
+   "days": 86,
+   "spy_avg_pct": -0.081,
+   "spy_abs_move_pct": 0.817,
+   "spy_up_pct": 51.2
+  },
+  "other days 1998-2026": {
+   "days": 6562,
+   "spy_avg_pct": 0.036,
+   "spy_abs_move_pct": 0.805,
+   "spy_up_pct": 54.1
+  },
+  "other days 1998-2015": {
+   "days": 4097,
+   "spy_avg_pct": 0.018,
+   "spy_abs_move_pct": 0.852,
+   "spy_up_pct": 53.1
+  },
+  "other days 2016-2026": {
+   "days": 2465,
+   "spy_avg_pct": 0.066,
+   "spy_abs_move_pct": 0.726,
+   "spy_up_pct": 55.7
+  },
+  "FOMC day, hikes 1998-2026": {
+   "days": 44,
+   "spy_avg_pct": 0.245,
+   "spy_abs_move_pct": 0.918,
+   "spy_up_pct": 56.8
+  },
+  "FOMC day, hikes 1998-2015": {
+   "days": 24,
+   "spy_avg_pct": 0.439,
+   "spy_abs_move_pct": 0.756,
+   "spy_up_pct": 75.0
+  },
+  "FOMC day, hikes 2016-2026": {
+   "days": 20,
+   "spy_avg_pct": 0.012,
+   "spy_abs_move_pct": 1.111,
+   "spy_up_pct": 35.0
+  }
+ },
+ "verdict": {
+  "F1 no new buys on Fed day": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): +0.1 pt/yr, worse in 2 of 6 periods, worst fall -23.9 vs -23.9",
+    "realistic fills (next open, 0.15%): +0.4 pt/yr, worse in 0 of 6 periods, worst fall -25.6 vs -25.9"
+   ]
+  },
+  "F2 no new buys day before + Fed day": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): -0.9 pt/yr, worse in 3 of 6 periods, worst fall -24.6 vs -23.9",
+    "realistic fills (next open, 0.15%): +0.2 pt/yr, worse in 1 of 6 periods, worst fall -25.5 vs -25.9"
+   ]
+  },
+  "F3 no new buys Fed day + day after": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): +0.0 pt/yr, worse in 2 of 6 periods, worst fall -24.1 vs -23.9",
+    "realistic fills (next open, 0.15%): +0.7 pt/yr, worse in 2 of 6 periods, worst fall -27.0 vs -25.9"
+   ]
+  },
+  "P1 parking to cash on Fed day (dips kept)": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): -0.9 pt/yr, worse in 4 of 6 periods, worst fall -25.0 vs -23.9",
+    "realistic fills (next open, 0.15%): -0.8 pt/yr, worse in 4 of 6 periods, worst fall -26.9 vs -25.9"
+   ]
+  },
+  "H1 halt: sell all day before, cash on Fed day, buy again from Fed-day close": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): -1.6 pt/yr, worse in 4 of 6 periods, worst fall -21.5 vs -23.9",
+    "realistic fills (next open, 0.15%): -1.5 pt/yr, worse in 5 of 6 periods, worst fall -23.2 vs -25.9"
+   ]
+  },
+  "H2 halt 2 days: sell all day before, cash Fed day + day after": {
+   "adopt": false,
+   "why": [
+    "good fills (close, 0.05%): -3.0 pt/yr, worse in 5 of 6 periods, worst fall -22.2 vs -23.9",
+    "realistic fills (next open, 0.15%): -2.0 pt/yr, worse in 5 of 6 periods, worst fall -25.3 vs -25.9"
+   ]
+  }
+ },
+ "note": "Dip bot around scheduled Fed (FOMC) announcements, 1998-2026 (Dec 9 2026). Research only, not financial advice.",
+ "rules": "Written before running: adopt a change only if, under BOTH fill settings, it beats no-change by >= 0.3 pt/yr over 1998-2026, is not worse (by > 0.2) in more than 2 of 6 periods, and its worst fall is no deeper than 1 pt. Otherwise keep the bot as is."
+}
