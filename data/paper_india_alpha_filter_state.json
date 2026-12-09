@@ -1,6 +1,6 @@
 {
  "start": "2026-11-20",
- "crash_filter": true,
+ "crash_filter": "nifty",
  "cash": -3007.7635522248825,
  "holdings": {
   "CUPID": 24258.17038151238,
@@ -745,5 +745,7 @@
    }
   }
  ],
- "updated": "2026-12-09 00:22:40.242223+00:00"
+ "updated": "2026-12-09 21:48:02.784468+00:00",
+ "reshuffle_every": "quarter",
+ "exit_rule": "none (reshuffle days only)"
 }

@@ -1,6 +1,6 @@
 {
  "start": "2026-11-20",
- "crash_filter": false,
+ "crash_filter": "strict",
  "cash": -3007.7635522248825,
  "holdings": {
   "CUPID": 24258.17038151238,
@@ -745,5 +745,7 @@
    }
   }
  ],
- "updated": "2026-12-09 00:22:35.745199+00:00"
+ "updated": "2026-12-09 21:47:41.578095+00:00",
+ "reshuffle_every": "quarter",
+ "exit_rule": "Mondays only from 2027-01-01"
 }
