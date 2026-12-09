@@ -1,0 +1,1112 @@
+{
+ "note": "Filter health check and parking without gold (Dec 8 2026; corrected NSE data 1998-2026, real NIFTYBEES / UTI fund where available). Research only, not financial advice.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "results": {
+  "20 stocks + Monday exit (bot 13)": {
+   "no filter": {
+    "per_year": 26.8,
+    "worst": -79.6,
+    "1998-2008": {
+     "per_year": 30.0,
+     "worst": -77.8
+    },
+    "2009-2026": {
+     "per_year": 24.7,
+     "worst": -50.5
+    },
+    "2016-2026": 21.5,
+    "years": {
+     "1997": 0.0,
+     "1998": 103.6,
+     "1999": 287.7,
+     "2000": -43.0,
+     "2001": -14.0,
+     "2002": 1.5,
+     "2003": 109.4,
+     "2004": 29.4,
+     "2005": 96.5,
+     "2006": 36.2,
+     "2007": 150.4,
+     "2008": -74.6,
+     "2009": 45.5,
+     "2010": 18.1,
+     "2011": -17.2,
+     "2012": 59.4,
+     "2013": 8.1,
+     "2014": 101.0,
+     "2015": 26.5,
+     "2016": -17.8,
+     "2017": 104.6,
+     "2018": -19.5,
+     "2019": -4.3,
+     "2020": 58.0,
+     "2021": 75.6,
+     "2022": -3.6,
+     "2023": 50.2,
+     "2024": 32.3,
+     "2025": -16.8,
+     "2026": 42.0
+    },
+    "after_tax": 22.4
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 31.4,
+    "worst": -31.9,
+    "1998-2008": {
+     "per_year": 36.2,
+     "worst": -31.9
+    },
+    "2009-2026": {
+     "per_year": 28.4,
+     "worst": -29.1
+    },
+    "2016-2026": 29.4,
+    "years": {
+     "1997": 0.0,
+     "1998": 72.0,
+     "1999": 86.7,
+     "2000": 15.0,
+     "2001": -7.1,
+     "2002": 40.5,
+     "2003": 78.9,
+     "2004": 28.0,
+     "2005": 66.5,
+     "2006": 21.6,
+     "2007": 76.0,
+     "2008": -23.0,
+     "2009": 68.1,
+     "2010": 33.6,
+     "2011": 20.6,
+     "2012": 27.5,
+     "2013": 19.1,
+     "2014": 64.9,
+     "2015": -23.9,
+     "2016": 26.0,
+     "2017": 56.7,
+     "2018": -9.3,
+     "2019": 10.6,
+     "2020": 87.4,
+     "2021": 48.5,
+     "2022": -3.9,
+     "2023": 53.1,
+     "2024": 21.6,
+     "2025": 48.7,
+     "2026": 11.5
+    },
+    "after_tax": 24.7
+   },
+   "liquid fund only": {
+    "per_year": 28.2,
+    "worst": -29.6,
+    "1998-2008": {
+     "per_year": 39.9,
+     "worst": -29.6
+    },
+    "2009-2026": {
+     "per_year": 21.4,
+     "worst": -24.6
+    },
+    "2016-2026": 21.0,
+    "years": {
+     "1997": 0.0,
+     "1998": 72.0,
+     "1999": 86.7,
+     "2000": 15.0,
+     "2001": -7.1,
+     "2002": 40.5,
+     "2003": 78.9,
+     "2004": 31.0,
+     "2005": 60.4,
+     "2006": 48.4,
+     "2007": 86.4,
+     "2008": -18.7,
+     "2009": 55.5,
+     "2010": 28.8,
+     "2011": 3.7,
+     "2012": 21.6,
+     "2013": 12.6,
+     "2014": 68.7,
+     "2015": -17.7,
+     "2016": 14.8,
+     "2017": 57.0,
+     "2018": -6.5,
+     "2019": -1.2,
+     "2020": 66.7,
+     "2021": 49.4,
+     "2022": -2.2,
+     "2023": 41.3,
+     "2024": 28.2,
+     "2025": -2.4,
+     "2026": 10.2
+    },
+    "after_tax": 23.0
+   },
+   "half gold, half liquid": {
+    "per_year": 30.2,
+    "worst": -29.6,
+    "1998-2008": {
+     "per_year": 38.7,
+     "worst": -29.6
+    },
+    "2009-2026": {
+     "per_year": 25.2,
+     "worst": -28.1
+    },
+    "2016-2026": 25.5,
+    "years": {
+     "1997": 0.0,
+     "1998": 68.3,
+     "1999": 85.6,
+     "2000": 12.2,
+     "2001": -9.4,
+     "2002": 37.9,
+     "2003": 77.4,
+     "2004": 30.7,
+     "2005": 63.3,
+     "2006": 41.6,
+     "2007": 81.5,
+     "2008": -13.4,
+     "2009": 61.8,
+     "2010": 34.4,
+     "2011": 14.6,
+     "2012": 26.8,
+     "2013": 11.4,
+     "2014": 67.9,
+     "2015": -23.5,
+     "2016": 19.0,
+     "2017": 61.9,
+     "2018": -7.6,
+     "2019": 6.0,
+     "2020": 78.6,
+     "2021": 49.1,
+     "2022": -0.9,
+     "2023": 47.2,
+     "2024": 26.0,
+     "2025": 20.8,
+     "2026": 6.6
+    },
+    "after_tax": 24.3
+   }
+  },
+  "top 5 + Monday exit (bot 20)": {
+   "no filter": {
+    "per_year": 18.1,
+    "worst": -84.3,
+    "1998-2008": {
+     "per_year": 16.7,
+     "worst": -84.3
+    },
+    "2009-2026": {
+     "per_year": 19.0,
+     "worst": -63.0
+    },
+    "2016-2026": 18.7,
+    "years": {
+     "1997": 0.0,
+     "1998": 160.5,
+     "1999": 282.8,
+     "2000": -44.9,
+     "2001": -28.9,
+     "2002": 6.7,
+     "2003": 72.7,
+     "2004": 17.7,
+     "2005": 29.6,
+     "2006": 4.6,
+     "2007": 149.8,
+     "2008": -79.3,
+     "2009": 75.4,
+     "2010": -10.6,
+     "2011": -22.5,
+     "2012": 56.3,
+     "2013": -17.4,
+     "2014": 116.2,
+     "2015": 3.6,
+     "2016": -25.6,
+     "2017": 81.6,
+     "2018": -15.4,
+     "2019": -12.1,
+     "2020": 36.9,
+     "2021": 73.4,
+     "2022": 1.9,
+     "2023": 35.7,
+     "2024": 49.2,
+     "2025": -20.5,
+     "2026": 70.8
+    },
+    "after_tax": 16.3
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 30.5,
+    "worst": -44.8,
+    "1998-2008": {
+     "per_year": 34.0,
+     "worst": -44.8
+    },
+    "2009-2026": {
+     "per_year": 28.5,
+     "worst": -32.9
+    },
+    "2016-2026": 28.1,
+    "years": {
+     "1997": 0.0,
+     "1998": 130.7,
+     "1999": 86.6,
+     "2000": 37.7,
+     "2001": 1.1,
+     "2002": 73.7,
+     "2003": 65.2,
+     "2004": 25.2,
+     "2005": 21.2,
+     "2006": -10.1,
+     "2007": 45.9,
+     "2008": -24.1,
+     "2009": 93.8,
+     "2010": 20.9,
+     "2011": 20.6,
+     "2012": 25.2,
+     "2013": 20.9,
+     "2014": 81.8,
+     "2015": -22.5,
+     "2016": 22.2,
+     "2017": 47.2,
+     "2018": -21.2,
+     "2019": 12.6,
+     "2020": 93.4,
+     "2021": 54.9,
+     "2022": 4.5,
+     "2023": 54.8,
+     "2024": 27.5,
+     "2025": 40.0,
+     "2026": 15.7
+    },
+    "after_tax": 24.2
+   },
+   "liquid fund only": {
+    "per_year": 27.6,
+    "worst": -43.9,
+    "1998-2008": {
+     "per_year": 37.6,
+     "worst": -43.9
+    },
+    "2009-2026": {
+     "per_year": 21.8,
+     "worst": -31.7
+    },
+    "2016-2026": 20.1,
+    "years": {
+     "1997": 0.0,
+     "1998": 130.7,
+     "1999": 86.6,
+     "2000": 37.7,
+     "2001": 1.1,
+     "2002": 73.7,
+     "2003": 65.2,
+     "2004": 28.4,
+     "2005": 17.5,
+     "2006": 10.4,
+     "2007": 54.2,
+     "2008": -20.0,
+     "2009": 80.0,
+     "2010": 17.4,
+     "2011": 4.2,
+     "2012": 18.0,
+     "2013": 13.7,
+     "2014": 84.3,
+     "2015": -16.2,
+     "2016": 11.9,
+     "2017": 47.9,
+     "2018": -19.0,
+     "2019": 1.0,
+     "2020": 73.9,
+     "2021": 56.2,
+     "2022": 5.9,
+     "2023": 42.6,
+     "2024": 34.2,
+     "2025": -7.6,
+     "2026": 13.2
+    },
+    "after_tax": 22.4
+   },
+   "half gold, half liquid": {
+    "per_year": 29.5,
+    "worst": -44.0,
+    "1998-2008": {
+     "per_year": 36.4,
+     "worst": -44.0
+    },
+    "2009-2026": {
+     "per_year": 25.4,
+     "worst": -31.9
+    },
+    "2016-2026": 24.5,
+    "years": {
+     "1997": 0.0,
+     "1998": 125.7,
+     "1999": 85.4,
+     "2000": 34.4,
+     "2001": -1.3,
+     "2002": 70.4,
+     "2003": 63.8,
+     "2004": 27.9,
+     "2005": 19.3,
+     "2006": 5.0,
+     "2007": 50.2,
+     "2008": -14.8,
+     "2009": 87.1,
+     "2010": 22.0,
+     "2011": 14.8,
+     "2012": 23.8,
+     "2013": 12.7,
+     "2014": 84.0,
+     "2015": -22.3,
+     "2016": 15.6,
+     "2017": 52.5,
+     "2018": -19.7,
+     "2019": 8.2,
+     "2020": 85.3,
+     "2021": 55.8,
+     "2022": 7.5,
+     "2023": 48.8,
+     "2024": 31.9,
+     "2025": 14.0,
+     "2026": 10.5
+    },
+    "after_tax": 23.7
+   }
+  },
+  "N1 Nifty 50 ETF + filter (Monday exit)": {
+   "from": "1998-01-01",
+   "no filter": {
+    "per_year": 13.1,
+    "worst": -59.5,
+    "after_tax": 12.6,
+    "1998-2008": {
+     "per_year": 11.1,
+     "worst": -59.5
+    },
+    "2009-2026": {
+     "per_year": 14.2,
+     "worst": -38.3
+    },
+    "2016-2026": 13.1,
+    "years": {
+     "1997": 0.0,
+     "1998": -15.5,
+     "1999": 65.9,
+     "2000": -19.6,
+     "2001": -16.8,
+     "2002": 4.8,
+     "2003": 75.1,
+     "2004": 14.5,
+     "2005": 44.1,
+     "2006": 48.5,
+     "2007": 56.5,
+     "2008": -51.2,
+     "2009": 77.9,
+     "2010": 19.4,
+     "2011": -23.7,
+     "2012": 29.3,
+     "2013": 8.1,
+     "2014": 33.0,
+     "2015": -2.9,
+     "2016": 4.3,
+     "2017": 30.3,
+     "2018": 4.4,
+     "2019": 13.4,
+     "2020": 16.3,
+     "2021": 25.7,
+     "2022": 5.6,
+     "2023": 21.5,
+     "2024": 10.2,
+     "2025": 11.9,
+     "2026": 0.3
+    }
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 15.2,
+    "worst": -31.6,
+    "after_tax": 10.2,
+    "1998-2008": {
+     "per_year": 12.6,
+     "worst": -31.6
+    },
+    "2009-2026": {
+     "per_year": 16.9,
+     "worst": -25.6
+    },
+    "2016-2026": 17.9,
+    "years": {
+     "1997": 0.0,
+     "1998": -0.8,
+     "1999": 13.4,
+     "2000": 3.3,
+     "2001": -6.4,
+     "2002": 10.6,
+     "2003": 67.3,
+     "2004": 22.3,
+     "2005": 26.0,
+     "2006": 7.9,
+     "2007": 29.8,
+     "2008": -14.6,
+     "2009": 68.8,
+     "2010": 13.5,
+     "2011": 18.5,
+     "2012": 5.2,
+     "2013": 13.2,
+     "2014": 16.0,
+     "2015": -14.7,
+     "2016": 23.1,
+     "2017": 20.1,
+     "2018": 2.8,
+     "2019": 12.2,
+     "2020": 44.0,
+     "2021": 18.1,
+     "2022": -2.7,
+     "2023": 24.8,
+     "2024": 6.9,
+     "2025": 56.0,
+     "2026": 1.7
+    }
+   },
+   "liquid fund only": {
+    "per_year": 12.5,
+    "worst": -22.0,
+    "after_tax": 8.9,
+    "1998-2008": {
+     "per_year": 15.6,
+     "worst": -22.0
+    },
+    "2009-2026": {
+     "per_year": 10.5,
+     "worst": -15.1
+    },
+    "2016-2026": 10.2,
+    "years": {
+     "1997": 0.0,
+     "1998": -0.8,
+     "1999": 13.4,
+     "2000": 3.3,
+     "2001": -6.4,
+     "2002": 10.6,
+     "2003": 67.3,
+     "2004": 25.0,
+     "2005": 20.7,
+     "2006": 31.8,
+     "2007": 38.0,
+     "2008": -9.8,
+     "2009": 54.1,
+     "2010": 9.1,
+     "2011": 1.3,
+     "2012": 0.8,
+     "2013": 7.9,
+     "2014": 18.8,
+     "2015": -7.3,
+     "2016": 11.6,
+     "2017": 19.7,
+     "2018": 5.9,
+     "2019": 0.3,
+     "2020": 27.7,
+     "2021": 19.5,
+     "2022": -0.3,
+     "2023": 14.7,
+     "2024": 13.0,
+     "2025": 1.5,
+     "2026": 1.6
+    }
+   },
+   "half gold, half liquid": {
+    "per_year": 14.2,
+    "worst": -25.9,
+    "after_tax": 9.8,
+    "1998-2008": {
+     "per_year": 14.6,
+     "worst": -25.9
+    },
+    "2009-2026": {
+     "per_year": 13.9,
+     "worst": -20.9
+    },
+    "2016-2026": 14.3,
+    "years": {
+     "1997": 0.0,
+     "1998": -3.0,
+     "1999": 12.7,
+     "2000": 0.8,
+     "2001": -8.7,
+     "2002": 8.5,
+     "2003": 65.9,
+     "2004": 24.6,
+     "2005": 23.2,
+     "2006": 25.9,
+     "2007": 34.1,
+     "2008": -4.0,
+     "2009": 61.5,
+     "2010": 14.1,
+     "2011": 12.3,
+     "2012": 4.9,
+     "2013": 6.3,
+     "2014": 18.1,
+     "2015": -14.2,
+     "2016": 15.9,
+     "2017": 23.4,
+     "2018": 4.5,
+     "2019": 7.5,
+     "2020": 37.1,
+     "2021": 18.8,
+     "2022": 0.8,
+     "2023": 19.7,
+     "2024": 11.0,
+     "2025": 26.1,
+     "2026": -2.7
+    }
+   }
+  },
+  "M2 momentum fund (index copy) + filter (Monday exit)": {
+   "from": "1998-01-01",
+   "no filter": {
+    "per_year": 19.9,
+    "worst": -79.0,
+    "after_tax": 19.3,
+    "1998-2008": {
+     "per_year": 22.8,
+     "worst": -77.4
+    },
+    "2009-2026": {
+     "per_year": 18.1,
+     "worst": -39.1
+    },
+    "2016-2026": 17.6,
+    "years": {
+     "1997": 0.0,
+     "1998": 72.0,
+     "1999": 230.2,
+     "2000": -50.1,
+     "2001": -22.1,
+     "2002": 22.6,
+     "2003": 140.7,
+     "2004": 30.1,
+     "2005": 54.5,
+     "2006": 30.5,
+     "2007": 109.2,
+     "2008": -73.0,
+     "2009": 71.3,
+     "2010": 16.7,
+     "2011": -30.8,
+     "2012": 41.7,
+     "2013": -5.9,
+     "2014": 63.8,
+     "2015": 10.9,
+     "2016": -5.4,
+     "2017": 49.9,
+     "2018": -15.3,
+     "2019": 4.8,
+     "2020": 32.3,
+     "2021": 66.9,
+     "2022": -8.0,
+     "2023": 49.4,
+     "2024": 28.9,
+     "2025": 0.5,
+     "2026": 16.4
+    }
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 26.1,
+    "worst": -34.2,
+    "after_tax": 18.8,
+    "1998-2008": {
+     "per_year": 30.0,
+     "worst": -34.2
+    },
+    "2009-2026": {
+     "per_year": 23.8,
+     "worst": -25.5
+    },
+    "2016-2026": 24.0,
+    "years": {
+     "1997": 0.0,
+     "1998": 42.6,
+     "1999": 86.4,
+     "2000": 10.4,
+     "2001": -4.2,
+     "2002": 43.3,
+     "2003": 86.2,
+     "2004": 34.3,
+     "2005": 36.4,
+     "2006": 8.2,
+     "2007": 53.0,
+     "2008": -20.9,
+     "2009": 86.9,
+     "2010": 27.8,
+     "2011": 18.0,
+     "2012": 16.5,
+     "2013": 10.7,
+     "2014": 40.3,
+     "2015": -16.9,
+     "2016": 26.2,
+     "2017": 25.4,
+     "2018": -8.7,
+     "2019": 11.8,
+     "2020": 57.0,
+     "2021": 50.2,
+     "2022": -7.0,
+     "2023": 49.0,
+     "2024": 19.1,
+     "2025": 54.1,
+     "2026": 6.7
+    }
+   },
+   "liquid fund only": {
+    "per_year": 23.0,
+    "worst": -31.7,
+    "after_tax": 17.3,
+    "1998-2008": {
+     "per_year": 33.5,
+     "worst": -31.7
+    },
+    "2009-2026": {
+     "per_year": 17.0,
+     "worst": -18.5
+    },
+    "2016-2026": 16.0,
+    "years": {
+     "1997": 0.0,
+     "1998": 42.6,
+     "1999": 86.4,
+     "2000": 10.4,
+     "2001": -4.2,
+     "2002": 43.3,
+     "2003": 86.2,
+     "2004": 37.3,
+     "2005": 30.9,
+     "2006": 32.3,
+     "2007": 62.4,
+     "2008": -16.5,
+     "2009": 71.4,
+     "2010": 23.0,
+     "2011": 1.1,
+     "2012": 11.3,
+     "2013": 5.3,
+     "2014": 43.7,
+     "2015": -10.1,
+     "2016": 14.7,
+     "2017": 25.2,
+     "2018": -5.9,
+     "2019": -0.2,
+     "2020": 39.9,
+     "2021": 52.1,
+     "2022": -5.0,
+     "2023": 37.2,
+     "2024": 25.8,
+     "2025": 0.7,
+     "2026": 5.7
+    }
+   },
+   "half gold, half liquid": {
+    "per_year": 25.0,
+    "worst": -31.7,
+    "after_tax": 18.3,
+    "1998-2008": {
+     "per_year": 32.3,
+     "worst": -31.7
+    },
+    "2009-2026": {
+     "per_year": 20.6,
+     "worst": -22.7
+    },
+    "2016-2026": 20.3,
+    "years": {
+     "1997": 0.0,
+     "1998": 39.3,
+     "1999": 85.2,
+     "2000": 7.8,
+     "2001": -6.5,
+     "2002": 40.6,
+     "2003": 84.7,
+     "2004": 36.9,
+     "2005": 33.5,
+     "2006": 26.2,
+     "2007": 58.1,
+     "2008": -11.1,
+     "2009": 79.2,
+     "2010": 28.5,
+     "2011": 12.0,
+     "2012": 16.0,
+     "2013": 3.8,
+     "2014": 42.8,
+     "2015": -16.6,
+     "2016": 19.0,
+     "2017": 29.2,
+     "2018": -7.0,
+     "2019": 7.1,
+     "2020": 49.9,
+     "2021": 51.2,
+     "2022": -3.9,
+     "2023": 43.1,
+     "2024": 23.6,
+     "2025": 24.8,
+     "2026": 1.9
+    }
+   }
+  },
+  "real NIFTYBEES ETF + filter (Monday exit)": {
+   "from": "2009-02-02",
+   "no filter": {
+    "per_year": 14.2,
+    "worst": -36.3,
+    "after_tax": 13.4
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 16.8,
+    "worst": -25.6,
+    "after_tax": 11.3
+   },
+   "liquid fund only": {
+    "per_year": 10.9,
+    "worst": -15.5,
+    "after_tax": 7.6
+   },
+   "half gold, half liquid": {
+    "per_year": 14.1,
+    "worst": -20.5,
+    "after_tax": 9.5
+   }
+  },
+  "real UTI Nifty200 Momentum 30 fund + filter (Monday exit)": {
+   "from": "2021-04-01",
+   "no filter": {
+    "per_year": 13.7,
+    "worst": -31.5,
+    "after_tax": 12.2
+   },
+   "gold if trending, else liquid (today)": {
+    "per_year": 20.9,
+    "worst": -25.4,
+    "after_tax": 13.8
+   },
+   "liquid fund only": {
+    "per_year": 12.3,
+    "worst": -18.0,
+    "after_tax": 8.5
+   },
+   "half gold, half liquid": {
+    "per_year": 16.5,
+    "worst": -17.8,
+    "after_tax": 10.8
+   }
+  }
+ },
+ "checks": {
+  "20 stocks + Monday exit (bot 13)": {
+   "gold_added_per_year": 3.2,
+   "gold_added_after_tax": 1.7,
+   "gold_added_2009_2026": 7.0,
+   "gold_added_2016_2026": 8.4,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  },
+  "top 5 + Monday exit (bot 20)": {
+   "gold_added_per_year": 2.9,
+   "gold_added_after_tax": 1.8,
+   "gold_added_2009_2026": 6.7,
+   "gold_added_2016_2026": 8.0,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  },
+  "N1 Nifty 50 ETF + filter (Monday exit)": {
+   "gold_added_per_year": 2.7,
+   "gold_added_after_tax": 1.3,
+   "gold_added_2009_2026": 6.4,
+   "gold_added_2016_2026": 7.7,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  },
+  "M2 momentum fund (index copy) + filter (Monday exit)": {
+   "gold_added_per_year": 3.1,
+   "gold_added_after_tax": 1.5,
+   "gold_added_2009_2026": 6.8,
+   "gold_added_2016_2026": 8.0,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  },
+  "real NIFTYBEES ETF + filter (Monday exit)": {
+   "gold_added_per_year": 5.9,
+   "gold_added_after_tax": 3.7,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  },
+  "real UTI Nifty200 Momentum 30 fund + filter (Monday exit)": {
+   "gold_added_per_year": 8.6,
+   "gold_added_after_tax": 5.3,
+   "depends_on_gold": true,
+   "liquid_only_passes": false
+  }
+ },
+ "verdict": {
+  "20 stocks + Monday exit (bot 13)": "KEEP GOLD-OR-LIQUID; depends on gold",
+  "top 5 + Monday exit (bot 20)": "KEEP GOLD-OR-LIQUID; depends on gold",
+  "N1 Nifty 50 ETF + filter (Monday exit)": "KEEP GOLD-OR-LIQUID; depends on gold",
+  "M2 momentum fund (index copy) + filter (Monday exit)": "KEEP GOLD-OR-LIQUID; depends on gold"
+ },
+ "filter_health_by_year": {
+  "1998": {
+   "days": 247,
+   "disagree_days": 43,
+   "nifty_up_rest_down": 3,
+   "nifty_down_rest_up": 40,
+   "strict_filter_off_days": 184,
+   "off_days_parked_in_gold": 0
+  },
+  "1999": {
+   "days": 249,
+   "disagree_days": 24,
+   "nifty_up_rest_down": 0,
+   "nifty_down_rest_up": 24,
+   "strict_filter_off_days": 24,
+   "off_days_parked_in_gold": 0
+  },
+  "2000": {
+   "days": 250,
+   "disagree_days": 43,
+   "nifty_up_rest_down": 28,
+   "nifty_down_rest_up": 15,
+   "strict_filter_off_days": 192,
+   "off_days_parked_in_gold": 0
+  },
+  "2001": {
+   "days": 248,
+   "disagree_days": 19,
+   "nifty_up_rest_down": 2,
+   "nifty_down_rest_up": 17,
+   "strict_filter_off_days": 186,
+   "off_days_parked_in_gold": 0
+  },
+  "2002": {
+   "days": 251,
+   "disagree_days": 79,
+   "nifty_up_rest_down": 8,
+   "nifty_down_rest_up": 71,
+   "strict_filter_off_days": 156,
+   "off_days_parked_in_gold": 0
+  },
+  "2003": {
+   "days": 251,
+   "disagree_days": 23,
+   "nifty_up_rest_down": 4,
+   "nifty_down_rest_up": 19,
+   "strict_filter_off_days": 60,
+   "off_days_parked_in_gold": 0
+  },
+  "2004": {
+   "days": 252,
+   "disagree_days": 51,
+   "nifty_up_rest_down": 22,
+   "nifty_down_rest_up": 29,
+   "strict_filter_off_days": 115,
+   "off_days_parked_in_gold": 55
+  },
+  "2005": {
+   "days": 249,
+   "disagree_days": 37,
+   "nifty_up_rest_down": 9,
+   "nifty_down_rest_up": 28,
+   "strict_filter_off_days": 38,
+   "off_days_parked_in_gold": 16
+  },
+  "2006": {
+   "days": 247,
+   "disagree_days": 20,
+   "nifty_up_rest_down": 20,
+   "nifty_down_rest_up": 0,
+   "strict_filter_off_days": 69,
+   "off_days_parked_in_gold": 55
+  },
+  "2007": {
+   "days": 248,
+   "disagree_days": 8,
+   "nifty_up_rest_down": 7,
+   "nifty_down_rest_up": 1,
+   "strict_filter_off_days": 43,
+   "off_days_parked_in_gold": 38
+  },
+  "2008": {
+   "days": 245,
+   "disagree_days": 1,
+   "nifty_up_rest_down": 1,
+   "nifty_down_rest_up": 0,
+   "strict_filter_off_days": 230,
+   "off_days_parked_in_gold": 169
+  },
+  "2009": {
+   "days": 241,
+   "disagree_days": 8,
+   "nifty_up_rest_down": 7,
+   "nifty_down_rest_up": 1,
+   "strict_filter_off_days": 60,
+   "off_days_parked_in_gold": 60
+  },
+  "2010": {
+   "days": 250,
+   "disagree_days": 45,
+   "nifty_up_rest_down": 29,
+   "nifty_down_rest_up": 16,
+   "strict_filter_off_days": 73,
+   "off_days_parked_in_gold": 57
+  },
+  "2011": {
+   "days": 242,
+   "disagree_days": 27,
+   "nifty_up_rest_down": 22,
+   "nifty_down_rest_up": 5,
+   "strict_filter_off_days": 215,
+   "off_days_parked_in_gold": 209
+  },
+  "2012": {
+   "days": 242,
+   "disagree_days": 40,
+   "nifty_up_rest_down": 39,
+   "nifty_down_rest_up": 1,
+   "strict_filter_off_days": 94,
+   "off_days_parked_in_gold": 80
+  },
+  "2013": {
+   "days": 247,
+   "disagree_days": 91,
+   "nifty_up_rest_down": 91,
+   "nifty_down_rest_up": 0,
+   "strict_filter_off_days": 173,
+   "off_days_parked_in_gold": 48
+  },
+  "2014": {
+   "days": 240,
+   "disagree_days": 16,
+   "nifty_up_rest_down": 3,
+   "nifty_down_rest_up": 13,
+   "strict_filter_off_days": 18,
+   "off_days_parked_in_gold": 2
+  },
+  "2015": {
+   "days": 244,
+   "disagree_days": 64,
+   "nifty_up_rest_down": 6,
+   "nifty_down_rest_up": 58,
+   "strict_filter_off_days": 152,
+   "off_days_parked_in_gold": 42
+  },
+  "2016": {
+   "days": 244,
+   "disagree_days": 23,
+   "nifty_up_rest_down": 11,
+   "nifty_down_rest_up": 12,
+   "strict_filter_off_days": 108,
+   "off_days_parked_in_gold": 59
+  },
+  "2017": {
+   "days": 248,
+   "disagree_days": 21,
+   "nifty_up_rest_down": 6,
+   "nifty_down_rest_up": 15,
+   "strict_filter_off_days": 25,
+   "off_days_parked_in_gold": 5
+  },
+  "2018": {
+   "days": 245,
+   "disagree_days": 118,
+   "nifty_up_rest_down": 118,
+   "nifty_down_rest_up": 0,
+   "strict_filter_off_days": 213,
+   "off_days_parked_in_gold": 151
+  },
+  "2019": {
+   "days": 241,
+   "disagree_days": 89,
+   "nifty_up_rest_down": 89,
+   "nifty_down_rest_up": 0,
+   "strict_filter_off_days": 156,
+   "off_days_parked_in_gold": 144
+  },
+  "2020": {
+   "days": 250,
+   "disagree_days": 10,
+   "nifty_up_rest_down": 0,
+   "nifty_down_rest_up": 10,
+   "strict_filter_off_days": 78,
+   "off_days_parked_in_gold": 77
+  },
+  "2021": {
+   "days": 248,
+   "disagree_days": 9,
+   "nifty_up_rest_down": 1,
+   "nifty_down_rest_up": 8,
+   "strict_filter_off_days": 20,
+   "off_days_parked_in_gold": 18
+  },
+  "2022": {
+   "days": 248,
+   "disagree_days": 23,
+   "nifty_up_rest_down": 8,
+   "nifty_down_rest_up": 15,
+   "strict_filter_off_days": 121,
+   "off_days_parked_in_gold": 93
+  },
+  "2023": {
+   "days": 245,
+   "disagree_days": 27,
+   "nifty_up_rest_down": 9,
+   "nifty_down_rest_up": 18,
+   "strict_filter_off_days": 86,
+   "off_days_parked_in_gold": 86
+  },
+  "2024": {
+   "days": 246,
+   "disagree_days": 11,
+   "nifty_up_rest_down": 2,
+   "nifty_down_rest_up": 9,
+   "strict_filter_off_days": 49,
+   "off_days_parked_in_gold": 48
+  },
+  "2025": {
+   "days": 249,
+   "disagree_days": 57,
+   "nifty_up_rest_down": 47,
+   "nifty_down_rest_up": 10,
+   "strict_filter_off_days": 131,
+   "off_days_parked_in_gold": 131
+  },
+  "2026": {
+   "days": 229,
+   "disagree_days": 107,
+   "nifty_up_rest_down": 34,
+   "nifty_down_rest_up": 73,
+   "strict_filter_off_days": 178,
+   "off_days_parked_in_gold": 109
+  }
+ },
+ "now": {
+  "date": "2026-12-08",
+  "nifty_above_100_day": true,
+  "equal_weight_top500_above_100_day": true,
+  "gold_above_100_day": false,
+  "gold_vs_nifty_ratio_percentile_since_1998": 64.4,
+  "gold_vs_nifty_ratio_vs_10yr_median": 1.51,
+  "gold_1yr_pct": -0.4,
+  "nifty_1yr_pct": -0.2,
+  "share_of_off_days_in_gold_1998_2026_pct": 54.0
+ },
+ "rules": "Fixed before running: DEPENDS ON GOLD if liquid-only keeps < half of today's per-year edge over no filter (1998-2026 or 2009-2026); SWITCH TO LIQUID ONLY if in both halves liquid-only is within 0.5 pt/yr and 1 pt of worst fall of today's (and the real ETF/fund passes the same over its years). Half-half shown, not picked."
+}
