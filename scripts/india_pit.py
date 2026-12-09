@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1257,6 +1257,23 @@ def run():
                 s_ = m0 + k - 1
                 if s_ < D and dates[s_].month == dates[m0].month and s_ + lag < D: out[s_ + lag] = s_
             return out
+        TVV = tv.values; ATT = [None]; RKEY = {}   # Dec 8: less-traded tilt (6-month median traded value) and attention spikes (lowattn mode)
+        def tilt_order(order, s_, c_, N, mrow):
+            tl = c_.get("tilt")
+            if tl is None or len(order) == 0: return order
+            if tl[0] in ("lowtv", "rand"):   # from the top M = tl[1] x N by score, the least-traded first (rand: a fixed random stand-in per stock)
+                M_ = max(N, int(round(tl[1] * N))); top, rest = order[:M_], order[M_:]
+                if tl[0] == "lowtv": key = np.nan_to_num(TVV[s_, top], nan=np.inf)
+                else:
+                    if tl[2] not in RKEY: RKEY[tl[2]] = np.random.default_rng(int(tl[2])).random(TVV.shape[1])
+                    key = RKEY[tl[2]][top]
+                return np.concatenate([top[np.argsort(key, kind="stable")], rest])
+            if tl[0] == "calm":   # leave out the tl[1] share of the universe with the biggest last-month / 1-year traded-value jump
+                a_ = ATT[0][s_]; uv = a_[np.where(mrow)[0]]; uv = uv[np.isfinite(uv)]
+                if len(uv) < 20: return order
+                thr = np.percentile(uv, 100 * (1 - tl[1])); return order[~(np.nan_to_num(a_[order], nan=0.0) > thr)]
+            if tl[0] == "randdrop": return order[np.random.default_rng(int(tl[2]) * 100003 + int(s_)).random(len(order)) >= tl[1]]
+            return order
         BASE = dict(score="(6m+12m)/vol (today)", uni=500, N=20, buf=1.5, weight="equal", filt=("nifty", 100), hide="gold if trending, else liquid (today)", rev=None, lock=None, every=1, pcap=None, dexit=False, park=None, reent=None)
         NLEV = n.values   # Dec 6: price caps are in TODAY's rupees, scaled back by the index level
         def sleeve(k, lag, cfg, real=True):
@@ -1300,7 +1317,7 @@ def run():
                         if c_["rev"] is not None: okk = okk & ~(r1m[s_] > c_["rev"])
                         if c_["lock"] is not None: okk = okk & ~(lk[s_] > c_["lock"])
                         if c_["pcap"] is not None: okk = okk & (np.nan_to_num(Cv[s_], nan=1e12) <= c_["pcap"] * NLEV[s_] / NLEV[-1])
-                        cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                        cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                         kept = [j for j in w if rank.get(j, 1e9) < c_["buf"] * N][:N]
                         fresh = [j for j in order if j not in kept and not (real and lockup[t, j])]
                         new = kept + fresh[: N - len(kept)]
@@ -1387,7 +1404,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1428,7 +1445,7 @@ def run():
                     if t in P:
                         s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_); new = []
                         if inside:
-                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                             kept = [j for j in pos if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
                             new = kept + fresh[: N - len(kept)]
                         for j in [j for j in pos if j not in new and not lockdn[t, j]]: sell(j, t)
@@ -1951,7 +1968,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart", "taxdiag"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -2007,7 +2024,7 @@ def run():
                             hv = sum(oev["hyp"].values()); evs.append({"day": str(dates[oev["t"]].date()), "stay_minus_exit_pct": round(100 * (hv - oev["park"]) / oev["sold"], 2)}); oev = None
                         s_ = P[t]; was = inside; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_); new = []
                         if inside:
-                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                             kept = [j for j in lots if rank.get(j, 1e9) < c_["buf"] * N][:N]; wait = []
                             if ltw:   # tax-smart: keep a still-decent winner whose oldest lot turns long-term within ltw trading days
                                 for j in lots:
@@ -2089,6 +2106,195 @@ def run():
                             "note": "Tax-smart selling: hold a still-decent winner until it turns long-term (Dec 8 2026; lot-by-lot Indian tax, today's rules, corrected NSE data 1998-2026). Research only, not tax or financial advice.",
                             "rules": "Main version: wait up to 21 trading days, rank inside 2x the keep rank, in profit. X1 after tax +0.3 pt/yr; X2 before tax within 0.5; X3 after-tax worst within 2; X4 each half within 0.2 after tax; X5 neighbours (42 days; 1.5x cut) each +0.1 after tax. All must hold."})
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_taxsmart.json" if not DRY else "/tmp/india_taxsmart_dry.json", "w"), indent=1, default=float); print("TS VERDICT", OUT["verdict"], flush=True); return
+            if MODE == "lowattn":
+                # Dec 8 2026 (Sai asked): LESS-TRADED momentum stocks. Evidence: freefincal / BacktestIndia (Dec 2006 - Jun 2025, after costs and tax):
+                #  the top 30 momentum stocks split by turnover (traded value / market cap): low half 19.4%/yr vs high half 8.5%/yr.
+                #  Our data has traded value but no market cap, so two price-and-volume stand-ins are tested inside TODAY's rules
+                #  (strict filter + Monday exit; gold-if-trending / liquid when out):
+                #   L1 LESS-TRADED HALF: rank by today's score, take the top 2N, buy the N with the LOWEST 6-month median traded value (Rs).
+                #   L2 SKIP ATTENTION SPIKES: leave out the 20% of the universe whose last-month average traded value jumped most vs its own 1-year average.
+                #  Baskets: bot 13 (20 of the 500 most-traded, 4-part split) and bot 20 (top 5 of 200, one account per start day 1/6/11/16).
+                # Rules fixed BEFORE running; ADOPT only if ALL hold (vs today's rules, same basket):
+                #  Q1 1998-2026 per year >= base + 1.0 and typical worst fall >= base - 2
+                #  Q2 each half (1998-2008, 2009-2026): per year >= base + 0.5 and worst fall >= base - 3
+                #  Q3 after tax (lot by lot; Rs 10 lakh for 20 stocks, Rs 2 lakh for top 5) >= base + 0.5
+                #  Q4 beats at least 90% of 40 random versions of the same kind (L1: a fixed random N of the top 2N; L2: a random 20% left out)
+                #  Q5 18 single start days: mean per year >= base + 0.5        Q6 double costs: per year >= base (double costs)
+                #  Q7 neighbours (L1: top 1.5N and top 3N; L2: 10% and 30% left out) each per year >= base + 0.5
+                #  Q8 2016-2026 per year >= base                               Q9 real rupees, whole shares, Rs 18 a sale (3-year windows): median >= base - 0.5
+                ATT[0] = (V.rolling(21, min_periods=15).mean() / V.rolling(252, min_periods=200).mean()).values.astype(np.float32)
+                ALL18 = list(range(1, 19)) if not DRY else [1, 6]; NPL = 40 if not DRY else 3
+                def st(cs, a="1998-01-01", b="2100-01-01"):
+                    o = [wst(c, a, b) for c in cs]
+                    return {"per_year": round(float(np.mean([x["per_year"] for x in o])), 1), "worst": round(float(np.median([x["worst_drop"] for x in o])), 1)}
+                def curves(cfg, kind): return [ev(cfg)[1]] if kind == "20" else [sleeve(k, 1, cfg)[0] for k in D4]
+                def core(cfg, kind):
+                    cs = curves(cfg, kind); o = st(cs); ac = sum(cs) / len(cs)
+                    o.update({"1998-2008": st(cs, "1998-01-01", "2008-12-31"), "2009-2026": st(cs, "2009-01-01"), "2016-2026": st(cs, "2016-01-01")["per_year"],
+                              "fall_sep2024_to_jun2025": wst(ac, "2024-09-01", "2025-06-30")["worst_drop"], "years": yearly(ac)})
+                    return o
+                wins = []
+                for y in range(1998, 2024):
+                    for mth in (1, 4, 7, 10):
+                        a_i = int(np.searchsorted(dates.values, np.datetime64(f"{y}-{mth:02d}-01"))); b_i = min(int(np.searchsorted(dates.values, np.datetime64(f"{y + 3}-{mth:02d}-01"))), D)
+                        if b_i - a_i > 600 and a_i >= START: wins.append((a_i, b_i))
+                if DRY: wins = wins[-3:]
+                def rupees(cfg, capR):
+                    rl = []
+                    for a_i, b_i in wins:
+                        cap = capR * NLEV[a_i] / NLEV[-1]; yrs = (b_i - a_i) / 248
+                        for k in D4: rl.append(pyr(cash_sleeve(k, cfg, a_i, b_i, cap, True)[0], yrs))
+                    return {"windows": len(rl), "median_3yr_per_year": round(float(np.median(rl)), 1), "p10_3yr_per_year": round(float(np.percentile(rl, 10)), 1)}
+                def pick_rank(cfg):   # how traded the picks are: median traded-value rank (1 = most traded) of the holdings, over all reshuffles of one account
+                    REC[0] = []; sleeve(1, 1, cfg); recs = REC[0]; REC[0] = None
+                    rk = [float(np.nanmedian(tvr[t, list(h)])) for t, h in recs if h]
+                    return round(float(np.median(rk)), 0) if rk else None
+                def full(cfg, kind, capR, rs):
+                    o = core(cfg, kind)
+                    o["d18"] = round(float(np.mean([wst(sleeve(k, 1, cfg)[0], "1998-01-01", "2100-01-01")["per_year"] for k in ALL18])), 1)
+                    CMUL[0] = 2.0; o["double_costs"] = st(curves(cfg, kind))["per_year"]; CMUL[0] = 1.0
+                    o["after_tax"] = round(float(np.mean([tsim(k, cfg, capR, reset=rs)["per_year"] for k in D4])), 1)
+                    o["rupees"] = rupees(cfg, capR); o["picks_traded_value_rank_median"] = pick_rank(cfg)
+                    return o
+                BASES = {"20": ("20 stocks + Monday exit (bot 13)", {**S_, "dexit": "weekly"}, 1000000, True),
+                         "5": ("top 5 + Monday exit (bot 20)", {**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
+                FAM = {"L1 less-traded half (lowest 6-month traded value of the top 2N)": (("lowtv", 2.0), [("lowtv", 1.5), ("lowtv", 3.0)], lambda i: ("rand", 2.0, 7000 + i)),
+                       "L2 skip attention spikes (leave out the top 20% last-month jump)": (("calm", 0.2), [("calm", 0.1), ("calm", 0.3)], lambda i: ("randdrop", 0.2, 9000 + i))}
+                RES, VV = {}, {}
+                for kind, (bl, bcfg, capR, rs) in BASES.items():
+                    b = full(bcfg, kind, capR, rs); RES[bl] = {"base (today's rules)": b}
+                    print("LA base", bl, json.dumps({k_: v_ for k_, v_ in b.items() if k_ != "years"}, default=float), flush=True)
+                    for fn, (tl, nbs, mk) in FAM.items():
+                        r = full({**bcfg, "tilt": tl}, kind, capR, rs)
+                        r["neighbours"] = {str(x): st(curves({**bcfg, "tilt": x}, kind)) for x in nbs}
+                        pl = [st(curves({**bcfg, "tilt": mk(i)}, kind))["per_year"] for i in range(NPL)]
+                        r["placebo"] = {"n": len(pl), "median": round(float(np.median(pl)), 1), "p90": round(float(np.percentile(pl, 90)), 1), "beats_pct": round(100 * float(np.mean(np.array(pl) < r["per_year"])), 1)}
+                        RES[bl][fn] = r; print("LA", bl, fn, json.dumps({k_: v_ for k_, v_ in r.items() if k_ != "years"}, default=float), flush=True)
+                        v = {"Q1_whole_period": bool(r["per_year"] >= b["per_year"] + 1.0 and r["worst"] >= b["worst"] - 2),
+                             "Q2_both_halves": bool(all(r[h]["per_year"] >= b[h]["per_year"] + 0.5 and r[h]["worst"] >= b[h]["worst"] - 3 for h in ("1998-2008", "2009-2026"))),
+                             "Q3_after_tax": bool(r["after_tax"] >= b["after_tax"] + 0.5), "Q4_beats_90pct_random": bool(r["placebo"]["beats_pct"] >= 90),
+                             "Q5_18_days": bool(r["d18"] >= b["d18"] + 0.5), "Q6_double_costs": bool(r["double_costs"] >= b["double_costs"]),
+                             "Q7_neighbours": bool(all(x["per_year"] >= b["per_year"] + 0.5 for x in r["neighbours"].values())),
+                             "Q8_since_2016": bool(r["2016-2026"] >= b["2016-2026"]),
+                             "Q9_real_rupees": bool(r["rupees"]["median_3yr_per_year"] >= b["rupees"]["median_3yr_per_year"] - 0.5)}
+                        v["adopt"] = all(v.values()); VV[f"{bl}: {fn}"] = v; print("LA CHECK", bl, fn, v, flush=True)
+                OUT.update({"results": RES, "checks": VV, "verdict": {k_: ("ADOPT" if v_["adopt"] else "no") for k_, v_ in VV.items()},
+                            "note": "Less-traded momentum stocks inside today's India rules (Dec 8 2026; corrected NSE data 1998-2026; traded value used because market cap is not in the data). Research only, not financial advice.",
+                            "rules": "vs today's rules, fixed before running: Q1 +1 pt/yr, worst within 2; Q2 both halves +0.5, worst within 3; Q3 after tax +0.5; Q4 beats 90% of 40 random versions; Q5 18 days +0.5; Q6 double costs not worse; Q7 neighbours +0.5; Q8 2016-2026 not worse; Q9 whole-share rupees within 0.5. All must hold."})
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_lowattn.json" if not DRY else "/tmp/india_lowattn_dry.json", "w"), indent=1, default=float); print("LA VERDICT", OUT["verdict"], flush=True); return
+            if MODE == "liqonly":
+                # Dec 8 2026 (Sai asked): FILTER HEALTH CHECK and PARKING WITHOUT GOLD. When the strict filter is off, every India pick parks in gold if gold
+                #  is above its 100-day average, else a liquid fund (6%/yr here). Gold is now unusually expensive vs the Nifty, so: how much of each pick's
+                #  return came from gold, and does it still work if it parks ONLY in a liquid fund?
+                #  Picks (today's rules, Monday exit): bot 13 (20 stocks), bot 20 (top 5), N1 Nifty 50 ETF + filter, M2 momentum fund (index copy) + filter,
+                #  and the real NIFTYBEES ETF (2009-) and real UTI Nifty200 Momentum 30 fund (2021-). Versions: no filter / gold-or-liquid (today) /
+                #  liquid only / half gold, half liquid (shown, not picked).
+                # Rules fixed BEFORE running:
+                #  DEPENDS ON GOLD if, over 1998-2026 or 2009-2026, liquid-only keeps less than half of today's per-year edge over no filter
+                #     (if today's edge is not positive: if liquid-only's worst fall is more than 3 points deeper than today's).
+                #  SWITCH TO LIQUID ONLY if, in BOTH halves (1998-2008, 2009-2026), liquid-only per year >= today - 0.5 and worst fall >= today - 1,
+                #     and for N1 / M2 the real ETF / fund passes the same test over its own years. Otherwise keep gold-or-liquid.
+                #  Also counted: days each year when the Nifty 50 and the equal-weight top 500 disagree (one above its 100-day average, the other below),
+                #  days the strict filter was off, how often gold was the parking choice, and gold vs Nifty price ratio today vs its history.
+                FD = ("nifty+ew", 100); FEE, DIV = 0.0045 / 248, dv; TODAY_, LIQ_, HALF_ = "gold if trending, else liquid (today)", "liquid fund only", "half gold, half liquid"
+                def st(cs, a="1998-01-01", b="2100-01-01"):
+                    o = [wst(c, a, b) for c in cs]
+                    return {"per_year": round(float(np.mean([x["per_year"] for x in o])), 1), "worst": round(float(np.median([x["worst_drop"] for x in o])), 1)}
+                def curves(cfg, kind): return [ev(cfg)[1]] if kind == "20" else [sleeve(k, 1, cfg)[0] for k in D4]
+                def core(cfg, kind):
+                    cs = curves(cfg, kind); o = st(cs); ac = sum(cs) / len(cs)
+                    o.update({"1998-2008": st(cs, "1998-01-01", "2008-12-31"), "2009-2026": st(cs, "2009-01-01"), "2016-2026": st(cs, "2016-01-01")["per_year"], "years": yearly(ac)})
+                    return o
+                RES = {}
+                BOTS = {"20": ("20 stocks + Monday exit (bot 13)", {**S_, "dexit": "weekly"}, 1000000, True), "5": ("top 5 + Monday exit (bot 20)", {**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
+                for kind, (bl, bcfg, capR, rs) in BOTS.items():
+                    o = {}
+                    for lab, cfg in (("no filter", {**bcfg, "filt": ("none", 0), "dexit": False}), (TODAY_, bcfg), (LIQ_, {**bcfg, "hide": "liquid fund"}), (HALF_, {**bcfg, "hide": "half gold, half liquid"})):
+                        o[lab] = {**core(cfg, kind), "after_tax": round(float(np.mean([tsim(k, cfg, capR, reset=rs)["per_year"] for k in D4])), 1)}
+                        print("LQ", bl, lab, json.dumps({k_: v_ for k_, v_ in o[lab].items() if k_ != "years"}), flush=True)
+                    RES[bl] = o
+                # ---- small-money picks: monthly decision on 4 split days + Monday exit, 0.25% per switch, tax only when selling (as in the small tests)
+                M1c = sum(sleeve(k, 1, {"uni": 200, "N": 30, "every": 6, "filt": ("none", 0), "weight": "equal", "buf": 1.0})[0] for k in D4) / len(D4)
+                mom_r = np.zeros(D); mom_r[START:] = M1c[START:] / np.r_[M1c[START - 1] if START > 0 else 1.0, M1c[START:-1]] - 1 + DIV - FEE
+                REAL = {}
+                if not DRY and os.path.exists("data/india_small_real.json"):
+                    for kk, s in json.load(open("data/india_small_real.json"))["series"].items():
+                        if kk not in ("etf_niftybees", "mf_mom30"): continue
+                        x = pd.Series(s["v"], index=pd.to_datetime(s["d"])); x = x[~x.index.duplicated()].sort_index()
+                        xr = x.reindex(dates).ffill(); r = np.array(xr.pct_change().to_numpy(), dtype=np.float64, copy=True); first = int(np.searchsorted(dates.values, np.datetime64(x.index[0]))) + 1
+                        r[:first] = np.nan; r = np.where(np.abs(r) < 0.25, r, 0.0); d = dates[min(first, D - 1)]
+                        REAL[kk] = (np.nan_to_num(r), int(np.searchsorted(dates.values, np.datetime64(f"{d.year + (d.month == 12)}-{d.month % 12 + 1:02d}-01"))))
+                RT_ = {"r": (0.208, 0.13), "o": (0.312, 0.312)}
+                def spath(rr, orr, a_i, tax=False, filt=True, days=D4):
+                    ch = lambda s_: "r" if (not filt or fstate(FD, s_ + 1)) else "o"; parts = []
+                    for k in days:
+                        P = plan(k, 1, 1); stt = ch(a_i - 1); eq = 1.0; seg = 1.0; segt = a_i; cur = np.ones(D)
+                        for t in range(a_i, D):
+                            eq *= 1 + np.nan_to_num(rr[t] if stt == "r" else orr[t]); new = None
+                            if t in P and P[t] >= a_i - 1: new = ch(P[t])
+                            elif filt and stt == "r" and dates[t].weekday() == 0 and not fstate(FD, t): new = "o"   # Monday exit
+                            if new is not None and new != stt:
+                                if tax and eq > seg: lo, hi = RT_[stt]; eq -= (eq - seg) * (lo if t - segt < 248 else hi)
+                                eq *= 1 - 0.0025; stt = new; seg = eq; segt = t
+                            cur[t] = eq
+                        if tax and eq > seg: cur[-1] = eq - (eq - seg) * RT_[stt][1]
+                        parts.append(cur)
+                    return sum(parts) / len(parts)
+                def w2(c, a, b): x = wst(c, a, b); return {"per_year": x["per_year"], "worst": x["worst_drop"]}
+                PARK = {TODAY_: hrv, LIQ_: liq, HALF_: HID["half gold, half liquid"]}
+                SM = {"N1 Nifty 50 ETF + filter (Monday exit)": (ra_nif, START), "M2 momentum fund (index copy) + filter (Monday exit)": (mom_r, START)}
+                if "etf_niftybees" in REAL: SM["real NIFTYBEES ETF + filter (Monday exit)"] = REAL["etf_niftybees"]
+                if "mf_mom30" in REAL: SM["real UTI Nifty200 Momentum 30 fund + filter (Monday exit)"] = REAL["mf_mom30"]
+                for nm, (rr, a_i) in SM.items():
+                    d0 = str(dates[a_i].date()); o = {"from": d0}
+                    for lab, pr, fl in (("no filter", liq, False), (TODAY_, PARK[TODAY_], True), (LIQ_, PARK[LIQ_], True), (HALF_, PARK[HALF_], True)):
+                        c = spath(rr, pr, a_i, filt=fl); x = {**w2(c, d0, "2100-01-01"), "after_tax": wst(spath(rr, pr, a_i, tax=True, filt=fl), d0, "2100-01-01")["per_year"]}
+                        if a_i == START: x.update({"1998-2008": w2(c, "1998-01-01", "2008-12-31"), "2009-2026": w2(c, "2009-01-01", "2100-01-01"), "2016-2026": wst(c, "2016-01-01", "2100-01-01")["per_year"], "years": yearly(c)})
+                        o[lab] = x
+                    RES[nm] = o; print("LQ", nm, json.dumps({k_: {kk: vv for kk, vv in v_.items() if kk != "years"} if isinstance(v_, dict) else v_ for k_, v_ in o.items()}), flush=True)
+                # ---- verdicts
+                def dep(o, h=None):
+                    g = lambda lab: o[lab] if h is None else o[lab][h]
+                    t_, l_, nf = g(TODAY_), g(LIQ_), g("no filter"); edge = t_["per_year"] - nf["per_year"]
+                    return bool(l_["per_year"] - nf["per_year"] < 0.5 * edge) if edge > 0 else bool(l_["worst"] < t_["worst"] - 3)
+                def sw(o, hs):
+                    return bool(all((o[LIQ_] if h is None else o[LIQ_][h])["per_year"] >= (o[TODAY_] if h is None else o[TODAY_][h])["per_year"] - 0.5 and
+                                    (o[LIQ_] if h is None else o[LIQ_][h])["worst"] >= (o[TODAY_] if h is None else o[TODAY_][h])["worst"] - 1 for h in hs))
+                VV = {}
+                for nm, o in RES.items():
+                    long_ = "1998-2008" in o[TODAY_]
+                    v = {"gold_added_per_year": round(o[TODAY_]["per_year"] - o[LIQ_]["per_year"], 1), "gold_added_after_tax": round(o[TODAY_]["after_tax"] - o[LIQ_]["after_tax"], 1)}
+                    if long_:
+                        v["gold_added_2009_2026"] = round(o[TODAY_]["2009-2026"]["per_year"] - o[LIQ_]["2009-2026"]["per_year"], 1); v["gold_added_2016_2026"] = round(o[TODAY_]["2016-2026"] - o[LIQ_]["2016-2026"], 1)
+                        v["depends_on_gold"] = bool(dep(o) or dep(o, "2009-2026")); v["liquid_only_passes"] = sw(o, ("1998-2008", "2009-2026"))
+                    else:
+                        v["depends_on_gold"] = dep(o); v["liquid_only_passes"] = sw(o, (None,))
+                    VV[nm] = v
+                REALOF = {"N1 Nifty 50 ETF + filter (Monday exit)": "real NIFTYBEES ETF + filter (Monday exit)", "M2 momentum fund (index copy) + filter (Monday exit)": "real UTI Nifty200 Momentum 30 fund + filter (Monday exit)"}
+                VERD = {}
+                for nm, v in VV.items():
+                    if nm.startswith("real "): continue
+                    ok = v["liquid_only_passes"] and (nm not in REALOF or REALOF[nm] not in VV or VV[REALOF[nm]]["liquid_only_passes"])
+                    VERD[nm] = ("SWITCH TO LIQUID ONLY" if ok else "KEEP GOLD-OR-LIQUID") + ("; depends on gold" if v["depends_on_gold"] else "; works without gold")
+                # ---- filter health: disagreement days, time out, gold as the parking choice, gold vs Nifty
+                yr = np.array([d_.year for d_ in dates]); a_n, a_e = nmaS[100].astype(bool), ewmaS[100].astype(bool); off = ~(a_n & a_e)
+                FH = {}
+                for y in sorted(set(yr[START:].tolist())):
+                    m_ = (yr == y) & (np.arange(D) >= START)
+                    FH[str(y)] = {"days": int(m_.sum()), "disagree_days": int((m_ & (a_n != a_e)).sum()), "nifty_up_rest_down": int((m_ & a_n & ~a_e).sum()),
+                                  "nifty_down_rest_up": int((m_ & ~a_n & a_e).sum()), "strict_filter_off_days": int((m_ & off).sum()), "off_days_parked_in_gold": int((m_ & off & gtr.astype(bool)).sum())}
+                rt_ = gold.values / n.values; hist = rt_[START:]; nma_ = n.rolling(100).mean(); ema_ = ewi.rolling(100).mean(); gma_ = gold.rolling(100).mean()
+                last10 = rt_[max(START, D - 2480):]
+                NOW = {"date": str(dates[-1].date()), "nifty_above_100_day": bool(n.iloc[-1] > nma_.iloc[-1]), "equal_weight_top500_above_100_day": bool(ewi.iloc[-1] > ema_.iloc[-1]),
+                       "gold_above_100_day": bool(gold.iloc[-1] > gma_.iloc[-1]), "gold_vs_nifty_ratio_percentile_since_1998": round(100 * float(np.mean(hist <= rt_[-1])), 1),
+                       "gold_vs_nifty_ratio_vs_10yr_median": round(float(rt_[-1] / np.median(last10)), 2),
+                       "gold_1yr_pct": round(100 * float(gold.iloc[-1] / gold.iloc[-249] - 1), 1), "nifty_1yr_pct": round(100 * float(n.iloc[-1] / n.iloc[-249] - 1), 1),
+                       "share_of_off_days_in_gold_1998_2026_pct": round(100 * float((off & gtr.astype(bool))[START:].sum() / max(off[START:].sum(), 1)), 1)}
+                print("LQ HEALTH", json.dumps(FH.get(str(dates[-1].year))), json.dumps(NOW), flush=True)
+                OUT.update({"results": RES, "checks": VV, "verdict": VERD, "filter_health_by_year": FH, "now": NOW,
+                            "note": "Filter health check and parking without gold (Dec 8 2026; corrected NSE data 1998-2026, real NIFTYBEES / UTI fund where available). Research only, not financial advice.",
+                            "rules": "Fixed before running: DEPENDS ON GOLD if liquid-only keeps < half of today's per-year edge over no filter (1998-2026 or 2009-2026); SWITCH TO LIQUID ONLY if in both halves liquid-only is within 0.5 pt/yr and 1 pt of worst fall of today's (and the real ETF/fund passes the same over its years). Half-half shown, not picked."})
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_liqonly.json" if not DRY else "/tmp/india_liqonly_dry.json", "w"), indent=1, default=float); print("LQ VERDICT", VERD, flush=True); return
             VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
                    "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
                    "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
@@ -2439,7 +2645,7 @@ def run():
                         if inside:
                             okk = ok[s_] & traded[t]
                             if c_["pcap"] is not None: okk = okk & (np.nan_to_num(Cv[s_], nan=1e12) <= c_["pcap"] * NLEV[s_] / NLEV[-1])
-                            cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                             kept = [j for j in pos if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
                             new = kept + fresh[: N - len(kept)]
                         for j in [j for j in pos if j not in new and not lockdn[t, j]]: sell(j, t)
@@ -2569,7 +2775,7 @@ def run():
                         if inside:
                             okk = ok[s_] & traded[t]
                             if c_["pcap"] is not None: okk = okk & (np.nan_to_num(Cv[s_], nan=1e12) <= c_["pcap"] * NLEV[s_] / NLEV[-1])
-                            cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                             kept = [j for j in pos if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
                             new = kept + fresh[: N - len(kept)]
                         for j in [j for j in pos if j not in new]:
@@ -2740,7 +2946,7 @@ def run():
                     if t in P:
                         s_ = P[t]; inside = fstate(c_["filt"], s_ + 1 if t > s_ else s_); new = []
                         if inside:
-                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = cand[np.argsort(-sc[s_, cand])]; rank = {j: r for r, j in enumerate(order)}
+                            okk = ok[s_] & traded[t]; cand = np.where(okk)[0]; order = tilt_order(cand[np.argsort(-sc[s_, cand])], s_, c_, N, Mk[s_]); rank = {j: r for r, j in enumerate(order)}
                             kept = [j for j in pos if rank.get(j, 1e9) < c_["buf"] * N][:N]; fresh = [j for j in order if j not in kept and not lockup[t, j]]
                             new = kept + fresh[: N - len(kept)]
                         for j in [j for j in pos if j not in new]:
