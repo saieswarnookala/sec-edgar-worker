@@ -1,0 +1,277 @@
+{
+ "note": "Which real Indian momentum fund matches our backtests (Dec 9 2026 overnight). Research only, not financial advice.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "funds": {
+  "mom30_200": {
+   "fund": "UTI Nifty 200 Momentum 30 Index Fund - Direct Plan - Growth",
+   "from": "2021-03-15",
+   "funds_found": 8,
+   "held_per_year": 14.3,
+   "vs_copies": {
+    "K1 30 of 200 most-traded, 6-monthly": {
+     "gap_pts": 8.1,
+     "corr_daily": 0.926,
+     "tracking_error_pct_yr": 8.0
+    },
+    "K2 50 of 500 most-traded, 6-monthly": {
+     "gap_pts": 9.6,
+     "corr_daily": 0.862,
+     "tracking_error_pct_yr": 10.8
+    },
+    "K3 50 of most-traded ranks 101-250, 6-monthly": {
+     "gap_pts": 9.8,
+     "corr_daily": 0.871,
+     "tracking_error_pct_yr": 9.9
+    },
+    "K4 20 of 500 monthly (bot 13 basket, no filter)": {
+     "gap_pts": 10.0,
+     "corr_daily": 0.809,
+     "tracking_error_pct_yr": 13.7
+    }
+   },
+   "filter + Monday exit, gold or liquid": {
+    "per_year": 20.9,
+    "worst": -25.4
+   },
+   "filter + Monday exit, liquid only": {
+    "per_year": 12.3,
+    "worst": -18.0
+   },
+   "held_from_first_month": {
+    "per_year": 13.7,
+    "worst": -31.5
+   }
+  },
+  "mid150_mom50": {
+   "fund": "Tata Nifty Midcap 150 Momentum 50 Index Fund - Direct Plan - Growth Option",
+   "from": "2022-11-01",
+   "funds_found": 3,
+   "held_per_year": 16.5,
+   "vs_copies": {
+    "K1 30 of 200 most-traded, 6-monthly": {
+     "gap_pts": 4.9,
+     "corr_daily": 0.923,
+     "tracking_error_pct_yr": 8.0
+    },
+    "K2 50 of 500 most-traded, 6-monthly": {
+     "gap_pts": 3.2,
+     "corr_daily": 0.899,
+     "tracking_error_pct_yr": 9.3
+    },
+    "K3 50 of most-traded ranks 101-250, 6-monthly": {
+     "gap_pts": 8.4,
+     "corr_daily": 0.924,
+     "tracking_error_pct_yr": 7.4
+    },
+    "K4 20 of 500 monthly (bot 13 basket, no filter)": {
+     "gap_pts": 6.9,
+     "corr_daily": 0.841,
+     "tracking_error_pct_yr": 12.5
+    }
+   },
+   "filter + Monday exit, gold or liquid": {
+    "per_year": 24.7,
+    "worst": -25.7
+   },
+   "filter + Monday exit, liquid only": {
+    "per_year": 11.3,
+    "worst": -10.4
+   },
+   "held_from_first_month": {
+    "per_year": 16.7,
+    "worst": -25.9
+   }
+  },
+  "n500_mom50": {
+   "fund": "Motilal Oswal Nifty 500 Momentum 50 Index Fund - Direct Plan - Growth",
+   "from": "2024-10-01",
+   "funds_found": 5,
+   "held_per_year": -6.3,
+   "vs_copies": {
+    "K1 30 of 200 most-traded, 6-monthly": {
+     "gap_pts": 10.3,
+     "corr_daily": 0.951,
+     "tracking_error_pct_yr": 6.4
+    },
+    "K2 50 of 500 most-traded, 6-monthly": {
+     "gap_pts": 7.8,
+     "corr_daily": 0.913,
+     "tracking_error_pct_yr": 8.9
+    },
+    "K3 50 of most-traded ranks 101-250, 6-monthly": {
+     "gap_pts": 13.7,
+     "corr_daily": 0.919,
+     "tracking_error_pct_yr": 8.0
+    },
+    "K4 20 of 500 monthly (bot 13 basket, no filter)": {
+     "gap_pts": 14.4,
+     "corr_daily": 0.852,
+     "tracking_error_pct_yr": 12.2
+    }
+   },
+   "filter + Monday exit, gold or liquid": {
+    "per_year": 19.8,
+    "worst": -25.5
+   },
+   "filter + Monday exit, liquid only": {
+    "per_year": 0.7,
+    "worst": -10.1
+   },
+   "held_from_first_month": {
+    "per_year": -3.0,
+    "worst": -29.1
+   }
+  },
+  "alpha50": {
+   "fund": "Bandhan Nifty Alpha 50 Index Fund - Direct Plan - Growth",
+   "from": "2023-11-13",
+   "funds_found": 2,
+   "held_per_year": 13.0,
+   "vs_copies": {
+    "K1 30 of 200 most-traded, 6-monthly": {
+     "gap_pts": 6.6,
+     "corr_daily": 0.941,
+     "tracking_error_pct_yr": 7.5
+    },
+    "K2 50 of 500 most-traded, 6-monthly": {
+     "gap_pts": 2.8,
+     "corr_daily": 0.935,
+     "tracking_error_pct_yr": 8.0
+    },
+    "K3 50 of most-traded ranks 101-250, 6-monthly": {
+     "gap_pts": 8.1,
+     "corr_daily": 0.942,
+     "tracking_error_pct_yr": 7.4
+    },
+    "K4 20 of 500 monthly (bot 13 basket, no filter)": {
+     "gap_pts": 7.2,
+     "corr_daily": 0.897,
+     "tracking_error_pct_yr": 10.5
+    }
+   },
+   "filter + Monday exit, gold or liquid": {
+    "per_year": 25.3,
+    "worst": -25.6
+   },
+   "filter + Monday exit, liquid only": {
+    "per_year": 10.7,
+    "worst": -13.5
+   },
+   "held_from_first_month": {
+    "per_year": 10.9,
+    "worst": -31.8
+   }
+  },
+  "multicap_mq50": {
+   "fund": "Edelweiss Nifty500 Multicap Momentum Quality 50 Index Fund - Direct Plan - Growth",
+   "from": "2024-11-06",
+   "funds_found": 2,
+   "held_per_year": -3.8,
+   "vs_copies": {
+    "K1 30 of 200 most-traded, 6-monthly": {
+     "gap_pts": 12.4,
+     "corr_daily": 0.91,
+     "tracking_error_pct_yr": 8.5
+    },
+    "K2 50 of 500 most-traded, 6-monthly": {
+     "gap_pts": 8.5,
+     "corr_daily": 0.892,
+     "tracking_error_pct_yr": 9.9
+    },
+    "K3 50 of most-traded ranks 101-250, 6-monthly": {
+     "gap_pts": 14.9,
+     "corr_daily": 0.912,
+     "tracking_error_pct_yr": 8.1
+    },
+    "K4 20 of 500 monthly (bot 13 basket, no filter)": {
+     "gap_pts": 13.9,
+     "corr_daily": 0.831,
+     "tracking_error_pct_yr": 12.9
+    }
+   },
+   "filter + Monday exit, gold or liquid": {
+    "per_year": 23.1,
+    "worst": -25.7
+   },
+   "filter + Monday exit, liquid only": {
+    "per_year": -0.7,
+    "worst": -10.4
+   },
+   "held_from_first_month": {
+    "per_year": -5.3,
+    "worst": -27.7
+   }
+  }
+ },
+ "verdict": {
+  "mid150_mom50": {
+   "best_matching_copy": null,
+   "shared_from": "2022-12-01",
+   "this_fund_filter_monday": {
+    "per_year": 24.7,
+    "worst": -25.7
+   },
+   "mom30_fund_filter_monday": {
+    "per_year": 23.9,
+    "worst": -25.4
+   },
+   "candidate": false
+  },
+  "n500_mom50": {
+   "best_matching_copy": null,
+   "shared_from": "2024-11-01",
+   "this_fund_filter_monday": {
+    "per_year": 19.8,
+    "worst": -25.5
+   },
+   "mom30_fund_filter_monday": {
+    "per_year": 19.8,
+    "worst": -25.4
+   },
+   "candidate": false
+  },
+  "alpha50": {
+   "best_matching_copy": "K2 50 of 500 most-traded, 6-monthly",
+   "shared_from": "2023-12-01",
+   "this_fund_filter_monday": {
+    "per_year": 25.3,
+    "worst": -25.6
+   },
+   "mom30_fund_filter_monday": {
+    "per_year": 25.1,
+    "worst": -25.4
+   },
+   "candidate": true
+  },
+  "multicap_mq50": {
+   "best_matching_copy": null,
+   "shared_from": "2024-12-02",
+   "this_fund_filter_monday": {
+    "per_year": 23.1,
+    "worst": -25.7
+   },
+   "mom30_fund_filter_monday": {
+    "per_year": 24.7,
+    "worst": -25.4
+   },
+   "candidate": false
+  }
+ },
+ "rules": "match = daily corr >= 0.9 and |gap| <= 3 pts/yr; candidate = matches better than Mom30 matches K1 AND more with filter + Monday exit over shared years, worst fall within 5 pts."
+}
