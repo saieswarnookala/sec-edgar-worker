@@ -326,34 +326,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-01T16:45:39.714Z",
-   "ny_time": "11:45",
-   "phase": "intraday",
-   "stock_signals": 2,
-   "skipped_earnings": [],
-   "sizes": {
-    "EBAY": "strength rank 88% -> 1.5x",
-    "WST": "strength rank 92% -> 1.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9889.41,
-   "lite_equity": 9895.16,
-   "twin_equity": 9947.75,
-   "cool_equity": 9889.41,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-01T16:50:42.200Z",
    "ny_time": "11:50",
    "phase": "intraday",
@@ -5823,6 +5795,33 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-09T15:50:42.615Z",
+   "ny_time": "10:50",
+   "phase": "intraday",
+   "stock_signals": 0,
+   "skipped_earnings": [],
+   "sizes": {},
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10154.51,
+   "lite_equity": 10128.53,
+   "twin_equity": 10203.43,
+   "cool_equity": 10154.51,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6423,5 +6422,5 @@
    }
   ]
  },
- "updated": "2026-12-09T15:45:37.424Z"
+ "updated": "2026-12-09T15:50:42.615Z"
 }
