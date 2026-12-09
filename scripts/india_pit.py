@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1251,11 +1251,12 @@ def run():
         HID = {"gold if trending, else liquid (today)": np.where(gtr, gr, liq), "liquid fund": liq, "half gold, half liquid": 0.5 * gr + 0.5 * liq}
         mstarts = [i for i in range(1, D) if dates[i].month != dates[i - 1].month]
         POFF = [0]   # Dec 9: month offset for every>1 plans (copygap mode: June/December like the real index); 0 = unchanged
+        PKM = [None]   # Dec 9: per-month signal day override, e.g. {1: 6, 7: 6} (rebalcal mode); None = unchanged
         def plan(k, lag, every=1):
             out = {}; ms = [m for m in mstarts if m >= START]
             for i, m0 in enumerate(ms):
                 if (i - POFF[0]) % every: continue
-                s_ = m0 + k - 1
+                s_ = m0 + (PKM[0].get(dates[m0].month, k) if PKM[0] else k) - 1
                 if s_ < D and dates[s_].month == dates[m0].month and s_ + lag < D: out[s_ + lag] = s_
             return out
         TVV = tv.values; ATT = [None]; RKEY = {}   # Dec 8: less-traded tilt (6-month median traded value) and attention spikes (lowattn mode)
@@ -1412,7 +1413,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1976,7 +1977,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -2307,7 +2308,7 @@ def run():
                             "note": "Filter health check and parking without gold (Dec 8 2026; corrected NSE data 1998-2026, real NIFTYBEES / UTI fund where available). Research only, not financial advice.",
                             "rules": "Fixed before running: DEPENDS ON GOLD if liquid-only keeps < half of today's per-year edge over no filter (1998-2026 or 2009-2026); SWITCH TO LIQUID ONLY if in both halves liquid-only is within 0.5 pt/yr and 1 pt of worst fall of today's (and the real ETF/fund passes the same over its years). Half-half shown, not picked."})
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_liqonly.json" if not DRY else "/tmp/india_liqonly_dry.json", "w"), indent=1, default=float); print("LQ VERDICT", VERD, flush=True); return
-            if MODE in ("realpark", "copygap", "pbo", "fundmatch", "filtvar"):
+            if MODE in ("realpark", "copygap", "pbo", "fundmatch", "filtvar", "rebalcal"):
                 # ---- Dec 9 2026 overnight: shared helpers (small-money paths with a parking asset, gold/other tax split, exit load)
                 FD = ("nifty+ew", 100); FEE, DIV = 0.0045 / 248, dv
                 def st2(cs, a="1998-01-01", b="2100-01-01"):
@@ -2677,6 +2678,37 @@ def run():
                             "rules": "replace F0 only if, for both bots, +0.5 pt/yr in all three periods, worst within 2 pts, and better 18-day average; 2026 alone never decides."})
                 print("FV VERDICT", VER, flush=True)
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_filtvar.json" if not DRY else "/tmp/india_filtvar_dry.json", "w"), indent=1, default=float); return
+            if MODE == "rebalcal":
+                # Dec 9 2026 overnight: INDEX-REBALANCE CALENDAR. NSE's momentum indices (Nifty200 Momentum 30 and others) are reshuffled
+                #  semi-annually around the end of June and December; index funds (about Rs 16,000 crore in one day, per research notes) buy the
+                #  added names then. Bots 13/20 reshuffle on the first NSE trading day of each month, so the January and July reshuffles land just
+                #  after, possibly buying the same names at flow-inflated prices. Test: delay ONLY the January and July reshuffles by 5 or 10
+                #  trading days (other months unchanged). Index-fund money in Indian momentum indices is a 2021+ phenomenon, so 1998-2020 is a
+                #  placebo period where no effect is expected.
+                # Rules fixed BEFORE running: ADOPT a delay only if, for BOTH bots (one account, start day 1 like the paper bots, and the 4-day
+                #  average), it beats today's timing by >= 1 pt/yr in 2021-2026 AND costs no more than 0.3 pt/yr in 1998-2020.
+                VARS = {"today (day 1 every month)": None, "Jan/Jul reshuffle on day 6": {1: 6, 7: 6}, "Jan/Jul reshuffle on day 11": {1: 11, 7: 11}}
+                BOTS = {"20 stocks + Monday exit": {**S_, "dexit": "weekly"}, "top 5 + Monday exit": {**S_, "dexit": "weekly", "N": 5, "uni": 200}}
+                RES = {}
+                for bn, cfg in BOTS.items():
+                    for vn, pm in VARS.items():
+                        PKM[0] = pm
+                        c1 = sleeve(1, 1, cfg)[0]; c4 = [sleeve(k, 1, cfg)[0] for k in D4]; PKM[0] = None
+                        o = {"start_day_1": {p: w2(c1, a, b) for p, a, b in (("1998-2026", "1998-01-01", "2100-01-01"), ("1998-2020", "1998-01-01", "2020-12-31"), ("2021-2026", "2021-01-01", "2100-01-01"))},
+                             "4_day_avg": {p: st2(c4, a, b) for p, a, b in (("1998-2026", "1998-01-01", "2100-01-01"), ("1998-2020", "1998-01-01", "2020-12-31"), ("2021-2026", "2021-01-01", "2100-01-01"))}}
+                        RES.setdefault(bn, {})[vn] = o; print("RC", bn, vn, json.dumps(o), flush=True)
+                VER = {}
+                for vn in list(VARS)[1:]:
+                    ok = True
+                    for bn in BOTS:
+                        for kk in ("start_day_1", "4_day_avg"):
+                            b_, v_ = RES[bn]["today (day 1 every month)"][kk], RES[bn][vn][kk]
+                            ok &= v_["2021-2026"]["per_year"] >= b_["2021-2026"]["per_year"] + 1.0 and v_["1998-2020"]["per_year"] >= b_["1998-2020"]["per_year"] - 0.3
+                    VER[vn] = "ADOPT" if ok else "no"
+                OUT.update({"results": RES, "verdict": VER, "note": "Index-rebalance calendar test for the January/July reshuffles (Dec 9 2026 overnight). Research only, not financial advice.",
+                            "rules": "adopt a Jan/Jul delay only if, for both bots (start day 1 and 4-day average), >= +1 pt/yr in 2021-2026 and >= -0.3 pt/yr in 1998-2020."})
+                print("RC VERDICT", VER, flush=True)
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_rebalcal.json" if not DRY else "/tmp/india_rebalcal_dry.json", "w"), indent=1, default=float); return
             VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
                    "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
                    "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
