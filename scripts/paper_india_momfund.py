@@ -5,7 +5,10 @@ Rules = 'M2' in scripts/india_pit.py MODE=small (research branch, tested Dec 7 2
     most-traded stocks both above their 100-day averages at the previous close; the same signal as paper bots 13 and 20), hold the
     UTI Nifty200 Momentum 30 Index Fund (Direct, Growth; AMFI scheme 148703; nil exit load). Otherwise hold GOLDBEES while gold is above
     its 100-day average, else a liquid fund (~6%/yr).
-  * Checked once a month only (no daily exit: that was not tested for the fund).
+  * Checked once a month; from the January 2027 check also every Monday (WEEKLY_EXIT=1 EXIT_FROM=2027-01-01, Dec 8 2026, Sai said yes):
+    if the fund is held and the strict filter is off at the previous close, switch to GOLDBEES (if trending) or the liquid fund at Monday's NAV,
+    and wait for the next monthly check. Tested Dec 8 (india_pit.py MODE=smallweekly): index copy 26.1% vs 24.1%/yr, worst -34% vs -42%;
+    real fund Apr 2021-2026 20.9% vs 20.8%, worst -25% vs -27%. A silent twin (data/paper_india_momfund_monthly_state.json) keeps the monthly-only rule.
   * 0.25% per switch, the first buy included (as in the test). The fund is valued at its daily NAV (AMFI, via api.mfapi.in); a mutual-fund
     order placed before 3 pm gets that day's NAV. A day is processed only once the fund's NAV for it is out (it comes late in the evening),
     so the bot can trail the market by a day and catches up on the next run.
@@ -71,10 +74,13 @@ def run():
             day = dates[t]
             if day.month != pd.Timestamp(st["last_day"]).month:
                 rec = check(st, P, t, day, inside.iloc[t], nifty_ok.iloc[t], ew_ok.iloc[t], gold_ok.iloc[t]); print("monthly check:", json.dumps(rec))
+            elif PM.WEEKLY_EXIT and PM.exit_rule(day) == "monday" and st.get("asset") == "FUND" and not bool(inside.iloc[t]):   # Dec 8: Monday exit
+                rec = check(st, P, t, day, False, nifty_ok.iloc[t], ew_ok.iloc[t], gold_ok.iloc[t]); rec.update(daily_exit=True, exit_kind="monday"); print("monday exit:", json.dumps(rec))
             st["last_day"] = str(day.date()); st["history"] = (st.get("history") or [])[-800:] + [row(t)]
         print("processed", len(todo), "new day(s); equity", round(value(st, P, len(dates) - 1)), "in", NAME[st["asset"]], "| fund NAV through", str(nav.index.max().date()))
     t = len(dates) - 1; st["holdings"] = {NAME[st["asset"]]: round(value(st, P, t), 2)}; st["cash"] = 0.0
     st["filter_now"] = {"day": str(dates[t].date()), "nifty_ok": bool(nifty_ok.iloc[t]), "ew_ok": bool(ew_ok.iloc[t]), "gold_ok": bool(gold_ok.iloc[t])}
+    st["exit_rule"] = ("Mondays only from " + PM.EXIT_FROM) if PM.WEEKLY_EXIT else "none (monthly check only)"
     st["updated"] = str(pd.Timestamp.now("UTC"))
     if not os.environ.get("NO_SAVE"):
         os.makedirs(os.path.dirname(STATE) or ".", exist_ok=True); json.dump(st, open(STATE, "w"), indent=1, default=float)

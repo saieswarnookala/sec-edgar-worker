@@ -70,9 +70,9 @@ in_momfund,India momentum index fund + strict filter (bot 21),India,KEEP,1998-20
 in_etf_filter,India Nifty 50 ETF + strict filter,India,REF,1998-2026,13.8,-30.5,,Nifty hold,13.1,,Pick for under Rs 2 lakh.,Reference
 in_liq13,"India 20 stocks + Monday exit, liquid fund only (no gold)",India,REF,1998-2026 corrected,28.2,-29.6,,with gold,31.4,,2009-26: 21.4% vs 28.4%. Plan as if gold won't help. Dec 8.,Reference
 in_liq5,"India top 5 + Monday exit, liquid fund only (no gold)",India,REF,1998-2026 corrected,27.6,-43.9,,with gold,30.5,,2009-26: 21.8% vs 28.5%. Dec 8.,Reference
-in_fund_monday,India momentum fund + filter + Monday exit (index copy),India,WATCH,1998-2026 index copy,26.1,-34.2,,checked monthly,24.1,,Passed 7 of 7. Real UTI fund 2021-26: 20.9% vs 20.8%; without gold 12.3%. Dec 8.,Watching
-in_etf_monday,India Nifty 50 ETF + filter + Monday exit,India,WATCH,1998-2026,15.2,-31.6,,checked monthly,14.0,,Passed 7 of 7. Real NIFTYBEES 2009-26: 16.8% vs 14.6%. Liquid only 12.5%. Dec 8.,Watching
-in_alpha_strict,Alpha 50 + strict filter + Monday exit,India,WATCH,1998-2026 corrected,20.6,-38.2,,bot 14 today,19.3,,"Passed. Re-picked monthly 25.6%, -37.3%. Dec 8.",Watching
+in_fund_monday,India momentum fund + filter + Monday exit (bot 21 from Jan 2027),India,KEEP,1998-2026 index copy,26.1,-34.2,,checked monthly,24.1,,Passed 7 of 7. Real UTI fund 2021-26: 20.9% vs 20.8%; without gold 12.3%. Dec 8.,"Paper, keep"
+in_etf_monday,India Nifty 50 ETF + filter + Monday exit (the small-money pick from Jan 2027),India,KEEP,1998-2026,15.2,-31.6,,checked monthly,14.0,,Passed 7 of 7. Real NIFTYBEES 2009-26: 16.8% vs 14.6%. Liquid only 12.5%. Dec 8.,"Paper, keep"
+in_alpha_strict,Alpha 50 + strict filter + Monday exit (bot 14 from Jan 2027),India,KEEP,1998-2026 corrected,20.6,-38.2,,bot 14 today,19.3,,"Passed. Re-picked monthly 25.6%, -37.3%. Dec 8.","Paper, keep"
 in_lowattn13,"India 20 stocks, least-traded 20 of the top 40",India,DROPPED,1998-2026 corrected,29.6,-31.8,,bot 13 rules,31.4,,Beat 40% of random picks. Dec 8.,Dropped
 in_calm13,"India 20 stocks, skip last-month trading spikes",India,DROPPED,1998-2026 corrected,28.7,-33.3,,bot 13 rules,31.4,,Dec 8.,Dropped
 in_taxsmart,Tax-smart selling (wait for the long-term rate),India,DROPPED,1998-2026 after tax,24.7,,,bot 13 after tax,24.7,,Never triggered: typical hold 35 days. Dec 8.,Dropped

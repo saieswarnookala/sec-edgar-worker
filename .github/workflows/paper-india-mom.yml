@@ -62,11 +62,20 @@ jobs:
           echo "--- twin: bot 20 with its OLD exit rule (daily exit; the main bot checks Mondays only from Jan 2027; no alerts)"
           [ -f data/paper_india_top5_daily_state.json ] || cp data/paper_india_top5_state.json data/paper_india_top5_daily_state.json
           TOP_N=5 KEEP_RANK=7.5 UNIVERSE=200 DAILY_EXIT=1 START_EQ=200000 WHOLE_SHARES=1 STATE=data/paper_india_top5_daily_state.json NO_NOTIFY=1 python -u scripts/paper_india_mom.py 2>&1 | grep -v "^r2cache: loaded" | tail -2
-          echo "--- paper bot 21: momentum index fund (UTI Nifty200 Momentum 30) + strict filter, monthly, Rs 1 lakh (Dec 7 2026; no alerts)"
-          python -u scripts/paper_india_momfund.py 2>&1 | grep -v "^r2cache: loaded" | tail -3 || echo "::warning::paper bot 21 did not run"
-          echo "--- paper bot 14: India Alpha 50 (our version), quarterly"
-          python -u scripts/paper_india_alpha.py 2>&1 | grep -v "^r2cache: loaded" | tail -4
-          echo "--- twin: Alpha 50 + 100-day crash filter (no alerts)"
+          echo "--- paper bot 21: momentum index fund (UTI Nifty200 Momentum 30) + strict filter, monthly, Rs 1 lakh; Monday exit from Jan 2027 (no alerts)"
+          WEEKLY_EXIT=1 EXIT_FROM=2027-01-01 python -u scripts/paper_india_momfund.py 2>&1 | grep -v "^r2cache: loaded" | tail -3 || echo "::warning::paper bot 21 did not run"
+          echo "--- twin: bot 21 with its OLD rule (monthly check only; no alerts)"
+          [ -f data/paper_india_momfund_monthly_state.json ] || { [ -f data/paper_india_momfund_state.json ] && cp data/paper_india_momfund_state.json data/paper_india_momfund_monthly_state.json; }
+          [ -f data/paper_india_momfund_monthly_state.json ] && { STATE=data/paper_india_momfund_monthly_state.json NO_NOTIFY=1 python -u scripts/paper_india_momfund.py 2>&1 | grep -v "^r2cache: loaded" | tail -2 || echo "::warning::bot 21 twin did not run"; }
+          echo "--- paper bot 14: India Alpha 50 (our version), quarterly; strict crash filter + Monday exit from the January 2027 reshuffle"
+          FILTER=strict WEEKLY_EXIT=1 EXIT_FROM=2027-01-01 python -u scripts/paper_india_alpha.py 2>&1 | grep -v "^r2cache: loaded" | tail -4
+          echo "--- twin: bot 14 with its OLD rule (no crash filter; no alerts)"
+          [ -f data/paper_india_alpha_old_state.json ] || cp data/paper_india_alpha_state.json data/paper_india_alpha_old_state.json
+          TWIN=1 STATE=data/paper_india_alpha_old_state.json NO_NOTIFY=1 python -u scripts/paper_india_alpha.py 2>&1 | grep -v "^r2cache: loaded" | tail -2
+          echo "--- twin: the same basket re-picked MONTHLY + strict filter + Monday exit from Jan 2027 (no alerts)"
+          [ -f data/paper_india_alpha_monthly_state.json ] || cp data/paper_india_alpha_state.json data/paper_india_alpha_monthly_state.json
+          TWIN=1 EVERY=monthly FILTER=strict WEEKLY_EXIT=1 EXIT_FROM=2027-01-01 STATE=data/paper_india_alpha_monthly_state.json NO_NOTIFY=1 python -u scripts/paper_india_alpha.py 2>&1 | grep -v "^r2cache: loaded" | tail -2
+          echo "--- twin: Alpha 50 + Nifty-only 100-day crash filter (failed the Dec 8 test; kept to compare; no alerts)"
           FILTER=1 STATE=data/paper_india_alpha_filter_state.json NO_NOTIFY=1 python -u scripts/paper_india_alpha.py 2>&1 | grep -v "^r2cache: loaded" | tail -3
       - name: Phone cards (images)
         if: inputs.dry_run != '1' && inputs.notify != '0'
@@ -81,6 +90,6 @@ jobs:
         run: |
           git config user.name strategies-bot && git config user.email strategies-bot@users.noreply.github.com
           git add data/paper_india_mom_state.json data/paper_india_top5_state.json data/paper_india_mom_nifty_state.json data/paper_india_mom200_state.json data/paper_india_alpha_state.json data/paper_india_alpha_filter_state.json 2>/dev/null || true
-          for f in data/paper_india_momfund_state.json data/paper_india_mom_oldexit_state.json data/paper_india_top5_daily_state.json; do [ -f $f ] && git add $f; done; true   # bot 21 and the old-rule twins: once they exist
+          for f in data/paper_india_momfund_state.json data/paper_india_mom_oldexit_state.json data/paper_india_top5_daily_state.json data/paper_india_momfund_monthly_state.json data/paper_india_alpha_old_state.json data/paper_india_alpha_monthly_state.json; do [ -f $f ] && git add $f; done; true   # bot 21 and the old-rule twins: once they exist
           git commit -qm "India momentum paper $(date -u +%F)" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && exit 0; sleep 7; done; exit 1

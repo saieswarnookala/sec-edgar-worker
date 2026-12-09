@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T01:14Z",
+ "built": "2026-12-09T01:40Z",
  "note": "One table of every bot (live + paper), Dec 5 2026 (India bots 20, 21 and the Monday-exit twins added Dec 7). Reads the paper bots' state files in data/ and writes data/bots_summary.json + .csv.\nReturns are since each bot's start on its nominal starting money (costs included); the benchmark is SPY / Nifty 50 (price) / buy-and-hold\nover the same days. The live Robinhood bot's money stays on the VM (private), so it shows trade stats only. Research only, not advice.",
  "rows": [
   {
@@ -598,11 +598,11 @@
   },
   {
    "id": "21",
-   "name": "India momentum index fund + strict filter",
+   "name": "India momentum index fund + strict filter (Monday exit from Jan 2027)",
    "market": "India",
    "kind": "Paper",
    "status": "Keep",
-   "what": "UTI Nifty200 Momentum 30 index fund while the strict filter is on, else gold/liquid; checked monthly; Rs 1 lakh",
+   "what": "UTI Nifty200 Momentum 30 index fund while the strict filter is on, else gold/liquid; checked monthly, plus a Monday exit from Jan 2027; Rs 1 lakh",
    "started": "2026-12-07",
    "latest": "2026-12-08",
    "days": 2,
@@ -620,11 +620,11 @@
   },
   {
    "id": "14",
-   "name": "India Alpha 50 (our version)",
+   "name": "India Alpha 50 (our version; strict filter + Monday exit from Jan 2027)",
    "market": "India",
    "kind": "Paper",
    "status": "Watch",
-   "what": "top 50 by 1-year alpha vs Nifty, quarterly",
+   "what": "top 50 by 1-year alpha vs Nifty, quarterly; from Jan 2027 strict filter at the reshuffle + Monday exit",
    "started": "2026-11-20",
    "latest": "2026-12-08",
    "days": 12,
@@ -642,11 +642,11 @@
   },
   {
    "id": "14f",
-   "name": "  Alpha 50 + 100-day crash filter (twin)",
+   "name": "  Alpha 50 + Nifty-only 100-day filter (twin)",
    "market": "India",
    "kind": "Twin",
    "status": "Twin",
-   "what": "same + Nifty filter",
+   "what": "same + Nifty-only filter (failed the Dec 8 test)",
    "started": "2026-11-20",
    "latest": "2026-12-08",
    "days": 12,
@@ -661,6 +661,42 @@
    "backtest_worst": null,
    "twin_of": "14",
    "note": ""
+  },
+  {
+   "id": "14o",
+   "name": "  old rule: no crash filter (twin)",
+   "market": "India",
+   "kind": "Twin",
+   "status": "Twin",
+   "what": "bot 14 before Jan 2027: no filter, quarterly",
+   "note": "no data yet",
+   "backtest": "19.3%/yr, worst -79.7% (1998-2026)",
+   "backtest_per_year": 19.3,
+   "backtest_worst": -79.7
+  },
+  {
+   "id": "14m",
+   "name": "  re-picked monthly + strict filter + Monday exit (twin)",
+   "market": "India",
+   "kind": "Twin",
+   "status": "Twin",
+   "what": "same basket re-picked every month",
+   "note": "no data yet",
+   "backtest": "25.6%/yr, worst -37.3% (1998-2026)",
+   "backtest_per_year": 25.6,
+   "backtest_worst": -37.3
+  },
+  {
+   "id": "21m",
+   "name": "  old rule: monthly check only (twin)",
+   "market": "India",
+   "kind": "Twin",
+   "status": "Twin",
+   "what": "bot 21 without the Monday exit",
+   "note": "no data yet",
+   "backtest": "24.1%/yr, worst -42% (index copy 1998-2026)",
+   "backtest_per_year": 24.1,
+   "backtest_worst": -42.0
   },
   {
    "id": "IND",
