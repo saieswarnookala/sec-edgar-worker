@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY") == "1"
 WKX = os.environ.get("WEEKLY") == "1"   # Dec 7: rerun a battery on the Monday-only exit version (timing test winner)
-DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
+DEEP = os.environ.get("MODE") in ("deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal", "malen")                      # Dec 6 2026: use NSE's archive back to 1995 (index = Sensex before Nifty's Yahoo start)
 DEEP_START = os.environ.get("DEEP_START", "1998-01-01")
 if not DRY: import r2cache
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept": "*/*", "Referer": "https://www.nseindia.com/"}
@@ -1195,7 +1195,7 @@ def run():
         OUT["q21_stop_rule_calibration"] = q21; print("Q21", q21, flush=True)
         OUT["q18"] = "Worst drop is measured on the DAILY equity curve (every trading day), not month-ends."
         os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_momreview.json" if not DRY else "/tmp/india_momreview_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
+    if MODE in ("search", "iima", "filtcheck", "combocheck", "guidestats", "deep", "deepguide", "smallacct", "etffilter", "smallacct2", "smallacct3", "sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal", "malen"):
         # Dec 4 2026: strict search for a better India momentum basket. Rules fixed BEFORE running:
         #  - every idea is scored REALISTICALLY: money split over reshuffle days 1/6/11/16, next-day fills, slippage by size
         #    (0.30/0.45/0.60/0.80% for traded-value rank <=100/250/500/more), upper-circuit buys skipped, lower-circuit sells delayed
@@ -1413,7 +1413,7 @@ def run():
             OUT["note"] = "Combination (Dec 4 search) with the strict crash filter vs today's bot and the strict filter alone. Realistic engine (4 buy days, next-day fills, slippage, circuits, gold parking). Research only, not financial advice."
             print("COMBO VERDICT", v, flush=True)
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_combocheck.json" if not DRY else "/tmp/india_combocheck_dry.json", "w"), indent=1, default=float); print("wrote", flush=True); return
-        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
+        if MODE in ("sizegrid", "dexitcheck", "s2check", "s2exit", "s2more", "s2morefix", "small", "timing", "taxtiming", "smallweekly", "alphaweekly", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal", "malen"):
             S_ = {"filt": ("nifty+ew", 100)}; hrv = HID["gold if trending, else liquid (today)"]; fee_ = 18.0; MEM[200] = members(200)
             ra_nif = nr + dv - 0.0005 / 248
             def wst(curve, a, b):
@@ -1977,7 +1977,7 @@ def run():
             OUT["rules"] = "Fixed before running (vs the same basket's current rule): T1 whole period +1 pt/yr without a worse fall (or 4 pts smaller fall within 1 pt/yr); T2 both halves within 1 pt and 3 pts, 2009-2026 within 0.5; T3 18 start days within 0.5 / 2; T4 double costs within 1; T5 neighbours (other weekdays 3 of 4; buy back after 2 and 3 days) pass T1; T6 2016-2026 within 1.5. All must hold."
             OUT["note"] = "Buy back the day the crash filter turns on, and a Monday-only exit, on both India baskets (Dec 7 2026, corrected NSE data 1998-2026). Research only, not financial advice."
             os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_timing.json" if not DRY else "/tmp/india_timing_dry.json", "w"), indent=1, default=float); print("TIM VERDICT", OUT["verdict"], flush=True); return
-        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal"):
+        if MODE in ("taxtiming", "taxsmart", "taxdiag", "lowattn", "liqonly", "realpark", "pbo", "copygap", "monitor", "fundmatch", "filtvar", "rebalcal", "malen"):
             # Dec 7 2026: what Indian TAX does to the Monday-only exit, and how many exits were false alarms (Sai asked).
             # Lot-level simulator, same picks as the backtest (fractional shares), 1998-2026, one account per start day (1/6/11/16), averaged:
             #  * tax year April-March; short-term (<12 months = 248 trading days) 20.8%, long-term 13% above Rs 1.25 lakh a year (4% cess included);
@@ -2308,7 +2308,7 @@ def run():
                             "note": "Filter health check and parking without gold (Dec 8 2026; corrected NSE data 1998-2026, real NIFTYBEES / UTI fund where available). Research only, not financial advice.",
                             "rules": "Fixed before running: DEPENDS ON GOLD if liquid-only keeps < half of today's per-year edge over no filter (1998-2026 or 2009-2026); SWITCH TO LIQUID ONLY if in both halves liquid-only is within 0.5 pt/yr and 1 pt of worst fall of today's (and the real ETF/fund passes the same over its years). Half-half shown, not picked."})
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_liqonly.json" if not DRY else "/tmp/india_liqonly_dry.json", "w"), indent=1, default=float); print("LQ VERDICT", VERD, flush=True); return
-            if MODE in ("realpark", "copygap", "pbo", "fundmatch", "filtvar", "rebalcal"):
+            if MODE in ("realpark", "copygap", "pbo", "fundmatch", "filtvar", "rebalcal", "malen"):
                 # ---- Dec 9 2026 overnight: shared helpers (small-money paths with a parking asset, gold/other tax split, exit load)
                 FD = ("nifty+ew", 100); FEE, DIV = 0.0045 / 248, dv
                 def st2(cs, a="1998-01-01", b="2100-01-01"):
@@ -2709,6 +2709,31 @@ def run():
                             "rules": "adopt a Jan/Jul delay only if, for both bots (start day 1 and 4-day average), >= +1 pt/yr in 2021-2026 and >= -0.3 pt/yr in 1998-2020."})
                 print("RC VERDICT", VER, flush=True)
                 os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_rebalcal.json" if not DRY else "/tmp/india_rebalcal_dry.json", "w"), indent=1, default=float); return
+            if MODE == "malen":
+                # Dec 9 2026 morning: ROBUSTNESS of the strict filter's 100-day average. If the rule is real, nearby lengths should work about as
+                #  well; if only 100 works, it is fragile. Strict filter (Nifty AND equal-weight top 500 above their m-day averages) + Monday exit,
+                #  gold or liquid when out, m = 60/80/100/120/150/200; bots 13 (20 of 500) and 20 (top 5 of 200).
+                # Rules fixed BEFORE running (diagnostic, no rule change either way): ROBUST if, for both bots, every length from 80 to 150 is within
+                #  3 pts/yr of the 100-day result over 1998-2026 AND within 5 pts/yr in each period (1998-2008, 2009-2018, 2019-2026), with typical
+                #  worst fall within 6 pts. Otherwise FRAGILE.
+                BOTS = {"20 stocks + Monday exit": {**S_, "dexit": "weekly"}, "top 5 + Monday exit": {**S_, "dexit": "weekly", "N": 5, "uni": 200}}
+                PER = (("1998-2008", "1998-01-01", "2008-12-31"), ("2009-2018", "2009-01-01", "2018-12-31"), ("2019-2026", "2019-01-01", "2100-01-01"))
+                RES = {}
+                for bn, base in BOTS.items():
+                    for m in (60, 80, 100, 120, 150, 200):
+                        cs = [sleeve(k, 1, {**base, "filt": ("both", m)})[0] for k in D4]; o = st2(cs)
+                        for pn, a, b in PER: o[pn] = st2(cs, a, b)["per_year"]
+                        RES.setdefault(bn, {})[str(m)] = o; print("MA", bn, m, json.dumps(o), flush=True)
+                ok = True
+                for bn in BOTS:
+                    b0 = RES[bn]["100"]
+                    for m in ("80", "120", "150"):
+                        x = RES[bn][m]
+                        ok &= abs(x["per_year"] - b0["per_year"]) <= 3 and all(abs(x[p] - b0[p]) <= 5 for p, _, _ in PER) and abs(x["worst"] - b0["worst"]) <= 6
+                OUT.update({"results": RES, "verdict": "ROBUST" if ok else "FRAGILE", "note": "Strict-filter average length robustness (Dec 9 2026). Research only, not financial advice.",
+                            "rules": "robust if every length 80-150 is within 3 pts/yr of 100 over 1998-2026, within 5 pts/yr in each period, worst within 6 pts, for both bots."})
+                print("MA VERDICT", OUT["verdict"], flush=True)
+                os.makedirs("data", exist_ok=True); json.dump(OUT, open("data/india_malen.json" if not DRY else "/tmp/india_malen_dry.json", "w"), indent=1, default=float); return
             VAR = {"20-stock, now (no mid-month exit), Rs 10 lakh": ({**S_}, 1000000, True), "20-stock + Monday exit, Rs 10 lakh": ({**S_, "dexit": "weekly"}, 1000000, True),
                    "20-stock + daily exit (for reference), Rs 10 lakh": ({**S_, "dexit": True}, 1000000, True),
                    "top 5, now (daily exit), Rs 2 lakh": ({**S_, "dexit": True, "N": 5, "uni": 200}, 200000, False), "top 5 + Monday exit instead, Rs 2 lakh": ({**S_, "dexit": "weekly", "N": 5, "uni": 200}, 200000, False)}
