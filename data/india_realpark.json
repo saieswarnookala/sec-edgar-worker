@@ -1,0 +1,728 @@
+{
+ "note": "Real parking data (Dec 9 2026 overnight). Research only, not financial or tax advice.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "info": {
+  "rate_source": "flat 6% (no FRED data)",
+  "liquid": {
+   "funds": [
+    "liquid|Aditya Birla Sun Life Liquid Fund|direct",
+    "liquid|Aditya Birla Sun Life Liquid Fund|regular",
+    "liquid|HDFC Liquid Fund|regular",
+    "liquid|Kotak Liquid Fund|direct",
+    "liquid|Kotak Liquid Fund|regular",
+    "liquid|Nippon India Liquid Fund|direct",
+    "liquid|Nippon India Liquid Fund|regular",
+    "liquid|SBI Liquid Fund|direct",
+    "liquid|SBI Liquid Fund|regular"
+   ],
+   "direct_minus_regular_pct_yr": 0.1,
+   "first": "2006-04-04"
+  },
+  "arbitrage": {
+   "funds": [
+    "arbitrage|Aditya Birla Sun Life Arbitrage Fund|direct",
+    "arbitrage|Aditya Birla Sun Life Arbitrage Fund|regular",
+    "arbitrage|HDFC Arbitrage Fund|direct",
+    "arbitrage|HDFC Arbitrage Fund|regular",
+    "arbitrage|Nippon India Arbitrage Fund|direct",
+    "arbitrage|Nippon India Arbitrage Fund|regular"
+   ],
+   "direct_minus_regular_pct_yr": 0.49,
+   "first": "2007-10-30"
+  },
+  "arbitrage_minus_liquid_pct_yr": -0.05,
+  "per_period_pct_yr": {
+   "1998-2008": {
+    "flat_6pct": 6.0,
+    "real_liquid": 6.54,
+    "arbitrage": 6.52,
+    "gold": 7.37
+   },
+   "2009-2026": {
+    "flat_6pct": 6.0,
+    "real_liquid": 7.04,
+    "arbitrage": 6.96,
+    "gold": 12.4
+   },
+   "2016-2026": {
+    "flat_6pct": 6.0,
+    "real_liquid": 6.3,
+    "arbitrage": 6.32,
+    "gold": 15.23
+   }
+  }
+ },
+ "results": {
+  "20 stocks + Monday exit (bot 13), Rs 10 lakh": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "per_year": 30.9,
+    "worst": -36.9,
+    "1998-2008": {
+     "per_year": 36.1,
+     "worst": -34.9
+    },
+    "2009-2026": {
+     "per_year": 27.9,
+     "worst": -30.0
+    },
+    "2016-2026": 28.7,
+    "after_tax": {
+     "30% slab": 24.7,
+     "20% slab": 25.2,
+     "5% slab": 26.1
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 29.1,
+     "2009-2026": 22.1
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "per_year": 31.1,
+    "worst": -36.5,
+    "1998-2008": {
+     "per_year": 36.2,
+     "worst": -34.8
+    },
+    "2009-2026": {
+     "per_year": 28.1,
+     "worst": -29.8
+    },
+    "2016-2026": 28.7,
+    "after_tax": {
+     "30% slab": 24.6,
+     "20% slab": 25.3,
+     "5% slab": 26.2
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 29.2,
+     "2009-2026": 21.9
+    }
+   },
+   "V2 liquid only (real)": {
+    "per_year": 28.7,
+    "worst": -31.9,
+    "1998-2008": {
+     "per_year": 40.3,
+     "worst": -31.5
+    },
+    "2009-2026": {
+     "per_year": 22.0,
+     "worst": -25.6
+    },
+    "2016-2026": 21.0,
+    "after_tax": {
+     "30% slab": 23.3,
+     "20% slab": 23.6,
+     "5% slab": 24.1
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 33.2,
+     "2009-2026": 17.5
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "per_year": 30.9,
+    "worst": -36.5,
+    "1998-2008": {
+     "per_year": 36.0,
+     "worst": -34.8
+    },
+    "2009-2026": {
+     "per_year": 27.9,
+     "worst": -29.8
+    },
+    "2016-2026": 28.4,
+    "after_tax": {
+     "30% slab": 24.5,
+     "20% slab": 25.1,
+     "5% slab": 25.9
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 29.2,
+     "2009-2026": 21.7
+    }
+   },
+   "V4 arbitrage fund only": {
+    "per_year": 28.4,
+    "worst": -32.5,
+    "1998-2008": {
+     "per_year": 40.0,
+     "worst": -31.8
+    },
+    "2009-2026": {
+     "per_year": 21.6,
+     "worst": -26.0
+    },
+    "2016-2026": 20.6,
+    "after_tax": {
+     "30% slab": 23.1,
+     "20% slab": 23.3,
+     "5% slab": 23.7
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 33.2,
+     "2009-2026": 17.3
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "per_year": 30.1,
+    "worst": -35.0,
+    "1998-2008": {
+     "per_year": 38.7,
+     "worst": -33.4
+    },
+    "2009-2026": {
+     "per_year": 25.0,
+     "worst": -28.3
+    },
+    "2016-2026": 25.0,
+    "after_tax": {
+     "30% slab": 24.6,
+     "20% slab": 24.8,
+     "5% slab": 25.0
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 32.0,
+     "2009-2026": 20.2
+    }
+   }
+  },
+  "top 5 + Monday exit (bot 20), Rs 2 lakh": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "per_year": 30.1,
+    "worst": -45.5,
+    "1998-2008": {
+     "per_year": 33.9,
+     "worst": -45.5
+    },
+    "2009-2026": {
+     "per_year": 27.9,
+     "worst": -34.7
+    },
+    "2016-2026": 27.2,
+    "after_tax": {
+     "30% slab": 24.2,
+     "20% slab": 24.8,
+     "5% slab": 25.6
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 27.8,
+     "2009-2026": 22.1
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "per_year": 30.4,
+    "worst": -45.5,
+    "1998-2008": {
+     "per_year": 34.1,
+     "worst": -45.5
+    },
+    "2009-2026": {
+     "per_year": 28.1,
+     "worst": -34.4
+    },
+    "2016-2026": 27.2,
+    "after_tax": {
+     "30% slab": 24.2,
+     "20% slab": 24.8,
+     "5% slab": 25.8
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 27.9,
+     "2009-2026": 21.9
+    }
+   },
+   "V2 liquid only (real)": {
+    "per_year": 27.9,
+    "worst": -44.8,
+    "1998-2008": {
+     "per_year": 38.1,
+     "worst": -44.8
+    },
+    "2009-2026": {
+     "per_year": 22.0,
+     "worst": -32.5
+    },
+    "2016-2026": 19.5,
+    "after_tax": {
+     "30% slab": 22.8,
+     "20% slab": 23.1,
+     "5% slab": 23.5
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 31.7,
+     "2009-2026": 17.5
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "per_year": 30.1,
+    "worst": -45.6,
+    "1998-2008": {
+     "per_year": 33.9,
+     "worst": -45.6
+    },
+    "2009-2026": {
+     "per_year": 27.9,
+     "worst": -34.5
+    },
+    "2016-2026": 27.0,
+    "after_tax": {
+     "30% slab": 24.1,
+     "20% slab": 24.6,
+     "5% slab": 25.5
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 27.9,
+     "2009-2026": 21.8
+    }
+   },
+   "V4 arbitrage fund only": {
+    "per_year": 27.6,
+    "worst": -45.0,
+    "1998-2008": {
+     "per_year": 37.8,
+     "worst": -45.0
+    },
+    "2009-2026": {
+     "per_year": 21.6,
+     "worst": -32.9
+    },
+    "2016-2026": 19.2,
+    "after_tax": {
+     "30% slab": 22.6,
+     "20% slab": 22.8,
+     "5% slab": 23.1
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 31.7,
+     "2009-2026": 17.3
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "per_year": 29.2,
+    "worst": -45.0,
+    "1998-2008": {
+     "per_year": 36.5,
+     "worst": -45.0
+    },
+    "2009-2026": {
+     "per_year": 25.0,
+     "worst": -33.7
+    },
+    "2016-2026": 23.5,
+    "after_tax": {
+     "30% slab": 24.0,
+     "20% slab": 24.2,
+     "5% slab": 24.5
+    },
+    "after_tax_halves_30": {
+     "1998-2008": 30.5,
+     "2009-2026": 20.1
+    }
+   }
+  },
+  "N1 Nifty 50 ETF + filter + Monday exit": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "from": "1998-01-01",
+    "per_year": 15.2,
+    "worst": -31.6,
+    "1998-2008": {
+     "per_year": 12.6,
+     "worst": -31.6
+    },
+    "2009-2026": {
+     "per_year": 16.9,
+     "worst": -25.6
+    },
+    "2016-2026": 17.9,
+    "after_tax": {
+     "30% slab": 10.2,
+     "20% slab": 11.0,
+     "5% slab": 12.2
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "from": "1998-01-01",
+    "per_year": 15.4,
+    "worst": -31.5,
+    "1998-2008": {
+     "per_year": 12.7,
+     "worst": -31.5
+    },
+    "2009-2026": {
+     "per_year": 17.1,
+     "worst": -25.6
+    },
+    "2016-2026": 17.9,
+    "after_tax": {
+     "30% slab": 10.4,
+     "20% slab": 11.2,
+     "5% slab": 12.4
+    }
+   },
+   "V2 liquid only (real)": {
+    "from": "1998-01-01",
+    "per_year": 13.1,
+    "worst": -22.0,
+    "1998-2008": {
+     "per_year": 16.0,
+     "worst": -22.0
+    },
+    "2009-2026": {
+     "per_year": 11.3,
+     "worst": -15.6
+    },
+    "2016-2026": 10.6,
+    "after_tax": {
+     "30% slab": 9.3,
+     "20% slab": 9.7,
+     "5% slab": 10.3
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "from": "1998-01-01",
+    "per_year": 15.2,
+    "worst": -31.5,
+    "1998-2008": {
+     "per_year": 12.6,
+     "worst": -31.5
+    },
+    "2009-2026": {
+     "per_year": 17.0,
+     "worst": -25.6
+    },
+    "2016-2026": 17.7,
+    "after_tax": {
+     "30% slab": 10.4,
+     "20% slab": 11.0,
+     "5% slab": 12.0
+    }
+   },
+   "V4 arbitrage fund only": {
+    "from": "1998-01-01",
+    "per_year": 12.8,
+    "worst": -22.2,
+    "1998-2008": {
+     "per_year": 15.9,
+     "worst": -22.2
+    },
+    "2009-2026": {
+     "per_year": 11.0,
+     "worst": -15.8
+    },
+    "2016-2026": 10.3,
+    "after_tax": {
+     "30% slab": 9.2,
+     "20% slab": 9.5,
+     "5% slab": 9.8
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "from": "1998-01-01",
+    "per_year": 14.3,
+    "worst": -26.0,
+    "1998-2008": {
+     "per_year": 14.7,
+     "worst": -26.0
+    },
+    "2009-2026": {
+     "per_year": 14.1,
+     "worst": -20.6
+    },
+    "2016-2026": 14.3,
+    "after_tax": {
+     "30% slab": 10.2,
+     "20% slab": 10.5,
+     "5% slab": 10.9
+    }
+   }
+  },
+  "M2 momentum fund + filter + Monday exit (test's copy)": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "from": "1998-01-01",
+    "per_year": 26.1,
+    "worst": -34.2,
+    "1998-2008": {
+     "per_year": 30.0,
+     "worst": -34.2
+    },
+    "2009-2026": {
+     "per_year": 23.8,
+     "worst": -25.5
+    },
+    "2016-2026": 24.0,
+    "after_tax": {
+     "30% slab": 18.8,
+     "20% slab": 19.6,
+     "5% slab": 20.9
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "from": "1998-01-01",
+    "per_year": 26.3,
+    "worst": -34.2,
+    "1998-2008": {
+     "per_year": 30.1,
+     "worst": -34.2
+    },
+    "2009-2026": {
+     "per_year": 24.0,
+     "worst": -25.5
+    },
+    "2016-2026": 24.1,
+    "after_tax": {
+     "30% slab": 18.9,
+     "20% slab": 19.8,
+     "5% slab": 21.1
+    }
+   },
+   "V2 liquid only (real)": {
+    "from": "1998-01-01",
+    "per_year": 23.7,
+    "worst": -31.7,
+    "1998-2008": {
+     "per_year": 33.9,
+     "worst": -31.7
+    },
+    "2009-2026": {
+     "per_year": 17.8,
+     "worst": -19.4
+    },
+    "2016-2026": 16.3,
+    "after_tax": {
+     "30% slab": 17.8,
+     "20% slab": 18.2,
+     "5% slab": 18.8
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "from": "1998-01-01",
+    "per_year": 26.1,
+    "worst": -34.2,
+    "1998-2008": {
+     "per_year": 29.9,
+     "worst": -34.2
+    },
+    "2009-2026": {
+     "per_year": 23.8,
+     "worst": -25.5
+    },
+    "2016-2026": 23.8,
+    "after_tax": {
+     "30% slab": 18.9,
+     "20% slab": 19.6,
+     "5% slab": 20.7
+    }
+   },
+   "V4 arbitrage fund only": {
+    "from": "1998-01-01",
+    "per_year": 23.4,
+    "worst": -31.7,
+    "1998-2008": {
+     "per_year": 33.7,
+     "worst": -31.7
+    },
+    "2009-2026": {
+     "per_year": 17.5,
+     "worst": -19.6
+    },
+    "2016-2026": 16.0,
+    "after_tax": {
+     "30% slab": 17.7,
+     "20% slab": 18.0,
+     "5% slab": 18.3
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "from": "1998-01-01",
+    "per_year": 25.1,
+    "worst": -31.7,
+    "1998-2008": {
+     "per_year": 32.4,
+     "worst": -31.7
+    },
+    "2009-2026": {
+     "per_year": 20.8,
+     "worst": -22.4
+    },
+    "2016-2026": 20.3,
+    "after_tax": {
+     "30% slab": 18.8,
+     "20% slab": 19.1,
+     "5% slab": 19.6
+    }
+   }
+  },
+  "real NIFTYBEES + filter + Monday exit": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "from": "2009-02-02",
+    "per_year": 16.8,
+    "worst": -25.6,
+    "after_tax": {
+     "30% slab": 11.3,
+     "20% slab": 12.4,
+     "5% slab": 13.9
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "from": "2009-02-02",
+    "per_year": 17.0,
+    "worst": -25.6,
+    "after_tax": {
+     "30% slab": 11.5,
+     "20% slab": 12.5,
+     "5% slab": 14.1
+    }
+   },
+   "V2 liquid only (real)": {
+    "from": "2009-02-02",
+    "per_year": 11.6,
+    "worst": -15.5,
+    "after_tax": {
+     "30% slab": 8.1,
+     "20% slab": 8.5,
+     "5% slab": 9.1
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "from": "2009-02-02",
+    "per_year": 16.9,
+    "worst": -25.6,
+    "after_tax": {
+     "30% slab": 11.4,
+     "20% slab": 12.4,
+     "5% slab": 13.9
+    }
+   },
+   "V4 arbitrage fund only": {
+    "from": "2009-02-02",
+    "per_year": 11.3,
+    "worst": -15.5,
+    "after_tax": {
+     "30% slab": 8.0,
+     "20% slab": 8.2,
+     "5% slab": 8.6
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "from": "2009-02-02",
+    "per_year": 14.3,
+    "worst": -20.2,
+    "after_tax": {
+     "30% slab": 10.0,
+     "20% slab": 10.4,
+     "5% slab": 11.0
+    }
+   }
+  },
+  "real UTI momentum fund + filter + Monday exit": {
+   "V0 gold or liquid, flat 6% (old assumption)": {
+    "from": "2021-04-01",
+    "per_year": 20.9,
+    "worst": -25.4,
+    "after_tax": {
+     "30% slab": 13.8,
+     "20% slab": 15.1,
+     "5% slab": 17.2
+    }
+   },
+   "V1 gold or liquid (today's rule, real rates)": {
+    "from": "2021-04-01",
+    "per_year": 20.9,
+    "worst": -25.4,
+    "after_tax": {
+     "30% slab": 13.8,
+     "20% slab": 15.1,
+     "5% slab": 17.1
+    }
+   },
+   "V2 liquid only (real)": {
+    "from": "2021-04-01",
+    "per_year": 12.5,
+    "worst": -18.6,
+    "after_tax": {
+     "30% slab": 8.6,
+     "20% slab": 8.9,
+     "5% slab": 9.5
+    }
+   },
+   "V3 gold or arbitrage fund": {
+    "from": "2021-04-01",
+    "per_year": 20.6,
+    "worst": -25.4,
+    "after_tax": {
+     "30% slab": 13.5,
+     "20% slab": 14.9,
+     "5% slab": 16.9
+    }
+   },
+   "V4 arbitrage fund only": {
+    "from": "2021-04-01",
+    "per_year": 12.2,
+    "worst": -18.6,
+    "after_tax": {
+     "30% slab": 8.5,
+     "20% slab": 8.7,
+     "5% slab": 9.2
+    }
+   },
+   "V5 half gold, half arbitrage": {
+    "from": "2021-04-01",
+    "per_year": 16.3,
+    "worst": -18.2,
+    "after_tax": {
+     "30% slab": 11.1,
+     "20% slab": 11.6,
+     "5% slab": 12.2
+    }
+   }
+  }
+ },
+ "verdict": {
+  "B_switch_to_arbitrage": false,
+  "C_arbitrage_only": false,
+  "gold_share_real_rates_pts_yr": {
+   "20 stocks + Monday exit (bot 13), Rs 10 lakh": {
+    "whole": 2.4,
+    "2009-2026": 6.1
+   },
+   "top 5 + Monday exit (bot 20), Rs 2 lakh": {
+    "whole": 2.5,
+    "2009-2026": 6.1
+   },
+   "N1 Nifty 50 ETF + filter + Monday exit": {
+    "whole": 2.3,
+    "2009-2026": 5.8
+   },
+   "M2 momentum fund + filter + Monday exit (test's copy)": {
+    "whole": 2.6,
+    "2009-2026": 6.2
+   },
+   "real NIFTYBEES + filter + Monday exit": {
+    "whole": 5.4,
+    "2009-2026": null
+   },
+   "real UTI momentum fund + filter + Monday exit": {
+    "whole": 8.4,
+    "2009-2026": null
+   }
+  }
+ },
+ "rules": "A report; B switch non-gold parking to arbitrage if +0.2 pt/yr after tax at 30% slab for bot 13 AND the momentum fund copy, and <= 0.5 pt/yr worse before tax; C arbitrage-only only if not worse after tax in both halves for bot 13."
+}
