@@ -68,6 +68,15 @@ in_monday13,India 20 stocks + Monday exit (bot 13 from Jan 2027),India,KEEP,1998
 in_top5_monday,India top 5 of 200 + Monday exit (bot 20 from Jan 2027),India,KEEP,1998-2026 corrected,30.6,-44.8,1.04,"same, daily exit",26.6,0.92,After tax 24.3% vs 21.1% at Rs 2 lakh. Double costs 27.5%.,"Paper, keep"
 in_momfund,India momentum index fund + strict filter (bot 21),India,KEEP,1998-2026 index copy,24.1,-42.0,,Nifty ETF + filter,13.8,,Real fund + filter 20.8% (2021-26).,"Paper, keep"
 in_etf_filter,India Nifty 50 ETF + strict filter,India,REF,1998-2026,13.8,-30.5,,Nifty hold,13.1,,Pick for under Rs 2 lakh.,Reference
+in_liq13,"India 20 stocks + Monday exit, liquid fund only (no gold)",India,REF,1998-2026 corrected,28.2,-29.6,,with gold,31.4,,2009-26: 21.4% vs 28.4%. Plan as if gold won't help. Dec 8.,Reference
+in_liq5,"India top 5 + Monday exit, liquid fund only (no gold)",India,REF,1998-2026 corrected,27.6,-43.9,,with gold,30.5,,2009-26: 21.8% vs 28.5%. Dec 8.,Reference
+in_fund_monday,India momentum fund + filter + Monday exit (index copy),India,WATCH,1998-2026 index copy,26.1,-34.2,,checked monthly,24.1,,Passed 7 of 7. Real UTI fund 2021-26: 20.9% vs 20.8%; without gold 12.3%. Dec 8.,Watching
+in_etf_monday,India Nifty 50 ETF + filter + Monday exit,India,WATCH,1998-2026,15.2,-31.6,,checked monthly,14.0,,Passed 7 of 7. Real NIFTYBEES 2009-26: 16.8% vs 14.6%. Liquid only 12.5%. Dec 8.,Watching
+in_alpha_strict,Alpha 50 + strict filter + Monday exit,India,WATCH,1998-2026 corrected,20.6,-38.2,,bot 14 today,19.3,,"Passed. Re-picked monthly 25.6%, -37.3%. Dec 8.",Watching
+in_lowattn13,"India 20 stocks, least-traded 20 of the top 40",India,DROPPED,1998-2026 corrected,29.6,-31.8,,bot 13 rules,31.4,,Beat 40% of random picks. Dec 8.,Dropped
+in_calm13,"India 20 stocks, skip last-month trading spikes",India,DROPPED,1998-2026 corrected,28.7,-33.3,,bot 13 rules,31.4,,Dec 8.,Dropped
+in_taxsmart,Tax-smart selling (wait for the long-term rate),India,DROPPED,1998-2026 after tax,24.7,,,bot 13 after tax,24.7,,Never triggered: typical hold 35 days. Dec 8.,Dropped
+us_tom_park,Turn-of-month parking for idle cash,US,DROPPED,2003-2026,8.1,-19.6,,today's parking,9.2,,Turn-of-month + trend 4.2%. Dec 8.,Dropped
 in_buyback_on,India: buy back the day the filter turns on (20 stocks),India,DROPPED,1998-2026 corrected,30.7,-49.5,,old rule,29.6,,24.0% since 2016 vs 29.5%.,Dropped
 in_dip,India dip bot,India,DROPPED,2009-2026,14.0,-19.5,,Nifty,14.5,0.51,Loses after tax.,Dropped
 in_value_iima,30% value mix (IIMA factor data),India,DROPPED,2009-2025,22.9,-40.4,,basket alone,21.4,,Basket alone worst -31%.,Dropped
