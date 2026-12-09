@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-09T06:51Z",
+ "updated": "2026-12-09T21:40Z",
  "status": "ok",
  "start": "2026-11-25",
- "data_through": "2026-12-08",
+ "data_through": "2026-12-09",
  "bots": {
   "Frontrunner": {
    "value": 12191.3,
@@ -10,33 +10,33 @@
    "since": "2026-11-25"
   },
   "Frontrunner-R": {
-   "value": 11770.98,
-   "return_pct": 17.71,
+   "value": 11773.12,
+   "return_pct": 17.73,
    "since": "2026-11-25"
   },
   "SPY": {
-   "value": 10096.77,
-   "return_pct": 0.97,
+   "value": 10102.21,
+   "return_pct": 1.02,
    "since": "2026-11-25"
   },
   "Mix 50/50": {
-   "value": 11029.45,
-   "return_pct": 10.29,
+   "value": 11059.21,
+   "return_pct": 10.59,
    "since": "2026-11-25"
   },
   "Mix 50/50 x1.3": {
-   "value": 11351.62,
-   "return_pct": 13.52,
+   "value": 11389.55,
+   "return_pct": 13.9,
    "since": "2026-11-25"
   },
   "Mix 50/50 x1.5": {
-   "value": 11568.77,
-   "return_pct": 15.69,
+   "value": 11612.39,
+   "return_pct": 16.12,
    "since": "2026-11-25"
   },
   "Mix 75/25": {
-   "value": 11405.9,
-   "return_pct": 14.06,
+   "value": 11422.32,
+   "return_pct": 14.22,
    "since": "2026-11-25"
   }
  },
@@ -94,6 +94,12 @@
    12191.3,
    11770.98,
    10096.77
+  ],
+  [
+   "2026-12-09",
+   12191.3,
+   11773.12,
+   10102.21
   ]
  ]
 }
