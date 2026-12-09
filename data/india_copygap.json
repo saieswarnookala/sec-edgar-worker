@@ -1,0 +1,291 @@
+{
+ "note": "Why the momentum-index copy beats the real fund, and planning numbers from a closer copy (Dec 9 2026 overnight). Research only.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "copies": {
+  "C0 today's copy": {
+   "1998-2026": {
+    "per_year": 19.9,
+    "worst": -79.0
+   },
+   "2009-2026": {
+    "per_year": 18.1,
+    "worst": -39.1
+   },
+   "vs_real_fund": {
+    "from": "2021-04-01",
+    "copy_per_year": 22.5,
+    "fund_per_year": 14.1,
+    "corr_daily": 0.926,
+    "tracking_error_pct_yr": 8.0,
+    "years": {
+     "2021": [
+      51.9,
+      38.9
+     ],
+     "2022": [
+      -8.0,
+      -5.5
+     ],
+     "2023": [
+      49.4,
+      41.4
+     ],
+     "2024": [
+      28.9,
+      21.3
+     ],
+     "2025": [
+      0.5,
+      -5.1
+     ],
+     "2026": [
+      16.4,
+      -1.3
+     ]
+    },
+    "gap_pts": 8.4
+   }
+  },
+  "C1 index timing (June/December)": {
+   "1998-2026": {
+    "per_year": 17.7,
+    "worst": -76.5
+   },
+   "2009-2026": {
+    "per_year": 17.8,
+    "worst": -37.1
+   },
+   "vs_real_fund": {
+    "from": "2021-04-01",
+    "copy_per_year": 22.3,
+    "fund_per_year": 14.1,
+    "corr_daily": 0.951,
+    "tracking_error_pct_yr": 6.2,
+    "years": {
+     "2021": [
+      49.3,
+      38.9
+     ],
+     "2022": [
+      -5.6,
+      -5.5
+     ],
+     "2023": [
+      45.7,
+      41.4
+     ],
+     "2024": [
+      35.5,
+      21.3
+     ],
+     "2025": [
+      -2.2,
+      -5.1
+     ],
+     "2026": [
+      14.8,
+      -1.3
+     ]
+    },
+    "gap_pts": 8.2
+   }
+  },
+  "C2 timing + score x size weights": {
+   "1998-2026": {
+    "per_year": 16.4,
+    "worst": -78.5
+   },
+   "2009-2026": {
+    "per_year": 15.6,
+    "worst": -36.9
+   },
+   "vs_real_fund": {
+    "from": "2021-04-01",
+    "copy_per_year": 21.4,
+    "fund_per_year": 14.1,
+    "corr_daily": 0.959,
+    "tracking_error_pct_yr": 5.9,
+    "years": {
+     "2021": [
+      46.9,
+      38.9
+     ],
+     "2022": [
+      -8.0,
+      -5.5
+     ],
+     "2023": [
+      42.2,
+      41.4
+     ],
+     "2024": [
+      34.3,
+      21.3
+     ],
+     "2025": [
+      -0.5,
+      -5.1
+     ],
+     "2026": [
+      16.5,
+      -1.3
+     ]
+    },
+    "gap_pts": 7.3
+   }
+  },
+  "C3 C2 + top-60 buffer": {
+   "1998-2026": {
+    "per_year": 16.6,
+    "worst": -80.7
+   },
+   "2009-2026": {
+    "per_year": 16.1,
+    "worst": -36.9
+   },
+   "vs_real_fund": {
+    "from": "2021-04-01",
+    "copy_per_year": 22.0,
+    "fund_per_year": 14.1,
+    "corr_daily": 0.954,
+    "tracking_error_pct_yr": 6.3,
+    "years": {
+     "2021": [
+      47.9,
+      38.9
+     ],
+     "2022": [
+      -10.0,
+      -5.5
+     ],
+     "2023": [
+      47.2,
+      41.4
+     ],
+     "2024": [
+      29.5,
+      21.3
+     ],
+     "2025": [
+      2.3,
+      -5.1
+     ],
+     "2026": [
+      18.6,
+      -1.3
+     ]
+    },
+    "gap_pts": 7.9
+   }
+  },
+  "C4 today's timing + score x size weights": {
+   "1998-2026": {
+    "per_year": 20.3,
+    "worst": -78.6
+   },
+   "2009-2026": {
+    "per_year": 18.2,
+    "worst": -36.3
+   },
+   "vs_real_fund": {
+    "from": "2021-04-01",
+    "copy_per_year": 22.6,
+    "fund_per_year": 14.1,
+    "corr_daily": 0.93,
+    "tracking_error_pct_yr": 7.9,
+    "years": {
+     "2021": [
+      48.3,
+      38.9
+     ],
+     "2022": [
+      -8.6,
+      -5.5
+     ],
+     "2023": [
+      51.0,
+      41.4
+     ],
+     "2024": [
+      28.9,
+      21.3
+     ],
+     "2025": [
+      -0.6,
+      -5.1
+     ],
+     "2026": [
+      21.0,
+      -1.3
+     ]
+    },
+    "gap_pts": 8.5
+   }
+  }
+ },
+ "closer_copy": "C2 timing + score x size weights",
+ "planning_numbers_with_closer_copy": {
+  "filter + Monday exit, gold or liquid": {
+   "1998-2026": {
+    "per_year": 21.6,
+    "worst": -34.7
+   },
+   "2009-2026": {
+    "per_year": 20.1,
+    "worst": -25.5
+   },
+   "2016-2026": {
+    "per_year": 22.5,
+    "worst": -25.5
+   },
+   "after_tax_1998_2026": 15.2
+  },
+  "filter + Monday exit, liquid only": {
+   "1998-2026": {
+    "per_year": 18.6,
+    "worst": -32.3
+   },
+   "2009-2026": {
+    "per_year": 13.5,
+    "worst": -17.6
+   },
+   "2016-2026": {
+    "per_year": 14.6,
+    "worst": -17.6
+   },
+   "after_tax_1998_2026": 13.8
+  },
+  "just held (no filter)": {
+   "1998-2026": {
+    "per_year": 16.4,
+    "worst": -78.5
+   },
+   "2009-2026": {
+    "per_year": 15.6,
+    "worst": -36.9
+   },
+   "2016-2026": {
+    "per_year": 16.7,
+    "worst": -36.9
+   },
+   "after_tax_1998_2026": 15.4
+  }
+ },
+ "rules": "closer copy = smallest absolute per-year gap to the real fund with daily correlation >= 0.9; its filter + Monday exit results are the planning numbers."
+}
