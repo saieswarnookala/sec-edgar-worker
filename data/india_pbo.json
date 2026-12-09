@@ -66,8 +66,45 @@
   }
  ],
  "chosen": {
-  "bot 13: 20 of 500, today's score, strict + Monday exit": null,
-  "bot 20: 5 of 200, today's score, strict + Monday exit": null
+  "bot 13: 20 of 500, today's score, strict + Monday exit": {
+   "rank_of_120": 3,
+   "trials_120": {
+    "sharpe_yr": 1.04,
+    "luck_bar_sharpe_yr": 0.38,
+    "dsr": 1.0
+   },
+   "trials_1000": {
+    "sharpe_yr": 1.04,
+    "luck_bar_sharpe_yr": 0.47,
+    "dsr": 0.999
+   }
+  },
+  "bot 20: 5 of 200, today's score, strict + Monday exit": {
+   "rank_of_120": 24,
+   "trials_120": {
+    "sharpe_yr": 0.9,
+    "luck_bar_sharpe_yr": 0.38,
+    "dsr": 0.997
+   },
+   "trials_1000": {
+    "sharpe_yr": 0.9,
+    "luck_bar_sharpe_yr": 0.47,
+    "dsr": 0.989
+   }
+  },
+  "best of the grid: 30 of 500, (3m+6m+12m)/vol, strict + Monday exit": {
+   "rank_of_120": 1,
+   "trials_120": {
+    "sharpe_yr": 1.07,
+    "luck_bar_sharpe_yr": 0.38,
+    "dsr": 1.0
+   },
+   "trials_1000": {
+    "sharpe_yr": 1.07,
+    "luck_bar_sharpe_yr": 0.47,
+    "dsr": 0.999
+   }
+  }
  },
  "verdict": "low",
  "rules": "PBO < 0.2 low, 0.2-0.5 moderate (haircut), > 0.5 serious; a chosen setup survives if DSR > 0.95 with 1,000 trials."
