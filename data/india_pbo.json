@@ -1,0 +1,74 @@
+{
+ "note": "Probability of backtest overfitting (CSCV) and deflated Sharpe for the India momentum setups (Dec 9 2026 overnight). Research only.",
+ "built": "2026-12-09",
+ "rules_fixed_before_running": true,
+ "today_realistic": {
+  "per_year": 26.7,
+  "worst_drop": -65.1,
+  "train_2009_2018": {
+   "cagr": 20.7,
+   "dd": -26.2
+  },
+  "test_2019_2026": {
+   "cagr": 28.4,
+   "dd": -22.5
+  },
+  "sharpe": 0.95,
+  "after_tax_rough": 21.6,
+  "turnover_per_year": 5.8
+ },
+ "setups": 120,
+ "months": 336,
+ "pbo": 0.137,
+ "median_logit": 2.03,
+ "oos_vs_is_sharpe_slope": -0.69,
+ "prob_best_in_sample_loses_out_of_sample": 0.0,
+ "top10_full_sample": [
+  {
+   "setup": "N30|u500|(3m+6m+12m)/|nifty+ew|weekly",
+   "sharpe_yr": 1.07
+  },
+  {
+   "setup": "N30|u500|(6m+12m)/vol|nifty+ew|weekly",
+   "sharpe_yr": 1.06
+  },
+  {
+   "setup": "N20|u500|(6m+12m)/vol|nifty+ew|weekly",
+   "sharpe_yr": 1.04
+  },
+  {
+   "setup": "N20|u500|(3m+6m+12m)/|nifty+ew|weekly",
+   "sharpe_yr": 1.03
+  },
+  {
+   "setup": "N30|u500|12-1 month/v|nifty+ew|weekly",
+   "sharpe_yr": 1.03
+  },
+  {
+   "setup": "N20|u500|12-1 month/v|nifty+ew|weekly",
+   "sharpe_yr": 1.01
+  },
+  {
+   "setup": "N30|u500|(3m+6m+12m)/|nifty+ew|False",
+   "sharpe_yr": 0.99
+  },
+  {
+   "setup": "N30|u500|(6m+12m)/vol|nifty+ew|False",
+   "sharpe_yr": 0.99
+  },
+  {
+   "setup": "N10|u200|(6m+12m)/vol|nifty+ew|weekly",
+   "sharpe_yr": 0.99
+  },
+  {
+   "setup": "N30|u500|12-1 month/v|nifty+ew|False",
+   "sharpe_yr": 0.98
+  }
+ ],
+ "chosen": {
+  "bot 13: 20 of 500, today's score, strict + Monday exit": null,
+  "bot 20: 5 of 200, today's score, strict + Monday exit": null
+ },
+ "verdict": "low",
+ "rules": "PBO < 0.2 low, 0.2-0.5 moderate (haircut), > 0.5 serious; a chosen setup survives if DSR > 0.95 with 1,000 trials."
+}
