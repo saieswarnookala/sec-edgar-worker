@@ -280,16 +280,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T18:45:39.840Z",
-   "ny_time": "13:45",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10381.56,
-   "orders": []
-  },
-  {
    "at": "2026-12-02T18:50:41.116Z",
    "ny_time": "13:50",
    "phase": "intraday",
@@ -2508,10 +2498,24 @@
    "park": "IEF",
    "equity": 10499.04,
    "orders": []
+  },
+  {
+   "at": "2026-12-10T17:55:43.417Z",
+   "ny_time": "12:55",
+   "phase": "intraday",
+   "stock_signals": [
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10499.26,
+   "orders": [
+    "BUY $1050 OKTA (dip -10.02%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 210.3454150346588,
+  "cash": 0.00014268096583691658,
   "positions": [
    {
     "symbol": "TSCO",
@@ -2530,10 +2534,19 @@
     "dip_pct": -11.47,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 5.271769,
+    "entry_px": 199.16,
+    "dip_pct": -10.02,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 91.960872
+   "IEF": 82.787638
   },
   "trades": [
    {
@@ -2722,7 +2735,7 @@
    }
   ]
  },
- "updated": "2026-12-10T17:50:38.102Z",
+ "updated": "2026-12-10T17:55:43.417Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
