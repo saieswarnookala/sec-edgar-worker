@@ -2,7 +2,7 @@
  "start": "2026-12-04",
  "start_eq": 200000.0,
  "filter_ma": 100,
- "cash": 200094.00419492903,
+ "cash": 200141.02286007456,
  "holdings": {},
  "history": [
   {
@@ -19,9 +19,14 @@
    "day": "2026-12-08",
    "equity": 200094.0,
    "nifty": 25921.19921875
+  },
+  {
+   "day": "2026-12-09",
+   "equity": 200141.02,
+   "nifty": 25963.349609375
   }
  ],
- "last_day": "2026-12-08",
+ "last_day": "2026-12-09",
  "universe": [
   "HDFCBANK",
   "RELIANCE",
@@ -248,6 +253,6 @@
   }
  ],
  "crash_filter": "strict",
- "updated": "2026-12-09 23:47:02.027938+00:00",
+ "updated": "2026-12-10 04:42:19.793408+00:00",
  "exit_rule": "Mondays only from 2027-01-01, every day before"
 }
