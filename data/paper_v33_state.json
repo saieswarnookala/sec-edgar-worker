@@ -357,41 +357,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T18:55:36.424Z",
-   "ny_time": "13:55",
-   "phase": "intraday",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "SWKS": "strength rank 77% -> 1.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 1,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 10005.97,
-   "lite_equity": 9977.13,
-   "twin_equity": 10080.96,
-   "cool_equity": 10005.97,
-   "orders": [
-    "BUY $1501 SWKS (dip -10.1%, during the day, 1.5x)"
-   ],
-   "lite_orders": [
-    "BUY $998 SWKS (dip -10.1%, during the day, 1x)"
-   ],
-   "twin_orders": [
-    "BUY $1008 SWKS (dip -10.1%, during the day)"
-   ],
-   "cool_orders": [
-    "BUY $1501 SWKS (dip -10.1%, during the day, 1.5x)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-02T19:00:43.131Z",
    "ny_time": "14:00",
    "phase": "intraday",
@@ -5871,6 +5836,35 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-10T18:15:39.756Z",
+   "ny_time": "13:15",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10179.93,
+   "lite_equity": 10123.94,
+   "twin_equity": 10198.73,
+   "cool_equity": 10179.93,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6659,5 +6653,5 @@
    }
   ]
  },
- "updated": "2026-12-10T18:00:37.714Z"
+ "updated": "2026-12-10T18:15:39.756Z"
 }
