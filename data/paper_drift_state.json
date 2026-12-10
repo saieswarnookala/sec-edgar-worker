@@ -950,7 +950,30 @@
     "stock_value": 101960
    },
    "orders": []
+  },
+  {
+   "run": "2026-12-10T11:05:57.964Z",
+   "today": "2026-12-10",
+   "equity": 103884.28,
+   "dry": false,
+   "tif": "day",
+   "earnings_reactions_checked": 5,
+   "signals": [
+    {
+     "symbol": "SNPS",
+     "r": 0.08883535800465436
+    }
+   ],
+   "sells": [],
+   "buys": [],
+   "park": {
+    "spy_held": 0,
+    "spy_delta": 0,
+    "spy_price": 724.75,
+    "stock_value": 102295
+   },
+   "orders": []
   }
  ],
- "updated": "2026-12-09T11:06:01.440Z"
+ "updated": "2026-12-10T11:05:57.964Z"
 }
