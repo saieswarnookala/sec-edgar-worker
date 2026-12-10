@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T10:41:47.541Z",
+ "generated_at": "2026-12-10T21:45:46.226Z",
  "earnings_year": "CY2025",
  "rules": {
   "per_bucket": 15,
@@ -48,7 +48,7 @@
  ],
  "counts": {
   "universe": 3922,
-  "with_financials": 3128,
+  "with_financials": 3127,
   "passed": 588,
   "quality_passed": 197
  },
