@@ -280,16 +280,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T18:50:41.116Z",
-   "ny_time": "13:50",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10381.49,
-   "orders": []
-  },
-  {
    "at": "2026-12-02T18:55:36.148Z",
    "ny_time": "13:55",
    "phase": "intraday",
@@ -2512,6 +2502,16 @@
    "orders": [
     "BUY $1050 OKTA (dip -10.02%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-10T18:00:37.700Z",
+   "ny_time": "13:00",
+   "phase": "intraday",
+   "stock_signals": [],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10499.5,
+   "orders": []
   }
  ],
  "vs": {
@@ -2735,7 +2735,7 @@
    }
   ]
  },
- "updated": "2026-12-10T17:55:43.417Z",
+ "updated": "2026-12-10T18:00:37.700Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [
