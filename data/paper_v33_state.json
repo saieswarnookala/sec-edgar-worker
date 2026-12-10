@@ -357,44 +357,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-02T20:45:37.003Z",
-   "ny_time": "15:45",
-   "phase": "final",
-   "stock_signals": 0,
-   "skipped_earnings": [],
-   "sizes": {},
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 10031.58,
-   "lite_equity": 9997.62,
-   "twin_equity": 10098.18,
-   "cool_equity": 10031.58,
-   "orders": [
-    "SELL BF.B (bounced above 5-day average)",
-    "SELL TSN (bounced above 5-day average)"
-   ],
-   "lite_orders": [
-    "SELL BF.B (bounced above 5-day average)",
-    "SELL TSN (bounced above 5-day average)"
-   ],
-   "twin_orders": [
-    "SELL SJM (bounced above 5-day average)",
-    "SELL BF.B (bounced above 5-day average)",
-    "SELL TSN (bounced above 5-day average)"
-   ],
-   "cool_orders": [
-    "SELL BF.B (bounced above 5-day average)",
-    "SELL TSN (bounced above 5-day average)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-03T15:00:36.804Z",
    "ny_time": "10:00",
    "phase": "intraday",
@@ -5889,6 +5851,35 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-10T19:55:37.879Z",
+   "ny_time": "14:55",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10170.75,
+   "lite_equity": 10111.91,
+   "twin_equity": 10186.6,
+   "cool_equity": 10170.75,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6677,5 +6668,5 @@
    }
   ]
  },
- "updated": "2026-12-10T19:50:39.281Z"
+ "updated": "2026-12-10T19:55:37.879Z"
 }
