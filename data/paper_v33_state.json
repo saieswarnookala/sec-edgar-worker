@@ -353,38 +353,56 @@
    "cool_intraday_orders": [
     "13:30 SELL IP (+5.52%, target)"
    ]
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 10148.09,
+   "lite_equity": 10093.4,
+   "twin_equity": 10167.95,
+   "cool_equity": 10148.09,
+   "cool_blocked": [
+    "HRL"
+   ],
+   "spy": 705.705,
+   "park": "IEF",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "12:55 BUY $1527 OKTA (dip -10.02%, during the day, 1.5x)"
+   ],
+   "lite_intraday_orders": [
+    "12:55 BUY $1012 OKTA (dip -10.02%, during the day, 1x)"
+   ],
+   "twin_intraday_orders": [
+    "12:55 BUY $1019 OKTA (dip -10.02%, during the day)"
+   ],
+   "orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "lite_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "twin_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "cool_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "cool_intraday_orders": [
+    "12:55 BUY $1527 OKTA (dip -10.02%, during the day, 1.5x)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-12-03T15:45:39.679Z",
-   "ny_time": "10:45",
-   "phase": "intraday",
-   "stock_signals": 3,
-   "skipped_earnings": [],
-   "sizes": {
-    "FISV": "strength rank 24% -> 0.5x",
-    "HCA": "strength rank 24% -> 0.5x",
-    "TSCO": "strength rank 8% -> 0.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9871.87,
-   "lite_equity": 9837.89,
-   "twin_equity": 9917.94,
-   "cool_equity": 9871.87,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
   {
    "at": "2026-12-03T15:50:43.170Z",
    "ny_time": "10:50",
@@ -5847,6 +5865,51 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-10T20:45:37.672Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 1,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10148.09,
+   "lite_equity": 10093.4,
+   "twin_equity": 10167.95,
+   "cool_equity": 10148.09,
+   "orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "lite_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "twin_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "cool_orders": [
+    "SELL TSCO (held 5 days (max 5))",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY IEF (parking)"
+   ],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6008,28 +6071,8 @@
   }
  },
  "vs": {
-  "cash": 0.000013944500551588135,
+  "cash": 202.9618338395005,
   "positions": [
-   {
-    "symbol": "TSCO",
-    "entry_date": "2026-12-03",
-    "qty": 13.218857,
-    "entry_px": 37.34,
-    "dip_pct": -10.22,
-    "size_pct": 5,
-    "bought_intraday": true,
-    "mult": 0.5
-   },
-   {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 9.057219,
-    "entry_px": 54.425,
-    "dip_pct": -11.47,
-    "size_pct": 5,
-    "bought_intraday": true,
-    "mult": 0.5
-   },
    {
     "symbol": "OKTA",
     "entry_date": "2026-12-10",
@@ -6042,7 +6085,7 @@
    }
   ],
   "park": {
-   "IEF": 84.699401
+   "IEF": 92.344153
   },
   "trades": [
    {
@@ -6161,32 +6204,30 @@
     "ret_pct": 5.52,
     "reason": "target +5% during the day",
     "mult": 1
+   },
+   {
+    "symbol": "TSCO",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -7.19,
+    "reason": "held 5 days (max 5)",
+    "mult": 0.5
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -9.89,
+    "reason": "held 5 days (max 5)",
+    "mult": 0.5
    }
   ]
  },
  "lite": {
-  "cash": 0.00007005484121691552,
+  "cash": 201.86813589484154,
   "positions": [
-   {
-    "symbol": "TSCO",
-    "entry_date": "2026-12-03",
-    "qty": 26.365731,
-    "entry_px": 37.34,
-    "dip_pct": -10.22,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
-   {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 18.062419,
-    "entry_px": 54.425,
-    "dip_pct": -11.47,
-    "size_pct": 10,
-    "bought_intraday": true,
-    "mult": 1
-   },
    {
     "symbol": "OKTA",
     "entry_date": "2026-12-10",
@@ -6199,7 +6240,7 @@
    }
   ],
   "park": {
-   "IEF": 79.819816
+   "IEF": 97.284887
   },
   "trades": [
    {
@@ -6318,30 +6359,30 @@
     "ret_pct": 5.52,
     "reason": "target +5% during the day",
     "mult": 1
+   },
+   {
+    "symbol": "TSCO",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -7.19,
+    "reason": "held 5 days (max 5)",
+    "mult": 1
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -9.89,
+    "reason": "held 5 days (max 5)",
+    "mult": 1
    }
   ]
  },
  "twin": {
-  "cash": 0.00017350417977013421,
+  "cash": 203.35908280917988,
   "positions": [
-   {
-    "symbol": "TSCO",
-    "entry_date": "2026-12-03",
-    "qty": 26.598145,
-    "entry_px": 37.34,
-    "dip_pct": -10.22,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
-   {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 18.217187,
-    "entry_px": 54.425,
-    "dip_pct": -11.47,
-    "size_pct": 10,
-    "bought_intraday": true
-   },
    {
     "symbol": "OKTA",
     "entry_date": "2026-12-10",
@@ -6353,7 +6394,7 @@
    }
   ],
   "park": {
-   "IEF": 80.38364
+   "IEF": 98.003434
   },
   "trades": [
    {
@@ -6475,32 +6516,28 @@
     "exit_date": "2026-12-09",
     "ret_pct": 5.52,
     "reason": "target +5% during the day"
+   },
+   {
+    "symbol": "TSCO",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -7.19,
+    "reason": "held 5 days (max 5)"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -9.89,
+    "reason": "held 5 days (max 5)"
    }
   ]
  },
  "cool": {
-  "cash": 0.000013944500551588135,
+  "cash": 202.9618338395005,
   "positions": [
-   {
-    "symbol": "TSCO",
-    "entry_date": "2026-12-03",
-    "qty": 13.218857,
-    "entry_px": 37.34,
-    "dip_pct": -10.22,
-    "size_pct": 5,
-    "bought_intraday": true,
-    "mult": 0.5
-   },
-   {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 9.057219,
-    "entry_px": 54.425,
-    "dip_pct": -11.47,
-    "size_pct": 5,
-    "bought_intraday": true,
-    "mult": 0.5
-   },
    {
     "symbol": "OKTA",
     "entry_date": "2026-12-10",
@@ -6513,7 +6550,7 @@
    }
   ],
   "park": {
-   "IEF": 84.699401
+   "IEF": 92.344153
   },
   "trades": [
    {
@@ -6632,8 +6669,26 @@
     "ret_pct": 5.52,
     "reason": "target +5% during the day",
     "mult": 1
+   },
+   {
+    "symbol": "TSCO",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -7.19,
+    "reason": "held 5 days (max 5)",
+    "mult": 0.5
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -9.89,
+    "reason": "held 5 days (max 5)",
+    "mult": 0.5
    }
   ]
  },
- "updated": "2026-12-10T20:30:37.329Z"
+ "updated": "2026-12-10T20:45:37.672Z"
 }
