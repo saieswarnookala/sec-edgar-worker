@@ -111,16 +111,19 @@ export const TIMERS = {
 // What the market clock starts at a given UTC time (bots check NY time and Alpaca's calendar themselves; off-window runs exit at once):
 //  * paper-dip.yml: :25 and :40 of 16,17 (12:25/12:40 pm ET half days) and 19,20 UTC (3:25/3:40 pm ET summer/winter)
 //  * paper-v32.yml (bot 12, v3.2): every 15 min + :50/:55 retries for its once-a-day 3:45 step
+//  * paper-live-mirror.yml (bot 22): same ticks; it runs live/live-dip.mjs, which keeps its own windows (10:00 to close-20, 3:47-3:58)
 export function marketJobs(when) {
   const h = when.getUTCHours(), m = when.getUTCMinutes(), jobs = [];
   if ([25, 40].includes(m) && [16, 17, 19, 20].includes(h)) jobs.push(['paper-dip.yml', { dry_run: '0', force: '0' }]);
   if ([0, 15, 30, 45, 50, 55].includes(m)) jobs.push(['paper-v32.yml', { dry_run: '0', phase: '' }]);
+  if ([0, 15, 30, 45, 50, 55].includes(m)) jobs.push(['paper-live-mirror.yml', { cmd: 'auto' }]);   // bot 22: the live bot's own code on a paper account (same 15-min checks, 3:47 step runs at the 3:50 tick)
   if (when.getUTCDate() >= 25 && [5, 35].includes(m) && [19, 20].includes(h)) jobs.push(['clear-leader-alert.yml', { mode: 'auto' }]);
   if (m === 30 && [19, 20].includes(h)) jobs.push(['paper-crypto.yml', { dry_run: '0', notify: '1', mode: 'decide' }]);   // crypto bot 15: 3:30 pm ET decision (EDT 19:30 / EST 20:30 UTC; the script checks the ET window)   // month-end heads-up ~3:05 pm ET (script checks NY time, sends once)
   return jobs;
 }
 export function eveningJobs(when) {
-  const jobs = [['screen.yml', {}], ['paper-india-mom.yml', { dry_run: '0', notify: '1' }], ['paper-crypto.yml', { dry_run: '0', notify: '1' }]];   // crypto paper bot 15: after the US close (4:45 / 6:45 pm ET); skips non-trading days itself   // India momentum + Alpha 50 paper bots: 3:15 / 5:15 am IST, NSE archive surely out, before the 9:15 open (they catch up missed days)
+  const jobs = [['screen.yml', {}], ['paper-india-mom.yml', { dry_run: '0', notify: '1' }], ['paper-crypto.yml', { dry_run: '0', notify: '1' }]];
+  jobs.push(['paper-live-mirror.yml', { cmd: 'auto' }]);   // bot 22: after-close verify (end-of-day record), like the VM's 4:35 pm run   // crypto paper bot 15: after the US close (4:45 / 6:45 pm ET); skips non-trading days itself   // India momentum + Alpha 50 paper bots: 3:15 / 5:15 am IST, NSE archive surely out, before the 9:15 open (they catch up missed days)
   if (when.getUTCDate() >= 25) jobs.push(['clear-leader-alert.yml', { mode: 'auto' }]);   // month-end final decision after the close
   return jobs;
 }

@@ -1,0 +1,43 @@
+name: "Paper bot 22: live mirror (the live dip bot's own code on a paper account)"
+# Runs live/live-dip.mjs, unchanged, against a paper Robinhood (scripts/paper-rh.mjs), so its rules always match the live bot.
+# Main clock = the Cloudflare Worker (site/src/index.js marketJobs: every 15 min + 3:50/3:55 pm ET; eveningJobs: after the close).
+# Each run does what the VM's timers would do at that moment ('auto'); the live code checks its own windows.
+on:
+  schedule:
+    - cron: '50 21,23 * * 1-5'   # backup for the after-close verify (GitHub's schedule is often late; the trade step can't rely on it)
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'auto | intraday | trade | verify | status | preview | preview-intraday'
+        default: 'auto'
+permissions:
+  contents: write
+concurrency: live-mirror
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the live bot's packages
+        run: cd live && npm ci --no-audit --no-fund
+      - name: Test
+        run: node test-live-mirror.mjs > /tmp/mirror-test.log 2>&1 || { tail -60 /tmp/mirror-test.log; exit 1; }
+      - name: Run the live code on the paper account
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: node scripts/live-mirror.mjs "${{ inputs.cmd || 'auto' }}"
+      - name: Commit state
+        if: always()
+        run: |
+          git config user.name "strategies-bot"
+          git config user.email "strategies-bot@users.noreply.github.com"
+          git add data/live_mirror 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "live mirror: $(date -u +%FT%H:%M)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done

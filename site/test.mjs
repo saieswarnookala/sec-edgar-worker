@@ -132,6 +132,9 @@ await t('Clear Leader month-end alert: Cloudflare starts it at ~3:05 pm ET and a
   assert.ok(W.eveningJobs(new Date('2026-11-24T21:45:00Z')).some(([wf]) => wf === 'screen.yml'));
   assert.ok(W.eveningJobs(new Date('2026-11-24T21:45:00Z')).some(([wf]) => wf === 'paper-india-mom.yml'));
   assert.ok(W.eveningJobs(new Date('2026-11-24T21:45:00Z')).some(([wf]) => wf === 'paper-crypto.yml'));
+  assert.ok(W.eveningJobs(new Date('2026-11-24T21:45:00Z')).some(([wf, i]) => wf === 'paper-live-mirror.yml' && i.cmd === 'auto'));
+  for (const mm of [0, 15, 30, 45, 50, 55]) assert.ok(W.marketJobs(new Date(`2026-12-10T18:${String(mm).padStart(2, '0')}:00Z`)).some(([wf]) => wf === 'paper-live-mirror.yml'), 'live mirror at :' + mm);
+  assert.ok(!W.marketJobs(new Date('2026-12-10T18:05:00Z')).some(([wf]) => wf === 'paper-live-mirror.yml'));
   assert.ok(W.marketJobs(new Date('2026-11-24T20:30:00Z')).some(([wf, i]) => wf === 'paper-crypto.yml' && i.mode === 'decide'));
 });
 console.log(`\n${pass} passed`);
