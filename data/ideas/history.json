@@ -80,66 +80,6 @@
   "category": "invest"
  },
  {
-  "date": "2026-11-06",
-  "title": "Show HN: HackerBooks – HackerTube, but for books mentioned on HN",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "Show HN: Subvocal – Talk to your computer without making noise",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "Show HN: HackerTV – HN's most-recommended Youtube videos as 24/7 TV channels",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "deepseek-ai/dsh-superagent-prototype: Towards a More Autonomous Agent System",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "storytold/craft-anything: Craft Anything: understand how any software works, and craft your own.",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "ccch1mneyyy/dsh-Go: dsh-go — DeepSeek Harness 装进口袋：手机本机运行，也能遥控你的电脑。",
-  "category": "build"
- },
- {
-  "date": "2026-11-06",
-  "title": "Startup Athena raises $2.5M in pre-seed funding to revamp the revenue model for legal AI - SiliconANGLE",
-  "category": "service"
- },
- {
-  "date": "2026-11-06",
-  "title": "Legal AI Startup Athena Raises $2.5M Pre-Seed Funding - Law360",
-  "category": "service"
- },
- {
-  "date": "2026-11-06",
-  "title": "Food Supply Startup Lands a $6 Million Seed Funding Round - Los Angeles Business Journal",
-  "category": "service"
- },
- {
-  "date": "2026-11-06",
-  "title": "AMD Advanced Micro Devices Inc. (Technology)",
-  "category": "invest"
- },
- {
-  "date": "2026-11-06",
-  "title": "MU Micron Technology Inc. (Technology)",
-  "category": "invest"
- },
- {
-  "date": "2026-11-06",
-  "title": "LLY Eli Lilly and Company (Health Care)",
-  "category": "invest"
- },
- {
   "date": "2026-11-07",
   "title": "Show HN: HackerBooks – HackerTube, but for books mentioned on HN",
   "category": "build"
@@ -1996,6 +1936,66 @@
  },
  {
   "date": "2026-12-08",
+  "title": "JNJ Johnson & Johnson (Health Care)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Show HN: I found a dead Microsoft URL on a $3 shirt and registered it",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Show HN: misa77 – Up to 3x faster decompression than zstd, with better ratios",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "wrong-nebula/sculta: A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "larpcity/larp: larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "nvdriver/nvdriver: ",
+  "category": "build"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Trip planning startup Gaidly raises pre-seed funding through Google-partnered AI program - PhocusWire",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Ocean Atomics raises $75M seed round to build floating nuclear reactors - Technical.ly",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "Four months after founding, Israeli cyber startup Kora raises $20 million Seed with b - CTech",
+  "category": "service"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "NVDA NVIDIA Corporation (Technology)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "NFLX Netflix Inc. (Consumer Discretionary)",
+  "category": "invest"
+ },
+ {
+  "date": "2026-12-10",
   "title": "JNJ Johnson & Johnson (Health Care)",
   "category": "invest"
  }
