@@ -357,41 +357,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T15:15:43.265Z",
-   "ny_time": "10:15",
-   "phase": "intraday",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "FISV": "strength rank 24% -> 0.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 1,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9858.78,
-   "lite_equity": 9830.47,
-   "twin_equity": 9914.7,
-   "cool_equity": 9858.78,
-   "orders": [
-    "BUY $493 FISV (dip -11.47%, during the day, 0.5x)"
-   ],
-   "lite_orders": [
-    "BUY $983 FISV (dip -11.47%, during the day, 1x)"
-   ],
-   "twin_orders": [
-    "BUY $991 FISV (dip -11.47%, during the day)"
-   ],
-   "cool_orders": [
-    "BUY $493 FISV (dip -11.47%, during the day, 0.5x)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-03T15:30:43.605Z",
    "ny_time": "10:30",
    "phase": "intraday",
@@ -5865,6 +5830,35 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-10T20:15:38.938Z",
+   "ny_time": "15:15",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10150.09,
+   "lite_equity": 10097.57,
+   "twin_equity": 10172.16,
+   "cool_equity": 10150.09,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6653,5 +6647,5 @@
    }
   ]
  },
- "updated": "2026-12-10T20:00:37.099Z"
+ "updated": "2026-12-10T20:15:38.938Z"
 }
