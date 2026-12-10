@@ -206,22 +206,39 @@
    "drift_signals": [],
    "drift_signals_found": true,
    "orders": []
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 9945.99,
+   "spy": 704.57,
+   "park": "IEF",
+   "stock_signals": 1,
+   "etf_signals": [],
+   "drift_signals": [
+    "SNPS"
+   ],
+   "drift_signals_found": true,
+   "orders": [
+    "SELL IEF (resize parking)",
+    "SELL FISV (held 5 days (max 5))",
+    "BUY $995 OKTA (dip -11.3%)"
+   ]
   }
  ],
  "vs": {
-  "cash": -1740.2974587000003,
+  "cash": -1682.4540525800003,
   "positions": [
    {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 18.127998,
-    "entry_px": 54.92,
-    "dip_pct": -11.2,
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 5.095803,
+    "entry_px": 195.18,
+    "dip_pct": -11.3,
     "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 97.522869
+   "IEF": 95.723417
   },
   "trades": [
    {
@@ -327,6 +344,14 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -10.82,
+    "reason": "held 5 days (max 5)"
    }
   ],
   "drift": [
@@ -348,5 +373,5 @@
    }
   ]
  },
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }

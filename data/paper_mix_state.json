@@ -210,10 +210,25 @@
    "drift_signals": [],
    "drift_signals_found": true,
    "orders": []
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 9892.46,
+   "spy": 704.57,
+   "park": "CASH",
+   "dip_signals": 1,
+   "drift_signals": [
+    "SNPS"
+   ],
+   "drift_signals_found": true,
+   "orders": [
+    "SELL FISV dip (held 5 days (max 5))",
+    "BUY $989 OKTA dip (dip -11.3%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 5157.6055289350015,
+  "cash": 5067.0105572950015,
   "positions": [
    {
     "symbol": "WMT",
@@ -240,20 +255,20 @@
     "info": "reaction +6.7% vs SPY"
    },
    {
-    "symbol": "FISV",
-    "kind": "dip",
-    "entry_date": "2026-12-03",
-    "qty": 18.347298,
-    "entry_px": 54.92,
-    "info": "dip -11.2%"
-   },
-   {
     "symbol": "ULTA",
     "kind": "drift",
     "entry_date": "2026-12-07",
     "qty": 1.542415,
     "entry_px": 655.585,
     "info": "reaction +7.4% vs SPY"
+   },
+   {
+    "symbol": "OKTA",
+    "kind": "dip",
+    "entry_date": "2026-12-10",
+    "qty": 5.068376,
+    "entry_px": 195.18,
+    "info": "dip -11.3%"
    }
   ],
   "park": {},
@@ -361,8 +376,16 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "dip",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -10.82,
+    "reason": "held 5 days (max 5)"
    }
   ]
  },
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }

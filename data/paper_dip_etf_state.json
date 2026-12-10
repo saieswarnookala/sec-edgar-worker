@@ -191,17 +191,29 @@
    "park": "CASH",
    "etf_signals": {},
    "orders": []
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 10116.28,
+   "twin_equity": 10072.78,
+   "spy": 704.57,
+   "park": "CASH",
+   "etf_signals": {},
+   "orders": [
+    "SELL FISV (held 5 days (max 5))",
+    "BUY $1012 OKTA (dip -11.3%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 9214.171111484997,
+  "cash": 9104.648725144996,
   "positions": [
    {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 18.417826,
-    "entry_px": 54.92,
-    "dip_pct": -11.2,
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 5.183049,
+    "entry_px": 195.18,
+    "dip_pct": -11.3,
     "size_pct": 10
    }
   ],
@@ -326,18 +338,26 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -10.82,
+    "reason": "held 5 days (max 5)"
    }
   ]
  },
  "twin": {
-  "cash": 9174.550780944997,
+  "cash": 9065.499400164997,
   "positions": [
    {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 18.338631,
-    "entry_px": 54.92,
-    "dip_pct": -11.2,
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 5.160762,
+    "entry_px": 195.18,
+    "dip_pct": -11.3,
     "size_pct": 10
    }
   ],
@@ -446,8 +466,16 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -10.82,
+    "reason": "held 5 days (max 5)"
    }
   ]
  },
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }

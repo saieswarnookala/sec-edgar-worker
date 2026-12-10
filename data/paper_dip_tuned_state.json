@@ -217,10 +217,22 @@
    "orders": [
     "BUY $1048 JKHY (dip -8.1%)"
    ]
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 10454.26,
+   "spy": 704.57,
+   "park": "CASH",
+   "stock_signals": 2,
+   "etf_signals": [],
+   "orders": [
+    "BUY $1045 OKTA (dip -11.3%)",
+    "BUY $1045 CRWD (dip -9.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 6446.388347800001,
+  "cash": 4355.536563265001,
   "positions": [
    {
     "symbol": "SWKS",
@@ -252,6 +264,22 @@
     "qty": 6.545988,
     "entry_px": 160.09,
     "dip_pct": -8.1,
+    "size_pct": 10
+   },
+   {
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 5.356214,
+    "entry_px": 195.18,
+    "dip_pct": -11.3,
+    "size_pct": 10
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-10",
+    "qty": 4.477103,
+    "entry_px": 233.505,
+    "dip_pct": -9.4,
     "size_pct": 10
    }
   ],
@@ -459,5 +487,5 @@
    }
   ]
  },
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }

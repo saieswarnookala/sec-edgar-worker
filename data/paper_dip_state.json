@@ -1,10 +1,10 @@
 {
  "positions": [
   {
-   "symbol": "FISV",
-   "entry_date": "2026-12-03",
-   "qty": 17,
-   "dip_pct": -11.2
+   "symbol": "OKTA",
+   "entry_date": "2026-12-10",
+   "qty": 5,
+   "dip_pct": -11.3
   }
  ],
  "history": [
@@ -1909,7 +1909,95 @@
     "orders": 1
    },
    "orders": []
+  },
+  {
+   "run": "2026-12-10T20:25:34.840Z",
+   "today": "2026-12-10",
+   "ny_time": "15:25",
+   "equity": 9860.89,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "OKTA": {
+     "ratio": 0.91,
+     "today_est": 3591210
+    },
+    "CRWD": {
+     "ratio": 1.1,
+     "today_est": 8904919
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 704.57,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {
+    "OKTA": -0.11250075565761841
+   },
+   "sells": [
+    {
+     "symbol": "FISV",
+     "qty": 17,
+     "reason": "held 5 days (max 5)"
+    }
+   ],
+   "buys": [
+    {
+     "symbol": "OKTA",
+     "qty": 5,
+     "dip_pct": -11.3
+    }
+   ],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.46,
+    "equity": 10111.5,
+    "orders": 2
+   },
+   "etf_bot": {
+    "equity": 10116.28,
+    "twin_equity": 10072.78,
+    "etf_signals": 0,
+    "orders": 2
+   },
+   "mix_bot": {
+    "equity": 9892.46,
+    "drift_signals": 1,
+    "orders": 2
+   },
+   "short_bot": {
+    "equity": 10072.78,
+    "twin_equity": 10072.78,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 2
+   },
+   "bond_bot": {
+    "equity": 10025.09,
+    "twin_equity": 10036.31,
+    "park": "IEF",
+    "orders": 3
+   },
+   "v3_bot": {
+    "equity": 10062.3,
+    "park": "IEF",
+    "orders": 3
+   },
+   "v31_bot": {
+    "equity": 9945.99,
+    "drift": 2,
+    "orders": 3
+   },
+   "tuned_bot": {
+    "equity": 10454.26,
+    "signals": 2,
+    "orders": 2
+   },
+   "orders": [
+    "SELL 17 FISV (held 5 days (max 5))",
+    "BUY 5 OKTA (dip -11.3%)"
+   ]
   }
  ],
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }

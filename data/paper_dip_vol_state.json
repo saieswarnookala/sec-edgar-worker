@@ -197,18 +197,31 @@
    "spy_vol_pct": 26.7,
    "park": "CASH",
    "orders": []
+  },
+  {
+   "today": "2026-12-10",
+   "equity": 10111.5,
+   "spy": 704.57,
+   "scale": 1.46,
+   "vol_rank": 0.96,
+   "spy_vol_pct": 27.5,
+   "park": "CASH",
+   "orders": [
+    "SELL FISV (held 5 days (max 5))",
+    "BUY $1476 OKTA (dip -11.3%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 8784.54307406,
+  "cash": 8635.2243935,
   "positions": [
    {
-    "symbol": "FISV",
-    "entry_date": "2026-12-03",
-    "qty": 27.09189,
-    "entry_px": 54.92,
-    "dip_pct": -11.2,
-    "size_pct": 14.7
+    "symbol": "OKTA",
+    "entry_date": "2026-12-10",
+    "qty": 7.563682,
+    "entry_px": 195.18,
+    "dip_pct": -11.3,
+    "size_pct": 14.6
    }
   ],
   "park": {},
@@ -316,8 +329,16 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "FISV",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-10",
+    "ret_pct": -10.82,
+    "reason": "held 5 days (max 5)"
    }
   ]
  },
- "updated": "2026-12-09T20:25:33.541Z"
+ "updated": "2026-12-10T20:25:34.840Z"
 }
