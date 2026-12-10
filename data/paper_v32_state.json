@@ -280,23 +280,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T15:00:36.425Z",
-   "ny_time": "10:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "TSCO",
-    "UHS"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10229.1,
-   "orders": [
-    "SELL SWKS (+5.16%, target)",
-    "BUY $1023 UHS (dip -10.61%, during the day)",
-    "BUY $1023 TSCO (dip -10.22%, during the day)"
-   ]
-  },
-  {
    "at": "2026-12-03T15:15:43.097Z",
    "ny_time": "10:15",
    "phase": "intraday",
@@ -2513,6 +2496,18 @@
    "park": "IEF",
    "equity": 10491.31,
    "orders": []
+  },
+  {
+   "at": "2026-12-10T20:00:37.084Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10489.87,
+   "orders": []
   }
  ],
  "vs": {
@@ -2736,7 +2731,7 @@
    }
   ]
  },
- "updated": "2026-12-10T19:55:37.863Z",
+ "updated": "2026-12-10T20:00:37.084Z",
  "twin": {
   "cash": 202.8855219549987,
   "positions": [

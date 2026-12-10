@@ -357,50 +357,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T15:00:36.804Z",
-   "ny_time": "10:00",
-   "phase": "intraday",
-   "stock_signals": 2,
-   "skipped_earnings": [],
-   "sizes": {
-    "TSCO": "strength rank 8% -> 0.5x",
-    "UHS": "strength rank 9% -> 0.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 2,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9871.84,
-   "lite_equity": 9844.96,
-   "twin_equity": 9931.75,
-   "cool_equity": 9871.84,
-   "orders": [
-    "SELL SWKS (+5.16%, target)",
-    "BUY $494 UHS (dip -10.61%, during the day, 0.5x)",
-    "BUY $494 TSCO (dip -10.22%, during the day, 0.5x)"
-   ],
-   "lite_orders": [
-    "SELL SWKS (+5.16%, target)",
-    "BUY $984 UHS (dip -10.61%, during the day, 1x)",
-    "BUY $984 TSCO (dip -10.22%, during the day, 1x)"
-   ],
-   "twin_orders": [
-    "SELL SWKS (+5.16%, target)",
-    "BUY $993 UHS (dip -10.61%, during the day)",
-    "BUY $993 TSCO (dip -10.22%, during the day)"
-   ],
-   "cool_orders": [
-    "SELL SWKS (+5.16%, target)",
-    "BUY $494 UHS (dip -10.61%, during the day, 0.5x)",
-    "BUY $494 TSCO (dip -10.22%, during the day, 0.5x)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-03T15:15:43.265Z",
    "ny_time": "10:15",
    "phase": "intraday",
@@ -5880,6 +5836,35 @@
    "cool_blocked": [
     "HRL"
    ]
+  },
+  {
+   "at": "2026-12-10T20:00:37.099Z",
+   "ny_time": "15:00",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10166.49,
+   "lite_equity": 10110.51,
+   "twin_equity": 10185.2,
+   "cool_equity": 10166.49,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6668,5 +6653,5 @@
    }
   ]
  },
- "updated": "2026-12-10T19:55:37.879Z"
+ "updated": "2026-12-10T20:00:37.099Z"
 }
