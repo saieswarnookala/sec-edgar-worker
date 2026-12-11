@@ -1,0 +1,101 @@
+
+==============================================================================================================
+PLAIN-ENGLISH SUMMARY (Dec 11 2026) - dip size 10/11/12% on 1999-2026 daily data (3:45 rules + earnings filter, no 15-minute checks)
+SPY over the same years: 8.6%/yr, worst drop -55.2%. Research only, not financial advice.
+
+GOOD fills (close, 0.05%):
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+GOOD | dip 10%                                                       22.6%  -24.6%   27.9%  -15.3%     121.9  67.9%    15.4%
+GOOD | dip 11%                                                       21.6%  -28.4%   25.6%  -13.8%      94.0  68.9%    12.0%
+GOOD | dip 12%                                                       20.9%  -25.4%   24.9%  -13.6%      76.5  70.4%     9.8%
+  periods (per year): dip 10%: 1999-2002 50.6, 2003-2007 11.0, 2008-2009 31.9, 2010-2015 5.1, 2016-2020 18.7, 2021-2026 36.5 | dip 11%: 1999-2002 42.7, 2003-2007 11.2, 2008-2009 41.1, 2010-2015 5.7, 2016-2020 17.8, 2021-2026 32.8 | dip 12%: 1999-2002 43.8, 2003-2007 9.0, 2008-2009 40.7, 2010-2015 5.4, 2016-2020 17.1, 2021-2026 31.9
+
+REAL fills (next open, 0.15%):
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+REAL | dip 10%                                                       17.1%  -27.3%   21.8%  -14.5%     121.9  64.8%    15.4%
+REAL | dip 11%                                                       17.3%  -29.8%   21.1%  -14.4%      94.0  66.2%    12.0%
+REAL | dip 12%                                                       17.3%  -27.6%   20.6%  -14.4%      76.5  67.5%     9.8%
+  periods (per year): dip 10%: 1999-2002 34.1, 2003-2007 7.1, 2008-2009 25.6, 2010-2015 5.1, 2016-2020 15.4, 2021-2026 27.5 | dip 11%: 1999-2002 30.8, 2003-2007 7.6, 2008-2009 36.0, 2010-2015 5.4, 2016-2020 15.3, 2021-2026 26.2 | dip 12%: 1999-2002 33.8, 2003-2007 6.3, 2008-2009 37.4, 2010-2015 5.3, 2016-2020 15.5, 2021-2026 25.3
+
+Ways to keep the worst drop small, 1999-2026 (cost = return given up per 1 pt of worst drop saved):
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+GOOD | dip 10% (no change)                                           22.6%  -24.6%   27.9%  -15.3%     121.9  67.9%    15.4%
+GOOD | dip 10% | stop-loss -8%                                       21.8%  -23.8%   26.9%  -14.4%     127.0  67.4%    15.1%   cost 1.00
+GOOD | dip 10% | stop-loss -10%                                      21.9%  -23.6%   27.7%  -14.2%     124.5  67.6%    15.2%   cost 0.70
+GOOD | dip 10% | stop-loss -15%                                      22.3%  -24.1%   27.7%  -14.5%     122.3  67.8%    15.4%   cost 0.60
+GOOD | dip 10% | 10 slots x 8%                                       20.2%  -26.0%   25.4%  -14.1%     121.9  67.9%    12.3%   - (worst drop not smaller)
+GOOD | dip 10% | 7 slots x 10%                                       20.7%  -24.1%   25.6%  -14.0%     109.8  67.0%    14.0%   cost 3.80
+GOOD | dip 10% | no new buys while SPY < its 100-day                 17.5%  -24.6%   24.0%  -15.9%      84.4  67.2%    10.8%   - (worst drop not smaller)
+GOOD | dip 10% | no new buys while SPY < its 200-day                 19.0%  -24.6%   24.7%  -15.3%      91.7  67.3%    11.8%   - (worst drop not smaller)
+GOOD | dip 10% | pause buys while account is 8% below its high       15.5%  -49.6%   25.8%  -14.4%      67.5  66.2%     8.6%   - (worst drop not smaller)
+GOOD | dip 10% | pause buys while account is 10% below its high      16.3%  -49.9%   27.4%  -13.4%      74.7  66.5%     9.5%   - (worst drop not smaller)
+GOOD | dip 10% | pause buys while account is 12% below its high      16.3%  -48.5%   27.3%  -15.3%      78.0  67.0%    10.0%   - (worst drop not smaller)
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+GOOD | dip 11% (no change)                                           21.6%  -28.4%   25.6%  -13.8%      94.0  68.9%    12.0%
+GOOD | dip 11% | stop-loss -8%                                       20.6%  -26.0%   24.9%  -13.8%      98.0  68.4%    11.8%   cost 0.42
+GOOD | dip 11% | stop-loss -10%                                      20.7%  -26.9%   25.5%  -13.8%      96.0  68.6%    11.9%   cost 0.60
+GOOD | dip 11% | stop-loss -15%                                      21.3%  -27.4%   25.4%  -13.8%      94.3  68.9%    12.0%   cost 0.30
+GOOD | dip 11% | 10 slots x 8%                                       19.3%  -29.1%   23.5%  -14.3%      94.0  68.9%     9.6%   - (worst drop not smaller)
+GOOD | dip 11% | 7 slots x 10%                                       20.0%  -28.1%   23.3%  -14.3%      85.2  68.2%    11.0%   cost 5.33
+GOOD | dip 11% | no new buys while SPY < its 100-day                 16.8%  -28.4%   22.8%  -16.3%      63.3  68.2%     8.2%   - (worst drop not smaller)
+GOOD | dip 11% | no new buys while SPY < its 200-day                 18.4%  -28.4%   23.2%  -13.8%      70.3  68.8%     9.1%   - (worst drop not smaller)
+GOOD | dip 11% | pause buys while account is 8% below its high       15.2%  -49.9%   23.1%  -15.1%      51.4  67.1%     6.7%   - (worst drop not smaller)
+GOOD | dip 11% | pause buys while account is 10% below its high      16.1%  -51.0%   25.5%  -13.8%      57.7  68.4%     7.4%   - (worst drop not smaller)
+GOOD | dip 11% | pause buys while account is 12% below its high      16.1%  -51.0%   25.4%  -13.8%      59.1  68.7%     7.6%   - (worst drop not smaller)
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+GOOD | dip 12% (no change)                                           20.9%  -25.4%   24.9%  -13.6%      76.5  70.4%     9.8%
+GOOD | dip 12% | stop-loss -8%                                       19.7%  -25.8%   24.4%  -13.6%      79.3  69.8%     9.6%   - (worst drop not smaller)
+GOOD | dip 12% | stop-loss -10%                                      20.1%  -25.8%   24.9%  -13.6%      77.9  70.1%     9.7%   - (worst drop not smaller)
+GOOD | dip 12% | stop-loss -15%                                      20.6%  -25.7%   25.0%  -13.6%      76.8  70.5%     9.8%   - (worst drop not smaller)
+GOOD | dip 12% | 10 slots x 8%                                       18.8%  -27.5%   22.9%  -14.1%      76.5  70.4%     7.9%   - (worst drop not smaller)
+GOOD | dip 12% | 7 slots x 10%                                       19.0%  -29.2%   23.5%  -14.1%      69.7  69.7%     9.0%   - (worst drop not smaller)
+GOOD | dip 12% | no new buys while SPY < its 100-day                 16.3%  -27.6%   22.1%  -16.0%      51.0  70.2%     6.6%   - (worst drop not smaller)
+GOOD | dip 12% | no new buys while SPY < its 200-day                 18.1%  -25.4%   23.1%  -13.6%      57.9  71.0%     7.5%   - (worst drop not smaller)
+GOOD | dip 12% | pause buys while account is 8% below its high       14.9%  -51.2%   23.2%  -14.2%      41.0  68.7%     5.3%   - (worst drop not smaller)
+GOOD | dip 12% | pause buys while account is 10% below its high      15.6%  -51.0%   24.4%  -13.9%      45.6  69.8%     5.9%   - (worst drop not smaller)
+GOOD | dip 12% | pause buys while account is 12% below its high      15.9%  -51.0%   24.8%  -13.6%      48.5  70.5%     6.2%   - (worst drop not smaller)
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+REAL | dip 10% (no change)                                           17.1%  -27.3%   21.8%  -14.5%     121.9  64.8%    15.4%
+REAL | dip 10% | stop-loss -8%                                       16.4%  -25.1%   20.4%  -13.9%     127.2  64.6%    15.2%   cost 0.32
+REAL | dip 10% | stop-loss -10%                                      16.7%  -25.4%   21.1%  -13.9%     124.3  64.8%    15.3%   cost 0.21
+REAL | dip 10% | stop-loss -15%                                      16.8%  -27.0%   21.6%  -13.9%     122.4  64.7%    15.4%   cost 1.00
+REAL | dip 10% | 10 slots x 8%                                       15.8%  -28.2%   20.5%  -14.3%     121.9  64.8%    12.3%   - (worst drop not smaller)
+REAL | dip 10% | 7 slots x 10%                                       15.6%  -26.5%   20.0%  -14.2%     109.8  63.9%    14.0%   cost 1.88
+REAL | dip 10% | no new buys while SPY < its 100-day                 13.6%  -27.3%   19.3%  -15.5%      84.4  64.5%    10.8%   - (worst drop not smaller)
+REAL | dip 10% | no new buys while SPY < its 200-day                 14.7%  -27.3%   19.8%  -14.5%      91.7  64.2%    11.8%   - (worst drop not smaller)
+REAL | dip 10% | pause buys while account is 8% below its high       12.1%  -49.0%   19.4%  -14.6%      66.0  63.4%     8.4%   - (worst drop not smaller)
+REAL | dip 10% | pause buys while account is 10% below its high      12.8%  -49.7%   21.7%  -13.9%      72.7  64.1%     9.3%   - (worst drop not smaller)
+REAL | dip 10% | pause buys while account is 12% below its high      12.8%  -48.3%   21.6%  -14.5%      76.6  64.3%     9.8%   - (worst drop not smaller)
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+REAL | dip 11% (no change)                                           17.3%  -29.8%   21.1%  -14.4%      94.0  66.2%    12.0%
+REAL | dip 11% | stop-loss -8%                                       16.2%  -27.2%   19.6%  -15.5%      98.6  65.7%    11.8%   cost 0.42
+REAL | dip 11% | stop-loss -10%                                      16.9%  -27.4%   20.8%  -14.4%      96.0  66.3%    11.9%   cost 0.17
+REAL | dip 11% | stop-loss -15%                                      17.0%  -29.2%   21.0%  -14.4%      94.4  66.3%    12.0%   cost 0.50
+REAL | dip 11% | 10 slots x 8%                                       15.9%  -30.3%   20.0%  -14.7%      94.0  66.2%     9.6%   - (worst drop not smaller)
+REAL | dip 11% | 7 slots x 10%                                       15.9%  -29.4%   18.8%  -14.8%      85.2  65.0%    11.0%   cost 3.50
+REAL | dip 11% | no new buys while SPY < its 100-day                 13.9%  -31.4%   19.6%  -16.2%      63.3  66.0%     8.2%   - (worst drop not smaller)
+REAL | dip 11% | no new buys while SPY < its 200-day                 15.0%  -29.8%   19.5%  -14.4%      70.3  65.9%     9.1%   - (worst drop not smaller)
+REAL | dip 11% | pause buys while account is 8% below its high       12.9%  -50.4%   20.0%  -14.8%      51.4  64.8%     6.7%   - (worst drop not smaller)
+REAL | dip 11% | pause buys while account is 10% below its high      13.5%  -50.6%   21.2%  -14.4%      56.7  65.8%     7.3%   - (worst drop not smaller)
+REAL | dip 11% | pause buys while account is 12% below its high      13.6%  -50.6%   21.0%  -14.4%      59.9  66.3%     7.7%   - (worst drop not smaller)
+
+version                                                            1999-26   worst 2016-26   worst trades/yr    win  in dips
+REAL | dip 12% (no change)                                           17.3%  -27.6%   20.6%  -14.4%      76.5  67.5%     9.8%
+REAL | dip 12% | stop-loss -8%                                       16.2%  -27.8%   19.5%  -15.1%      79.2  66.9%     9.6%   - (worst drop not smaller)
+REAL | dip 12% | stop-loss -10%                                      16.8%  -28.0%   20.5%  -14.5%      77.9  67.4%     9.7%   - (worst drop not smaller)
+REAL | dip 12% | stop-loss -15%                                      16.9%  -28.2%   20.7%  -14.4%      76.8  67.5%     9.8%   - (worst drop not smaller)
+REAL | dip 12% | 10 slots x 8%                                       15.9%  -30.3%   19.6%  -14.7%      76.5  67.5%     7.9%   - (worst drop not smaller)
+REAL | dip 12% | 7 slots x 10%                                       15.6%  -32.3%   19.5%  -14.8%      69.7  66.4%     9.0%   - (worst drop not smaller)
+REAL | dip 12% | no new buys while SPY < its 100-day                 14.1%  -30.5%   19.2%  -16.2%      51.0  67.8%     6.6%   - (worst drop not smaller)
+REAL | dip 12% | no new buys while SPY < its 200-day                 15.1%  -27.6%   19.5%  -14.4%      57.9  67.4%     7.5%   - (worst drop not smaller)
+REAL | dip 12% | pause buys while account is 8% below its high       12.9%  -50.5%   19.7%  -14.8%      41.2  66.1%     5.3%   - (worst drop not smaller)
+REAL | dip 12% | pause buys while account is 10% below its high      13.3%  -51.2%   20.4%  -14.4%      45.4  67.1%     5.8%   - (worst drop not smaller)
+REAL | dip 12% | pause buys while account is 12% below its high      13.8%  -51.2%   20.8%  -14.4%      48.9  68.0%     6.3%   - (worst drop not smaller)
+
+Full numbers: data/dip_threshold_daily.json (branch research/dip-threshold).
+==============================================================================================================
