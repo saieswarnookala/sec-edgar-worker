@@ -7,9 +7,9 @@
    "cash": 5008.46438459476,
    "units": 0.0,
    "pending": null,
-   "coin_px": 47394.3,
-   "ma50": 66361.57,
-   "pct_vs_ma": -28.6,
+   "coin_px": 46669.77,
+   "ma50": 65658.38,
+   "pct_vs_ma": -28.9,
    "signal": "cash"
   },
   "ETH": {
@@ -17,9 +17,9 @@
    "cash": 5008.46438459476,
    "units": 0.0,
    "pending": null,
-   "coin_px": 1466.98,
-   "ma50": 1911.48,
-   "pct_vs_ma": -23.3,
+   "coin_px": 1441.2,
+   "ma50": 1892.2,
+   "pct_vs_ma": -23.8,
    "signal": "cash"
   }
  },
@@ -87,5 +87,5 @@
   "ETHA": 130.9929326658429
  },
  "updated": "2026-12-10 21:46 UTC",
- "decided_on": "2026-12-10"
+ "decided_on": "2026-12-11"
 }
