@@ -404,48 +404,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T20:45:40.605Z",
-   "ny_time": "15:45",
-   "phase": "final",
-   "stock_signals": 4,
-   "skipped_earnings": [],
-   "sizes": {
-    "EBAY": "strength rank 89% -> 1.5x",
-    "FISV": "strength rank 24% -> 0.5x",
-    "GDDY": "strength rank 11% -> 0.5x",
-    "UHS": "strength rank 9% -> 0.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 4,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9974.86,
-   "lite_equity": 9950.37,
-   "twin_equity": 10016.29,
-   "cool_equity": 9974.86,
-   "orders": [
-    "SELL DLTR (bounced above 5-day average)",
-    "BUY $499 GDDY (dip -10.3%, 0.5x)"
-   ],
-   "lite_orders": [
-    "SELL DLTR (bounced above 5-day average)",
-    "BUY $995 GDDY (dip -10.3%, 1x)"
-   ],
-   "twin_orders": [
-    "SELL DLTR (bounced above 5-day average)",
-    "BUY $1002 GDDY (dip -10.3%)"
-   ],
-   "cool_orders": [
-    "SELL DLTR (bounced above 5-day average)",
-    "BUY $499 GDDY (dip -10.3%, 0.5x)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-04T15:00:47.499Z",
    "ny_time": "10:00",
    "phase": "intraday",
@@ -5984,6 +5942,38 @@
     "TSCO",
     "FISV"
    ]
+  },
+  {
+   "at": "2026-12-11T20:15:38.310Z",
+   "ny_time": "15:15",
+   "phase": "intraday",
+   "stock_signals": 2,
+   "skipped_earnings": [],
+   "sizes": {
+    "CRWD": "strength rank 97% -> 1.5x",
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10162.82,
+   "lite_equity": 10115.28,
+   "twin_equity": 10190,
+   "cool_equity": 10162.82,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL",
+    "TSCO",
+    "FISV"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6955,5 +6945,5 @@
    }
   ]
  },
- "updated": "2026-12-11T20:00:39.710Z"
+ "updated": "2026-12-11T20:15:38.310Z"
 }
