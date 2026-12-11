@@ -1,0 +1,26 @@
+
+====================================================================================================
+PLAIN-ENGLISH SUMMARY (Dec 10 2026) - dip bot: which average should the stock's own uptrend check use?
+Test: 5-minute replay 2016-2026 of the LIVE rules (v3.2: 15-minute checks, +5% target, 3:45 step, earnings filter, parking).
+Only change: a dip stock must be above its own N-day average (today N = 200). ETFs keep 200. Research only, not financial advice.
+
+average     per year  worst drop  Sharpe  2016-20  2021-26  trades/mo
+100-day        31.6%      -14.0%    1.68     23.6     38.9       12.6
+125-day        30.6%      -14.8%     1.6     22.6     37.9       13.3
+150-day        31.8%      -14.5%    1.65     23.2     39.8       13.8
+175-day        32.5%      -14.6%    1.65     22.7     41.5       14.0
+200-day        31.8%      -15.3%    1.61     21.9     40.9       14.3   <- today
+250-day        30.3%      -15.0%    1.53     19.4     40.3       14.8
+2x costs: 200-day 29.8% vs 150-day 30.0%
+Year by year, 150-day minus 200-day (pts): 2016: +8.3  2017: -1.4  2018: -0.8  2019: -1.0  2020: +1.5  2021: +0.6  2022: -1.6  2023: +2.3  2024: +1.0  2025: -2.4  2026: -9.6
+
+Pass rules (written before the run):
+  [FAIL] a) 150-day beats 200-day by >= 0.3 pt/yr
+  [PASS] b) still wins with 2x costs
+  [PASS] c) worst drop no more than 1 pt deeper
+  [FAIL] d) better in at least 6 of the 11 years
+  [FAIL] e) 125-day and 175-day not worse than 200-day by > 0.2
+
+VERDICT: Keep the 200-day average. The 150-day did not pass every rule on the live-rules replay, so the daily-test gain is not reliable enough.
+Full numbers: data/intraday_trend150.json; this summary: data/intraday_trend150_summary.txt (branch research/dip-trend150).
+====================================================================================================
