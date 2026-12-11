@@ -229,6 +229,21 @@
    "dips": 0,
    "filled": [],
    "orders": 0
+  },
+  {
+   "day": "2026-12-11",
+   "equity": 1018969.03,
+   "nifty": 25934.3,
+   "cash": 20392.42,
+   "liquid": 0.0,
+   "stocks": 0,
+   "park": {
+    "NIFTYBEES": 3373
+   },
+   "park_target": "NIFTYBEES",
+   "dips": 0,
+   "filled": [],
+   "orders": 0
   }
  ],
  "started": "2026-11-23",
