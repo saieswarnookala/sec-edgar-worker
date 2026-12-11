@@ -404,43 +404,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-04T15:00:47.499Z",
-   "ny_time": "10:00",
-   "phase": "intraday",
-   "stock_signals": 0,
-   "skipped_earnings": [],
-   "sizes": {},
-   "park": "IEF",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 10164.94,
-   "lite_equity": 10221.5,
-   "twin_equity": 10280.98,
-   "cool_equity": 10164.94,
-   "orders": [
-    "SELL WDAY (+6.78%, target)",
-    "SELL GDDY (+6.83%, target)"
-   ],
-   "lite_orders": [
-    "SELL WDAY (+6.78%, target)",
-    "SELL GDDY (+6.83%, target)"
-   ],
-   "twin_orders": [
-    "SELL WDAY (+6.78%, target)",
-    "SELL GDDY (+6.83%, target)"
-   ],
-   "cool_orders": [
-    "SELL WDAY (+6.78%, target)",
-    "SELL GDDY (+6.83%, target)"
-   ],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-04T15:15:36.920Z",
    "ny_time": "10:15",
    "phase": "intraday",
@@ -5974,6 +5937,38 @@
     "TSCO",
     "FISV"
    ]
+  },
+  {
+   "at": "2026-12-11T20:30:43.432Z",
+   "ny_time": "15:30",
+   "phase": "intraday",
+   "stock_signals": 2,
+   "skipped_earnings": [],
+   "sizes": {
+    "CRWD": "strength rank 97% -> 1.5x",
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10164.89,
+   "lite_equity": 10115.92,
+   "twin_equity": 10190.64,
+   "cool_equity": 10164.89,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL",
+    "TSCO",
+    "FISV"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6945,5 +6940,5 @@
    }
   ]
  },
- "updated": "2026-12-11T20:15:38.310Z"
+ "updated": "2026-12-11T20:30:43.432Z"
 }

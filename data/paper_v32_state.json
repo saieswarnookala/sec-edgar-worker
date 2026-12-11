@@ -303,19 +303,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-04T15:00:47.482Z",
-   "ny_time": "10:00",
-   "phase": "intraday",
-   "stock_signals": [],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10588.57,
-   "orders": [
-    "SELL WDAY (+6.78%, target)",
-    "SELL GDDY (+6.83%, target)"
-   ]
-  },
-  {
    "at": "2026-12-04T15:15:36.593Z",
    "ny_time": "10:15",
    "phase": "intraday",
@@ -2471,6 +2458,19 @@
    "park": "IEF",
    "equity": 10494.81,
    "orders": []
+  },
+  {
+   "at": "2026-12-11T20:30:43.421Z",
+   "ny_time": "15:30",
+   "phase": "intraday",
+   "stock_signals": [
+    "CRWD",
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10495.47,
+   "orders": []
   }
  ],
  "vs": {
@@ -2701,7 +2701,7 @@
    }
   ]
  },
- "updated": "2026-12-11T20:15:38.298Z",
+ "updated": "2026-12-11T20:30:43.421Z",
  "twin": {
   "cash": 201.82041860499862,
   "positions": [
