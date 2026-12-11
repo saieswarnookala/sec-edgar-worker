@@ -303,19 +303,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T19:00:48.100Z",
-   "ny_time": "14:00",
-   "phase": "intraday",
-   "stock_signals": [
-    "FISV",
-    "HCA"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10277.41,
-   "orders": []
-  },
-  {
    "at": "2026-12-03T19:15:44.488Z",
    "ny_time": "14:15",
    "phase": "intraday",
@@ -2477,6 +2464,19 @@
    "orders": [
     "BUY $1051 CRWD (dip -10.21%, during the day)"
    ]
+  },
+  {
+   "at": "2026-12-11T18:45:39.682Z",
+   "ny_time": "13:45",
+   "phase": "intraday",
+   "stock_signals": [
+    "CRWD",
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10501.98,
+   "orders": []
   }
  ],
  "vs": {
@@ -2707,7 +2707,7 @@
    }
   ]
  },
- "updated": "2026-12-11T18:30:36.822Z",
+ "updated": "2026-12-11T18:45:39.682Z",
  "twin": {
   "cash": 201.82041860499862,
   "positions": [
