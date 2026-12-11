@@ -303,19 +303,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T18:55:41.384Z",
-   "ny_time": "13:55",
-   "phase": "intraday",
-   "stock_signals": [
-    "FISV",
-    "HCA"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10270.52,
-   "orders": []
-  },
-  {
    "at": "2026-12-03T19:00:48.100Z",
    "ny_time": "14:00",
    "phase": "intraday",
@@ -2475,10 +2462,25 @@
    "park": "IEF",
    "equity": 10508.08,
    "orders": []
+  },
+  {
+   "at": "2026-12-11T18:30:36.822Z",
+   "ny_time": "13:30",
+   "phase": "intraday",
+   "stock_signals": [
+    "CRWD",
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10505.53,
+   "orders": [
+    "BUY $1051 CRWD (dip -10.21%, during the day)"
+   ]
   }
  ],
  "vs": {
-  "cash": 209.44211870096592,
+  "cash": 0.00003399659658498422,
   "positions": [
    {
     "symbol": "OKTA",
@@ -2488,10 +2490,19 @@
     "dip_pct": -10.02,
     "size_pct": 10,
     "bought_intraday": true
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-11",
+    "qty": 4.504558,
+    "entry_px": 233.22,
+    "dip_pct": -10.21,
+    "size_pct": 10,
+    "bought_intraday": true
    }
   ],
   "park": {
-   "IEF": 100.935021
+   "IEF": 91.768099
   },
   "trades": [
    {
@@ -2696,7 +2707,7 @@
    }
   ]
  },
- "updated": "2026-12-11T18:15:39.441Z",
+ "updated": "2026-12-11T18:30:36.822Z",
  "twin": {
   "cash": 201.82041860499862,
   "positions": [
