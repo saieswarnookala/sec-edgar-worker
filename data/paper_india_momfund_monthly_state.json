@@ -22,9 +22,15 @@
    "equity": 99796.88,
    "nifty": 25963.349609375,
    "fund_nav": 21.2639
+  },
+  {
+   "day": "2026-12-10",
+   "equity": 99820.34,
+   "nifty": 25719.44921875,
+   "fund_nav": 21.1209
   }
  ],
- "last_day": "2026-12-09",
+ "last_day": "2026-12-10",
  "asset": "LIQUID",
  "units": 84186.05983954325,
  "inside": false,
@@ -53,15 +59,15 @@
   }
  ],
  "holdings": {
-  "Liquid fund": 99796.88
+  "Liquid fund": 99820.34
  },
  "cash": 0.0,
  "filter_now": {
-  "day": "2026-12-09",
+  "day": "2026-12-10",
   "nifty_ok": true,
   "ew_ok": true,
   "gold_ok": false
  },
- "updated": "2026-12-10 23:47:10.272724+00:00",
+ "updated": "2026-12-11 06:51:38.147934+00:00",
  "exit_rule": "none (monthly check only)"
 }
