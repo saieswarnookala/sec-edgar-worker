@@ -404,36 +404,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T17:15:40.435Z",
-   "ny_time": "12:15",
-   "phase": "intraday",
-   "stock_signals": 4,
-   "skipped_earnings": [],
-   "sizes": {
-    "FISV": "strength rank 24% -> 0.5x",
-    "HCA": "strength rank 24% -> 0.5x",
-    "PHM": "strength rank 48%, sector-wide dip (peers -7.0%) -> 1.5x",
-    "TSCO": "strength rank 8% -> 0.5x"
-   },
-   "park": "CASH",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 0,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 9893.8,
-   "lite_equity": 9861.31,
-   "twin_equity": 9939.1,
-   "cool_equity": 9893.8,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
-  {
    "at": "2026-12-03T17:30:37.692Z",
    "ny_time": "12:30",
    "phase": "intraday",
@@ -5908,6 +5878,37 @@
     "TSCO",
     "FISV"
    ]
+  },
+  {
+   "at": "2026-12-11T16:45:39.026Z",
+   "ny_time": "11:45",
+   "phase": "intraday",
+   "stock_signals": 1,
+   "skipped_earnings": [],
+   "sizes": {
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 0,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10213.63,
+   "lite_equity": 10150.54,
+   "twin_equity": 10225.51,
+   "cool_equity": 10213.63,
+   "orders": [],
+   "lite_orders": [],
+   "twin_orders": [],
+   "cool_orders": [],
+   "cool_blocked": [
+    "HRL",
+    "TSCO",
+    "FISV"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6688,5 +6689,5 @@
    }
   ]
  },
- "updated": "2026-12-11T16:30:43.523Z"
+ "updated": "2026-12-11T16:45:39.026Z"
 }
