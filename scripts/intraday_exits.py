@@ -242,7 +242,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, cf=None, rank=None, cfc=None, rskip=None, limit_k=None, limit_ref="low", lim_stats=None, buy_start=600, buy_end=None):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, cf=None, rank=None, cfc=None, rskip=None, limit_k=None, limit_ref="low", lim_stats=None, buy_start=600, buy_end=None, tma=200):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -340,7 +340,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     g5 = now / S.S_C[t - 5, j] - 1 - spy5
                     if skip is not None and skip[t, j]: continue
                     if qskip is not None and (final or qskip_lag is not None) and (qskip if final else qskip_lag)[t, j]: continue   # Nov 28: dip quality score (lagged facts during the day)
-                    if g5 <= -dip and now > np.mean(np.r_[S.S_C[t - 199:t, j], now]):
+                    if g5 <= -dip and now > np.mean(np.r_[S.S_C[t - (tma - 1):t, j], now]):
                         if cf is not None or rskip is not None:          # Dec 4: Connors-style entry filters (only facts known at time T)
                             if cfc is not None: cfc[0] += 1
                             keep_ = (prng.random() >= rskip) if rskip is not None else cf(t, j, now, T)
@@ -482,7 +482,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4", "TR"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -556,7 +556,7 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
               ("v3.3", {**V32, **B33}), ("v3.3 + no re-buy 31 days after a loss worse than -5%", {**V32, **B33, "cool_days": 31, "cool_min": 0.05}),
               ("v3.3-lite", {**V32, **LITE_}), ("v3.3-lite + no re-buy 31 days after a loss worse than -5%", {**V32, **LITE_, "cool_days": 31, "cool_min": 0.05})]
         V += [(f"PLACEBO v3.2 + random skips like the -5% rule (seed {k_})", {**V32, **cplacebo(k_)}) for k_ in (1, 2, 3)]
-    if MODE33 in ("E", "E2", "EB"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
+    if MODE33 in ("E", "E2", "EB", "TR"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
         ITe = json.load(open("data/sec_8k_items.json"))["tickers"] if os.path.exists("data/sec_8k_items.json") else {}
         dse = np.array(ds); ahead = {h: np.zeros(S.S_C.shape, bool) for h in (3, 5)}; nrep = 0
         for j, tk in enumerate(S.tick):
@@ -583,6 +583,14 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
                  ("v3.2 | 2x costs", {**V32, **C2}), ("combo | 2x costs", {**V32, **C2, "skip": CMB}),
                  ("v3.2 | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006}), ("combo | 3x costs", {**V32, "cs": 0.0015, "ce": 0.0006, "skip": CMB})]
             V += [(f"PLACEBO random skips at the combo rate (seed {k_})", {**V32, **cplac(k_)}) for k_ in range(1, 7)]
+        if MODE33 == "TR":   # Dec 10 (Sai): the STOCK's own trend average on the LIVE rules (v3.2 + earnings filter), 5-minute replay 2016-2026.
+            # The 1998-2026 daily test (data/us_trendgate.json on research/india-pre2009) passed a 150-day average instead of 200 (+0.4 / +1.9 pt/yr).
+            # Rules fixed BEFORE running - suggest a PAPER twin with the 150-day rule only if ALL hold: (a) 150-day beats LIVE now (200-day) by >= 0.3 pt/yr
+            #  2016-2026; (b) it also wins with 2x costs; (c) its worst drop is no more than 1 pt deeper; (d) it is better in at least 6 of the 11 years;
+            # (e) the neighbours (125-day and 175-day) are each no worse than the 200-day by more than 0.2 pt/yr (not a lucky number). Else keep 200.
+            CMB = ahead[5] | EARN; LIVE_ = {**V32, "skip": CMB}
+            V = [("LIVE now | stock above its 200-day", LIVE_)] + [(f"LIVE now | stock above its {m_}-day", {**LIVE_, "tma": m_}) for m_ in (150, 125, 175, 100, 250)]
+            V += [("LIVE now | stock above its 200-day | 2x costs", {**LIVE_, **C2}), ("LIVE now | stock above its 150-day | 2x costs", {**LIVE_, **C2, "tma": 150})]
     if MODE33 == "CF":   # Dec 4: Connors-style entry filters on the LIVE v3.2 rules (RSI(2), IBS, ConnorsRSI, cumulative RSI, Bollinger, down streak)
         Cdf = pd.DataFrame(S.S_C); dlt = Cdf.diff(); up_, dn_ = dlt.clip(lower=0), (-dlt).clip(lower=0)
         AU = {n_: up_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}; AD = {n_: dn_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}
@@ -846,7 +854,8 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = tuple((V[0][0], n_) for n_, _ in V[1:]) if os.environ.get("V33") in ("OV", "SM1", "SM2", "SM3", "SM4") else (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
+PAIRS = (("LIVE now | stock above its 200-day", "LIVE now | stock above its 150-day"), ("LIVE now | stock above its 200-day | 2x costs", "LIVE now | stock above its 150-day | 2x costs"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 125-day"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 175-day")) if os.environ.get("V33") == "TR" else \
+        tuple((V[0][0], n_) for n_, _ in V[1:]) if os.environ.get("V33") in ("OV", "SM1", "SM2", "SM3", "SM4") else (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
         (("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 1% below today's low"), ("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 0% below today's low"), ("LIVE v3.2 | 2x costs", "v3.2 + limit 1% below today's low | 2x costs")) if os.environ.get("V33") == "ON" else \
         (("LIVE v3.2", "v3.2 + only buy if RSI(2) < 10"), ("LIVE v3.2", "v3.2 + only buy if IBS < 0.3"), ("LIVE v3.2", "v3.2 + only buy if ConnorsRSI < 25"), ("LIVE v3.2 | 2x costs", "v3.2 + IBS < 0.3 | 2x costs")) if os.environ.get("V33") == "CF" else \
         (("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat"), ("LIVE now | 2x costs", "live + beat | 2x costs"), ("LIVE now: skip earnings ahead + earnings dips", "live + buy earnings dips that beat by 5%+")) if os.environ.get("V33") == "EB" else \
@@ -992,3 +1001,29 @@ if os.environ.get("V33") == "TS":
 json.dump({"note": __doc__, "trend_stack": TSRES, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
+if os.environ.get("V33") == "TR":
+    try:
+        g = lambda m_, c="": RES[f"LIVE now | stock above its {m_}-day" + c]
+        b, t15, b2, t2 = g(200), g(150), g(200, " | 2x costs"), g(150, " | 2x costs")
+        yb = RES["YEARS: LIVE now | stock above its 150-day minus base"]
+        chk = {"a) 150-day beats 200-day by >= 0.3 pt/yr": t15["per_year_pct"] - b["per_year_pct"] >= 0.3,
+               "b) still wins with 2x costs": t2["per_year_pct"] > b2["per_year_pct"],
+               "c) worst drop no more than 1 pt deeper": t15["worst_drop_pct"] >= b["worst_drop_pct"] - 1.0,
+               "d) better in at least 6 of the 11 years": yb["years_better"] >= 6,
+               "e) 125-day and 175-day not worse than 200-day by > 0.2": all(g(m_)["per_year_pct"] >= b["per_year_pct"] - 0.2 for m_ in (125, 175))}
+        ok = all(chk.values())
+        L = ["", "=" * 100, "PLAIN-ENGLISH SUMMARY (Dec 10 2026) - dip bot: which average should the stock's own uptrend check use?",
+             "Test: 5-minute replay 2016-2026 of the LIVE rules (v3.2: 15-minute checks, +5% target, 3:45 step, earnings filter, parking).",
+             "Only change: a dip stock must be above its own N-day average (today N = 200). ETFs keep 200. Research only, not financial advice.", ""]
+        L.append(f"{'average':<10}{'per year':>10}{'worst drop':>12}{'Sharpe':>8}{'2016-20':>9}{'2021-26':>9}{'trades/mo':>11}")
+        for m_ in (100, 125, 150, 175, 200, 250):
+            r_ = g(m_); L.append(f"{str(m_) + '-day':<10}{r_['per_year_pct']:>9}%{r_['worst_drop_pct']:>11}%{str(r_.get('sharpe', '')):>8}{r_['2016-2020']:>9}{r_['2021-2026']:>9}{r_['trades_per_month']:>11}" + ("   <- today" if m_ == 200 else ""))
+        L += [f"2x costs: 200-day {b2['per_year_pct']}% vs 150-day {t2['per_year_pct']}%",
+              "Year by year, 150-day minus 200-day (pts): " + "  ".join(f"{y}: {v:+}" for y, v in yb["by_year"].items()), "",
+              "Pass rules (written before the run):"] + [f"  [{'PASS' if v else 'FAIL'}] {k}" for k, v in chk.items()]
+        L += ["", "VERDICT: " + ("150-day passed every rule. Next step: add a PAPER twin with the 150-day rule; change the live bot only if it holds up on paper."
+                                if ok else "Keep the 200-day average. The 150-day did not pass every rule on the live-rules replay, so the daily-test gain is not reliable enough."),
+              f"Full numbers: {OUT}; this summary: {OUT.replace('.json', '_summary.txt')} (branch research/dip-trend150).", "=" * 100]
+        print("\n".join(L), flush=True)
+        open(OUT.replace(".json", "_summary.txt"), "w").write("\n".join(L) + "\n")
+    except Exception as e: print("summary failed:", e, flush=True)
