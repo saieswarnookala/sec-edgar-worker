@@ -299,21 +299,29 @@
     "SELL FISV (held 5 days (max 5))",
     "BUY $1009 OKTA (dip -11.3%)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 10494.41,
+   "twin_equity": 10118.86,
+   "spy": 706.985,
+   "park": "IEF",
+   "stock_signals": 2,
+   "etf_signals": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "13:30 BUY $1051 CRWD (dip -10.21%, during the day)"
+   ],
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)",
+    "BUY $1012 CRWD (dip -10.4%)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-12-04T15:15:36.593Z",
-   "ny_time": "10:15",
-   "phase": "intraday",
-   "stock_signals": [
-    "FISV"
-   ],
-   "etf_signals": [],
-   "park": "IEF",
-   "equity": 10593.92,
-   "orders": []
-  },
   {
    "at": "2026-12-04T15:30:39.993Z",
    "ny_time": "10:30",
@@ -2471,10 +2479,26 @@
    "park": "IEF",
    "equity": 10495.47,
    "orders": []
+  },
+  {
+   "at": "2026-12-11T20:45:36.735Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": [
+    "CRWD",
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10494.41,
+   "twin_equity": 10118.86,
+   "orders": [
+    "SELL IEF (resize parking)"
+   ]
   }
  ],
  "vs": {
-  "cash": 0.00003399659658498422,
+  "cash": 209.88831039659655,
   "positions": [
    {
     "symbol": "OKTA",
@@ -2496,7 +2520,7 @@
    }
   ],
   "park": {
-   "IEF": 91.768099
+   "IEF": 89.480239
   },
   "trades": [
    {
@@ -2701,9 +2725,9 @@
    }
   ]
  },
- "updated": "2026-12-11T20:30:43.421Z",
+ "updated": "2026-12-11T20:45:36.735Z",
  "twin": {
-  "cash": 201.82041860499862,
+  "cash": 202.37712793999856,
   "positions": [
    {
     "symbol": "OKTA",
@@ -2712,10 +2736,18 @@
     "entry_px": 195.31,
     "dip_pct": -11.3,
     "size_pct": 10
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-11",
+    "qty": 4.366753,
+    "entry_px": 231.725,
+    "dip_pct": -10.4,
+    "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 97.076743
+   "IEF": 86.040744
   },
   "trades": [
    {

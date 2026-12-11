@@ -400,36 +400,50 @@
    "cool_intraday_orders": [
     "12:55 BUY $1527 OKTA (dip -10.02%, during the day, 1.5x)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 10166.13,
+   "lite_equity": 10114.9,
+   "twin_equity": 10189.61,
+   "cool_equity": 10166.13,
+   "cool_blocked": [
+    "HRL",
+    "TSCO",
+    "FISV"
+   ],
+   "spy": 706.985,
+   "park": "IEF",
+   "stock_signals": 2,
+   "skipped_earnings": [],
+   "intraday_checks": 33,
+   "intraday_orders": [
+    "13:30 BUY $1527 CRWD (dip -10.21%, during the day, 1.5x)"
+   ],
+   "lite_intraday_orders": [
+    "13:30 BUY $1013 CRWD (dip -10.21%, during the day, 1x)"
+   ],
+   "twin_intraday_orders": [
+    "13:30 BUY $1020 CRWD (dip -10.21%, during the day)"
+   ],
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_intraday_orders": [
+    "13:30 BUY $1527 CRWD (dip -10.21%, during the day, 1.5x)"
+   ]
   }
  ],
  "checks": [
-  {
-   "at": "2026-12-04T15:15:36.920Z",
-   "ny_time": "10:15",
-   "phase": "intraday",
-   "stock_signals": 1,
-   "skipped_earnings": [],
-   "sizes": {
-    "FISV": "strength rank 29% -> 0.5x"
-   },
-   "park": "IEF",
-   "sec": {
-    "ua": true,
-    "filings_fetched": 1,
-    "errors": 0,
-    "no_8k_data": [],
-    "members_without_sic": 0
-   },
-   "equity": 10168.07,
-   "lite_equity": 10222.2,
-   "twin_equity": 10286.2,
-   "cool_equity": 10168.07,
-   "orders": [],
-   "lite_orders": [],
-   "twin_orders": [],
-   "cool_orders": [],
-   "cool_blocked": []
-  },
   {
    "at": "2026-12-04T15:30:40.005Z",
    "ny_time": "10:30",
@@ -5969,6 +5983,46 @@
     "TSCO",
     "FISV"
    ]
+  },
+  {
+   "at": "2026-12-11T20:45:37.164Z",
+   "ny_time": "15:45",
+   "phase": "final",
+   "stock_signals": 2,
+   "skipped_earnings": [],
+   "sizes": {
+    "CRWD": "strength rank 97% -> 1.5x",
+    "OKTA": "strength rank 99% -> 1.5x"
+   },
+   "park": "IEF",
+   "sec": {
+    "ua": true,
+    "filings_fetched": 2,
+    "errors": 0,
+    "no_8k_data": [],
+    "members_without_sic": 0
+   },
+   "equity": 10166.13,
+   "lite_equity": 10114.9,
+   "twin_equity": 10189.61,
+   "cool_equity": 10166.13,
+   "orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "lite_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "twin_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_orders": [
+    "SELL IEF (resize parking)"
+   ],
+   "cool_blocked": [
+    "HRL",
+    "TSCO",
+    "FISV"
+   ]
   }
  ],
  "start_day": "2026-11-30",
@@ -6282,7 +6336,7 @@
   }
  },
  "vs": {
-  "cash": 0.0001763676750670129,
+  "cash": 203.32262096767505,
   "positions": [
    {
     "symbol": "OKTA",
@@ -6306,7 +6360,7 @@
    }
   ],
   "park": {
-   "IEF": 77.911614
+   "IEF": 75.695324
   },
   "trades": [
    {
@@ -6447,7 +6501,7 @@
   ]
  },
  "lite": {
-  "cash": 0.0002181229841653476,
+  "cash": 202.29811040298412,
   "positions": [
    {
     "symbol": "OKTA",
@@ -6471,7 +6525,7 @@
    }
   ],
   "park": {
-   "IEF": 88.449471
+   "IEF": 86.244349
   },
   "trades": [
    {
@@ -6612,7 +6666,7 @@
   ]
  },
  "twin": {
-  "cash": 0.00009859391821009922,
+  "cash": 203.7922519939182,
   "positions": [
    {
     "symbol": "OKTA",
@@ -6634,7 +6688,7 @@
    }
   ],
   "park": {
-   "IEF": 89.102759
+   "IEF": 86.881349
   },
   "trades": [
    {
@@ -6776,7 +6830,7 @@
   ]
  },
  "cool": {
-  "cash": 0.0001763676750670129,
+  "cash": 203.32262096767505,
   "positions": [
    {
     "symbol": "OKTA",
@@ -6800,7 +6854,7 @@
    }
   ],
   "park": {
-   "IEF": 77.911614
+   "IEF": 75.695324
   },
   "trades": [
    {
@@ -6940,5 +6994,5 @@
    }
   ]
  },
- "updated": "2026-12-11T20:30:43.432Z"
+ "updated": "2026-12-11T20:45:37.164Z"
 }
