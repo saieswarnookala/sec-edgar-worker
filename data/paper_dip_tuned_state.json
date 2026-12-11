@@ -229,33 +229,29 @@
     "BUY $1045 OKTA (dip -11.3%)",
     "BUY $1045 CRWD (dip -9.4%)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 10399.49,
+   "spy": 705.91,
+   "park": "CASH",
+   "stock_signals": 3,
+   "etf_signals": [],
+   "orders": [
+    "SELL SWKS (held 7 days (max 7))",
+    "SELL TSCO (bounced above 5-day average)"
+   ]
   }
  ],
  "vs": {
-  "cash": 4355.536563265001,
+  "cash": 6390.577669785001,
   "positions": [
-   {
-    "symbol": "SWKS",
-    "entry_date": "2026-12-02",
-    "qty": 13.585264,
-    "entry_px": 76.92,
-    "dip_pct": -8,
-    "size_pct": 10
-   },
    {
     "symbol": "FISV",
     "entry_date": "2026-12-03",
     "qty": 19.106968,
     "entry_px": 54.92,
     "dip_pct": -11.2,
-    "size_pct": 10
-   },
-   {
-    "symbol": "TSCO",
-    "entry_date": "2026-12-03",
-    "qty": 27.926938,
-    "entry_px": 37.575,
-    "dip_pct": -10,
     "size_pct": 10
    },
    {
@@ -484,8 +480,24 @@
     "exit_date": "2026-12-07",
     "ret_pct": 4.18,
     "reason": "bounced above 5-day average"
+   },
+   {
+    "symbol": "SWKS",
+    "kind": "stock",
+    "entry_date": "2026-12-02",
+    "exit_date": "2026-12-11",
+    "ret_pct": 0.3,
+    "reason": "held 7 days (max 7)"
+   },
+   {
+    "symbol": "TSCO",
+    "kind": "stock",
+    "entry_date": "2026-12-03",
+    "exit_date": "2026-12-11",
+    "ret_pct": -5.95,
+    "reason": "bounced above 5-day average"
    }
   ]
  },
- "updated": "2026-12-10T20:25:34.840Z"
+ "updated": "2026-12-11T20:25:40.170Z"
 }

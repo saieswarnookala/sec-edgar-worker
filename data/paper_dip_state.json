@@ -5,6 +5,12 @@
    "entry_date": "2026-12-10",
    "qty": 5,
    "dip_pct": -11.3
+  },
+  {
+   "symbol": "CRWD",
+   "entry_date": "2026-12-11",
+   "qty": 4,
+   "dip_pct": -10.4
   }
  ],
  "history": [
@@ -1997,7 +2003,93 @@
     "SELL 17 FISV (held 5 days (max 5))",
     "BUY 5 OKTA (dip -11.3%)"
    ]
+  },
+  {
+   "run": "2026-12-11T20:25:40.170Z",
+   "today": "2026-12-11",
+   "ny_time": "15:25",
+   "equity": 9860.87,
+   "dry": false,
+   "own_account": true,
+   "volume_check": {
+    "CRWD": {
+     "ratio": 1.02,
+     "today_est": 7523031
+    },
+    "OKTA": {
+     "ratio": 0.97,
+     "today_est": 3703004
+    },
+    "JKHY": {
+     "ratio": 1.79,
+     "today_est": 1846221
+    }
+   },
+   "clear_leader": "DBC",
+   "clear_leader_why": "DBC still leads #2 by 19 pts (needs 7.5+ to stay)",
+   "spy": 705.91,
+   "park": "CASH (SPY below 100-day average)",
+   "signals": {
+    "CRWD": -0.10407550677929711,
+    "OKTA": -0.11372061991050697
+   },
+   "sells": [],
+   "buys": [
+    {
+     "symbol": "CRWD",
+     "qty": 4,
+     "dip_pct": -10.4
+    }
+   ],
+   "park_trades": [],
+   "vol_bot": {
+    "scale": 1.46,
+    "equity": 10113.77,
+    "orders": 1
+   },
+   "etf_bot": {
+    "equity": 10117.83,
+    "twin_equity": 10074.33,
+    "etf_signals": 0,
+    "orders": 1
+   },
+   "mix_bot": {
+    "equity": 9875.98,
+    "drift_signals": 0,
+    "orders": 1
+   },
+   "short_bot": {
+    "equity": 10074.33,
+    "twin_equity": 10074.33,
+    "si_date": "20261113",
+    "skipped": [],
+    "orders": 1
+   },
+   "bond_bot": {
+    "equity": 10060.89,
+    "twin_equity": 10037.85,
+    "park": "IEF",
+    "orders": 2
+   },
+   "v3_bot": {
+    "equity": 10098.22,
+    "park": "IEF",
+    "orders": 2
+   },
+   "v31_bot": {
+    "equity": 9941.94,
+    "drift": 2,
+    "orders": 2
+   },
+   "tuned_bot": {
+    "equity": 10399.49,
+    "signals": 3,
+    "orders": 2
+   },
+   "orders": [
+    "BUY 4 CRWD (dip -10.4%)"
+   ]
   }
  ],
- "updated": "2026-12-10T20:25:34.840Z"
+ "updated": "2026-12-11T20:25:40.170Z"
 }

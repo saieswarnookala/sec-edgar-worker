@@ -225,10 +225,22 @@
     "SELL FISV dip (held 5 days (max 5))",
     "BUY $989 OKTA dip (dip -11.3%)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 9875.98,
+   "spy": 705.91,
+   "park": "CASH",
+   "dip_signals": 2,
+   "drift_signals": [],
+   "drift_signals_found": true,
+   "orders": [
+    "BUY $988 CRWD dip (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 5067.0105572950015,
+  "cash": 4079.4130351950016,
   "positions": [
    {
     "symbol": "WMT",
@@ -269,6 +281,14 @@
     "qty": 5.068376,
     "entry_px": 195.18,
     "info": "dip -11.3%"
+   },
+   {
+    "symbol": "CRWD",
+    "kind": "dip",
+    "entry_date": "2026-12-11",
+    "qty": 4.268846,
+    "entry_px": 231.35,
+    "info": "dip -10.4%"
    }
   ],
   "park": {},
@@ -387,5 +407,5 @@
    }
   ]
  },
- "updated": "2026-12-10T20:25:34.840Z"
+ "updated": "2026-12-11T20:25:40.170Z"
 }

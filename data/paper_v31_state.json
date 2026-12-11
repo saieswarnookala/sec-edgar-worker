@@ -223,10 +223,24 @@
     "SELL FISV (held 5 days (max 5))",
     "BUY $995 OKTA (dip -11.3%)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 9941.94,
+   "spy": 705.91,
+   "park": "IEF",
+   "stock_signals": 2,
+   "etf_signals": [],
+   "drift_signals": [],
+   "drift_signals_found": true,
+   "orders": [
+    "SELL IEF (resize parking)",
+    "BUY $994 CRWD (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": -1682.4540525800003,
+  "cash": -1642.9781510800003,
   "positions": [
    {
     "symbol": "OKTA",
@@ -235,10 +249,18 @@
     "entry_px": 195.18,
     "dip_pct": -11.3,
     "size_pct": 10
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-11",
+    "qty": 4.29736,
+    "entry_px": 231.35,
+    "dip_pct": -10.4,
+    "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 95.723417
+   "IEF": 84.462167
   },
   "trades": [
    {
@@ -373,5 +395,5 @@
    }
   ]
  },
- "updated": "2026-12-10T20:25:34.840Z"
+ "updated": "2026-12-11T20:25:40.170Z"
 }

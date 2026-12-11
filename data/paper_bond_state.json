@@ -211,10 +211,25 @@
     "SELL FISV (held 5 days (max 5))",
     "BUY $1003 OKTA (dip -11.3%)"
    ]
+  },
+  {
+   "today": "2026-12-11",
+   "equity": 10060.89,
+   "twin_equity": 10037.85,
+   "spy": 705.91,
+   "park": "IEF",
+   "twin_park": "CASH",
+   "ief": 91.79,
+   "ief_ma100": 90.65,
+   "dip_signals": 2,
+   "orders": [
+    "SELL IEF (resize parking)",
+    "BUY $1006 CRWD (dip -10.4%)"
+   ]
   }
  ],
  "vs": {
-  "cash": 200.50181292500065,
+  "cash": 201.21771670500084,
   "positions": [
    {
     "symbol": "OKTA",
@@ -223,10 +238,18 @@
     "entry_px": 195.18,
     "dip_pct": -11.3,
     "size_pct": 10
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-11",
+    "qty": 4.348772,
+    "entry_px": 231.35,
+    "dip_pct": -10.4,
+    "size_pct": 10
    }
   ],
   "park": {
-   "IEF": 96.48473
+   "IEF": 85.516168
   },
   "trades": [
    {
@@ -328,7 +351,7 @@
   ]
  },
  "twin": {
-  "cash": 9032.678836430001,
+  "cash": 8028.893754830001,
   "positions": [
    {
     "symbol": "OKTA",
@@ -336,6 +359,14 @@
     "qty": 5.142078,
     "entry_px": 195.18,
     "dip_pct": -11.3,
+    "size_pct": 10
+   },
+   {
+    "symbol": "CRWD",
+    "entry_date": "2026-12-11",
+    "qty": 4.338816,
+    "entry_px": 231.35,
+    "dip_pct": -10.4,
     "size_pct": 10
    }
   ],
@@ -439,5 +470,5 @@
    }
   ]
  },
- "updated": "2026-12-10T20:25:34.840Z"
+ "updated": "2026-12-11T20:25:40.170Z"
 }
