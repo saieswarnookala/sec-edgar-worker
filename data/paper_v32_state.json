@@ -303,20 +303,6 @@
  ],
  "checks": [
   {
-   "at": "2026-12-03T15:50:43.159Z",
-   "ny_time": "10:50",
-   "phase": "intraday",
-   "stock_signals": [
-    "FISV",
-    "HCA",
-    "TSCO"
-   ],
-   "etf_signals": [],
-   "park": "CASH",
-   "equity": 10199.07,
-   "orders": []
-  },
-  {
    "at": "2026-12-03T15:55:37.771Z",
    "ny_time": "10:55",
    "phase": "intraday",
@@ -2527,6 +2513,18 @@
     "SELL FISV (held 5 days (max 5))",
     "BUY IEF (parking)"
    ]
+  },
+  {
+   "at": "2026-12-11T15:00:37.988Z",
+   "ny_time": "10:00",
+   "phase": "intraday",
+   "stock_signals": [
+    "OKTA"
+   ],
+   "etf_signals": [],
+   "park": "IEF",
+   "equity": 10500.19,
+   "orders": []
   }
  ],
  "vs": {
@@ -2748,7 +2746,7 @@
    }
   ]
  },
- "updated": "2026-12-10T20:45:37.347Z",
+ "updated": "2026-12-11T15:00:37.988Z",
  "twin": {
   "cash": 201.82041860499862,
   "positions": [
