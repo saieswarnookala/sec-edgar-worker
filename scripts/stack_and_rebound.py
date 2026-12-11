@@ -159,7 +159,7 @@ try:
             c0, c1 = S_C[k, j], S_C[k - 1, j]
             if c0 > 0 and c1 > 0: RXC[k, j] = c0 / c1 - 1 - (SP[k] / SP[k - 1] - 1)
 except Exception as e: print("no earnings events:", e, flush=True)
-def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None, force_e=None, slots_day=None, elev=None, cool_min=0.0, cool_any=False):
+def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, ce=0.0002, cp=0.0005, fill="close", park="spy", sig=None, mhs=5, grp=None, cap=None, drift=0, drift_mode="reserve", dth=0.05, dhold=60, cash_interest=False, log=None, cool=None, lev=1.0, lev_cost=0.0, lev_trend=False, park_vt=0.0, park_vw=20, wmul=None, pre=None, pre_rank=None, dlast=False, parkx=None, trace=None, stop=None, exit_ma=None, target=None, ma_exit=True, swap=None, force_e=None, slots_day=None, elev=None, cool_min=0.0, cool_any=False, pause=None, nobuy=None, w0=0.10, slots=10):
     """log: list to receive (kind, j, entry_t, exit_t, dollars_in, net_return) per closed trade. cool: None | "31d" (no re-buy within 31 days of a
     losing sale of the same ticker) | "dec" (same, only for losing sales made from Dec 1 on)"""
     LOSS = {}
@@ -174,11 +174,12 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
     pos, eq, curve, trades, held_park = [], 1.0, np.ones(D), [], "CASH"
     if park_vt:                                                  # Nov 24: volatility-target the equity parking (rest in T-bills), vol from the last park_vw days
         _pv = pd.Series(PR).rolling(park_vw).std().shift(1).values * np.sqrt(252); PSC = np.clip(park_vt / np.where(_pv > 0, _pv, np.nan), 0, 1); PSC = np.nan_to_num(PSC, nan=1.0); _psc = [1.0]
-    LIM0 = 10 - (drift if drift_mode == "reserve" else 0); LIM = LIM0
+    LIM0 = slots - (drift if drift_mode == "reserve" else 0); LIM = LIM0; PEAK = [1.0]   # Dec 11: slots / w0 / pause / nobuy (dip-threshold test)
     # Nov 29: force_e[t, e] = also buy ETF e that day (market washout buy); slots_day[t] = position count that day (each buy = 1/slots of the account);
     # elev = {etf index: leverage} -> daily L x return - (L-1) x T-bill - lev_cost/yr (a 3x ETF stand-in)
     def buy(t, cand_s, cand_e, at_open, w, cand_d=()):
         nonlocal eq
+        if (nobuy is not None and nobuy[t - (1 if at_open else 0)]) or (pause and eq / PEAK[0] - 1 <= -pause): return   # Dec 11: no new buys (SPY filter / account drawdown pause)
         held = {(p["k"], p["j"]) for p in pos}
         def buy_d():
             nonlocal eq
@@ -220,7 +221,7 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
     for t in range(t0, D):
         if fill == "open":                                        # yesterday's signals, bought at today's open
             if slots_day is not None: LIM = int(slots_day[t - 1])
-            cs_, ce_, cd_ = cands(t - 1); buy(t, cs_, ce_, True, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t - 1] if vol else 1.0), cd_)
+            cs_, ce_, cd_ = cands(t - 1); buy(t, cs_, ce_, True, (1.0 / LIM if slots_day is not None else w0) * (VSCALE[t - 1] if vol else 1.0), cd_)
         used = sum(p["w"] for p in pos); idle = max(0.0, 1 - used)
         if trace is not None: trace.append((t, idle))                       # Nov 27: idle share each day (downstream test)
         pon = park_on[t] and (parkx is None or parkx[t])                      # Nov 24: parkx = extra on/off filter for the stock parking (e.g. FOMC even weeks)
@@ -253,8 +254,8 @@ def sim(etf=False, bond=False, vol=False, short=False, rebound=None, cs=0.0005, 
         pos = keep
         if fill == "close":
             if slots_day is not None: LIM = int(slots_day[t])
-            cs_, ce_, cd_ = cands(t); buy(t, cs_, ce_, False, (1.0 / LIM if slots_day is not None else 0.10) * (VSCALE[t] if vol else 1.0), cd_)
-        curve[t] = eq
+            cs_, ce_, cd_ = cands(t); buy(t, cs_, ce_, False, (1.0 / LIM if slots_day is not None else w0) * (VSCALE[t] if vol else 1.0), cd_)
+        curve[t] = eq; PEAK[0] = max(PEAK[0], eq)
     return curve, trades
 PER = [("1999-2026", "1999-01-01", "2100"), ("1999-2012", "1999-01-01", "2013-01-01"), ("2013-2026", "2013-01-01", "2100"), ("2018-2026 (short data)", "2018-01-02", "2100"),
        ("dot-com 2000-02", "2000-03-24", "2002-10-10"), ("2008 crash", "2007-10-09", "2009-03-10"), ("2020 covid", "2020-02-19", "2020-03-24"), ("2022 bear", "2022-01-03", "2022-10-13"),
