@@ -482,7 +482,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4", "TR"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4", "TR", "MH"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -556,7 +556,7 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
               ("v3.3", {**V32, **B33}), ("v3.3 + no re-buy 31 days after a loss worse than -5%", {**V32, **B33, "cool_days": 31, "cool_min": 0.05}),
               ("v3.3-lite", {**V32, **LITE_}), ("v3.3-lite + no re-buy 31 days after a loss worse than -5%", {**V32, **LITE_, "cool_days": 31, "cool_min": 0.05})]
         V += [(f"PLACEBO v3.2 + random skips like the -5% rule (seed {k_})", {**V32, **cplacebo(k_)}) for k_ in (1, 2, 3)]
-    if MODE33 in ("E", "E2", "EB", "TR"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
+    if MODE33 in ("E", "E2", "EB", "TR", "MH"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
         ITe = json.load(open("data/sec_8k_items.json"))["tickers"] if os.path.exists("data/sec_8k_items.json") else {}
         dse = np.array(ds); ahead = {h: np.zeros(S.S_C.shape, bool) for h in (3, 5)}; nrep = 0
         for j, tk in enumerate(S.tick):
@@ -591,6 +591,18 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
             CMB = ahead[5] | EARN; LIVE_ = {**V32, "skip": CMB}
             V = [("LIVE now | stock above its 200-day", LIVE_)] + [(f"LIVE now | stock above its {m_}-day", {**LIVE_, "tma": m_}) for m_ in (150, 125, 175, 100, 250)]
             V += [("LIVE now | stock above its 200-day | 2x costs", {**LIVE_, **C2}), ("LIVE now | stock above its 150-day | 2x costs", {**LIVE_, **C2, "tma": 150})]
+        if MODE33 == "MH":   # Dec 12 (Sai's live trades): 16 of 16 trades that bounced within 2 days won; 4 of 5 that ran to the 5-day limit lost,
+            # and every loser was bought at the 10:00/10:15 checks. Test on the LIVE rules (v3.2 + earnings filter), 5-minute replay 2016-2026:
+            # a shorter or longer time limit (2/3/4/7 days) and a later first buy check (10:30 / 11:00). Research only, not financial advice.
+            # Rules fixed BEFORE running - an idea is worth a PAPER twin only if: (a) it beats LIVE now by >= 0.3 pt/yr 2016-2026; (b) it still wins
+            #  with 2x costs; (c) its worst drop is no more than 1 pt deeper; (d) it is better in at least 6 of the 11 years; (e) its neighbour also
+            #  beats LIVE now (time limit: 3 AND 4 days; start time: 10:30 AND 11:00), so it is not a lucky number. Else keep today's rule.
+            CMB = ahead[5] | EARN; LIVE_ = {**V32, "skip": CMB}
+            V = [("LIVE now | time limit 5 days | buys from 10:00", LIVE_)]
+            V += [(f"time limit {d_} days", {**LIVE_, "mhs": d_}) for d_ in (2, 3, 4, 7)]
+            V += [("first buy check 10:30", {**LIVE_, "buy_start": 630}), ("first buy check 11:00", {**LIVE_, "buy_start": 660})]
+            V += [("LIVE now | 2x costs", {**LIVE_, **C2}), ("time limit 3 days | 2x costs", {**LIVE_, **C2, "mhs": 3}), ("time limit 4 days | 2x costs", {**LIVE_, **C2, "mhs": 4}),
+                  ("first buy check 10:30 | 2x costs", {**LIVE_, **C2, "buy_start": 630}), ("first buy check 11:00 | 2x costs", {**LIVE_, **C2, "buy_start": 660})]
     if MODE33 == "CF":   # Dec 4: Connors-style entry filters on the LIVE v3.2 rules (RSI(2), IBS, ConnorsRSI, cumulative RSI, Bollinger, down streak)
         Cdf = pd.DataFrame(S.S_C); dlt = Cdf.diff(); up_, dn_ = dlt.clip(lower=0), (-dlt).clip(lower=0)
         AU = {n_: up_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}; AD = {n_: dn_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}
@@ -854,7 +866,8 @@ for name, kw in V:
     print(f"{name:62s} {a['per_year_pct']}%/yr same-day {a['same_day_sells_per_month']}/mo | worst {a['worst_drop_pct']}% | 16-20 {a['2016-2020']} 21-26 {a['2021-2026']} | {a['trades_per_month']}/mo avg {a['avg_trade_pct']}% win {a['win_pct']}% | early sells {a['sold_during_day_per_month']}/mo buys {a['bought_during_day_per_month']}/mo", flush=True)
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
-PAIRS = (("LIVE now | stock above its 200-day", "LIVE now | stock above its 150-day"), ("LIVE now | stock above its 200-day | 2x costs", "LIVE now | stock above its 150-day | 2x costs"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 125-day"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 175-day")) if os.environ.get("V33") == "TR" else \
+PAIRS = tuple((("LIVE now | 2x costs" if n_.endswith("2x costs") else "LIVE now | time limit 5 days | buys from 10:00"), n_) for n_, _ in V[1:] if n_ != "LIVE now | 2x costs") if os.environ.get("V33") == "MH" else \
+        (("LIVE now | stock above its 200-day", "LIVE now | stock above its 150-day"), ("LIVE now | stock above its 200-day | 2x costs", "LIVE now | stock above its 150-day | 2x costs"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 125-day"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 175-day")) if os.environ.get("V33") == "TR" else \
         tuple((V[0][0], n_) for n_, _ in V[1:]) if os.environ.get("V33") in ("OV", "SM1", "SM2", "SM3", "SM4") else (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
         (("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 1% below today's low"), ("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 0% below today's low"), ("LIVE v3.2 | 2x costs", "v3.2 + limit 1% below today's low | 2x costs")) if os.environ.get("V33") == "ON" else \
         (("LIVE v3.2", "v3.2 + only buy if RSI(2) < 10"), ("LIVE v3.2", "v3.2 + only buy if IBS < 0.3"), ("LIVE v3.2", "v3.2 + only buy if ConnorsRSI < 25"), ("LIVE v3.2 | 2x costs", "v3.2 + IBS < 0.3 | 2x costs")) if os.environ.get("V33") == "CF" else \
@@ -1001,6 +1014,37 @@ if os.environ.get("V33") == "TS":
 json.dump({"note": __doc__, "trend_stack": TSRES, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
+if os.environ.get("V33") == "MH":
+    try:
+        B, B2 = RES["LIVE now | time limit 5 days | buys from 10:00"], RES["LIVE now | 2x costs"]
+        yrs = lambda n_: RES.get(f"YEARS: {n_} minus base", {})
+        def check(n_, nb):
+            x, x2 = RES[n_], RES.get(n_ + " | 2x costs")
+            c = {"a) beats LIVE now by >= 0.3 pt/yr": x["per_year_pct"] - B["per_year_pct"] >= 0.3,
+                 "b) still wins with 2x costs": bool(x2) and x2["per_year_pct"] > B2["per_year_pct"],
+                 "c) worst drop no more than 1 pt deeper": x["worst_drop_pct"] >= B["worst_drop_pct"] - 1.0,
+                 "d) better in at least 6 of the 11 years": yrs(n_).get("years_better", 0) >= 6,
+                 f"e) neighbour '{nb}' also beats LIVE now": RES[nb]["per_year_pct"] > B["per_year_pct"]}
+            return c, all(c.values())
+        L = ["", "=" * 100, "PLAIN-ENGLISH SUMMARY (Dec 12 2026) - dip bot: shorter/longer time limit, later first buy check",
+             "Why: in Sai's 22 live trades, all 16 that bounced within 2 days won; 4 of the 5 that hit the 5-day limit lost; every loser was a 10:00/10:15 buy.",
+             "Test: 5-minute replay 2016-2026 of the LIVE rules (v3.2 + earnings filter). One change at a time. Research only, not financial advice.", "",
+             f"{'version':<48}{'per year':>10}{'worst drop':>12}{'2016-20':>9}{'2021-26':>9}{'trades/mo':>11}{'win %':>7}"]
+        for n_ in [k for k in RES if not k.startswith("YEARS") and "2x costs" not in k]:
+            r_ = RES[n_]; L.append(f"{n_[:47]:<48}{r_['per_year_pct']:>9}%{r_['worst_drop_pct']:>11}%{r_['2016-2020']:>9}{r_['2021-2026']:>9}{r_['trades_per_month']:>11}{r_.get('win_pct', ''):>7}")
+        L.append("2x costs: " + " | ".join(f"{k.replace(' | 2x costs', '')}: {v['per_year_pct']}%" for k, v in RES.items() if k.endswith("2x costs") and not k.startswith("YEARS")))
+        verdicts = []
+        for n_, nb in (("time limit 3 days", "time limit 4 days"), ("time limit 4 days", "time limit 3 days"), ("first buy check 10:30", "first buy check 11:00"), ("first buy check 11:00", "first buy check 10:30")):
+            c, ok = check(n_, nb); verdicts.append((n_, ok))
+            L += ["", f"{n_}: " + ("PASSES every rule" if ok else "does not pass"), "  year by year vs LIVE now (pts): " + "  ".join(f"{y}: {v:+}" for y, v in yrs(n_).get("by_year", {}).items())]
+            L += [f"  [{'PASS' if v else 'FAIL'}] {k}" for k, v in c.items()]
+        good = [n_ for n_, ok in verdicts if ok]
+        L += ["", "VERDICT: " + (f"Worth a PAPER twin: {', '.join(good)}. Do not change the live bot until it holds up on paper." if good else
+                                "Keep today's rules (5-day limit, buys from 10:00). The pattern in the 22 live trades does not hold up over 2016-2026."),
+              f"Full numbers: {OUT}; this summary: {OUT.replace('.json', '_summary.txt')} (branch research/dip-trend150).", "=" * 100]
+        print("\n".join(L), flush=True); open(OUT.replace(".json", "_summary.txt"), "w").write("\n".join(L) + "\n")
+    except Exception as e: print("summary failed:", e, flush=True)
+
 if os.environ.get("V33") == "TR":
     try:
         g = lambda m_, c="": RES[f"LIVE now | stock above its {m_}-day" + c]
