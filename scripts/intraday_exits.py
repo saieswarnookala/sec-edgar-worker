@@ -242,7 +242,7 @@ def vol_ok(t, j, T, cut=2.0):
     if not ((np.nan_to_num(RAWC[t, j], nan=0) >= 5) and S.M.values[t, j]): return False
     VSTAT[0] += 1; r = vol_ratio(t, j, T)
     return r is None or r <= cut
-def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, cf=None, rank=None, cfc=None, rskip=None, limit_k=None, limit_ref="low", lim_stats=None, buy_start=600, buy_end=None, tma=200):
+def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=1, no_rebuy=False, etf=False, bond=False, cs=0.0005, ce=0.0002, cp=0.0005, same_day=False, sd_x=None, sd_cap=None, dip=0.10, slots=10, w=0.10, drift=0, dth=0.05, dhold=60, mhs=5, vcut=2.0, vhalf=None, xn=None, fin_off=0, wmul=None, skip=None, sect=None, sect_lag=None, smul=1.5, wfin_only=False, tlog=None, qskip=None, qskip_lag=None, sd_win=5, open_exit=None, oe_T=575, cool_days=None, cool_min=0.0, cf=None, rank=None, cfc=None, rskip=None, limit_k=None, limit_ref="low", lim_stats=None, buy_start=600, buy_end=None, tma=200, max_new=None):
     """wmul/skip/sect (Nov 28, v3.3): per stock-day size multiplier (12-month strength), skip mask (earnings 8-K window), sector-wide
     dip mask (close-based for the 3:45 step; sect_lag = previous-close version for buys during the day, no look-ahead) -> x smul."""
     cash, pos, curve, held_park, trades = 1.0, [], np.ones(D), "CASH", []
@@ -257,6 +257,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
         cu = cash; FIN = fin_of(t) - fin_off            # cu = idle money in 'yesterday's close' units; worth cu * park_f(t, held_park, T) at time T
         for p in pos: p["ref"] = (S.S_C if p["k"] != "E" else S.E_C)[t - 1, p["j"]]; p["armed"] = False; p["hi"] = 0.0
         sold_today = set()
+        nb_today = 0                                    # Dec 12: new stock dip buys so far today (max_new cap)
         checks = list(range(600, FIN, xn)) if (xn and exit_mode in ("target", "trail", "give")) else \
                  list(range(575, FIN, 5)) if exit_mode in ("target", "lock", "placebo", "trail", "give") or (exit_mode == "check" and n == 5) else \
                  (list(range(570 + n, FIN, n)) if exit_mode == "check" else [])
@@ -366,6 +367,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                 for _, k, j in cand + ce_:
                     if sum(1 for q in pos if q["k"] != "D") >= slots: break
                     if cool_days and (k, j) in LOSSI and int((DNX[t] - DNX[LOSSI[(k, j)]]).astype(int)) <= cool_days: continue
+                    if max_new is not None and k == "S" and nb_today >= max_new: continue
                     f = px_at(t, k, j, T, fill=True)
                     if f is None or not np.isfinite(f) or f <= 0: continue
                     hv = vhalf is not None and k == "S" and (lambda r_: r_ is not None and r_ > vhalf)(vol_ratio(t, j, T))   # busy dip: half size
@@ -377,6 +379,7 @@ def run(exit_mode="base", n=15, x=0.03, y=0.01, intraday_buy=False, bn=15, seed=
                     if a < 0.02 * eq_now: break
                     cu -= a / pf; pos.append({"k": k, "j": j, "d": t, "px": f, "v": a * (1 - c), "ref": f, "armed": False, "hi": 0.0, "a0": a, "e0": eq_now, "fin": final}); held.add((k, j))
                     if not final: early_buys[0] += 1
+                    if k == "S": nb_today += 1
                 if final and drift:                                  # earnings drift (v3.1): extra slots, bought at the 3:45 step on the reaction day
                     for j in sorted(np.flatnonzero(np.nan_to_num(S.RXC[t], nan=-1) >= dth), key=lambda j: -S.RXC[t, j]):
                         if sum(1 for q in pos if q["k"] == "D") >= drift: break
@@ -482,7 +485,7 @@ if os.environ.get("EX2") in ("1", "M1"):                # Nov 29: profit-taking 
         for en, ek in EXITS[:1] + EXITS[4:5]:
             for xn in (1, 5): V.append((f"{en} | same-day max 3 per DAY | every {xn} min", dict(xn=xn, **ek, same_day=True, sd_cap=3, sd_win=1, **b)))
 DNX = np.array(ds, dtype="datetime64[D]")
-if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4", "TR", "MH"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
+if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB", "CF", "ON", "PM", "TS", "OV", "SM1", "SM2", "SM3", "SM4", "TR", "MH", "NW"):     # Nov 28: v3.3 = v3.2 + strength sizing 1.5x/0.5x + skip earnings dips + sector-wide dips 1.5x
     def v33_parts():
         Cs, Mv = S.Cs, S.M
         mom12 = Cs.shift(5) / Cs.shift(257) - 1; mr = np.nan_to_num(mom12.where(Mv).rank(axis=1, pct=True).values, nan=0.5)
@@ -556,7 +559,7 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
               ("v3.3", {**V32, **B33}), ("v3.3 + no re-buy 31 days after a loss worse than -5%", {**V32, **B33, "cool_days": 31, "cool_min": 0.05}),
               ("v3.3-lite", {**V32, **LITE_}), ("v3.3-lite + no re-buy 31 days after a loss worse than -5%", {**V32, **LITE_, "cool_days": 31, "cool_min": 0.05})]
         V += [(f"PLACEBO v3.2 + random skips like the -5% rule (seed {k_})", {**V32, **cplacebo(k_)}) for k_ in (1, 2, 3)]
-    if MODE33 in ("E", "E2", "EB", "TR", "MH"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
+    if MODE33 in ("E", "E2", "EB", "TR", "MH", "NW"):   # Dec 3 (HRL fell 14% on earnings while held): skip buying a dip when the stock reports earnings during the hold
         ITe = json.load(open("data/sec_8k_items.json"))["tickers"] if os.path.exists("data/sec_8k_items.json") else {}
         dse = np.array(ds); ahead = {h: np.zeros(S.S_C.shape, bool) for h in (3, 5)}; nrep = 0
         for j, tk in enumerate(S.tick):
@@ -603,6 +606,48 @@ if os.environ.get("V33") in ("1", "B", "T", "F", "Q", "C", "D", "E", "E2", "EB",
             V += [("first buy check 10:30", {**LIVE_, "buy_start": 630}), ("first buy check 11:00", {**LIVE_, "buy_start": 660})]
             V += [("LIVE now | 2x costs", {**LIVE_, **C2}), ("time limit 3 days | 2x costs", {**LIVE_, **C2, "mhs": 3}), ("time limit 4 days | 2x costs", {**LIVE_, **C2, "mhs": 4}),
                   ("first buy check 10:30 | 2x costs", {**LIVE_, **C2, "buy_start": 630}), ("first buy check 11:00 | 2x costs", {**LIVE_, **C2, "buy_start": 660})]
+        if MODE33 == "NW":   # Dec 12 (Sai: "can we increase the win rate?"): skip dips that have a REASON behind them, on the LIVE rules (v3.2 + earnings filter).
+            # Ideas: (1) company news in SEC 8-K filings in the last 5 days (major = restructuring, impairment, delisting, auditor change, restatement,
+            #  officer/director change, terminated deal, bankruptcy; any = major + material agreement, acquisition, new debt, Reg FD, other events);
+            # (2) one-day crashes (any day in the 5-day dip, today included, down 5/7/10%+); (3) at most 2/3/4/5 new dip buys a day.
+            # Rules fixed BEFORE running - an idea is worth a PAPER twin only if: (a) it beats LIVE now by >= 0.3 pt/yr 2016-2026; (b) it still wins
+            #  with 2x costs; (c) its worst drop is no more than 1 pt deeper; (d) it is better in at least 6 of the 11 years; (e) skip ideas beat BOTH
+            #  placebos (random skips at the same rate) by >= 0.3 pt/yr, and a neighbour also beats LIVE now (crash 7%: 5% or 10%; cap 3: cap 4; cap 4: cap 3 or 5).
+            CMB = ahead[5] | EARN; LIVE_ = {**V32, "skip": CMB}
+            MAJOR = {"1.02", "1.03", "2.04", "2.05", "2.06", "3.01", "4.01", "4.02", "5.02"}; BROAD = MAJOR | {"1.01", "2.01", "2.03", "7.01", "8.01"}
+            def newsmask(items):
+                m = np.zeros(S.S_C.shape, bool)
+                for j, tk in enumerate(S.tick):
+                    for d, mi, it in ITe.get(tk) or []:
+                        if not (set(x.strip() for x in (it or "").split(",")) & items): continue
+                        i = int(np.searchsorted(dse, d))
+                        if i >= len(dse): continue
+                        if dse[i] == d and mi is not None and mi > 15 * 60 + 45: i += 1   # after-close filing -> the next day reacts
+                        m[i:i + 5, j] = True                                              # the filing's reaction day and the 4 days after
+                return m
+            NM, NB = newsmask(MAJOR), newsmask(BROAD)
+            rate_m, rate_b = float((NM & ~CMB)[tr0:].mean()), float((NB & ~CMB)[tr0:].mean())
+            print(f"news masks: major {rate_m:.2%} of stock-days, any {rate_b:.2%} (beyond the earnings filter)", flush=True)
+            def nplac(rate, seed): r_ = np.random.default_rng(300 + seed); return {"skip": CMB | (r_.random(S.S_C.shape) < rate)}
+            Cc = S.S_C
+            def crash_cf(th):
+                def f(t, j, now, T):
+                    p = Cc[t - 5:t, j]; r = np.r_[p[1:] / p[:-1] - 1, now / p[-1] - 1]
+                    return not (np.nanmin(r) <= -th)
+                return f
+            c7 = [0, 0]; run(**LIVE_, cf=crash_cf(0.07), cfc=c7); rate_c = c7[1] / max(1, c7[0])
+            print(f"one-day crash 7%+: skips {c7[1]} of {c7[0]} dip candidates ({rate_c:.1%}); placebo skips random candidates at that rate", flush=True)
+            V = [("LIVE now", LIVE_),
+                 ("skip dips with major company news", {**LIVE_, "skip": CMB | NM}), ("skip dips with any company news", {**LIVE_, "skip": CMB | NB}),
+                 ("PLACEBO random skips at the major-news rate (seed 1)", {**LIVE_, **nplac(rate_m, 1)}), ("PLACEBO random skips at the major-news rate (seed 2)", {**LIVE_, **nplac(rate_m, 2)}),
+                 ("PLACEBO random skips at the any-news rate (seed 1)", {**LIVE_, **nplac(rate_b, 1)}), ("PLACEBO random skips at the any-news rate (seed 2)", {**LIVE_, **nplac(rate_b, 2)}),
+                 ("skip one-day crashes of 7%+", {**LIVE_, "cf": crash_cf(0.07)}), ("skip one-day crashes of 5%+", {**LIVE_, "cf": crash_cf(0.05)}),
+                 ("skip one-day crashes of 10%+", {**LIVE_, "cf": crash_cf(0.10)}),
+                 ("PLACEBO random skips at the 7%-crash rate (seed 1)", {**LIVE_, "rskip": rate_c, "seed": 11}), ("PLACEBO random skips at the 7%-crash rate (seed 2)", {**LIVE_, "rskip": rate_c, "seed": 12})]
+            V += [(f"max {n_} new dip buys a day", {**LIVE_, "max_new": n_}) for n_ in (2, 3, 4, 5)]
+            V += [("LIVE now | 2x costs", {**LIVE_, **C2}), ("skip dips with major company news | 2x costs", {**LIVE_, **C2, "skip": CMB | NM}),
+                  ("skip dips with any company news | 2x costs", {**LIVE_, **C2, "skip": CMB | NB}), ("skip one-day crashes of 7%+ | 2x costs", {**LIVE_, **C2, "cf": crash_cf(0.07)}),
+                  ("max 3 new dip buys a day | 2x costs", {**LIVE_, **C2, "max_new": 3}), ("max 4 new dip buys a day | 2x costs", {**LIVE_, **C2, "max_new": 4})]
     if MODE33 == "CF":   # Dec 4: Connors-style entry filters on the LIVE v3.2 rules (RSI(2), IBS, ConnorsRSI, cumulative RSI, Bollinger, down streak)
         Cdf = pd.DataFrame(S.S_C); dlt = Cdf.diff(); up_, dn_ = dlt.clip(lower=0), (-dlt).clip(lower=0)
         AU = {n_: up_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}; AD = {n_: dn_.ewm(alpha=1 / n_, adjust=False).mean().values for n_ in (2, 3)}
@@ -867,6 +912,7 @@ for name, kw in V:
 print(f"5-minute series: {BAD[1]} looked up, {BAD[0]} fell back to the daily close", flush=True)
 print(f"idle-money value by time of day: {PSTAT[0]} from the parked ETF's own bars, {PSTAT[1]} SPY stand-in, {PSTAT[2]} straight line | half-days: {sum(v != 945 for v in FINC.values())}", flush=True)
 PAIRS = tuple((("LIVE now | 2x costs" if n_.endswith("2x costs") else "LIVE now | time limit 5 days | buys from 10:00"), n_) for n_, _ in V[1:] if n_ != "LIVE now | 2x costs") if os.environ.get("V33") == "MH" else \
+        tuple((("LIVE now | 2x costs" if n_.endswith("2x costs") else "LIVE now"), n_) for n_, _ in V[1:] if n_ != "LIVE now | 2x costs") if os.environ.get("V33") == "NW" else \
         (("LIVE now | stock above its 200-day", "LIVE now | stock above its 150-day"), ("LIVE now | stock above its 200-day | 2x costs", "LIVE now | stock above its 150-day | 2x costs"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 125-day"), ("LIVE now | stock above its 200-day", "LIVE now | stock above its 175-day")) if os.environ.get("V33") == "TR" else \
         tuple((V[0][0], n_) for n_, _ in V[1:]) if os.environ.get("V33") in ("OV", "SM1", "SM2", "SM3", "SM4") else (("LIVE v3.2", "LIVE v3.2 | 2x costs"),) if os.environ.get("V33") == "TS" else (("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 1:00 pm"), ("LIVE v3.2 (daytime buys from 10:00)", "daytime buys only from 2:00 pm"), ("LIVE v3.2 | 2x costs", "daytime buys only from 1:00 pm | 2x costs")) if os.environ.get("V33") == "PM" else \
         (("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 1% below today's low"), ("LIVE v3.2", "v3.2 + 3:45 dips -> limit buy tomorrow 0% below today's low"), ("LIVE v3.2 | 2x costs", "v3.2 + limit 1% below today's low | 2x costs")) if os.environ.get("V33") == "ON" else \
@@ -1014,6 +1060,40 @@ if os.environ.get("V33") == "TS":
 json.dump({"note": __doc__, "trend_stack": TSRES, "walk_forward": WFR, "beat_info": globals().get("BEATINFO"), "overnight_split": globals().get("ONSPLIT"), "limit_fill_stats": {k_: {"orders": v_[0], "filled": v_[1], "fill_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("LST") or {}).items()}, "connors_block_rates": {k_: {"dips_seen": v_[0], "blocked_pct": round(100 * v_[1] / max(1, v_[0]), 1)} for k_, v_ in (globals().get("CFC") or {}).items()}, "built": str(pd.Timestamp.today().date()), "dry": DRY or None, "period_start": ds[tr0], "fallbacks": BAD, "park_value_lookups": PSTAT, "half_days": sum(v != 945 for v in FINC.values()), "fair_volume": FAIR, "fair_volume_stats": VSTAT, "alpaca_calls": CALLS[0], "results": RES},
           open(OUT, "w"), indent=1, default=float)
 print("wrote", OUT, flush=True)
+if os.environ.get("V33") == "NW":
+    try:
+        B, B2 = RES["LIVE now"], RES["LIVE now | 2x costs"]
+        yrs = lambda n_: RES.get(f"YEARS: {n_} minus base", {})
+        py = lambda n_: RES[n_]["per_year_pct"]
+        CANDS = [("skip dips with major company news", ["PLACEBO random skips at the major-news rate (seed 1)", "PLACEBO random skips at the major-news rate (seed 2)"], []),
+                 ("skip dips with any company news", ["PLACEBO random skips at the any-news rate (seed 1)", "PLACEBO random skips at the any-news rate (seed 2)"], []),
+                 ("skip one-day crashes of 7%+", ["PLACEBO random skips at the 7%-crash rate (seed 1)", "PLACEBO random skips at the 7%-crash rate (seed 2)"], ["skip one-day crashes of 5%+", "skip one-day crashes of 10%+"]),
+                 ("max 3 new dip buys a day", [], ["max 4 new dip buys a day"]), ("max 4 new dip buys a day", [], ["max 3 new dip buys a day", "max 5 new dip buys a day"])]
+        L = ["", "=" * 100, "PLAIN-ENGLISH SUMMARY (Dec 12 2026) - dip bot: can skipping 'reasoned' dips raise the win rate AND the return?",
+             "Test: 5-minute replay 2016-2026 of the LIVE rules (v3.2 + earnings filter). One change at a time. PLACEBO = skip random dips at the same rate.",
+             "Research only, not financial advice.", "", f"{'version':<56}{'per year':>9}{'worst':>8}{'win %':>7}{'avg trade':>10}{'trades/mo':>10}"]
+        for n_ in [k for k in RES if not k.startswith("YEARS") and "2x costs" not in k]:
+            r_ = RES[n_]; L.append(f"{n_[:55]:<56}{r_['per_year_pct']:>8}%{r_['worst_drop_pct']:>7}%{str(r_.get('win_pct', '')):>7}{str(r_.get('avg_trade_pct', '')) + '%':>10}{r_['trades_per_month']:>10}")
+        L.append("2x costs: " + " | ".join(f"{k.replace(' | 2x costs', '')}: {v['per_year_pct']}%" for k, v in RES.items() if k.endswith("2x costs") and not k.startswith("YEARS")))
+        good = []
+        for n_, plac, nbr in CANDS:
+            x, x2 = RES[n_], RES.get(n_ + " | 2x costs")
+            c = {"a) beats LIVE now by >= 0.3 pt/yr": py(n_) - B["per_year_pct"] >= 0.3,
+                 "b) still wins with 2x costs": bool(x2) and x2["per_year_pct"] > B2["per_year_pct"],
+                 "c) worst drop no more than 1 pt deeper": x["worst_drop_pct"] >= B["worst_drop_pct"] - 1.0,
+                 "d) better in at least 6 of the 11 years": yrs(n_).get("years_better", 0) >= 6}
+            if plac: c["e1) beats both placebos by >= 0.3 pt/yr"] = all(py(n_) - py(p_) >= 0.3 for p_ in plac)
+            if nbr: c["e2) a neighbour (" + " / ".join(nbr) + ") also beats LIVE now"] = any(py(q_) > B["per_year_pct"] for q_ in nbr)
+            ok = all(c.values()); good += [n_] if ok else []
+            L += ["", f"{n_}: " + ("PASSES every rule" if ok else "does not pass") + f"  ({py(n_)}% vs {B['per_year_pct']}%, win {x.get('win_pct')}% vs {B.get('win_pct')}%)",
+                  "  year by year vs LIVE now (pts): " + "  ".join(f"{y}: {v:+}" for y, v in yrs(n_).get("by_year", {}).items())]
+            L += [f"  [{'PASS' if v else 'FAIL'}] {k}" for k, v in c.items()]
+        L += ["", "VERDICT: " + (f"Worth a PAPER twin: {', '.join(good)}. Do not change the live bot until it holds up on paper." if good else
+                                "Keep today's rules. None of the three ideas beat today's rules reliably over 2016-2026."),
+              f"Full numbers: {OUT}; this summary: {OUT.replace('.json', '_summary.txt')} (branch research/dip-trend150).", "=" * 100]
+        print("\n".join(L), flush=True); open(OUT.replace(".json", "_summary.txt"), "w").write("\n".join(L) + "\n")
+    except Exception as e: print("summary failed:", e, flush=True)
+
 if os.environ.get("V33") == "MH":
     try:
         B, B2 = RES["LIVE now | time limit 5 days | buys from 10:00"], RES["LIVE now | 2x costs"]
